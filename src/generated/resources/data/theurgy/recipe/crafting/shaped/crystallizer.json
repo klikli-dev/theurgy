@@ -1,0 +1,17 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "key": {
+    "B": "#c:ingots/brass",
+    "C": "#c:ingots/copper",
+    "G": "#c:glass_blocks"
+  },
+  "pattern": [
+    "CGC",
+    "GBG",
+    "CGC"
+  ],
+  "result": {
+    "id": "theurgy:crystallizer"
+  }
+}

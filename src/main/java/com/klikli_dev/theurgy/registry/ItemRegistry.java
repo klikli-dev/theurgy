@@ -198,6 +198,16 @@ public class ItemRegistry {
             ITEMS.registerItem("brass_block", p -> new BlockItem(BlockRegistry.BRASS_BLOCK.get(), p.useBlockDescriptionPrefix()));
     public static final DeferredItem<BlockItem> BRASS_PIPE =
             ITEMS.registerItem("brass_pipe", p -> new BlockItem(BlockRegistry.BRASS_PIPE.get(), p.useBlockDescriptionPrefix()));
+    public static final DeferredItem<BlockItem> HEATER =
+            ITEMS.registerItem("heater", p -> new BlockItem(BlockRegistry.HEATER.get(), p.useBlockDescriptionPrefix()));
+    public static final DeferredItem<BlockItem> CALCINATION_KILN =
+            ITEMS.registerItem("calcination_kiln", p -> new BlockItem(BlockRegistry.CALCINATION_KILN.get(), p.useBlockDescriptionPrefix()));
+    public static final DeferredItem<BlockItem> TANK =
+            ITEMS.registerItem("tank", p -> new BlockItem(BlockRegistry.TANK.get(), p.useBlockDescriptionPrefix()));
+    public static final DeferredItem<BlockItem> COLLECTOR =
+            ITEMS.registerItem("collector", p -> new BlockItem(BlockRegistry.COLLECTOR.get(), p.useBlockDescriptionPrefix()));
+    public static final DeferredItem<BlockItem> CRYSTALLIZER =
+            ITEMS.registerItem("crystallizer", p -> new BlockItem(BlockRegistry.CRYSTALLIZER.get(), p.useBlockDescriptionPrefix()));
 
     public static final DeferredItem<BlockItem> SAL_AMMONIAC_ORE =
             ITEMS.registerItem("sal_ammoniac_ore", p -> new BlockItem(BlockRegistry.SAL_AMMONIAC_ORE.get(), p.useBlockDescriptionPrefix()));

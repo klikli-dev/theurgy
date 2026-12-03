@@ -401,6 +401,53 @@ public class GameTestRegistry {
     public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> BP_SCAN_CAP =
             TEST_FUNCTIONS.register("brass_pipe_scan_respects_size_cap", () -> BrassPipeGameTests::scanRespectsSizeCap);
 
+    // --- Calcination Kiln and Heater ---
+
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> CK_FULL_MACHINE_VALID =
+            TEST_FUNCTIONS.register("calcination_kiln_full_machine_valid", () -> CalcinationKilnGameTests::fullMachineIsValid);
+
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> CK_MISSING_HEATER =
+            TEST_FUNCTIONS.register("calcination_kiln_missing_heater_invalid", () -> CalcinationKilnGameTests::missingHeaterIsInvalid);
+
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> CK_MISMATCHED_PIPE =
+            TEST_FUNCTIONS.register("calcination_kiln_mismatched_pipe_lane", () -> CalcinationKilnGameTests::mismatchedPipeLaneLeavesCrystallizerOut);
+
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> CK_MATCHING_PIPE =
+            TEST_FUNCTIONS.register("calcination_kiln_matching_pipe_lane", () -> CalcinationKilnGameTests::matchingPipeLaneConnectsCrystallizer);
+
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> CK_ROTATED_ANCHORS =
+            TEST_FUNCTIONS.register("calcination_kiln_rotated_anchors", () -> CalcinationKilnGameTests::rotatedApparatusAnchorsRotate);
+
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> CK_NON_MASTER_DELEGATES =
+            TEST_FUNCTIONS.register("calcination_kiln_non_master_delegates", () -> CalcinationKilnGameTests::nonMasterKilnDelegatesInput);
+
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> CK_PRODUCES_ITEM =
+            TEST_FUNCTIONS.register("calcination_kiln_produces_item", () -> CalcinationKilnGameTests::calcinationProducesItemInCollector);
+
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> CK_NO_WATER =
+            TEST_FUNCTIONS.register("calcination_kiln_no_water_stalls", () -> CalcinationKilnGameTests::noWaterStallsCrystallization);
+
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> CK_FULL_COLLECTOR =
+            TEST_FUNCTIONS.register("calcination_kiln_full_collector_stalls", () -> CalcinationKilnGameTests::fullCollectorStallsCrystallization);
+
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> CK_TWO_TOWERS =
+            TEST_FUNCTIONS.register("calcination_kiln_two_towers_faster", () -> CalcinationKilnGameTests::twoTowersFinishFasterThanOne);
+
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> CK_DIAGNOSTICS_NO_FUEL =
+            TEST_FUNCTIONS.register("calcination_kiln_diagnostics_no_fuel", () -> CalcinationKilnGameTests::diagnosticsReportMissingFuel);
+
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> HEATER_FUEL_ON_DEMAND =
+            TEST_FUNCTIONS.register("heater_burns_fuel_only_on_demand", () -> CalcinationKilnGameTests::heaterBurnsFuelOnlyOnDemand);
+
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> HEATER_BURNS_ON_REQUEST =
+            TEST_FUNCTIONS.register("heater_burns_on_request", () -> CalcinationKilnGameTests::heaterStartsBurningOnRequest);
+
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> HEATER_FLUX_WITHOUT_FUEL =
+            TEST_FUNCTIONS.register("heater_mercury_flux_without_fuel", () -> CalcinationKilnGameTests::heaterUsesMercuryFluxWithoutFuel);
+
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> HEATER_NO_HEAT =
+            TEST_FUNCTIONS.register("heater_no_heat_without_fuel_or_flux", () -> CalcinationKilnGameTests::heaterWithoutFuelOrFluxProvidesNoHeat);
+
     // --- Caloric Flux Emitter ---
 
     public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> CFE_PLACEMENT =
@@ -559,6 +606,7 @@ public class GameTestRegistry {
         registerSalAmmoniacAccumulatorTests(event);
         registerSalAmmoniacTankTests(event);
         registerBrassPipeTests(event);
+        registerCalcinationKilnTests(event);
         registerCaloricFluxEmitterTests(event);
         registerSulfuricFluxEmitterTests(event);
         registerMercuryFluxEmitterTests(event);
@@ -726,6 +774,27 @@ public class GameTestRegistry {
         registerTest(event, SAA_PLACEMENT, environment, structure, 40, 0);
         registerTest(event, SAA_INSERT_ITEM, environment, structure, 40, 0);
         registerTest(event, SAA_INSERT_WATER, environment, structure, 40, 0);
+    }
+
+    private static void registerCalcinationKilnTests(RegisterGameTestsEvent event) {
+        var environment = event.registerEnvironment(Theurgy.loc("calcination_kiln"));
+        var structure = Theurgy.loc("sal_ammoniac_tank_test");
+
+        registerTest(event, CK_FULL_MACHINE_VALID, environment, structure, 40, 0);
+        registerTest(event, CK_MISSING_HEATER, environment, structure, 40, 0);
+        registerTest(event, CK_MISMATCHED_PIPE, environment, structure, 40, 0);
+        registerTest(event, CK_MATCHING_PIPE, environment, structure, 40, 0);
+        registerTest(event, CK_ROTATED_ANCHORS, environment, structure, 40, 0);
+        registerTest(event, CK_NON_MASTER_DELEGATES, environment, structure, 40, 0);
+        registerTest(event, CK_PRODUCES_ITEM, environment, structure, 500, 0);
+        registerTest(event, CK_NO_WATER, environment, structure, 500, 0);
+        registerTest(event, CK_FULL_COLLECTOR, environment, structure, 500, 0);
+        registerTest(event, CK_TWO_TOWERS, environment, structure, 500, 0);
+        registerTest(event, CK_DIAGNOSTICS_NO_FUEL, environment, structure, 40, 0);
+        registerTest(event, HEATER_FUEL_ON_DEMAND, environment, structure, 60, 0);
+        registerTest(event, HEATER_BURNS_ON_REQUEST, environment, structure, 40, 0);
+        registerTest(event, HEATER_FLUX_WITHOUT_FUEL, environment, structure, 40, 0);
+        registerTest(event, HEATER_NO_HEAT, environment, structure, 40, 0);
     }
 
     private static void registerBrassPipeTests(RegisterGameTestsEvent event) {

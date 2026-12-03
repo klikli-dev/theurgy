@@ -64,6 +64,7 @@ public class EmiPlugin implements dev.emi.emi.api.EmiPlugin {
 
         registry.addCategory(CALCINATION_CATEGORY);
         registry.addWorkstation(CALCINATION_CATEGORY, CALCINATION_ICON);
+        registry.addWorkstation(CALCINATION_CATEGORY, EmiStack.of(ItemRegistry.CALCINATION_KILN.get()));
         for (var recipe : TheurgyRecipeManager.get().getRecipesByType(RecipeTypeRegistry.CALCINATION.get(), level)) {
             registry.addRecipe(new CalcinationEmiRecipe(recipe));
         }

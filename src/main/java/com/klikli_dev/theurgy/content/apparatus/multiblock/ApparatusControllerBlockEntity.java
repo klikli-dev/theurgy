@@ -8,7 +8,6 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.MutableComponent;
 import net.minecraft.world.level.Level;
-import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.entity.BlockEntityType;
 import net.minecraft.world.level.block.state.BlockState;
 import org.jetbrains.annotations.Nullable;
@@ -23,12 +22,17 @@ import java.util.Set;
 /**
  * Base class for the block entity of a machine's controller block.
  * <p>
+ * A controller is also a part of its network (it has a role), so it extends {@link ApparatusPartBlockEntity}.
+ * <p>
  * The controller scans its network when it is dirty (a neighbouring pipe or apparatus changed) and at least every
  * {@link #RESCAN_INTERVAL_TICKS} ticks as a safety net. If it is the master of its machine type, it links all parts
  * of the network to itself. Subclasses define the machine type via {@link #getMachineType()}; validity checks and
- * diagnostics come for free. Recipe and stage logic is added by subclasses later.
+ * diagnostics come for free. Recipe and stage logic is added by subclasses.
+ * <p>
+ * Multiple controllers of the same machine type in one network are instances of the same machine (e.g. parallel
+ * kilns). Only the master processes; the others delegate to it via {@link #getMaster()}.
  */
-public abstract class ApparatusControllerBlockEntity extends BlockEntity {
+public abstract class ApparatusControllerBlockEntity extends ApparatusPartBlockEntity {
 
     public static final int RESCAN_INTERVAL_TICKS = 100;
 
@@ -37,10 +41,20 @@ public abstract class ApparatusControllerBlockEntity extends BlockEntity {
     private boolean dirty = true;
     private int ticksSinceScan = 0;
     private boolean master = false;
+    @Nullable
+    private BlockPos masterPos;
     private Set<BlockPos> linkedParts = Collections.emptySet();
 
     public ApparatusControllerBlockEntity(BlockEntityType<?> type, BlockPos pos, BlockState state) {
         super(type, pos, state);
+    }
+
+    /**
+     * @return the status lines of the running machine (stage times, bottleneck, blockers). Shown by the diagnostics
+     * after the validity report. Empty by default.
+     */
+    protected List<Component> describeRuntime(ApparatusNetwork network) {
+        return Collections.emptyList();
     }
 
     /**
@@ -81,6 +95,7 @@ public abstract class ApparatusControllerBlockEntity extends BlockEntity {
         ApparatusNetwork scan = ApparatusNetwork.scan(this.level, List.of(this.getBlockPos()), ApparatusNetwork.MAX_SIZE);
         this.lastScan = scan;
         this.master = scan.isMasterController(this.getMachineType().id(), this.getBlockPos());
+        this.masterPos = scan.hasMixedMachines() ? null : scan.getMasterController(this.getMachineType().id()).orElse(null);
 
         Set<BlockPos> newLinks = this.master ? new HashSet<>(scan.getParts()) : Collections.emptySet();
         for (BlockPos oldPart : this.linkedParts) {
@@ -118,6 +133,24 @@ public abstract class ApparatusControllerBlockEntity extends BlockEntity {
 
     public boolean isMaster() {
         return this.master;
+    }
+
+    /**
+     * @return the elected master controller of this machine type in the same network, or null if there is none
+     * (not scanned yet, mixed machines, or the master is not loaded). Returns this controller if it is the master.
+     */
+    public @Nullable ApparatusControllerBlockEntity getMaster() {
+        if (this.masterPos == null) {
+            return null;
+        }
+        if (this.masterPos.equals(this.getBlockPos())) {
+            return this;
+        }
+        if (this.level == null || !this.level.hasChunkAt(this.masterPos)) {
+            return null;
+        }
+        return this.level.getBlockEntity(this.masterPos) instanceof ApparatusControllerBlockEntity controller
+                && controller.getMachineType().id().equals(this.getMachineType().id()) ? controller : null;
     }
 
     /**

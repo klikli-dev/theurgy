@@ -15,6 +15,11 @@ import com.klikli_dev.theurgy.content.apparatus.incubator.IncubatorMercuryVessel
 import com.klikli_dev.theurgy.content.apparatus.incubator.IncubatorSaltVesselBlockEntity;
 import com.klikli_dev.theurgy.content.apparatus.incubator.IncubatorSulfurVesselBlockEntity;
 import com.klikli_dev.theurgy.content.apparatus.liquefactioncauldron.LiquefactionCauldronBlockEntity;
+import com.klikli_dev.theurgy.content.apparatus.multiblock.calcinationkiln.CalcinationKilnBlockEntity;
+import com.klikli_dev.theurgy.content.apparatus.multiblock.collector.CollectorBlockEntity;
+import com.klikli_dev.theurgy.content.apparatus.multiblock.crystallizer.CrystallizerBlockEntity;
+import com.klikli_dev.theurgy.content.apparatus.multiblock.heater.HeaterBlockEntity;
+import com.klikli_dev.theurgy.content.apparatus.multiblock.tank.TankBlockEntity;
 import com.klikli_dev.theurgy.content.apparatus.logisticscapabilityproxy.LogisticsCapabilityProxyBlockEntity;
 import com.klikli_dev.theurgy.content.apparatus.logisticsfluidconnector.extractor.LogisticsFluidExtractorBlockEntity;
 import com.klikli_dev.theurgy.content.apparatus.logisticsfluidconnector.inserter.LogisticsFluidInserterBlockEntity;
@@ -149,5 +154,25 @@ public class BlockEntityRegistry {
     public static final Supplier<BlockEntityType<LogisticsMercuryFluxConnectorBlockEntity>> LOGISTICS_MERCURY_FLUX_CONNECTOR =
             BLOCKS.register("logistics_mercury_flux_connector", () ->
                     new BlockEntityType<>(LogisticsMercuryFluxConnectorBlockEntity::new, Set.of(BlockRegistry.LOGISTICS_MERCURY_FLUX_CONNECTOR.get())));
+
+    public static final Supplier<BlockEntityType<HeaterBlockEntity>> HEATER =
+            BLOCKS.register("heater", () ->
+                    new BlockEntityType<>(HeaterBlockEntity::new, Set.of(BlockRegistry.HEATER.get())));
+
+    public static final Supplier<BlockEntityType<CalcinationKilnBlockEntity>> CALCINATION_KILN =
+            BLOCKS.register("calcination_kiln", () ->
+                    new BlockEntityType<>(CalcinationKilnBlockEntity::new, Set.of(BlockRegistry.CALCINATION_KILN.get())));
+
+    public static final Supplier<BlockEntityType<TankBlockEntity>> TANK =
+            BLOCKS.register("tank", () ->
+                    new BlockEntityType<>(TankBlockEntity::new, Set.of(BlockRegistry.TANK.get())));
+
+    public static final Supplier<BlockEntityType<CollectorBlockEntity>> COLLECTOR =
+            BLOCKS.register("collector", () ->
+                    new BlockEntityType<>(CollectorBlockEntity::new, Set.of(BlockRegistry.COLLECTOR.get())));
+
+    public static final Supplier<BlockEntityType<CrystallizerBlockEntity>> CRYSTALLIZER =
+            BLOCKS.register("crystallizer", () ->
+                    new BlockEntityType<>(CrystallizerBlockEntity::new, Set.of(BlockRegistry.CRYSTALLIZER.get())));
 
 }

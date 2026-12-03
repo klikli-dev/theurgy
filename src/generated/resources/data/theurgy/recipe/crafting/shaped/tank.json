@@ -1,0 +1,16 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "key": {
+    "B": "#c:ingots/brass",
+    "G": "#c:glass_blocks"
+  },
+  "pattern": [
+    "GBG",
+    "G G",
+    "GBG"
+  ],
+  "result": {
+    "id": "theurgy:tank"
+  }
+}

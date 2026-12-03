@@ -62,6 +62,34 @@ public record PipeLane(PipeLaneOffset x, PipeLaneOffset y, PipeLaneOffset z) {
     }
 
     /**
+     * Builds the lane of an anchor on a face of a north-facing apparatus block.
+     * <p>
+     * {@code u} runs along the face, positive is to the right when looking at the face from outside;
+     * {@code v} is vertical, positive is up. For the up and down faces, {@code u} is the X offset and {@code v} the Z offset.
+     * Offsets are in block pixels relative to the centre and must be -4, 0 or 4.
+     *
+     * @param localFace a face in the north-facing local frame
+     * @param u         offset along the face, see above
+     * @param v         offset across the face, see above
+     * @return the in-plane lane of the anchor, with the component along the face normal at CENTER
+     */
+    public static PipeLane onFace(Direction localFace, int u, int v) {
+        PipeLaneOffset pu = PipeLaneOffset.fromPixels(u);
+        PipeLaneOffset pv = PipeLaneOffset.fromPixels(v);
+        return switch (localFace) {
+            //looking at the north face from outside, right is west
+            case NORTH -> new PipeLane(pu.negated(), pv, PipeLaneOffset.CENTER);
+            //looking at the south face from outside, right is east
+            case SOUTH -> new PipeLane(pu, pv, PipeLaneOffset.CENTER);
+            //looking at the east face from outside, right is north
+            case EAST -> new PipeLane(PipeLaneOffset.CENTER, pv, pu.negated());
+            //looking at the west face from outside, right is south
+            case WEST -> new PipeLane(PipeLaneOffset.CENTER, pv, pu);
+            case UP, DOWN -> new PipeLane(pu, PipeLaneOffset.CENTER, pv);
+        };
+    }
+
+    /**
      * @return dense index in [0, COUNT), used for caching shapes and blockstate models.
      */
     public int index() {

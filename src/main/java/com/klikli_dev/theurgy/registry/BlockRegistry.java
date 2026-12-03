@@ -27,6 +27,11 @@ import com.klikli_dev.theurgy.content.apparatus.logisticsnexus.LogisticsNexusBlo
 import com.klikli_dev.theurgy.content.apparatus.mercurycapacitor.MercuryCapacitorBlock;
 import com.klikli_dev.theurgy.content.apparatus.mercurycatalyst.MercuryCatalystBlock;
 import com.klikli_dev.theurgy.content.apparatus.mercuryfluxemitter.MercuryFluxEmitterBlock;
+import com.klikli_dev.theurgy.content.apparatus.multiblock.calcinationkiln.CalcinationKilnBlock;
+import com.klikli_dev.theurgy.content.apparatus.multiblock.collector.CollectorBlock;
+import com.klikli_dev.theurgy.content.apparatus.multiblock.crystallizer.CrystallizerBlock;
+import com.klikli_dev.theurgy.content.apparatus.multiblock.heater.HeaterBlock;
+import com.klikli_dev.theurgy.content.apparatus.multiblock.tank.TankBlock;
 import com.klikli_dev.theurgy.content.apparatus.multiblock.pipe.BrassPipeBlock;
 import com.klikli_dev.theurgy.content.apparatus.pyromanticbrazier.PyromanticBrazierBlock;
 import com.klikli_dev.theurgy.content.apparatus.reformationarray.ReformationResultPedestalBlock;
@@ -321,4 +326,44 @@ public class BlockRegistry {
                     .requiresCorrectToolForDrops()
                     .strength(5.0f, 6.0f)
                     .sound(SoundType.METAL));
+
+    public static final DeferredBlock<HeaterBlock> HEATER =
+            BLOCKS.registerBlock("heater", HeaterBlock::new, () -> BlockBehaviour.Properties.of()
+                    .mapColor(MapColor.METAL)
+                    .noOcclusion()
+                    .requiresCorrectToolForDrops()
+                    .strength(3.5f, 6.0f)
+                    .sound(SoundType.COPPER));
+
+    public static final DeferredBlock<CalcinationKilnBlock> CALCINATION_KILN =
+            BLOCKS.registerBlock("calcination_kiln", CalcinationKilnBlock::new, () -> BlockBehaviour.Properties.of()
+                    .mapColor(MapColor.TERRACOTTA_ORANGE)
+                    .noOcclusion()
+                    .requiresCorrectToolForDrops()
+                    .strength(3.5f, 6.0f)
+                    .sound(SoundType.STONE));
+
+    public static final DeferredBlock<TankBlock> TANK =
+            BLOCKS.registerBlock("tank", TankBlock::new, () -> BlockBehaviour.Properties.of()
+                    .mapColor(MapColor.METAL)
+                    .noOcclusion()
+                    .requiresCorrectToolForDrops()
+                    .strength(3.5f, 6.0f)
+                    .sound(SoundType.GLASS));
+
+    public static final DeferredBlock<CollectorBlock> COLLECTOR =
+            BLOCKS.registerBlock("collector", CollectorBlock::new, () -> BlockBehaviour.Properties.of()
+                    .mapColor(MapColor.METAL)
+                    .noOcclusion()
+                    .requiresCorrectToolForDrops()
+                    .strength(3.5f, 6.0f)
+                    .sound(SoundType.COPPER));
+
+    public static final DeferredBlock<CrystallizerBlock> CRYSTALLIZER =
+            BLOCKS.registerBlock("crystallizer", CrystallizerBlock::new, () -> BlockBehaviour.Properties.of()
+                    .mapColor(MapColor.METAL)
+                    .noOcclusion()
+                    .requiresCorrectToolForDrops()
+                    .strength(3.5f, 6.0f)
+                    .sound(SoundType.COPPER));
 }

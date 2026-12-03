@@ -57,6 +57,7 @@ public final class ApparatusDiagnostics {
                     ? "theurgy.apparatus.diagnostic.valid"
                     : "theurgy.apparatus.diagnostic.invalid"));
             lines.addAll(status.problems());
+            lines.addAll(controller.describeRuntime(network));
 
             Optional<BlockPos> master = network.getMasterController(controller.getMachineType().id());
             if (!network.hasMixedMachines() && master.isPresent() && !master.get().equals(choice.pos())) {

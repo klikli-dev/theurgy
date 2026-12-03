@@ -32,6 +32,11 @@
     "theurgy:zinc_block",
     "theurgy:raw_zinc_block",
     "theurgy:brass_block",
-    "theurgy:brass_pipe"
+    "theurgy:brass_pipe",
+    "theurgy:heater",
+    "theurgy:calcination_kiln",
+    "theurgy:crystallizer",
+    "theurgy:tank",
+    "theurgy:collector"
   ]
 }

@@ -1,0 +1,82 @@
+{
+  "multipart": [
+    {
+      "apply": {
+        "model": "theurgy:block/calcination_kiln"
+      },
+      "when": {
+        "active": "false",
+        "facing": "north"
+      }
+    },
+    {
+      "apply": {
+        "model": "theurgy:block/calcination_kiln_active"
+      },
+      "when": {
+        "active": "true",
+        "facing": "north"
+      }
+    },
+    {
+      "apply": {
+        "model": "theurgy:block/calcination_kiln",
+        "y": 90
+      },
+      "when": {
+        "active": "false",
+        "facing": "east"
+      }
+    },
+    {
+      "apply": {
+        "model": "theurgy:block/calcination_kiln_active",
+        "y": 90
+      },
+      "when": {
+        "active": "true",
+        "facing": "east"
+      }
+    },
+    {
+      "apply": {
+        "model": "theurgy:block/calcination_kiln",
+        "y": 180
+      },
+      "when": {
+        "active": "false",
+        "facing": "south"
+      }
+    },
+    {
+      "apply": {
+        "model": "theurgy:block/calcination_kiln_active",
+        "y": 180
+      },
+      "when": {
+        "active": "true",
+        "facing": "south"
+      }
+    },
+    {
+      "apply": {
+        "model": "theurgy:block/calcination_kiln",
+        "y": 270
+      },
+      "when": {
+        "active": "false",
+        "facing": "west"
+      }
+    },
+    {
+      "apply": {
+        "model": "theurgy:block/calcination_kiln_active",
+        "y": 270
+      },
+      "when": {
+        "active": "true",
+        "facing": "west"
+      }
+    }
+  ]
+}

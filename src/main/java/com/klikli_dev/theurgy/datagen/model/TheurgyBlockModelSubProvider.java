@@ -12,6 +12,10 @@ import com.klikli_dev.theurgy.content.apparatus.digestionvat.DigestionVatItemRen
 import com.klikli_dev.theurgy.content.apparatus.fermentationvat.FermentationVatBlock;
 import com.klikli_dev.theurgy.content.apparatus.incubator.IncubatorBlock;
 import com.klikli_dev.theurgy.content.apparatus.liquefactioncauldron.LiquefactionCauldronBlock;
+import com.klikli_dev.theurgy.content.apparatus.multiblock.calcinationkiln.CalcinationKilnBlock;
+import com.klikli_dev.theurgy.content.apparatus.multiblock.collector.CollectorBlock;
+import com.klikli_dev.theurgy.content.apparatus.multiblock.crystallizer.CrystallizerBlock;
+import com.klikli_dev.theurgy.content.apparatus.multiblock.heater.HeaterBlock;
 import com.klikli_dev.theurgy.content.apparatus.logisticsitemconnector.LogisticsItemConnectorBlock;
 import com.klikli_dev.theurgy.content.apparatus.mercurycapacitor.MercuryCapacitorBlock;
 import com.klikli_dev.theurgy.content.apparatus.mercurycatalyst.MercuryCatalystBlock;
@@ -33,6 +37,7 @@ import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.PipeBlock;
 import net.minecraft.world.level.block.state.properties.BlockStateProperties;
 import net.minecraft.world.level.block.state.properties.DoubleBlockHalf;
+import net.minecraft.world.level.block.state.properties.EnumProperty;
 import net.minecraft.world.level.block.state.properties.Property;
 import org.joml.Vector3f;
 
@@ -60,6 +65,7 @@ public class TheurgyBlockModelSubProvider {
     }
 
     public void registerModels(BlockModelGenerators blockModels, ItemModelGenerators itemModels) {
+        this.registerApparatusParts(blockModels, itemModels);
         this.registerCalcinationOven(blockModels, itemModels);
         this.registerPyromanticBrazier(blockModels, itemModels);
         this.registerLiquefactionCauldron(blockModels, itemModels);
@@ -106,6 +112,68 @@ public class TheurgyBlockModelSubProvider {
         this.registerCubeAll(blockModels, itemModels, BlockRegistry.BRASS_BLOCK.get());
         BrassPipeModels.register(blockModels, itemModels, BlockRegistry.BRASS_PIPE.get());
         this.registerSalAmmoniacFluid(blockModels);
+    }
+
+    /**
+     * Blockstates and item models of the calcination apparatus parts. The block models are hand-made in main resources.
+     * Models face north, the blockstates rotate them by facing.
+     */
+    private void registerApparatusParts(BlockModelGenerators blockModels, ItemModelGenerators itemModels) {
+        Block heater = BlockRegistry.HEATER.get();
+        MultiPartGenerator heaterStates = MultiPartGenerator.multiPart(heater);
+        for (Direction facing : Direction.Plane.HORIZONTAL) {
+            int yRotation = horizontalYRotation(facing);
+            heaterStates = heaterStates.with(
+                    BlockModelGenerators.condition().term(HeaterBlock.FACING, facing).term(BlockStateProperties.LIT, false),
+                    BlockModelGenerators.variant(this.variant(this.blockModel(heater), 0, yRotation, false)));
+            heaterStates = heaterStates.with(
+                    BlockModelGenerators.condition().term(HeaterBlock.FACING, facing).term(BlockStateProperties.LIT, true),
+                    BlockModelGenerators.variant(this.variant(Theurgy.loc("block/heater_lit"), 0, yRotation, false)));
+        }
+        blockModels.blockStateOutput.accept(heaterStates);
+        this.registerParentedItemModel(itemModels, heater, this.blockModel(heater));
+
+        Block kiln = BlockRegistry.CALCINATION_KILN.get();
+        MultiPartGenerator kilnStates = MultiPartGenerator.multiPart(kiln);
+        for (Direction facing : Direction.Plane.HORIZONTAL) {
+            int yRotation = horizontalYRotation(facing);
+            kilnStates = kilnStates.with(
+                    BlockModelGenerators.condition().term(CalcinationKilnBlock.FACING, facing).term(CalcinationKilnBlock.ACTIVE, false),
+                    BlockModelGenerators.variant(this.variant(this.blockModel(kiln), 0, yRotation, false)));
+            kilnStates = kilnStates.with(
+                    BlockModelGenerators.condition().term(CalcinationKilnBlock.FACING, facing).term(CalcinationKilnBlock.ACTIVE, true),
+                    BlockModelGenerators.variant(this.variant(Theurgy.loc("block/calcination_kiln_active"), 0, yRotation, false)));
+        }
+        blockModels.blockStateOutput.accept(kilnStates);
+        this.registerParentedItemModel(itemModels, kiln, this.blockModel(kiln));
+
+        Block crystallizer = BlockRegistry.CRYSTALLIZER.get();
+        this.registerFacingBlock(blockModels, itemModels, crystallizer, CrystallizerBlock.FACING);
+
+        Block collector = BlockRegistry.COLLECTOR.get();
+        this.registerFacingBlock(blockModels, itemModels, collector, CollectorBlock.FACING);
+
+        Block tank = BlockRegistry.TANK.get();
+        this.registerSingleStateBlock(blockModels, tank, this.blockModel(tank));
+        this.registerParentedItemModel(itemModels, tank, this.blockModel(tank));
+    }
+
+    private void registerFacingBlock(BlockModelGenerators blockModels, ItemModelGenerators itemModels, Block block, EnumProperty<Direction> facingProperty) {
+        MultiPartGenerator states = MultiPartGenerator.multiPart(block);
+        for (Direction facing : Direction.Plane.HORIZONTAL) {
+            states = this.addFacingVariant(states, facingProperty, facing, this.blockModel(block), 0, horizontalYRotation(facing), false);
+        }
+        blockModels.blockStateOutput.accept(states);
+        this.registerParentedItemModel(itemModels, block, this.blockModel(block));
+    }
+
+    private static int horizontalYRotation(Direction facing) {
+        return switch (facing) {
+            case EAST -> 90;
+            case SOUTH -> 180;
+            case WEST -> 270;
+            default -> 0;
+        };
     }
 
     private void registerCalcinationOven(BlockModelGenerators blockModels, ItemModelGenerators itemModels) {

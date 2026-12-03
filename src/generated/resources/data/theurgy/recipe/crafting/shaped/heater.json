@@ -1,0 +1,17 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "key": {
+    "B": "#c:ingots/brass",
+    "F": "minecraft:furnace",
+    "I": "#c:ingots/iron"
+  },
+  "pattern": [
+    "IBI",
+    "BFB",
+    "IBI"
+  ],
+  "result": {
+    "id": "theurgy:heater"
+  }
+}

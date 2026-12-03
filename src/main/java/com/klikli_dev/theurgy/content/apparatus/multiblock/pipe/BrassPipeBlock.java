@@ -187,6 +187,11 @@ public class BrassPipeBlock extends Block {
     protected void onPlace(BlockState state, Level level, BlockPos pos, BlockState oldState, boolean movedByPiston) {
         super.onPlace(state, level, pos, oldState, movedByPiston);
         if (!oldState.is(this)) {
+            //Placing with setBlock does not run getStateForPlacement, so compute the connections from the neighbours here.
+            BlockState connected = this.buildState(level, pos, laneOf(state));
+            if (!connected.equals(state)) {
+                level.setBlock(pos, connected, Block.UPDATE_CLIENTS);
+            }
             ApparatusNetwork.onChanged(level, pos);
         }
     }

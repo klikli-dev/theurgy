@@ -35,6 +35,19 @@ public enum PipeLaneOffset implements StringRepresentable {
         return 8 + this.offset;
     }
 
+    /**
+     * @param pixels offset in block pixels from the block centre, one of -4, 0 or 4
+     * @return the lane offset with the given pixel offset
+     */
+    public static PipeLaneOffset fromPixels(int pixels) {
+        for (PipeLaneOffset value : values()) {
+            if (value.offset == pixels) {
+                return value;
+            }
+        }
+        throw new IllegalArgumentException("Pipe lane offset must be -4, 0 or 4, got " + pixels);
+    }
+
     public PipeLaneOffset negated() {
         return switch (this) {
             case NEG -> POS;

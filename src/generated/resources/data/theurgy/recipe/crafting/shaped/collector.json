@@ -1,0 +1,17 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "key": {
+    "B": "#c:ingots/brass",
+    "C": "minecraft:chest",
+    "I": "#c:ingots/iron"
+  },
+  "pattern": [
+    "IBI",
+    "ICI",
+    "IBI"
+  ],
+  "result": {
+    "id": "theurgy:collector"
+  }
+}

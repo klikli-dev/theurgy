@@ -87,6 +87,51 @@ public class ShapedRecipeProvider extends JsonRecipeProvider {
                 .define('C', ItemTagRegistry.INGOTS_BRASS)
         );
 
+        //Calcination apparatus parts: early game, brass, bricks, glass, iron and copper
+        this.makeRecipe("heater", new ShapedRecipeBuilder(
+                ItemRegistry.HEATER.get(), 1)
+                .pattern("IBI")
+                .pattern("BFB")
+                .pattern("IBI")
+                .define('I', Tags.Items.INGOTS_IRON)
+                .define('B', ItemTagRegistry.INGOTS_BRASS)
+                .define('F', Items.FURNACE)
+        );
+        this.makeRecipe("calcination_kiln", new ShapedRecipeBuilder(
+                ItemRegistry.CALCINATION_KILN.get(), 1)
+                .pattern("BBB")
+                .pattern("BAB")
+                .pattern("BBB")
+                .define('B', Items.BRICK)
+                .define('A', ItemTagRegistry.INGOTS_BRASS)
+        );
+        this.makeRecipe("crystallizer", new ShapedRecipeBuilder(
+                ItemRegistry.CRYSTALLIZER.get(), 1)
+                .pattern("CGC")
+                .pattern("GBG")
+                .pattern("CGC")
+                .define('C', Tags.Items.INGOTS_COPPER)
+                .define('G', Tags.Items.GLASS_BLOCKS)
+                .define('B', ItemTagRegistry.INGOTS_BRASS)
+        );
+        this.makeRecipe("tank", new ShapedRecipeBuilder(
+                ItemRegistry.TANK.get(), 1)
+                .pattern("GBG")
+                .pattern("G G")
+                .pattern("GBG")
+                .define('G', Tags.Items.GLASS_BLOCKS)
+                .define('B', ItemTagRegistry.INGOTS_BRASS)
+        );
+        this.makeRecipe("collector", new ShapedRecipeBuilder(
+                ItemRegistry.COLLECTOR.get(), 1)
+                .pattern("IBI")
+                .pattern("ICI")
+                .pattern("IBI")
+                .define('I', Tags.Items.INGOTS_IRON)
+                .define('B', ItemTagRegistry.INGOTS_BRASS)
+                .define('C', Items.CHEST)
+        );
+
         //Divination Rods
         this.makeRecipe(new ShapedRecipeBuilder(
                 ItemRegistry.DIVINATION_ROD_T1.get(), 1, this.makeDivinationRodSettings(ItemRegistry.DIVINATION_ROD_T1.get()).build())

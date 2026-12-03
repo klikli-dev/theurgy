@@ -9,6 +9,10 @@ import com.klikli_dev.theurgy.content.apparatus.calcinationoven.CalcinationOvenB
 import com.klikli_dev.theurgy.content.apparatus.distiller.DistillerBlockEntity;
 import com.klikli_dev.theurgy.content.apparatus.incubator.IncubatorBlockEntity;
 import com.klikli_dev.theurgy.content.apparatus.liquefactioncauldron.LiquefactionCauldronBlockEntity;
+import com.klikli_dev.theurgy.content.apparatus.multiblock.calcinationkiln.CalcinationKilnBlockEntity;
+import com.klikli_dev.theurgy.content.apparatus.multiblock.collector.CollectorBlockEntity;
+import com.klikli_dev.theurgy.content.apparatus.multiblock.heater.HeaterBlockEntity;
+import com.klikli_dev.theurgy.content.apparatus.multiblock.tank.TankBlockEntity;
 import com.klikli_dev.theurgy.content.apparatus.mercuryfluxemitter.MercuryFluxEmitterBlockEntity;
 import com.klikli_dev.theurgy.content.capability.HeatProvider;
 import com.klikli_dev.theurgy.content.capability.HeatReceiver;
@@ -65,6 +69,8 @@ public class CapabilityRegistry {
         registerDistiller(event);
         registerFermentationVat(event);
         registerIncubator(event);
+        registerApparatusParts(event);
+        registerHeater(event);
         registerLiquefactionCauldron(event);
         registerLogisticsCapabilityProxy(event);
         registerLogisticsMercuryFluxConnector(event);
@@ -204,6 +210,35 @@ public class CapabilityRegistry {
                 ITEM_HANDLER,
                 BlockEntityRegistry.INCUBATOR_MERCURY_VESSEL.get(),
                 (blockEntity, side) -> blockEntity.inputInventory);
+    }
+
+    public static void registerApparatusParts(RegisterCapabilitiesEvent event) {
+        event.registerBlockEntity(
+                FLUID_HANDLER,
+                BlockEntityRegistry.TANK.get(),
+                (blockEntity, side) -> blockEntity.tank);
+
+        event.registerBlockEntity(
+                ITEM_HANDLER,
+                BlockEntityRegistry.COLLECTOR.get(),
+                (blockEntity, side) -> blockEntity.extractOnly);
+
+        event.registerBlockEntity(
+                ITEM_HANDLER,
+                BlockEntityRegistry.CALCINATION_KILN.get(),
+                (blockEntity, side) -> blockEntity.getItemCapability());
+    }
+
+    public static void registerHeater(RegisterCapabilitiesEvent event) {
+        event.registerBlockEntity(
+                ITEM_HANDLER,
+                BlockEntityRegistry.HEATER.get(),
+                (blockEntity, side) -> blockEntity.fuel);
+
+        event.registerBlockEntity(
+                MERCURY_FLUX_HANDLER,
+                BlockEntityRegistry.HEATER.get(),
+                (blockEntity, side) -> blockEntity.mercuryFlux);
     }
 
     public static void registerLiquefactionCauldron(RegisterCapabilitiesEvent event) {

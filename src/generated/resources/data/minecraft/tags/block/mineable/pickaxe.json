@@ -37,6 +37,9 @@
     "theurgy:calcination_kiln",
     "theurgy:crystallizer",
     "theurgy:tank",
-    "theurgy:collector"
+    "theurgy:collector",
+    "theurgy:steam_engine",
+    "theurgy:mercurial_engine",
+    "theurgy:boiler"
   ]
 }

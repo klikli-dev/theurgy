@@ -70,6 +70,9 @@ public class CreativeModeTabRegistry {
                 output.accept(ItemRegistry.CALCINATION_KILN.get());
                 output.accept(ItemRegistry.CRYSTALLIZER.get());
                 output.accept(ItemRegistry.TANK.get());
+                output.accept(ItemRegistry.STEAM_ENGINE.get());
+                output.accept(ItemRegistry.MERCURIAL_ENGINE.get());
+                output.accept(ItemRegistry.BOILER.get());
                 output.accept(ItemRegistry.COLLECTOR.get());
                 output.accept(ItemRegistry.PYROMANTIC_BRAZIER.get());
                 output.accept(ItemRegistry.LIQUEFACTION_CAULDRON.get());

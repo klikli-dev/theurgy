@@ -12,7 +12,10 @@ import com.klikli_dev.theurgy.content.apparatus.digestionvat.DigestionVatItemRen
 import com.klikli_dev.theurgy.content.apparatus.fermentationvat.FermentationVatBlock;
 import com.klikli_dev.theurgy.content.apparatus.incubator.IncubatorBlock;
 import com.klikli_dev.theurgy.content.apparatus.liquefactioncauldron.LiquefactionCauldronBlock;
+import com.klikli_dev.theurgy.content.apparatus.multiblock.boiler.BoilerBlock;
 import com.klikli_dev.theurgy.content.apparatus.multiblock.calcinationkiln.CalcinationKilnBlock;
+import com.klikli_dev.theurgy.content.apparatus.multiblock.mercurialengine.MercurialEngineBlock;
+import com.klikli_dev.theurgy.content.apparatus.multiblock.steamengine.SteamEngineBlock;
 import com.klikli_dev.theurgy.content.apparatus.multiblock.collector.CollectorBlock;
 import com.klikli_dev.theurgy.content.apparatus.multiblock.crystallizer.CrystallizerBlock;
 import com.klikli_dev.theurgy.content.apparatus.multiblock.heater.HeaterBlock;
@@ -156,6 +159,26 @@ public class TheurgyBlockModelSubProvider {
         Block tank = BlockRegistry.TANK.get();
         this.registerSingleStateBlock(blockModels, tank, this.blockModel(tank));
         this.registerParentedItemModel(itemModels, tank, this.blockModel(tank));
+
+        Block steamEngine = BlockRegistry.STEAM_ENGINE.get();
+        this.registerFacingBlock(blockModels, itemModels, steamEngine, SteamEngineBlock.FACING);
+
+        Block mercurialEngine = BlockRegistry.MERCURIAL_ENGINE.get();
+        this.registerFacingBlock(blockModels, itemModels, mercurialEngine, MercurialEngineBlock.FACING);
+
+        Block boiler = BlockRegistry.BOILER.get();
+        MultiPartGenerator boilerStates = MultiPartGenerator.multiPart(boiler);
+        for (Direction facing : Direction.Plane.HORIZONTAL) {
+            int yRotation = horizontalYRotation(facing);
+            boilerStates = boilerStates.with(
+                    BlockModelGenerators.condition().term(BoilerBlock.FACING, facing).term(BoilerBlock.ACTIVE, false),
+                    BlockModelGenerators.variant(this.variant(this.blockModel(boiler), 0, yRotation, false)));
+            boilerStates = boilerStates.with(
+                    BlockModelGenerators.condition().term(BoilerBlock.FACING, facing).term(BoilerBlock.ACTIVE, true),
+                    BlockModelGenerators.variant(this.variant(Theurgy.loc("block/boiler_active"), 0, yRotation, false)));
+        }
+        blockModels.blockStateOutput.accept(boilerStates);
+        this.registerParentedItemModel(itemModels, boiler, this.blockModel(boiler));
     }
 
     private void registerFacingBlock(BlockModelGenerators blockModels, ItemModelGenerators itemModels, Block block, EnumProperty<Direction> facingProperty) {

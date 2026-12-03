@@ -1,0 +1,17 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "key": {
+    "B": "#c:ingots/brass",
+    "C": "#c:ingots/copper",
+    "F": "minecraft:furnace"
+  },
+  "pattern": [
+    "CBC",
+    "BFB",
+    "CBC"
+  ],
+  "result": {
+    "id": "theurgy:boiler"
+  }
+}

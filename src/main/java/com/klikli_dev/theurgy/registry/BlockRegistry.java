@@ -27,7 +27,10 @@ import com.klikli_dev.theurgy.content.apparatus.logisticsnexus.LogisticsNexusBlo
 import com.klikli_dev.theurgy.content.apparatus.mercurycapacitor.MercuryCapacitorBlock;
 import com.klikli_dev.theurgy.content.apparatus.mercurycatalyst.MercuryCatalystBlock;
 import com.klikli_dev.theurgy.content.apparatus.mercuryfluxemitter.MercuryFluxEmitterBlock;
+import com.klikli_dev.theurgy.content.apparatus.multiblock.boiler.BoilerBlock;
 import com.klikli_dev.theurgy.content.apparatus.multiblock.calcinationkiln.CalcinationKilnBlock;
+import com.klikli_dev.theurgy.content.apparatus.multiblock.mercurialengine.MercurialEngineBlock;
+import com.klikli_dev.theurgy.content.apparatus.multiblock.steamengine.SteamEngineBlock;
 import com.klikli_dev.theurgy.content.apparatus.multiblock.collector.CollectorBlock;
 import com.klikli_dev.theurgy.content.apparatus.multiblock.crystallizer.CrystallizerBlock;
 import com.klikli_dev.theurgy.content.apparatus.multiblock.heater.HeaterBlock;
@@ -361,6 +364,30 @@ public class BlockRegistry {
 
     public static final DeferredBlock<CrystallizerBlock> CRYSTALLIZER =
             BLOCKS.registerBlock("crystallizer", CrystallizerBlock::new, () -> BlockBehaviour.Properties.of()
+                    .mapColor(MapColor.METAL)
+                    .noOcclusion()
+                    .requiresCorrectToolForDrops()
+                    .strength(3.5f, 6.0f)
+                    .sound(SoundType.COPPER));
+
+    public static final DeferredBlock<SteamEngineBlock> STEAM_ENGINE =
+            BLOCKS.registerBlock("steam_engine", SteamEngineBlock::new, () -> BlockBehaviour.Properties.of()
+                    .mapColor(MapColor.METAL)
+                    .noOcclusion()
+                    .requiresCorrectToolForDrops()
+                    .strength(3.5f, 6.0f)
+                    .sound(SoundType.METAL));
+
+    public static final DeferredBlock<MercurialEngineBlock> MERCURIAL_ENGINE =
+            BLOCKS.registerBlock("mercurial_engine", MercurialEngineBlock::new, () -> BlockBehaviour.Properties.of()
+                    .mapColor(MapColor.METAL)
+                    .noOcclusion()
+                    .requiresCorrectToolForDrops()
+                    .strength(3.5f, 6.0f)
+                    .sound(SoundType.METAL));
+
+    public static final DeferredBlock<BoilerBlock> BOILER =
+            BLOCKS.registerBlock("boiler", BoilerBlock::new, () -> BlockBehaviour.Properties.of()
                     .mapColor(MapColor.METAL)
                     .noOcclusion()
                     .requiresCorrectToolForDrops()

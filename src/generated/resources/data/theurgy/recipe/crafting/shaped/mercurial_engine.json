@@ -1,0 +1,18 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "key": {
+    "B": "#c:ingots/brass",
+    "C": "#c:ingots/copper",
+    "G": "#c:glass_blocks",
+    "M": "theurgy:mercury_crystal"
+  },
+  "pattern": [
+    "GMG",
+    "BCB",
+    "GBG"
+  ],
+  "result": {
+    "id": "theurgy:mercurial_engine"
+  }
+}

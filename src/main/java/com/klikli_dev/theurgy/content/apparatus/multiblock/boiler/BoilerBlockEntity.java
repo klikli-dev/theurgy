@@ -1,0 +1,257 @@
+// SPDX-FileCopyrightText: 2026 klikli-dev
+//
+// SPDX-License-Identifier: MIT
+
+package com.klikli_dev.theurgy.content.apparatus.multiblock.boiler;
+
+import com.klikli_dev.theurgy.content.apparatus.multiblock.ApparatusPartBlockEntity;
+import com.klikli_dev.theurgy.content.apparatus.multiblock.ApparatusRole;
+import com.klikli_dev.theurgy.content.apparatus.multiblock.heater.HeaterBlockEntity;
+import com.klikli_dev.theurgy.content.apparatus.multiblock.motion.MotionConstants;
+import com.klikli_dev.theurgy.content.apparatus.multiblock.motion.MotionContext;
+import com.klikli_dev.theurgy.content.storage.FluidStorageHelper;
+import com.klikli_dev.theurgy.registry.BlockEntityRegistry;
+import com.klikli_dev.theurgy.registry.FluidRegistry;
+import com.klikli_dev.theurgy.registry.FluidTagRegistry;
+import net.minecraft.core.BlockPos;
+import net.minecraft.world.level.Level;
+import net.minecraft.world.level.block.Block;
+import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.level.block.state.properties.BlockStateProperties;
+import net.minecraft.world.level.storage.ValueInput;
+import net.minecraft.world.level.storage.ValueOutput;
+import net.neoforged.neoforge.common.Tags;
+import net.neoforged.neoforge.fluids.FluidStack;
+import net.neoforged.neoforge.transfer.fluid.FluidResource;
+import net.neoforged.neoforge.transfer.fluid.FluidStacksResourceHandler;
+import net.neoforged.neoforge.transfer.transaction.Transaction;
+import net.neoforged.neoforge.transfer.transaction.TransactionContext;
+import org.jetbrains.annotations.NotNull;
+import org.jetbrains.annotations.Nullable;
+
+/**
+ * Boiler part of an apparatus. Sits directly on a heater and turns water into steam, on demand.
+ * <p>
+ * Each tick the network has demand, a boiler with a heater below it and room in its steam buffer heats, consumes
+ * {@link MotionConstants#BOILER_WATER_PER_TICK} water and fills {@link MotionConstants#BOILER_STEAM_PER_TICK} steam.
+ * Water comes from its own water buffer first, then from the tanks of the network. Steam is drawn by steam engines
+ * and by other mods through the fluid capability (extract steam, insert water).
+ * <p>
+ * The boiler does not heat itself: it requests one tick of heat from the heater below, which then burns fuel or flux.
+ * A heater serves the block above it, so a heater below a boiler is not a kiln's tower heater.
+ */
+public class BoilerBlockEntity extends ApparatusPartBlockEntity {
+
+    public static final int STEAM_SLOT = 0;
+    public static final int WATER_SLOT = 1;
+
+    /**
+     * Steam and water slots. Insertion is only allowed for water, extraction only for steam. The boiler inserts steam
+     * through {@link BoilerTanks#insertSteam(int)}, bypassing the external restriction.
+     */
+    public final BoilerTanks tanks;
+
+    /**
+     * Whether the boiler heated in the last motion tick. Used for diagnostics and the block's ACTIVE state.
+     */
+    private boolean heatedLastTick = false;
+
+    public BoilerBlockEntity(BlockPos pos, BlockState state) {
+        super(BlockEntityRegistry.BOILER.get(), pos, state);
+        this.tanks = new BoilerTanks();
+    }
+
+    @Override
+    public ApparatusRole getApparatusRole() {
+        return ApparatusRole.BOILER;
+    }
+
+    /**
+     * Diagnostic state of the boiler.
+     */
+    public enum Status {
+        NO_HEATER,
+        NO_WATER,
+        FULL,
+        RUNNING,
+        IDLE
+    }
+
+    /**
+     * @return the heater directly below the boiler, or null if there is none (or it is not loaded)
+     */
+    public @Nullable HeaterBlockEntity getHeater() {
+        if (this.level == null || !this.level.hasChunkAt(this.getBlockPos().below())) {
+            return null;
+        }
+        return this.level.getBlockEntity(this.getBlockPos().below()) instanceof HeaterBlockEntity heater ? heater : null;
+    }
+
+    public int getSteamAmount() {
+        return this.tanks.getAmountAsInt(STEAM_SLOT);
+    }
+
+    public int getWaterAmount() {
+        return this.tanks.getAmountAsInt(WATER_SLOT);
+    }
+
+    /**
+     * @return the amount of steam drawn from the buffer, in mB, at most {@code amount}
+     */
+    public int drainSteam(int amount) {
+        return this.tanks.extractUnrestricted(STEAM_SLOT, amount);
+    }
+
+    /**
+     * @return the amount of water drawn from the own water buffer, in mB, at most {@code amount}
+     */
+    public int drainWater(int amount) {
+        return this.tanks.extractUnrestricted(WATER_SLOT, amount);
+    }
+
+    /**
+     * @return the status shown by the diagnostics
+     */
+    public Status getStatus(MotionContext context) {
+        if (this.getHeater() == null) {
+            return Status.NO_HEATER;
+        }
+        if (this.getSteamAmount() >= MotionConstants.BOILER_CAPACITY) {
+            return Status.FULL;
+        }
+        if (context.availableWater() < MotionConstants.BOILER_WATER_PER_TICK) {
+            return Status.NO_WATER;
+        }
+        return this.heatedLastTick ? Status.RUNNING : Status.IDLE;
+    }
+
+    /**
+     * Called by the {@link com.klikli_dev.theurgy.content.apparatus.multiblock.motion.MotionPool} every tick.
+     *
+     * @param context  the fluid storage of the network, used to draw water from tanks
+     * @param demanded true if the network has motion demand this tick
+     */
+    public void tickBoiler(MotionContext context, boolean demanded) {
+        boolean heated = false;
+        int steam = this.getSteamAmount();
+        if (demanded && steam < MotionConstants.BOILER_CAPACITY) {
+            int steamOut = Math.min(MotionConstants.BOILER_STEAM_PER_TICK, MotionConstants.BOILER_CAPACITY - steam);
+            //rounded up, so a partial tick never produces steam for free
+            int waterIn = (steamOut * MotionConstants.BOILER_WATER_PER_TICK + MotionConstants.BOILER_STEAM_PER_TICK - 1)
+                    / MotionConstants.BOILER_STEAM_PER_TICK;
+
+            HeaterBlockEntity heater = this.getHeater();
+            if (heater != null && context.availableWater() >= waterIn && heater.tryProvideHeat()) {
+                context.drainWater(waterIn);
+                this.tanks.insertSteam(steamOut);
+                heated = true;
+            }
+        }
+
+        this.heatedLastTick = heated;
+        this.setBoilerActive(heated);
+    }
+
+    private void setBoilerActive(boolean active) {
+        this.setApparatusActive(active);
+        BlockState state = this.getBlockState();
+        if (this.level != null && state.getValue(BoilerBlock.ACTIVE) != active) {
+            this.level.setBlock(this.getBlockPos(), state.setValue(BoilerBlock.ACTIVE, active), Block.UPDATE_CLIENTS);
+        }
+    }
+
+    @Override
+    protected void saveAdditional(@NotNull ValueOutput output) {
+        super.saveAdditional(output);
+        saveSlot(output, "steam", FluidStorageHelper.getFluidInTank(this.tanks, STEAM_SLOT));
+        saveSlot(output, "water", FluidStorageHelper.getFluidInTank(this.tanks, WATER_SLOT));
+    }
+
+    private static void saveSlot(ValueOutput output, String key, FluidStack stack) {
+        if (stack.isEmpty()) {
+            output.discard(key);
+        } else {
+            output.store(key, FluidStack.CODEC, stack);
+        }
+    }
+
+    @Override
+    public void loadAdditional(@NotNull ValueInput input) {
+        super.loadAdditional(input);
+        input.read("steam", FluidStack.CODEC).ifPresent(stack -> this.tanks.set(STEAM_SLOT, FluidResource.of(stack), stack.getAmount()));
+        input.read("water", FluidStack.CODEC).ifPresent(stack -> this.tanks.set(WATER_SLOT, FluidResource.of(stack), stack.getAmount()));
+    }
+
+    /**
+     * The steam and water buffers of the boiler. Exposed as the fluid capability of the boiler.
+     */
+    public class BoilerTanks extends FluidStacksResourceHandler {
+
+        public BoilerTanks() {
+            super(2, MotionConstants.BOILER_CAPACITY);
+        }
+
+        @Override
+        public boolean isValid(int index, FluidResource resource) {
+            if (resource.isEmpty()) {
+                return true;
+            }
+            FluidStack stack = resource.toStack(1);
+            return switch (index) {
+                case WATER_SLOT -> stack.is(Tags.Fluids.WATER);
+                case STEAM_SLOT -> stack.is(FluidTagRegistry.STEAM);
+                default -> false;
+            };
+        }
+
+        @Override
+        public int insert(int index, FluidResource resource, int amount, TransactionContext transaction) {
+            //only water can be inserted from outside, steam is produced by the boiler
+            return index == WATER_SLOT ? super.insert(index, resource, amount, transaction) : 0;
+        }
+
+        @Override
+        public int extract(int index, FluidResource resource, int amount, TransactionContext transaction) {
+            //only steam can be extracted from outside, the water buffer is for the boiler
+            return index == STEAM_SLOT ? super.extract(index, resource, amount, transaction) : 0;
+        }
+
+        /**
+         * Inserts steam produced by the boiler itself.
+         *
+         * @return the amount inserted in mB
+         */
+        int insertSteam(int amount) {
+            try (var tx = Transaction.openRoot()) {
+                int inserted = super.insert(STEAM_SLOT, FluidResource.of(new FluidStack(FluidRegistry.STEAM.get(), 1)), amount, tx);
+                tx.commit();
+                return inserted;
+            }
+        }
+
+        /**
+         * Extracts from a slot for the boiler itself, bypassing the external restriction.
+         *
+         * @return the amount extracted in mB
+         */
+        int extractUnrestricted(int index, int amount) {
+            if (amount <= 0) {
+                return 0;
+            }
+            FluidStack stack = FluidStorageHelper.getFluidInTank(this, index);
+            if (stack.isEmpty()) {
+                return 0;
+            }
+            try (var tx = Transaction.openRoot()) {
+                int extracted = super.extract(index, FluidResource.of(stack), amount, tx);
+                tx.commit();
+                return extracted;
+            }
+        }
+
+        @Override
+        protected void onContentsChanged(int index, FluidStack previousContents) {
+            BoilerBlockEntity.this.setChanged();
+        }
+    }
+}

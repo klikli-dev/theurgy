@@ -8,6 +8,10 @@ import com.klikli_dev.theurgy.config.ClientConfig;
 import com.klikli_dev.theurgy.config.CommonConfig;
 import com.klikli_dev.theurgy.config.ServerConfig;
 import com.klikli_dev.theurgy.content.apparatus.calcinationoven.render.CalcinationOvenRenderer;
+import com.klikli_dev.theurgy.content.apparatus.multiblock.mercurialengine.MercurialEngineModel;
+import com.klikli_dev.theurgy.content.apparatus.multiblock.mercurialengine.MercurialEngineRenderer;
+import com.klikli_dev.theurgy.content.apparatus.multiblock.steamengine.SteamEngineModel;
+import com.klikli_dev.theurgy.content.apparatus.multiblock.steamengine.SteamEngineRenderer;
 import com.klikli_dev.theurgy.content.apparatus.multiblock.tank.TankRenderer;
 import com.klikli_dev.theurgy.content.apparatus.digestionvat.DigestionVatRenderer;
 import com.klikli_dev.theurgy.content.apparatus.distiller.render.DistillerRenderer;
@@ -265,6 +269,8 @@ public class Theurgy {
         public static void onRegisterEntityRendererLayerDefinitions(EntityRenderersEvent.RegisterLayerDefinitions event) {
             event.registerLayerDefinition(TheurgyModelLayers.DIGESTION_VAT_BASE, DigestionVatRenderer::createBaseLayer);
             event.registerLayerDefinition(TheurgyModelLayers.DIGESTION_VAT_SIDES, DigestionVatRenderer::createSidesLayer);
+        event.registerLayerDefinition(TheurgyModelLayers.STEAM_ENGINE, SteamEngineModel::createLayer);
+        event.registerLayerDefinition(TheurgyModelLayers.MERCURIAL_ENGINE, MercurialEngineModel::createLayer);
         }
 
         public static void onRegisterEntityRenderers(EntityRenderersEvent.RegisterRenderers event) {
@@ -280,6 +286,8 @@ public class Theurgy {
             event.registerBlockEntityRenderer(BlockEntityRegistry.LOGISTICS_NEXUS.get(), LogisticsNexusRenderer::new);
             event.registerBlockEntityRenderer(BlockEntityRegistry.DIGESTION_VAT.get(), DigestionVatRenderer::new);
             event.registerBlockEntityRenderer(BlockEntityRegistry.MERCURY_CAPACITOR.get(), MercuryCapacitorRenderer::new);
+            event.registerBlockEntityRenderer(BlockEntityRegistry.STEAM_ENGINE.get(), SteamEngineRenderer::new);
+            event.registerBlockEntityRenderer(BlockEntityRegistry.MERCURIAL_ENGINE.get(), MercurialEngineRenderer::new);
         }
 
         public static void onRegisterItemProperties(RegisterRangeSelectItemModelPropertyEvent event) {
@@ -294,6 +302,15 @@ public class Theurgy {
                     new Material(salAmmoniac.overlay),
                     FluidTintSources.constant(salAmmoniac.tint)
             ), FluidRegistry.SAL_AMMONIAC.get(), FluidRegistry.SAL_AMMONIAC_FLOWING.get());
+
+            var steam = FluidTypeRegistry.STEAM.get();
+            //translucent: the steam textures carry alpha, the material is forced translucent so it is drawn in the translucent pass
+            event.register(new FluidModel.Unbaked(
+                    new Material(steam.still, true),
+                    new Material(steam.flowing, true),
+                    new Material(steam.still, true),
+                    FluidTintSources.constant(steam.tint)
+            ), FluidRegistry.STEAM.get(), FluidRegistry.STEAM_FLOWING.get());
         }
 
         public static void onRegisterItemColors(RegisterColorHandlersEvent.ItemTintSources event) {

@@ -369,6 +369,38 @@ public class GameTestRegistry {
     public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> SAT_PERSISTENCE =
             TEST_FUNCTIONS.register("sal_ammoniac_tank_persistence", () -> SalAmmoniacTankGameTests::fluidPersistence);
 
+    // --- Motion ---
+
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> MOTION_RATIO_MATH =
+            TEST_FUNCTIONS.register("motion_ratio_math", () -> MotionGameTests::ratioMath);
+
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> MOTION_BOILER_HEATS_ONLY_WITH_DEMAND =
+            TEST_FUNCTIONS.register("motion_boiler_heats_only_with_demand", () -> MotionGameTests::boilerHeatsOnlyWithDemand);
+
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> MOTION_BOILER_WITHOUT_HEATER =
+            TEST_FUNCTIONS.register("motion_boiler_without_heater", () -> MotionGameTests::boilerWithoutHeaterReportsNoHeater);
+
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> MOTION_STEAM_ENGINE_BOILER_STEAM =
+            TEST_FUNCTIONS.register("motion_steam_engine_boiler_steam", () -> MotionGameTests::steamEngineUsesBoilerSteam);
+
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> MOTION_STEAM_ENGINE_TANK_STEAM =
+            TEST_FUNCTIONS.register("motion_steam_engine_tank_steam", () -> MotionGameTests::steamEngineUsesSteamTank);
+
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> MOTION_STEAM_ENGINE_IDLE =
+            TEST_FUNCTIONS.register("motion_steam_engine_idle_without_demand", () -> MotionGameTests::steamEngineIdleWithoutDemand);
+
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> MOTION_STEAM_ENGINE_STARVED =
+            TEST_FUNCTIONS.register("motion_steam_engine_starved", () -> MotionGameTests::steamEngineStarvedWithoutSteam);
+
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> MOTION_UNDER_SUPPLY_RATIO =
+            TEST_FUNCTIONS.register("motion_under_supply_limits_ratio", () -> MotionGameTests::underSupplyLimitsRatio);
+
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> MOTION_MERCURIAL_ENGINE_FLUX =
+            TEST_FUNCTIONS.register("motion_mercurial_engine_flux", () -> MotionGameTests::mercurialEngineUsesFlux);
+
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> MOTION_MERCURIAL_ENGINE_STARVED =
+            TEST_FUNCTIONS.register("motion_mercurial_engine_starved", () -> MotionGameTests::mercurialEngineStarvedWithoutFlux);
+
     // --- Brass Pipe ---
 
     public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> BP_PLACEMENT_DEFAULT_STATE =
@@ -607,6 +639,7 @@ public class GameTestRegistry {
         registerSalAmmoniacTankTests(event);
         registerBrassPipeTests(event);
         registerCalcinationKilnTests(event);
+        registerMotionTests(event);
         registerCaloricFluxEmitterTests(event);
         registerSulfuricFluxEmitterTests(event);
         registerMercuryFluxEmitterTests(event);
@@ -795,6 +828,22 @@ public class GameTestRegistry {
         registerTest(event, HEATER_BURNS_ON_REQUEST, environment, structure, 40, 0);
         registerTest(event, HEATER_FLUX_WITHOUT_FUEL, environment, structure, 40, 0);
         registerTest(event, HEATER_NO_HEAT, environment, structure, 40, 0);
+    }
+
+    private static void registerMotionTests(RegisterGameTestsEvent event) {
+        var environment = event.registerEnvironment(Theurgy.loc("motion"));
+        var structure = Theurgy.loc("sal_ammoniac_tank_test");
+
+        registerTest(event, MOTION_RATIO_MATH, environment, structure, 40, 0);
+        registerTest(event, MOTION_BOILER_HEATS_ONLY_WITH_DEMAND, environment, structure, 40, 0);
+        registerTest(event, MOTION_BOILER_WITHOUT_HEATER, environment, structure, 40, 0);
+        registerTest(event, MOTION_STEAM_ENGINE_BOILER_STEAM, environment, structure, 60, 0);
+        registerTest(event, MOTION_STEAM_ENGINE_TANK_STEAM, environment, structure, 40, 0);
+        registerTest(event, MOTION_STEAM_ENGINE_IDLE, environment, structure, 40, 0);
+        registerTest(event, MOTION_STEAM_ENGINE_STARVED, environment, structure, 40, 0);
+        registerTest(event, MOTION_UNDER_SUPPLY_RATIO, environment, structure, 40, 0);
+        registerTest(event, MOTION_MERCURIAL_ENGINE_FLUX, environment, structure, 40, 0);
+        registerTest(event, MOTION_MERCURIAL_ENGINE_STARVED, environment, structure, 40, 0);
     }
 
     private static void registerBrassPipeTests(RegisterGameTestsEvent event) {

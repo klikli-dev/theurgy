@@ -5,6 +5,7 @@
 package com.klikli_dev.theurgy.content.apparatus.multiblock;
 
 import com.klikli_dev.theurgy.content.apparatus.multiblock.ApparatusControllerBlockEntity.ApparatusStatus;
+import com.klikli_dev.theurgy.content.apparatus.multiblock.motion.MotionDiagnostics;
 import net.minecraft.core.BlockPos;
 import net.minecraft.network.chat.Component;
 import net.minecraft.world.entity.player.Player;
@@ -58,6 +59,7 @@ public final class ApparatusDiagnostics {
                     : "theurgy.apparatus.diagnostic.invalid"));
             lines.addAll(status.problems());
             lines.addAll(controller.describeRuntime(network));
+            lines.addAll(MotionDiagnostics.describe(level, network, controller.getLastMotion()));
 
             Optional<BlockPos> master = network.getMasterController(controller.getMachineType().id());
             if (!network.hasMixedMachines() && master.isPresent() && !master.get().equals(choice.pos())) {

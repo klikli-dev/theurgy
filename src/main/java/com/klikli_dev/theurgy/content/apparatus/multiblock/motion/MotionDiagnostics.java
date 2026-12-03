@@ -1,0 +1,77 @@
+// SPDX-FileCopyrightText: 2026 klikli-dev
+//
+// SPDX-License-Identifier: MIT
+
+package com.klikli_dev.theurgy.content.apparatus.multiblock.motion;
+
+import com.klikli_dev.theurgy.content.apparatus.multiblock.ApparatusNetwork;
+import com.klikli_dev.theurgy.content.apparatus.multiblock.ApparatusPart;
+import com.klikli_dev.theurgy.content.apparatus.multiblock.ApparatusRole;
+import com.klikli_dev.theurgy.content.apparatus.multiblock.boiler.BoilerBlockEntity;
+import net.minecraft.core.BlockPos;
+import net.minecraft.network.chat.Component;
+import net.minecraft.world.level.LevelReader;
+import net.minecraft.world.level.block.entity.BlockEntity;
+import org.jetbrains.annotations.Nullable;
+
+import java.util.ArrayList;
+import java.util.List;
+import java.util.Locale;
+
+/**
+ * Status lines of the motion system for the apparatus diagnostics: supply and demand of the last tick, starved engines,
+ * and the state of each boiler.
+ */
+public final class MotionDiagnostics {
+
+    private MotionDiagnostics() {
+    }
+
+    /**
+     * @param last the result of the last tick of the master, or null if the pool did not run yet
+     * @return the status lines, empty if the network has no motion parts
+     */
+    public static List<Component> describe(LevelReader level, ApparatusNetwork network, @Nullable MotionPool.Result last) {
+        List<Component> lines = new ArrayList<>();
+        List<MotionEngine> engines = MotionPool.engines(level, network);
+        List<MotionConsumer> consumers = MotionPool.consumers(level, network);
+        List<BoilerBlockEntity> boilers = new MotionContext(level, network).boilers();
+        if (engines.isEmpty() && consumers.isEmpty() && boilers.isEmpty()) {
+            return lines;
+        }
+
+        if (last != null) {
+            if (last.demand() <= 0) {
+                lines.add(Component.translatable("theurgy.apparatus.motion.idle"));
+            } else {
+                lines.add(Component.translatable("theurgy.apparatus.motion.summary",
+                        format(last.supply()), format(last.demand()), Math.round(last.ratio() * 100)));
+            }
+        }
+
+        MotionContext context = new MotionContext(level, network);
+        for (MotionEngine engine : engines) {
+            if (!(engine instanceof ApparatusPart part) || engine.getAvailableMotion(context) > 0) {
+                continue;
+            }
+            String key = part.getApparatusRole().equals(ApparatusRole.STEAM_ENGINE)
+                    ? "theurgy.apparatus.motion.starved.steam"
+                    : "theurgy.apparatus.motion.starved.flux";
+            lines.add(Component.translatable(key, pos(((BlockEntity) part).getBlockPos())));
+        }
+
+        for (BoilerBlockEntity boiler : boilers) {
+            lines.add(Component.translatable("theurgy.apparatus.motion.boiler." + boiler.getStatus(context).name().toLowerCase(Locale.ROOT),
+                    pos(boiler.getBlockPos())));
+        }
+        return lines;
+    }
+
+    private static String pos(BlockPos pos) {
+        return pos.getX() + ", " + pos.getY() + ", " + pos.getZ();
+    }
+
+    private static String format(double value) {
+        return String.format(Locale.ROOT, "%.1f", value);
+    }
+}

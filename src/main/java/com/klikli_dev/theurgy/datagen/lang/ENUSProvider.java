@@ -171,6 +171,18 @@ public class ENUSProvider extends AbstractModonomiconLanguageProvider implements
         this.add("theurgy.apparatus.role.tank", "Tank");
         this.add("theurgy.apparatus.role.calcination_kiln", "Calcination Kiln");
         this.add("theurgy.apparatus.role.crystallizer", "Crystallizer");
+        this.add("theurgy.apparatus.role.steam_engine", "Steam Engine");
+        this.add("theurgy.apparatus.role.mercurial_engine", "Mercurial Engine");
+        this.add("theurgy.apparatus.role.boiler", "Boiler");
+        this.add("theurgy.apparatus.motion.idle", "Motion: idle, no part demands motion.");
+        this.add("theurgy.apparatus.motion.summary", "Motion: %s of %s units supplied (%s%%).");
+        this.add("theurgy.apparatus.motion.starved.steam", "Steam Engine at (%s) has no steam in the network.");
+        this.add("theurgy.apparatus.motion.starved.flux", "Mercurial Engine at (%s) has no mercury flux.");
+        this.add("theurgy.apparatus.motion.boiler.no_heater", "Boiler at (%s) has no heater below it.");
+        this.add("theurgy.apparatus.motion.boiler.no_water", "Boiler at (%s) has no water.");
+        this.add("theurgy.apparatus.motion.boiler.full", "Boiler at (%s) has a full steam buffer.");
+        this.add("theurgy.apparatus.motion.boiler.running", "Boiler at (%s) is producing steam.");
+        this.add("theurgy.apparatus.motion.boiler.idle", "Boiler at (%s) is idle, the network has no motion demand.");
         this.add("theurgy.apparatus.role.collector", "Collector");
         this.add("theurgy.apparatus.machine.calcination_kiln", "Calcination Kiln Apparatus");
         this.add("theurgy.apparatus.kiln.stage_calcination", "Calcination: %s ticks per item, %s tower(s)");
@@ -285,6 +297,8 @@ public class ENUSProvider extends AbstractModonomiconLanguageProvider implements
         this.addItemTag(ItemTagRegistry.HIGH_MERCURY_RAW_MATERIALS, "High Mercury Raw Materials");
 
         this.addFluidTag(FluidTagRegistry.SAL_AMMONIAC, "Sal Ammoniac");
+        this.addFluidTag(FluidTagRegistry.STEAM, "Steam");
+        this.add("fluid_type.theurgy.steam", "Steam");
         this.addFluidTag(FluidTagRegistry.SOLVENT, "Solvent");
 
         this.add("emi.category.theurgy.calcination", "Calcination");
@@ -540,6 +554,9 @@ public class ENUSProvider extends AbstractModonomiconLanguageProvider implements
         this.addBlock(BlockRegistry.CALCINATION_KILN, "Calcination Kiln");
         this.addBlock(BlockRegistry.CRYSTALLIZER, "Crystallizer");
         this.addBlock(BlockRegistry.TANK, "Tank");
+        this.addBlock(BlockRegistry.STEAM_ENGINE, "Steam Engine");
+        this.addBlock(BlockRegistry.MERCURIAL_ENGINE, "Mercurial Engine");
+        this.addBlock(BlockRegistry.BOILER, "Boiler");
         this.addBlock(BlockRegistry.COLLECTOR, "Collector");
 
         this.addBlock(BlockRegistry.LOGISTICS_ITEM_INSERTER, "Mercurial Item Inserter");

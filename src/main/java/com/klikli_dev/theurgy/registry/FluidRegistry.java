@@ -23,4 +23,14 @@ public class FluidRegistry {
 
     public static final DeferredHolder<Fluid, FlowingFluid> SAL_AMMONIAC = FLUIDS.register("sal_ammoniac", () -> new BaseFlowingFluid.Source(salAmmoniacProperties()));
     public static final DeferredHolder<Fluid, FlowingFluid> SAL_AMMONIAC_FLOWING = FLUIDS.register("sal_ammoniac_flowing", () -> new BaseFlowingFluid.Flowing(salAmmoniacProperties()));
+
+    /**
+     * Steam has no bucket and no block: it is only moved through tanks and engines by the motion system.
+     */
+    private static BaseFlowingFluid.Properties steamProperties() {
+        return new BaseFlowingFluid.Properties(FluidTypeRegistry.STEAM, STEAM, STEAM_FLOWING);
+    }
+
+    public static final DeferredHolder<Fluid, FlowingFluid> STEAM = FLUIDS.register("steam", () -> new BaseFlowingFluid.Source(steamProperties()));
+    public static final DeferredHolder<Fluid, FlowingFluid> STEAM_FLOWING = FLUIDS.register("steam_flowing", () -> new BaseFlowingFluid.Flowing(steamProperties()));
 }

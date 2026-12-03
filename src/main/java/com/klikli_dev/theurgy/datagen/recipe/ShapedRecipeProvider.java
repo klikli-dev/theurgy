@@ -122,6 +122,34 @@ public class ShapedRecipeProvider extends JsonRecipeProvider {
                 .define('G', Tags.Items.GLASS_BLOCKS)
                 .define('B', ItemTagRegistry.INGOTS_BRASS)
         );
+        this.makeRecipe("steam_engine", new ShapedRecipeBuilder(
+                ItemRegistry.STEAM_ENGINE.get(), 1)
+                .pattern("IBI")
+                .pattern("CBC")
+                .pattern("IBI")
+                .define('I', Tags.Items.INGOTS_IRON)
+                .define('B', ItemTagRegistry.INGOTS_BRASS)
+                .define('C', Tags.Items.INGOTS_COPPER)
+        );
+        this.makeRecipe("mercurial_engine", new ShapedRecipeBuilder(
+                ItemRegistry.MERCURIAL_ENGINE.get(), 1)
+                .pattern("GMG")
+                .pattern("BCB")
+                .pattern("GBG")
+                .define('G', Tags.Items.GLASS_BLOCKS)
+                .define('M', ItemRegistry.MERCURY_CRYSTAL.get())
+                .define('B', ItemTagRegistry.INGOTS_BRASS)
+                .define('C', Tags.Items.INGOTS_COPPER)
+        );
+        this.makeRecipe("boiler", new ShapedRecipeBuilder(
+                ItemRegistry.BOILER.get(), 1)
+                .pattern("CBC")
+                .pattern("BFB")
+                .pattern("CBC")
+                .define('C', Tags.Items.INGOTS_COPPER)
+                .define('B', ItemTagRegistry.INGOTS_BRASS)
+                .define('F', Items.FURNACE)
+        );
         this.makeRecipe("collector", new ShapedRecipeBuilder(
                 ItemRegistry.COLLECTOR.get(), 1)
                 .pattern("IBI")

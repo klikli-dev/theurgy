@@ -9,6 +9,7 @@ import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.MutableComponent;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.entity.BlockEntityType;
+import com.klikli_dev.theurgy.content.apparatus.multiblock.motion.MotionPool;
 import net.minecraft.world.level.block.state.BlockState;
 import org.jetbrains.annotations.Nullable;
 
@@ -44,6 +45,8 @@ public abstract class ApparatusControllerBlockEntity extends ApparatusPartBlockE
     @Nullable
     private BlockPos masterPos;
     private Set<BlockPos> linkedParts = Collections.emptySet();
+    @Nullable
+    private MotionPool.Result lastMotion;
 
     public ApparatusControllerBlockEntity(BlockEntityType<?> type, BlockPos pos, BlockState state) {
         super(type, pos, state);
@@ -79,6 +82,20 @@ public abstract class ApparatusControllerBlockEntity extends ApparatusPartBlockE
         if (this.dirty || this.ticksSinceScan >= RESCAN_INTERVAL_TICKS) {
             this.rescan();
         }
+
+        //Only the master distributes motion, so parallel machines share one pool per network.
+        if (this.master && this.level != null && this.lastScan != null && this.lastScan.isComplete()) {
+            this.lastMotion = MotionPool.tick(this.level, this.lastScan, Collections.emptyList());
+        } else {
+            this.lastMotion = null;
+        }
+    }
+
+    /**
+     * @return the result of the last motion tick of this network, or null if this controller is not the master or has not ticked
+     */
+    public @Nullable MotionPool.Result getLastMotion() {
+        return this.lastMotion;
     }
 
     /**

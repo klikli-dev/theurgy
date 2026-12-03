@@ -1,0 +1,17 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "key": {
+    "B": "#c:ingots/brass",
+    "C": "#c:ingots/copper",
+    "I": "#c:ingots/iron"
+  },
+  "pattern": [
+    "IBI",
+    "CBC",
+    "IBI"
+  ],
+  "result": {
+    "id": "theurgy:steam_engine"
+  }
+}

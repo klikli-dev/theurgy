@@ -9,7 +9,9 @@ import com.klikli_dev.theurgy.content.apparatus.calcinationoven.CalcinationOvenB
 import com.klikli_dev.theurgy.content.apparatus.distiller.DistillerBlockEntity;
 import com.klikli_dev.theurgy.content.apparatus.incubator.IncubatorBlockEntity;
 import com.klikli_dev.theurgy.content.apparatus.liquefactioncauldron.LiquefactionCauldronBlockEntity;
+import com.klikli_dev.theurgy.content.apparatus.multiblock.boiler.BoilerBlockEntity;
 import com.klikli_dev.theurgy.content.apparatus.multiblock.calcinationkiln.CalcinationKilnBlockEntity;
+import com.klikli_dev.theurgy.content.apparatus.multiblock.mercurialengine.MercurialEngineBlockEntity;
 import com.klikli_dev.theurgy.content.apparatus.multiblock.collector.CollectorBlockEntity;
 import com.klikli_dev.theurgy.content.apparatus.multiblock.heater.HeaterBlockEntity;
 import com.klikli_dev.theurgy.content.apparatus.multiblock.tank.TankBlockEntity;
@@ -71,6 +73,8 @@ public class CapabilityRegistry {
         registerIncubator(event);
         registerApparatusParts(event);
         registerHeater(event);
+        registerBoiler(event);
+        registerMercurialEngine(event);
         registerLiquefactionCauldron(event);
         registerLogisticsCapabilityProxy(event);
         registerLogisticsMercuryFluxConnector(event);
@@ -227,6 +231,20 @@ public class CapabilityRegistry {
                 ITEM_HANDLER,
                 BlockEntityRegistry.CALCINATION_KILN.get(),
                 (blockEntity, side) -> blockEntity.getItemCapability());
+    }
+
+    public static void registerBoiler(RegisterCapabilitiesEvent event) {
+        event.registerBlockEntity(
+                FLUID_HANDLER,
+                BlockEntityRegistry.BOILER.get(),
+                (blockEntity, side) -> blockEntity.tanks);
+    }
+
+    public static void registerMercurialEngine(RegisterCapabilitiesEvent event) {
+        event.registerBlockEntity(
+                MERCURY_FLUX_HANDLER,
+                BlockEntityRegistry.MERCURIAL_ENGINE.get(),
+                (blockEntity, side) -> blockEntity.mercuryFlux);
     }
 
     public static void registerHeater(RegisterCapabilitiesEvent event) {

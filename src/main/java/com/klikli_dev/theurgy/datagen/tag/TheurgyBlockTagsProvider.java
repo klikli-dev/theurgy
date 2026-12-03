@@ -130,7 +130,10 @@ public class TheurgyBlockTagsProvider extends BlockTagsProvider {
                 .add(BlockRegistry.CALCINATION_KILN.get())
                 .add(BlockRegistry.CRYSTALLIZER.get())
                 .add(BlockRegistry.TANK.get())
-                .add(BlockRegistry.COLLECTOR.get());
+                .add(BlockRegistry.COLLECTOR.get())
+                .add(BlockRegistry.STEAM_ENGINE.get())
+                .add(BlockRegistry.MERCURIAL_ENGINE.get())
+                .add(BlockRegistry.BOILER.get());
         this.tag(BlockTags.NEEDS_STONE_TOOL)
                 .addTag(BlockTagRegistry.ZINC_ORES)
                 .add(BlockRegistry.ZINC_BLOCK.get())
@@ -141,6 +144,9 @@ public class TheurgyBlockTagsProvider extends BlockTagsProvider {
                 .add(BlockRegistry.CALCINATION_KILN.get())
                 .add(BlockRegistry.CRYSTALLIZER.get())
                 .add(BlockRegistry.TANK.get())
-                .add(BlockRegistry.COLLECTOR.get());
+                .add(BlockRegistry.COLLECTOR.get())
+                .add(BlockRegistry.STEAM_ENGINE.get())
+                .add(BlockRegistry.MERCURIAL_ENGINE.get())
+                .add(BlockRegistry.BOILER.get());
     }
 }

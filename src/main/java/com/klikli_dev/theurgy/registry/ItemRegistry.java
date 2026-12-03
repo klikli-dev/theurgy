@@ -208,6 +208,12 @@ public class ItemRegistry {
             ITEMS.registerItem("collector", p -> new BlockItem(BlockRegistry.COLLECTOR.get(), p.useBlockDescriptionPrefix()));
     public static final DeferredItem<BlockItem> CRYSTALLIZER =
             ITEMS.registerItem("crystallizer", p -> new BlockItem(BlockRegistry.CRYSTALLIZER.get(), p.useBlockDescriptionPrefix()));
+    public static final DeferredItem<BlockItem> STEAM_ENGINE =
+            ITEMS.registerItem("steam_engine", p -> new BlockItem(BlockRegistry.STEAM_ENGINE.get(), p.useBlockDescriptionPrefix()));
+    public static final DeferredItem<BlockItem> MERCURIAL_ENGINE =
+            ITEMS.registerItem("mercurial_engine", p -> new BlockItem(BlockRegistry.MERCURIAL_ENGINE.get(), p.useBlockDescriptionPrefix()));
+    public static final DeferredItem<BlockItem> BOILER =
+            ITEMS.registerItem("boiler", p -> new BlockItem(BlockRegistry.BOILER.get(), p.useBlockDescriptionPrefix()));
 
     public static final DeferredItem<BlockItem> SAL_AMMONIAC_ORE =
             ITEMS.registerItem("sal_ammoniac_ore", p -> new BlockItem(BlockRegistry.SAL_AMMONIAC_ORE.get(), p.useBlockDescriptionPrefix()));

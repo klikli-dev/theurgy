@@ -6,6 +6,7 @@ package com.klikli_dev.theurgy.registry;
 
 import com.klikli_dev.theurgy.Theurgy;
 import com.klikli_dev.theurgy.content.fluid.SolventFluidType;
+import com.klikli_dev.theurgy.content.fluid.SteamFluidType;
 import net.neoforged.neoforge.fluids.FluidType;
 import net.neoforged.neoforge.registries.DeferredHolder;
 import net.neoforged.neoforge.registries.DeferredRegister;
@@ -21,5 +22,19 @@ public class FluidTypeRegistry {
                     Theurgy.loc("block/sal_ammoniac/flow"),
                     Theurgy.loc("block/sal_ammoniac/overlay"),
                     0xFFFF00FF)
+    );
+
+    /**
+     * Steam is lighter than air (negative density), so it is gaseous and rises. See {@link SteamFluidType}.
+     */
+    public static final DeferredHolder<FluidType, SteamFluidType> STEAM = FLUID_TYPES.register("steam",
+            () -> new SteamFluidType(
+                    FluidType.Properties.create()
+                            .density(-1)
+                            .viscosity(1)
+                            .temperature(373),
+                    Theurgy.loc("block/steam/still"),
+                    Theurgy.loc("block/steam/flow"),
+                    0xFFE8EEF2)
     );
 }

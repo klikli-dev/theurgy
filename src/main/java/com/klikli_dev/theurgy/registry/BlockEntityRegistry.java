@@ -15,7 +15,10 @@ import com.klikli_dev.theurgy.content.apparatus.incubator.IncubatorMercuryVessel
 import com.klikli_dev.theurgy.content.apparatus.incubator.IncubatorSaltVesselBlockEntity;
 import com.klikli_dev.theurgy.content.apparatus.incubator.IncubatorSulfurVesselBlockEntity;
 import com.klikli_dev.theurgy.content.apparatus.liquefactioncauldron.LiquefactionCauldronBlockEntity;
+import com.klikli_dev.theurgy.content.apparatus.multiblock.boiler.BoilerBlockEntity;
 import com.klikli_dev.theurgy.content.apparatus.multiblock.calcinationkiln.CalcinationKilnBlockEntity;
+import com.klikli_dev.theurgy.content.apparatus.multiblock.mercurialengine.MercurialEngineBlockEntity;
+import com.klikli_dev.theurgy.content.apparatus.multiblock.steamengine.SteamEngineBlockEntity;
 import com.klikli_dev.theurgy.content.apparatus.multiblock.collector.CollectorBlockEntity;
 import com.klikli_dev.theurgy.content.apparatus.multiblock.crystallizer.CrystallizerBlockEntity;
 import com.klikli_dev.theurgy.content.apparatus.multiblock.heater.HeaterBlockEntity;
@@ -174,5 +177,17 @@ public class BlockEntityRegistry {
     public static final Supplier<BlockEntityType<CrystallizerBlockEntity>> CRYSTALLIZER =
             BLOCKS.register("crystallizer", () ->
                     new BlockEntityType<>(CrystallizerBlockEntity::new, Set.of(BlockRegistry.CRYSTALLIZER.get())));
+
+    public static final Supplier<BlockEntityType<SteamEngineBlockEntity>> STEAM_ENGINE =
+            BLOCKS.register("steam_engine", () ->
+                    new BlockEntityType<>(SteamEngineBlockEntity::new, Set.of(BlockRegistry.STEAM_ENGINE.get())));
+
+    public static final Supplier<BlockEntityType<MercurialEngineBlockEntity>> MERCURIAL_ENGINE =
+            BLOCKS.register("mercurial_engine", () ->
+                    new BlockEntityType<>(MercurialEngineBlockEntity::new, Set.of(BlockRegistry.MERCURIAL_ENGINE.get())));
+
+    public static final Supplier<BlockEntityType<BoilerBlockEntity>> BOILER =
+            BLOCKS.register("boiler", () ->
+                    new BlockEntityType<>(BoilerBlockEntity::new, Set.of(BlockRegistry.BOILER.get())));
 
 }

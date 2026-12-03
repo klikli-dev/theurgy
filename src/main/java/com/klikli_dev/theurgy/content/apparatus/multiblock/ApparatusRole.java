@@ -1,0 +1,33 @@
+// SPDX-FileCopyrightText: 2026 klikli-dev
+//
+// SPDX-License-Identifier: MIT
+
+package com.klikli_dev.theurgy.content.apparatus.multiblock;
+
+import com.klikli_dev.theurgy.Theurgy;
+import net.minecraft.network.chat.Component;
+import net.minecraft.resources.Identifier;
+
+/**
+ * The function a part fills in an apparatus network (e.g. heater, tank). Roles only carry identity and a display name;
+ * the stats and behaviour of a part come from its block entity.
+ * <p>
+ * Roles are plain values rather than registry entries. Concrete roles are added as the machines that use them are built.
+ */
+public record ApparatusRole(Identifier id) {
+
+    public static final ApparatusRole HEATER = of("heater");
+    public static final ApparatusRole TANK = of("tank");
+
+    public static ApparatusRole of(String path) {
+        return new ApparatusRole(Theurgy.loc(path));
+    }
+
+    public String translationKey() {
+        return "theurgy.apparatus.role." + this.id.getPath();
+    }
+
+    public Component displayName() {
+        return Component.translatable(this.translationKey());
+    }
+}

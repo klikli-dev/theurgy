@@ -124,11 +124,13 @@ public class TheurgyBlockTagsProvider extends BlockTagsProvider {
                 .addTag(BlockTagRegistry.ZINC_ORES)
                 .add(BlockRegistry.ZINC_BLOCK.get())
                 .add(BlockRegistry.RAW_ZINC_BLOCK.get())
-                .add(BlockRegistry.BRASS_BLOCK.get());
+                .add(BlockRegistry.BRASS_BLOCK.get())
+                .add(BlockRegistry.BRASS_PIPE.get());
         this.tag(BlockTags.NEEDS_STONE_TOOL)
                 .addTag(BlockTagRegistry.ZINC_ORES)
                 .add(BlockRegistry.ZINC_BLOCK.get())
                 .add(BlockRegistry.RAW_ZINC_BLOCK.get())
-                .add(BlockRegistry.BRASS_BLOCK.get());
+                .add(BlockRegistry.BRASS_BLOCK.get())
+                .add(BlockRegistry.BRASS_PIPE.get());
     }
 }

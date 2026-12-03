@@ -1,0 +1,197 @@
+// SPDX-FileCopyrightText: 2026 klikli-dev
+//
+// SPDX-License-Identifier: MIT
+
+package com.klikli_dev.theurgy.content.apparatus.multiblock;
+
+import net.minecraft.core.BlockPos;
+import net.minecraft.network.chat.Component;
+import net.minecraft.network.chat.MutableComponent;
+import net.minecraft.world.level.Level;
+import net.minecraft.world.level.block.entity.BlockEntity;
+import net.minecraft.world.level.block.entity.BlockEntityType;
+import net.minecraft.world.level.block.state.BlockState;
+import org.jetbrains.annotations.Nullable;
+
+import java.util.ArrayList;
+import java.util.Collections;
+import java.util.HashSet;
+import java.util.List;
+import java.util.Map;
+import java.util.Set;
+
+/**
+ * Base class for the block entity of a machine's controller block.
+ * <p>
+ * The controller scans its network when it is dirty (a neighbouring pipe or apparatus changed) and at least every
+ * {@link #RESCAN_INTERVAL_TICKS} ticks as a safety net. If it is the master of its machine type, it links all parts
+ * of the network to itself. Subclasses define the machine type via {@link #getMachineType()}; validity checks and
+ * diagnostics come for free. Recipe and stage logic is added by subclasses later.
+ */
+public abstract class ApparatusControllerBlockEntity extends BlockEntity {
+
+    public static final int RESCAN_INTERVAL_TICKS = 100;
+
+    @Nullable
+    private ApparatusNetwork lastScan;
+    private boolean dirty = true;
+    private int ticksSinceScan = 0;
+    private boolean master = false;
+    private Set<BlockPos> linkedParts = Collections.emptySet();
+
+    public ApparatusControllerBlockEntity(BlockEntityType<?> type, BlockPos pos, BlockState state) {
+        super(type, pos, state);
+    }
+
+    /**
+     * @return the machine type this controller represents. Controllers of the same type in one network are instances
+     * of the same machine (e.g. parallel kilns), and one of them is elected master.
+     */
+    public abstract ApparatusMachineType getMachineType();
+
+    /**
+     * Marks the network as changed; the controller rescans on its next tick.
+     */
+    public void markNetworkDirty() {
+        this.dirty = true;
+    }
+
+    public static void tickServer(Level level, BlockPos pos, BlockState state, ApparatusControllerBlockEntity controller) {
+        controller.serverTick();
+    }
+
+    protected void serverTick() {
+        this.ticksSinceScan++;
+        if (this.dirty || this.ticksSinceScan >= RESCAN_INTERVAL_TICKS) {
+            this.rescan();
+        }
+    }
+
+    /**
+     * Scans the network, elects the master and links or unlinks parts accordingly.
+     */
+    public void rescan() {
+        this.dirty = false;
+        this.ticksSinceScan = 0;
+
+        if (this.level == null || this.level.isClientSide()) {
+            return;
+        }
+
+        ApparatusNetwork scan = ApparatusNetwork.scan(this.level, List.of(this.getBlockPos()), ApparatusNetwork.MAX_SIZE);
+        this.lastScan = scan;
+        this.master = scan.isMasterController(this.getMachineType().id(), this.getBlockPos());
+
+        Set<BlockPos> newLinks = this.master ? new HashSet<>(scan.getParts()) : Collections.emptySet();
+        for (BlockPos oldPart : this.linkedParts) {
+            if (!newLinks.contains(oldPart)) {
+                this.unlinkPart(oldPart);
+            }
+        }
+        for (BlockPos part : newLinks) {
+            this.linkPart(part);
+        }
+        this.linkedParts = newLinks;
+    }
+
+    @Override
+    public void setRemoved() {
+        for (BlockPos part : this.linkedParts) {
+            this.unlinkPart(part);
+        }
+        this.linkedParts = Collections.emptySet();
+        super.setRemoved();
+    }
+
+    private void linkPart(BlockPos partPos) {
+        if (this.level != null && this.level.hasChunkAt(partPos) && this.level.getBlockEntity(partPos) instanceof ApparatusPart part) {
+            part.setControllerPos(this.getBlockPos());
+        }
+    }
+
+    private void unlinkPart(BlockPos partPos) {
+        if (this.level != null && this.level.hasChunkAt(partPos) && this.level.getBlockEntity(partPos) instanceof ApparatusPart part
+                && this.getBlockPos().equals(part.getControllerPos())) {
+            part.setControllerPos(null);
+        }
+    }
+
+    public boolean isMaster() {
+        return this.master;
+    }
+
+    /**
+     * @return the result of the last scan, or null if the controller has not scanned yet
+     */
+    public @Nullable ApparatusNetwork getLastScan() {
+        return this.lastScan;
+    }
+
+    /**
+     * Checks the network against the machine type.
+     *
+     * @return the status with all problems found
+     */
+    public ApparatusStatus evaluate(ApparatusNetwork network) {
+        ApparatusMachineType type = this.getMachineType();
+        List<Component> problems = new ArrayList<>();
+
+        switch (network.getStatus()) {
+            case NOT_LOADED -> problems.add(Component.translatable("theurgy.apparatus.diagnostic.not_loaded"));
+            case TOO_LARGE -> problems.add(Component.translatable("theurgy.apparatus.diagnostic.too_large", ApparatusNetwork.MAX_SIZE));
+            case COMPLETE -> {
+            }
+        }
+
+        if (network.hasMixedMachines()) {
+            List<Component> names = new ArrayList<>();
+            for (ApparatusMachineType other : network.getMachineTypes()) {
+                names.add(other.displayName());
+            }
+            problems.add(Component.translatable("theurgy.apparatus.diagnostic.mixed_machines", joinNames(names)));
+        }
+
+        for (Map.Entry<ApparatusRole, Integer> required : type.requiredRoles().entrySet()) {
+            int count = network.getPartsWithRole(required.getKey()).size();
+            if (count < required.getValue()) {
+                problems.add(Component.translatable("theurgy.apparatus.diagnostic.missing_role",
+                        required.getKey().displayName(), count, required.getValue()));
+            }
+        }
+
+        for (ApparatusMachineType.AdjacencyRule rule : type.adjacencyRules()) {
+            Set<BlockPos> targets = network.getPartsWithRole(rule.target());
+            for (BlockPos source : network.getPartsWithRole(rule.source())) {
+                BlockPos neighbour = source.relative(rule.direction());
+                if (!targets.contains(neighbour)) {
+                    problems.add(Component.translatable("theurgy.apparatus.diagnostic.adjacency",
+                            rule.source().displayName(), format(source), rule.target().displayName(), rule.direction().getSerializedName()));
+                }
+            }
+        }
+
+        return new ApparatusStatus(problems.isEmpty(), problems);
+    }
+
+    private static Component joinNames(List<Component> names) {
+        MutableComponent result = Component.empty();
+        for (int i = 0; i < names.size(); i++) {
+            if (i > 0) {
+                result.append(", ");
+            }
+            result.append(names.get(i));
+        }
+        return result;
+    }
+
+    static String format(BlockPos pos) {
+        return pos.getX() + ", " + pos.getY() + ", " + pos.getZ();
+    }
+
+    /**
+     * @param valid    true if the network is complete and has no problems
+     * @param problems translatable descriptions of the problems, empty if valid
+     */
+    public record ApparatusStatus(boolean valid, List<Component> problems) {
+    }
+}

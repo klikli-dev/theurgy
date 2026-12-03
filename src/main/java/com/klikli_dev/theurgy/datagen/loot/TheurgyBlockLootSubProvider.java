@@ -96,6 +96,7 @@ public class TheurgyBlockLootSubProvider extends BlockLootSubProvider {
         this.dropSelf(BlockRegistry.ZINC_BLOCK.get());
         this.dropSelf(BlockRegistry.RAW_ZINC_BLOCK.get());
         this.dropSelf(BlockRegistry.BRASS_BLOCK.get());
+        this.dropSelf(BlockRegistry.BRASS_PIPE.get());
         this.add(BlockRegistry.ZINC_ORE.get(), (block) -> {
             return this.createOreDrop(block, ItemRegistry.RAW_ZINC.get());
         });

@@ -196,6 +196,8 @@ public class ItemRegistry {
             ITEMS.registerItem("raw_zinc_block", p -> new BlockItem(BlockRegistry.RAW_ZINC_BLOCK.get(), p.useBlockDescriptionPrefix()));
     public static final DeferredItem<BlockItem> BRASS_BLOCK =
             ITEMS.registerItem("brass_block", p -> new BlockItem(BlockRegistry.BRASS_BLOCK.get(), p.useBlockDescriptionPrefix()));
+    public static final DeferredItem<BlockItem> BRASS_PIPE =
+            ITEMS.registerItem("brass_pipe", p -> new BlockItem(BlockRegistry.BRASS_PIPE.get(), p.useBlockDescriptionPrefix()));
 
     public static final DeferredItem<BlockItem> SAL_AMMONIAC_ORE =
             ITEMS.registerItem("sal_ammoniac_ore", p -> new BlockItem(BlockRegistry.SAL_AMMONIAC_ORE.get(), p.useBlockDescriptionPrefix()));

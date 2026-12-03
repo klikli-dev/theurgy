@@ -369,6 +369,38 @@ public class GameTestRegistry {
     public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> SAT_PERSISTENCE =
             TEST_FUNCTIONS.register("sal_ammoniac_tank_persistence", () -> SalAmmoniacTankGameTests::fluidPersistence);
 
+    // --- Brass Pipe ---
+
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> BP_PLACEMENT_DEFAULT_STATE =
+            TEST_FUNCTIONS.register("brass_pipe_placement_default_state", () -> BrassPipeGameTests::placementDefaultState);
+
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> BP_ARM_SHAPE =
+            TEST_FUNCTIONS.register("brass_pipe_arm_shape_reaches_boundary", () -> BrassPipeGameTests::armShapeReachesBlockBoundary);
+
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> BP_SNAP_GRID =
+            TEST_FUNCTIONS.register("brass_pipe_snaps_to_three_by_three_grid", () -> BrassPipeGameTests::snapsToThreeByThreeGrid);
+
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> BP_LANE_ROTATION =
+            TEST_FUNCTIONS.register("brass_pipe_lane_rotates_clockwise", () -> BrassPipeGameTests::laneRotatesClockwise);
+
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> BP_EQUAL_LANES_CONNECT =
+            TEST_FUNCTIONS.register("brass_pipe_equal_lanes_connect", () -> BrassPipeGameTests::equalLanesConnect);
+
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> BP_MISMATCHED_LANES =
+            TEST_FUNCTIONS.register("brass_pipe_mismatched_lanes_do_not_connect", () -> BrassPipeGameTests::mismatchedPerpendicularLaneDoesNotConnect);
+
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> BP_AXIS_OFFSET =
+            TEST_FUNCTIONS.register("brass_pipe_axis_offset_does_not_block_connection", () -> BrassPipeGameTests::axisOffsetDoesNotPreventConnection);
+
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> BP_SCAN_CHAIN =
+            TEST_FUNCTIONS.register("brass_pipe_scan_follows_chain", () -> BrassPipeGameTests::scanFollowsConnectedChain);
+
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> BP_BREAK_SPLITS =
+            TEST_FUNCTIONS.register("brass_pipe_breaking_pipe_splits_network", () -> BrassPipeGameTests::breakingPipeSplitsNetwork);
+
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> BP_SCAN_CAP =
+            TEST_FUNCTIONS.register("brass_pipe_scan_respects_size_cap", () -> BrassPipeGameTests::scanRespectsSizeCap);
+
     // --- Caloric Flux Emitter ---
 
     public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> CFE_PLACEMENT =
@@ -526,6 +558,7 @@ public class GameTestRegistry {
         registerDigestionVatTests(event);
         registerSalAmmoniacAccumulatorTests(event);
         registerSalAmmoniacTankTests(event);
+        registerBrassPipeTests(event);
         registerCaloricFluxEmitterTests(event);
         registerSulfuricFluxEmitterTests(event);
         registerMercuryFluxEmitterTests(event);
@@ -693,6 +726,22 @@ public class GameTestRegistry {
         registerTest(event, SAA_PLACEMENT, environment, structure, 40, 0);
         registerTest(event, SAA_INSERT_ITEM, environment, structure, 40, 0);
         registerTest(event, SAA_INSERT_WATER, environment, structure, 40, 0);
+    }
+
+    private static void registerBrassPipeTests(RegisterGameTestsEvent event) {
+        var environment = event.registerEnvironment(Theurgy.loc("brass_pipe"));
+        var structure = Theurgy.loc("sal_ammoniac_tank_test");
+
+        registerTest(event, BP_PLACEMENT_DEFAULT_STATE, environment, structure, 40, 0);
+        registerTest(event, BP_ARM_SHAPE, environment, structure, 40, 0);
+        registerTest(event, BP_SNAP_GRID, environment, structure, 40, 0);
+        registerTest(event, BP_LANE_ROTATION, environment, structure, 40, 0);
+        registerTest(event, BP_EQUAL_LANES_CONNECT, environment, structure, 40, 0);
+        registerTest(event, BP_MISMATCHED_LANES, environment, structure, 40, 0);
+        registerTest(event, BP_AXIS_OFFSET, environment, structure, 40, 0);
+        registerTest(event, BP_SCAN_CHAIN, environment, structure, 40, 0);
+        registerTest(event, BP_BREAK_SPLITS, environment, structure, 40, 0);
+        registerTest(event, BP_SCAN_CAP, environment, structure, 40, 0);
     }
 
     private static void registerSalAmmoniacTankTests(RegisterGameTestsEvent event) {

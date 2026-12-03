@@ -166,6 +166,22 @@ public class ENUSProvider extends AbstractModonomiconLanguageProvider implements
 
         this.add("config.jade.plugin_theurgy.mercury_flux", "Theurgy Mercury Flux");
 
+        //Apparatus multiblock roles and diagnostics
+        this.add("theurgy.apparatus.role.heater", "Heater");
+        this.add("theurgy.apparatus.role.tank", "Tank");
+        this.add("theurgy.apparatus.diagnostic.no_controller", "No machine controller found in this network.");
+        this.add("theurgy.apparatus.diagnostic.machine", "Machine: %s");
+        this.add("theurgy.apparatus.diagnostic.valid", "Status: valid");
+        this.add("theurgy.apparatus.diagnostic.invalid", "Status: invalid");
+        this.add("theurgy.apparatus.diagnostic.not_loaded", "Network is incomplete: part of it is in an unloaded chunk.");
+        this.add("theurgy.apparatus.diagnostic.too_large", "Network is too large (more than %s blocks).");
+        this.add("theurgy.apparatus.diagnostic.mixed_machines", "Network contains more than one machine type: %s.");
+        this.add("theurgy.apparatus.diagnostic.missing_role", "Missing %s: %s of %s required.");
+        this.add("theurgy.apparatus.diagnostic.adjacency", "%s at (%s) needs a %s directly %s of it.");
+        this.add("theurgy.apparatus.diagnostic.secondary", "Not the master of this machine; the master controller is at (%s).");
+        this.add("theurgy.apparatus.diagnostic.role_count", "%s parts: %s");
+        this.add("theurgy.apparatus.diagnostic.pipe_count", "Brass pipes: %s");
+
         this.addItemTag(ItemTagRegistry.GEMS_SAL_AMMONIAC, "Sal Ammoniac Gems");
         this.addItemTag(ItemTagRegistry.ORES_SAL_AMMONIAC, "Sal Ammoniac Ores");
         this.addItemTag(ItemTagRegistry.SUGARS, "Sugars");
@@ -506,6 +522,7 @@ public class ENUSProvider extends AbstractModonomiconLanguageProvider implements
         this.addBlock(BlockRegistry.ZINC_BLOCK, "Block of Zinc");
         this.addBlock(BlockRegistry.RAW_ZINC_BLOCK, "Block of Raw Zinc");
         this.addBlock(BlockRegistry.BRASS_BLOCK, "Block of Brass");
+        this.addBlock(BlockRegistry.BRASS_PIPE, "Brass Pipe");
 
         this.addBlock(BlockRegistry.LOGISTICS_ITEM_INSERTER, "Mercurial Item Inserter");
         this.addTooltip(BlockRegistry.LOGISTICS_ITEM_INSERTER.get()::asItem,

@@ -80,6 +80,13 @@ public class ShapedRecipeProvider extends JsonRecipeProvider {
                 .define('N', ItemTagRegistry.NUGGETS_BRASS)
         );
 
+        //Brass pipes: three brass ingots in a row make eight pipes
+        this.makeRecipe("brass_pipe", new ShapedRecipeBuilder(
+                ItemRegistry.BRASS_PIPE.get(), 8)
+                .pattern("CCC")
+                .define('C', ItemTagRegistry.INGOTS_BRASS)
+        );
+
         //Divination Rods
         this.makeRecipe(new ShapedRecipeBuilder(
                 ItemRegistry.DIVINATION_ROD_T1.get(), 1, this.makeDivinationRodSettings(ItemRegistry.DIVINATION_ROD_T1.get()).build())

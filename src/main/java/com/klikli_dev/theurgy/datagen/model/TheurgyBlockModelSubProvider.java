@@ -104,6 +104,7 @@ public class TheurgyBlockModelSubProvider {
         this.registerCubeAll(blockModels, itemModels, BlockRegistry.ZINC_BLOCK.get());
         this.registerCubeAll(blockModels, itemModels, BlockRegistry.RAW_ZINC_BLOCK.get());
         this.registerCubeAll(blockModels, itemModels, BlockRegistry.BRASS_BLOCK.get());
+        BrassPipeModels.register(blockModels, itemModels, BlockRegistry.BRASS_PIPE.get());
         this.registerSalAmmoniacFluid(blockModels);
     }
 

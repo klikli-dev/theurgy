@@ -27,6 +27,7 @@ import com.klikli_dev.theurgy.content.apparatus.logisticsnexus.LogisticsNexusBlo
 import com.klikli_dev.theurgy.content.apparatus.mercurycapacitor.MercuryCapacitorBlock;
 import com.klikli_dev.theurgy.content.apparatus.mercurycatalyst.MercuryCatalystBlock;
 import com.klikli_dev.theurgy.content.apparatus.mercuryfluxemitter.MercuryFluxEmitterBlock;
+import com.klikli_dev.theurgy.content.apparatus.multiblock.pipe.BrassPipeBlock;
 import com.klikli_dev.theurgy.content.apparatus.pyromanticbrazier.PyromanticBrazierBlock;
 import com.klikli_dev.theurgy.content.apparatus.reformationarray.ReformationResultPedestalBlock;
 import com.klikli_dev.theurgy.content.apparatus.reformationarray.ReformationSourcePedestalBlock;
@@ -304,6 +305,15 @@ public class BlockRegistry {
                     .requiresCorrectToolForDrops()
                     .strength(5.0f, 6.0f)
                     .sound(SoundType.METAL));
+
+    public static final DeferredBlock<BrassPipeBlock> BRASS_PIPE =
+            BLOCKS.registerBlock("brass_pipe", BrassPipeBlock::new, () -> BlockBehaviour.Properties.of()
+                    .mapColor(MapColor.GOLD)
+                    .noOcclusion()
+                    .forceSolidOff()
+                    .requiresCorrectToolForDrops()
+                    .strength(1.5f, 6.0f)
+                    .sound(SoundType.COPPER));
 
     public static final DeferredBlock<Block> BRASS_BLOCK =
             BLOCKS.registerBlock("brass_block", Block::new, () -> BlockBehaviour.Properties.of()

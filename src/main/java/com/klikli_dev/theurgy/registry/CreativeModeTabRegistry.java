@@ -55,6 +55,7 @@ public class CreativeModeTabRegistry {
                 output.accept(ItemRegistry.BRASS_INGOT.get());
                 output.accept(ItemRegistry.BRASS_NUGGET.get());
                 output.accept(ItemRegistry.BRASS_BLOCK.get());
+                output.accept(ItemRegistry.BRASS_PIPE.get());
 
                 output.accept(ItemRegistry.SAL_AMMONIAC_CRYSTAL.get());
                 output.accept(ItemRegistry.SAL_AMMONIAC_ORE.get());

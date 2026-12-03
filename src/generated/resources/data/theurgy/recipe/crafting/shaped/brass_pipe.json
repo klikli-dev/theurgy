@@ -1,0 +1,14 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "key": {
+    "C": "#c:ingots/brass"
+  },
+  "pattern": [
+    "CCC"
+  ],
+  "result": {
+    "count": 8,
+    "id": "theurgy:brass_pipe"
+  }
+}

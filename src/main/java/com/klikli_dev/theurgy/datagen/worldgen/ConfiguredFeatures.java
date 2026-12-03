@@ -20,6 +20,7 @@ import java.util.List;
 
 public class ConfiguredFeatures {
     public static final ResourceKey<ConfiguredFeature<?, ?>> SAL_AMMONIAC_ORE = ResourceKey.create(Registries.CONFIGURED_FEATURE, Theurgy.loc("sal_ammoniac_ore"));
+    public static final ResourceKey<ConfiguredFeature<?, ?>> ZINC_ORE = ResourceKey.create(Registries.CONFIGURED_FEATURE, Theurgy.loc("zinc_ore"));
 
     public static void bootstrap(BootstrapContext<ConfiguredFeature<?, ?>> context) {
         var placedFeatures = context.lookup(Registries.PLACED_FEATURE);
@@ -29,6 +30,12 @@ public class ConfiguredFeatures {
                 OreConfiguration.target(new TagMatchTest(BlockTags.DEEPSLATE_ORE_REPLACEABLES), BlockRegistry.DEEPSLATE_SAL_AMMONIAC_ORE.get().defaultBlockState()));
 
         FeatureUtils.register(context, SAL_AMMONIAC_ORE, Feature.ORE, new OreConfiguration(salAmmoniacOres, 9));
+
+        List<OreConfiguration.TargetBlockState> zincOres = List.of(
+                OreConfiguration.target(new TagMatchTest(BlockTags.STONE_ORE_REPLACEABLES), BlockRegistry.ZINC_ORE.get().defaultBlockState()),
+                OreConfiguration.target(new TagMatchTest(BlockTags.DEEPSLATE_ORE_REPLACEABLES), BlockRegistry.DEEPSLATE_ZINC_ORE.get().defaultBlockState()));
+
+        FeatureUtils.register(context, ZINC_ORE, Feature.ORE, new OreConfiguration(zincOres, 9));
     }
 
 }

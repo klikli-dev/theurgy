@@ -1,5 +1,9 @@
 {
   "values": [
-    "#c:ores/sal_ammoniac"
+    "#c:ores/sal_ammoniac",
+    "#c:ores/zinc",
+    "theurgy:zinc_block",
+    "theurgy:raw_zinc_block",
+    "theurgy:brass_block"
   ]
 }

@@ -99,6 +99,11 @@ public class TheurgyBlockModelSubProvider {
         this.registerLogisticsNode(blockModels, itemModels);
         this.registerCubeAll(blockModels, itemModels, BlockRegistry.SAL_AMMONIAC_ORE.get());
         this.registerCubeAll(blockModels, itemModels, BlockRegistry.DEEPSLATE_SAL_AMMONIAC_ORE.get());
+        this.registerCubeAll(blockModels, itemModels, BlockRegistry.ZINC_ORE.get());
+        this.registerCubeAll(blockModels, itemModels, BlockRegistry.DEEPSLATE_ZINC_ORE.get());
+        this.registerCubeAll(blockModels, itemModels, BlockRegistry.ZINC_BLOCK.get());
+        this.registerCubeAll(blockModels, itemModels, BlockRegistry.RAW_ZINC_BLOCK.get());
+        this.registerCubeAll(blockModels, itemModels, BlockRegistry.BRASS_BLOCK.get());
         this.registerSalAmmoniacFluid(blockModels);
     }
 

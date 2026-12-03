@@ -1,0 +1,9 @@
+{
+  "multipart": [
+    {
+      "apply": {
+        "model": "theurgy:block/brass_block"
+      }
+    }
+  ]
+}

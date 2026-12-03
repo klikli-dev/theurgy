@@ -173,7 +173,30 @@ public class ItemRegistry {
     public static final DeferredItem<Item> CRYSTALLIZED_LAVA =
             ITEMS.registerItem("crystallized_lava", Item::new);
 
+    //Metals
+    public static final DeferredItem<Item> RAW_ZINC =
+            ITEMS.registerItem("raw_zinc", Item::new);
+    public static final DeferredItem<Item> ZINC_INGOT =
+            ITEMS.registerItem("zinc_ingot", Item::new);
+    public static final DeferredItem<Item> ZINC_NUGGET =
+            ITEMS.registerItem("zinc_nugget", Item::new);
+    public static final DeferredItem<Item> BRASS_INGOT =
+            ITEMS.registerItem("brass_ingot", Item::new);
+    public static final DeferredItem<Item> BRASS_NUGGET =
+            ITEMS.registerItem("brass_nugget", Item::new);
+
     //Blocks
+    public static final DeferredItem<BlockItem> ZINC_ORE =
+            ITEMS.registerItem("zinc_ore", p -> new BlockItem(BlockRegistry.ZINC_ORE.get(), p.useBlockDescriptionPrefix()));
+    public static final DeferredItem<BlockItem> DEEPSLATE_ZINC_ORE =
+            ITEMS.registerItem("deepslate_zinc_ore", p -> new BlockItem(BlockRegistry.DEEPSLATE_ZINC_ORE.get(), p.useBlockDescriptionPrefix()));
+    public static final DeferredItem<BlockItem> ZINC_BLOCK =
+            ITEMS.registerItem("zinc_block", p -> new BlockItem(BlockRegistry.ZINC_BLOCK.get(), p.useBlockDescriptionPrefix()));
+    public static final DeferredItem<BlockItem> RAW_ZINC_BLOCK =
+            ITEMS.registerItem("raw_zinc_block", p -> new BlockItem(BlockRegistry.RAW_ZINC_BLOCK.get(), p.useBlockDescriptionPrefix()));
+    public static final DeferredItem<BlockItem> BRASS_BLOCK =
+            ITEMS.registerItem("brass_block", p -> new BlockItem(BlockRegistry.BRASS_BLOCK.get(), p.useBlockDescriptionPrefix()));
+
     public static final DeferredItem<BlockItem> SAL_AMMONIAC_ORE =
             ITEMS.registerItem("sal_ammoniac_ore", p -> new BlockItem(BlockRegistry.SAL_AMMONIAC_ORE.get(), p.useBlockDescriptionPrefix()));
     public static final DeferredItem<BlockItem> DEEPSLATE_SAL_AMMONIAC_ORE =

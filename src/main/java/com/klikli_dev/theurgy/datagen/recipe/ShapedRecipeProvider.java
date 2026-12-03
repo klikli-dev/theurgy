@@ -43,6 +43,43 @@ public class ShapedRecipeProvider extends JsonRecipeProvider {
 
     @Override
     public void buildRecipes(BiConsumer<Identifier, JsonObject> recipeConsumer) {
+        //Zinc and brass storage blocks and nugget compression
+        this.makeRecipe("zinc_block", new ShapedRecipeBuilder(
+                ItemRegistry.ZINC_BLOCK.get(), 1)
+                .pattern("CCC")
+                .pattern("CCC")
+                .pattern("CCC")
+                .define('C', ItemTagRegistry.INGOTS_ZINC)
+        );
+        this.makeRecipe("raw_zinc_block", new ShapedRecipeBuilder(
+                ItemRegistry.RAW_ZINC_BLOCK.get(), 1)
+                .pattern("CCC")
+                .pattern("CCC")
+                .pattern("CCC")
+                .define('C', ItemTagRegistry.RAW_MATERIALS_ZINC)
+        );
+        this.makeRecipe("brass_block", new ShapedRecipeBuilder(
+                ItemRegistry.BRASS_BLOCK.get(), 1)
+                .pattern("CCC")
+                .pattern("CCC")
+                .pattern("CCC")
+                .define('C', ItemTagRegistry.INGOTS_BRASS)
+        );
+        this.makeRecipe("zinc_ingot_from_nuggets", new ShapedRecipeBuilder(
+                ItemRegistry.ZINC_INGOT.get(), 1)
+                .pattern("NNN")
+                .pattern("NNN")
+                .pattern("NNN")
+                .define('N', ItemTagRegistry.NUGGETS_ZINC)
+        );
+        this.makeRecipe("brass_ingot_from_nuggets", new ShapedRecipeBuilder(
+                ItemRegistry.BRASS_INGOT.get(), 1)
+                .pattern("NNN")
+                .pattern("NNN")
+                .pattern("NNN")
+                .define('N', ItemTagRegistry.NUGGETS_BRASS)
+        );
+
         //Divination Rods
         this.makeRecipe(new ShapedRecipeBuilder(
                 ItemRegistry.DIVINATION_ROD_T1.get(), 1, this.makeDivinationRodSettings(ItemRegistry.DIVINATION_ROD_T1.get()).build())

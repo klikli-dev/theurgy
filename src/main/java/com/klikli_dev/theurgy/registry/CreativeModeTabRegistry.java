@@ -45,6 +45,17 @@ public class CreativeModeTabRegistry {
                 output.accept(ItemRegistry.MERCURY_SHARD.get());
                 output.accept(ItemRegistry.MERCURY_CRYSTAL.get());
 
+                output.accept(ItemRegistry.RAW_ZINC.get());
+                output.accept(ItemRegistry.ZINC_ORE.get());
+                output.accept(ItemRegistry.DEEPSLATE_ZINC_ORE.get());
+                output.accept(ItemRegistry.ZINC_INGOT.get());
+                output.accept(ItemRegistry.ZINC_NUGGET.get());
+                output.accept(ItemRegistry.RAW_ZINC_BLOCK.get());
+                output.accept(ItemRegistry.ZINC_BLOCK.get());
+                output.accept(ItemRegistry.BRASS_INGOT.get());
+                output.accept(ItemRegistry.BRASS_NUGGET.get());
+                output.accept(ItemRegistry.BRASS_BLOCK.get());
+
                 output.accept(ItemRegistry.SAL_AMMONIAC_CRYSTAL.get());
                 output.accept(ItemRegistry.SAL_AMMONIAC_ORE.get());
                 output.accept(ItemRegistry.DEEPSLATE_SAL_AMMONIAC_ORE.get());

@@ -1,0 +1,11 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "misc",
+  "ingredients": [
+    "theurgy:zinc_block"
+  ],
+  "result": {
+    "count": 9,
+    "id": "theurgy:zinc_ingot"
+  }
+}

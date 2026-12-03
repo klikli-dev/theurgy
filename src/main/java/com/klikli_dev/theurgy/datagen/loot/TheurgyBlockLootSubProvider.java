@@ -92,6 +92,16 @@ public class TheurgyBlockLootSubProvider extends BlockLootSubProvider {
         this.add(BlockRegistry.DEEPSLATE_SAL_AMMONIAC_ORE.get(), (block) -> {
             return this.createOreDrop(block, ItemRegistry.SAL_AMMONIAC_CRYSTAL.get());
         });
+
+        this.dropSelf(BlockRegistry.ZINC_BLOCK.get());
+        this.dropSelf(BlockRegistry.RAW_ZINC_BLOCK.get());
+        this.dropSelf(BlockRegistry.BRASS_BLOCK.get());
+        this.add(BlockRegistry.ZINC_ORE.get(), (block) -> {
+            return this.createOreDrop(block, ItemRegistry.RAW_ZINC.get());
+        });
+        this.add(BlockRegistry.DEEPSLATE_ZINC_ORE.get(), (block) -> {
+            return this.createOreDrop(block, ItemRegistry.RAW_ZINC.get());
+        });
     }
 
     protected void dropDoubleBlockOnce(Block pBlock) {

@@ -32,6 +32,11 @@ public class BlockTagRegistry {
 
     public static final TagKey<Block> SAL_AMMONIAC_ORES = cTag("ores/sal_ammoniac");
 
+    public static final TagKey<Block> ZINC_ORES = cTag("ores/zinc");
+    public static final TagKey<Block> STORAGE_BLOCKS_ZINC = cTag("storage_blocks/zinc");
+    public static final TagKey<Block> STORAGE_BLOCKS_RAW_ZINC = cTag("storage_blocks/raw_zinc");
+    public static final TagKey<Block> STORAGE_BLOCKS_BRASS = cTag("storage_blocks/brass");
+
 
     public static TagKey<Block> tag(String id) {
         return BlockTags.create(Theurgy.loc(id));

@@ -501,6 +501,12 @@ public class ENUSProvider extends AbstractModonomiconLanguageProvider implements
         this.addExtendedTooltip(BlockRegistry.DEEPSLATE_SAL_AMMONIAC_ORE.get()::asItem,
                 "Ore that yields Sal Ammoniac Crystals for use in a Sal Ammoniac Accumulator.");
 
+        this.addBlock(BlockRegistry.ZINC_ORE, "Zinc Ore");
+        this.addBlock(BlockRegistry.DEEPSLATE_ZINC_ORE, "Deepslate Zinc Ore");
+        this.addBlock(BlockRegistry.ZINC_BLOCK, "Block of Zinc");
+        this.addBlock(BlockRegistry.RAW_ZINC_BLOCK, "Block of Raw Zinc");
+        this.addBlock(BlockRegistry.BRASS_BLOCK, "Block of Brass");
+
         this.addBlock(BlockRegistry.LOGISTICS_ITEM_INSERTER, "Mercurial Item Inserter");
         this.addTooltip(BlockRegistry.LOGISTICS_ITEM_INSERTER.get()::asItem,
                 "Allows to insert items into a block from a Mercurial Logistics Network",
@@ -1269,6 +1275,12 @@ public class ENUSProvider extends AbstractModonomiconLanguageProvider implements
                         this.green("Right-Click")
                 )
         );
+
+        this.addItem(ItemRegistry.RAW_ZINC, "Raw Zinc");
+        this.addItem(ItemRegistry.ZINC_INGOT, "Zinc Ingot");
+        this.addItem(ItemRegistry.ZINC_NUGGET, "Zinc Nugget");
+        this.addItem(ItemRegistry.BRASS_INGOT, "Brass Ingot");
+        this.addItem(ItemRegistry.BRASS_NUGGET, "Brass Nugget");
 
         this.addItem(ItemRegistry.MERCURY_SHARD, "Mercury Shard");
         this.addExtendedTooltip(ItemRegistry.MERCURY_SHARD,

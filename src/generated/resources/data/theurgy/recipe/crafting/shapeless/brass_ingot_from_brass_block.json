@@ -1,0 +1,11 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "misc",
+  "ingredients": [
+    "theurgy:brass_block"
+  ],
+  "result": {
+    "count": 9,
+    "id": "theurgy:brass_ingot"
+  }
+}

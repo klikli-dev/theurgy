@@ -7,6 +7,8 @@ package com.klikli_dev.theurgy.datagen.recipe;
 import com.google.gson.JsonElement;
 import com.google.gson.JsonObject;
 import com.klikli_dev.theurgy.Theurgy;
+import com.klikli_dev.theurgy.registry.ItemRegistry;
+import com.klikli_dev.theurgy.registry.ItemTagRegistry;
 import net.minecraft.core.HolderLookup;
 import net.minecraft.core.component.DataComponentPatch;
 import net.minecraft.data.PackOutput;
@@ -33,6 +35,26 @@ public class SmeltingRecipeProvider extends JsonRecipeProvider {
 //                new RecipeBuilder(ItemRegistry.SAL_AMMONIAC_CRYSTAL.get(), 1)
 //                        .requires(ItemRegistry.SAL_AMMONIAC_BUCKET.get())
 //        ); //opted against this as it voids the bucket
+
+        //Zinc: smelting and blasting from the common tags, so ores and raw zinc from other mods work too
+        this.makeRecipe("zinc_ingot_from_smelting_ores_zinc",
+                new SmeltingRecipeBuilder(ItemRegistry.ZINC_INGOT.get())
+                        .requires(ItemTagRegistry.ORES_ZINC)
+        );
+        this.makeRecipe("zinc_ingot_from_blasting_ores_zinc",
+                new SmeltingRecipeBuilder(ItemRegistry.ZINC_INGOT.get())
+                        .requires(ItemTagRegistry.ORES_ZINC)
+                        .blasting()
+        );
+        this.makeRecipe("zinc_ingot_from_smelting_raw_materials_zinc",
+                new SmeltingRecipeBuilder(ItemRegistry.ZINC_INGOT.get())
+                        .requires(ItemTagRegistry.RAW_MATERIALS_ZINC)
+        );
+        this.makeRecipe("zinc_ingot_from_blasting_raw_materials_zinc",
+                new SmeltingRecipeBuilder(ItemRegistry.ZINC_INGOT.get())
+                        .requires(ItemTagRegistry.RAW_MATERIALS_ZINC)
+                        .blasting()
+        );
     }
 
     protected void makeRecipe(SmeltingRecipeBuilder recipe) {
@@ -62,7 +84,7 @@ public class SmeltingRecipeProvider extends JsonRecipeProvider {
         }
 
         public SmeltingRecipeBuilder(ItemLike result, int count) {
-            this(result, count, null);
+            this(result, count, DataComponentPatch.EMPTY);
         }
 
         public SmeltingRecipeBuilder(ItemLike result, int count, DataComponentPatch patch) {
@@ -87,6 +109,15 @@ public class SmeltingRecipeProvider extends JsonRecipeProvider {
 
         public SmeltingRecipeBuilder experience(float exp) {
             this.recipe.addProperty("experience", exp);
+            return this;
+        }
+
+        /**
+         * Turns this into a blast furnace recipe (minecraft:blasting) with the vanilla blasting cooking time.
+         */
+        public SmeltingRecipeBuilder blasting() {
+            this.recipe.addProperty("type", "minecraft:blasting");
+            this.recipe.addProperty("cookingtime", 100);
             return this;
         }
 

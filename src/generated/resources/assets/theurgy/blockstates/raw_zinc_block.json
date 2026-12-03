@@ -1,0 +1,9 @@
+{
+  "multipart": [
+    {
+      "apply": {
+        "model": "theurgy:block/raw_zinc_block"
+      }
+    }
+  ]
+}

@@ -104,5 +104,31 @@ public class TheurgyBlockTagsProvider extends BlockTagsProvider {
                 .add(BlockRegistry.LOGISTICS_CAPABILITY_PROXY.get())
                 .add(BlockRegistry.LOGISTICS_MERCURY_FLUX_CONNECTOR.get());
         this.tag(BlockTags.NEEDS_STONE_TOOL).addTag(BlockTagRegistry.SAL_AMMONIAC_ORES);
+
+        this.tag(BlockTagRegistry.ZINC_ORES)
+                .add(BlockRegistry.ZINC_ORE.get())
+                .add(BlockRegistry.DEEPSLATE_ZINC_ORE.get());
+        this.tag(Tags.Blocks.ORES).addTag(BlockTagRegistry.ZINC_ORES);
+        this.tag(Tags.Blocks.ORES_IN_GROUND_STONE).add(BlockRegistry.ZINC_ORE.get());
+        this.tag(Tags.Blocks.ORES_IN_GROUND_DEEPSLATE).add(BlockRegistry.DEEPSLATE_ZINC_ORE.get());
+
+        this.tag(BlockTagRegistry.STORAGE_BLOCKS_ZINC).add(BlockRegistry.ZINC_BLOCK.get());
+        this.tag(BlockTagRegistry.STORAGE_BLOCKS_RAW_ZINC).add(BlockRegistry.RAW_ZINC_BLOCK.get());
+        this.tag(BlockTagRegistry.STORAGE_BLOCKS_BRASS).add(BlockRegistry.BRASS_BLOCK.get());
+        this.tag(Tags.Blocks.STORAGE_BLOCKS)
+                .addTag(BlockTagRegistry.STORAGE_BLOCKS_ZINC)
+                .addTag(BlockTagRegistry.STORAGE_BLOCKS_RAW_ZINC)
+                .addTag(BlockTagRegistry.STORAGE_BLOCKS_BRASS);
+
+        this.tag(BlockTags.MINEABLE_WITH_PICKAXE)
+                .addTag(BlockTagRegistry.ZINC_ORES)
+                .add(BlockRegistry.ZINC_BLOCK.get())
+                .add(BlockRegistry.RAW_ZINC_BLOCK.get())
+                .add(BlockRegistry.BRASS_BLOCK.get());
+        this.tag(BlockTags.NEEDS_STONE_TOOL)
+                .addTag(BlockTagRegistry.ZINC_ORES)
+                .add(BlockRegistry.ZINC_BLOCK.get())
+                .add(BlockRegistry.RAW_ZINC_BLOCK.get())
+                .add(BlockRegistry.BRASS_BLOCK.get());
     }
 }

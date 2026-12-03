@@ -278,4 +278,37 @@ public class BlockRegistry {
                             .mapColor(MapColor.DEEPSLATE)
                             .strength(4.5f, 3.0f)
                             .sound(SoundType.DEEPSLATE));
+
+    public static final DeferredBlock<Block> ZINC_ORE =
+            BLOCKS.registerBlock("zinc_ore", Block::new, () -> BlockBehaviour.Properties.of()
+                    .requiresCorrectToolForDrops()
+                    .strength(3.0f, 3.0f));
+
+    public static final DeferredBlock<Block> DEEPSLATE_ZINC_ORE =
+            BLOCKS.registerBlock("deepslate_zinc_ore", Block::new, () -> BlockBehaviour.Properties.of()
+                    .mapColor(MapColor.DEEPSLATE)
+                    .requiresCorrectToolForDrops()
+                    .strength(4.5f, 3.0f)
+                    .sound(SoundType.DEEPSLATE));
+
+    public static final DeferredBlock<Block> ZINC_BLOCK =
+            BLOCKS.registerBlock("zinc_block", Block::new, () -> BlockBehaviour.Properties.of()
+                    .mapColor(MapColor.METAL)
+                    .requiresCorrectToolForDrops()
+                    .strength(5.0f, 6.0f)
+                    .sound(SoundType.METAL));
+
+    public static final DeferredBlock<Block> RAW_ZINC_BLOCK =
+            BLOCKS.registerBlock("raw_zinc_block", Block::new, () -> BlockBehaviour.Properties.of()
+                    .mapColor(MapColor.RAW_IRON)
+                    .requiresCorrectToolForDrops()
+                    .strength(5.0f, 6.0f)
+                    .sound(SoundType.METAL));
+
+    public static final DeferredBlock<Block> BRASS_BLOCK =
+            BLOCKS.registerBlock("brass_block", Block::new, () -> BlockBehaviour.Properties.of()
+                    .mapColor(MapColor.GOLD)
+                    .requiresCorrectToolForDrops()
+                    .strength(5.0f, 6.0f)
+                    .sound(SoundType.METAL));
 }

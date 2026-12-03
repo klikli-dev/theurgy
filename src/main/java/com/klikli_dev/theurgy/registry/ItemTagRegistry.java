@@ -128,6 +128,14 @@ public class ItemTagRegistry {
     public static final TagKey<Item> GEMS_SAL_AMMONIAC = cTag("gems/sal_ammoniac");
     public static final TagKey<Item> ORES_SAL_AMMONIAC = cTag("ores/sal_ammoniac");
 
+    public static final TagKey<Item> NUGGETS_ZINC = cTag("nuggets/zinc");
+    public static final TagKey<Item> STORAGE_BLOCKS_ZINC = cTag("storage_blocks/zinc");
+    public static final TagKey<Item> STORAGE_BLOCKS_RAW_ZINC = cTag("storage_blocks/raw_zinc");
+
+    public static final TagKey<Item> INGOTS_BRASS = cTag("ingots/brass");
+    public static final TagKey<Item> NUGGETS_BRASS = cTag("nuggets/brass");
+    public static final TagKey<Item> STORAGE_BLOCKS_BRASS = cTag("storage_blocks/brass");
+
     //Common tags for other mods start here:
 
     //Common Crops

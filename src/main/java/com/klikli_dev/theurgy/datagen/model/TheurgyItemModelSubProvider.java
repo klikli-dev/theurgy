@@ -215,6 +215,12 @@ public class TheurgyItemModelSubProvider {
         this.registerDivinationRod(itemModels, ItemRegistry.SULFUR_ATTUNED_DIVINATION_ROD_PRECIOUS.get());
         this.registerDivinationRod(itemModels, ItemRegistry.AMETHYST_DIVINATION_ROD.get());
 
+        this.registerItemGenerated(itemModels, ItemRegistry.RAW_ZINC.get());
+        this.registerItemGenerated(itemModels, ItemRegistry.ZINC_INGOT.get());
+        this.registerItemGenerated(itemModels, ItemRegistry.ZINC_NUGGET.get());
+        this.registerItemGenerated(itemModels, ItemRegistry.BRASS_INGOT.get());
+        this.registerItemGenerated(itemModels, ItemRegistry.BRASS_NUGGET.get());
+
         this.registerItemGenerated(itemModels, ItemRegistry.COPPER_WIRE.get());
         this.registerItemHandheld(itemModels, ItemRegistry.MERCURIAL_WAND.get());
         this.registerItemGenerated(itemModels, ItemRegistry.LIST_FILTER.get());

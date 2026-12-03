@@ -51,6 +51,46 @@ public class TheurgyItemTagsProvider extends IntrinsicHolderTagsProvider<Item> {
                 .add(ItemRegistry.SAL_AMMONIAC_CRYSTAL.get());
         this.tag(Tags.Items.GEMS).addTag(ItemTagRegistry.GEMS_SAL_AMMONIAC);
 
+        this.tag(ItemTagRegistry.ORES_ZINC)
+                .add(ItemRegistry.ZINC_ORE.get())
+                .add(ItemRegistry.DEEPSLATE_ZINC_ORE.get());
+        this.tag(Tags.Items.ORES_IN_GROUND_STONE)
+                .add(ItemRegistry.ZINC_ORE.get());
+        this.tag(Tags.Items.ORES_IN_GROUND_DEEPSLATE)
+                .add(ItemRegistry.DEEPSLATE_ZINC_ORE.get());
+        this.tag(Tags.Items.ORES).addTag(ItemTagRegistry.ORES_ZINC);
+
+        this.tag(ItemTagRegistry.RAW_MATERIALS_ZINC)
+                .add(ItemRegistry.RAW_ZINC.get());
+        this.tag(Tags.Items.RAW_MATERIALS).addTag(ItemTagRegistry.RAW_MATERIALS_ZINC);
+
+        this.tag(ItemTagRegistry.INGOTS_ZINC)
+                .add(ItemRegistry.ZINC_INGOT.get());
+        this.tag(ItemTagRegistry.INGOTS_BRASS)
+                .add(ItemRegistry.BRASS_INGOT.get());
+        this.tag(Tags.Items.INGOTS)
+                .addTag(ItemTagRegistry.INGOTS_ZINC)
+                .addTag(ItemTagRegistry.INGOTS_BRASS);
+
+        this.tag(ItemTagRegistry.NUGGETS_ZINC)
+                .add(ItemRegistry.ZINC_NUGGET.get());
+        this.tag(ItemTagRegistry.NUGGETS_BRASS)
+                .add(ItemRegistry.BRASS_NUGGET.get());
+        this.tag(Tags.Items.NUGGETS)
+                .addTag(ItemTagRegistry.NUGGETS_ZINC)
+                .addTag(ItemTagRegistry.NUGGETS_BRASS);
+
+        this.tag(ItemTagRegistry.STORAGE_BLOCKS_ZINC)
+                .add(ItemRegistry.ZINC_BLOCK.get());
+        this.tag(ItemTagRegistry.STORAGE_BLOCKS_RAW_ZINC)
+                .add(ItemRegistry.RAW_ZINC_BLOCK.get());
+        this.tag(ItemTagRegistry.STORAGE_BLOCKS_BRASS)
+                .add(ItemRegistry.BRASS_BLOCK.get());
+        this.tag(Tags.Items.STORAGE_BLOCKS)
+                .addTag(ItemTagRegistry.STORAGE_BLOCKS_ZINC)
+                .addTag(ItemTagRegistry.STORAGE_BLOCKS_RAW_ZINC)
+                .addTag(ItemTagRegistry.STORAGE_BLOCKS_BRASS);
+
         var mercuriesTag = this.tag(ItemTagRegistry.ALCHEMICAL_MERCURIES);
         ItemRegistry.ITEMS.getEntries().forEach(item -> {
             //theoretically this loop is unnecessary, but allows us to apply additional logic in the future

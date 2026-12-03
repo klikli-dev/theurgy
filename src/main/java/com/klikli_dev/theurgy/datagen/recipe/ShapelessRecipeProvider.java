@@ -34,6 +34,33 @@ public class ShapelessRecipeProvider extends JsonRecipeProvider {
 
     @Override
     public void buildRecipes(BiConsumer<Identifier, JsonObject> recipeConsumer) {
+        //Zinc and brass: nugget/ingot/block conversions and brass alloy
+        this.makeRecipe("zinc_ingot_from_zinc_block",
+                new ShapelessRecipeBuilder(ItemRegistry.ZINC_INGOT.get(), 9)
+                        .requires(ItemRegistry.ZINC_BLOCK.get())
+        );
+        this.makeRecipe("raw_zinc_from_raw_zinc_block",
+                new ShapelessRecipeBuilder(ItemRegistry.RAW_ZINC.get(), 9)
+                        .requires(ItemRegistry.RAW_ZINC_BLOCK.get())
+        );
+        this.makeRecipe("brass_ingot_from_brass_block",
+                new ShapelessRecipeBuilder(ItemRegistry.BRASS_INGOT.get(), 9)
+                        .requires(ItemRegistry.BRASS_BLOCK.get())
+        );
+        this.makeRecipe("zinc_nugget_from_zinc_ingot",
+                new ShapelessRecipeBuilder(ItemRegistry.ZINC_NUGGET.get(), 9)
+                        .requires(ItemTagRegistry.INGOTS_ZINC)
+        );
+        this.makeRecipe("brass_nugget_from_brass_ingot",
+                new ShapelessRecipeBuilder(ItemRegistry.BRASS_NUGGET.get(), 9)
+                        .requires(ItemTagRegistry.INGOTS_BRASS)
+        );
+        this.makeRecipe("brass_ingot_from_copper_and_zinc",
+                new ShapelessRecipeBuilder(ItemRegistry.BRASS_INGOT.get(), 2)
+                        .requires(Tags.Items.INGOTS_COPPER)
+                        .requires(ItemTagRegistry.INGOTS_ZINC)
+        );
+
         this.makeRecipe("the_hermetica",
                 new ShapelessRecipeBuilder(ItemRegistry.THE_HERMETICA.get(), 1)
                         .requires(Items.BOOK)

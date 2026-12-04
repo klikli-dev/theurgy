@@ -50,7 +50,6 @@ public class GrinderBlock extends Block implements EntityBlock, ApparatusBlock {
 
     @Override
     public Set<PipeLane> getLocalPipeAnchors(Direction localFace) {
-        //the art has no pipe flanges yet, these anchors are declared for the art to follow
         return switch (localFace) {
             case EAST, WEST -> Set.of(PipeLane.onFace(localFace, 0, 0));
             default -> Set.of();

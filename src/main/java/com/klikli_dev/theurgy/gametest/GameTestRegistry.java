@@ -462,6 +462,20 @@ public class GameTestRegistry {
     public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> BP_SCAN_CAP =
             TEST_FUNCTIONS.register("brass_pipe_scan_respects_size_cap", () -> BrassPipeGameTests::scanRespectsSizeCap);
 
+    // --- Apparatus pipe alignment ---
+
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> AP_FLANGES_MATCH_ANCHORS =
+            TEST_FUNCTIONS.register("apparatus_pipe_flanges_match_anchors", () -> ApparatusPipeAlignmentGameTests::flangesMatchDeclaredAnchors);
+
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> AP_ON_FACE_CONVENTION =
+            TEST_FUNCTIONS.register("apparatus_pipe_on_face_follows_art_convention", () -> ApparatusPipeAlignmentGameTests::onFaceFollowsArtConvention);
+
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> AP_BLOCKSTATE_ROTATION =
+            TEST_FUNCTIONS.register("apparatus_pipe_flanges_rotate_with_blockstate", () -> ApparatusPipeAlignmentGameTests::flangesRotateWithBlockState);
+
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> AP_BRASS_MODELS =
+            TEST_FUNCTIONS.register("apparatus_pipe_brass_models_match_geometry", () -> ApparatusPipeAlignmentGameTests::brassPipeModelsMatchGeometry);
+
     // --- Calcination Kiln and Heater ---
 
     public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> CK_FULL_MACHINE_VALID =
@@ -667,6 +681,7 @@ public class GameTestRegistry {
         registerSalAmmoniacAccumulatorTests(event);
         registerSalAmmoniacTankTests(event);
         registerBrassPipeTests(event);
+        registerApparatusPipeAlignmentTests(event);
         registerCalcinationKilnTests(event);
         registerMotionTests(event);
         registerMotionConsumerTests(event);
@@ -905,6 +920,16 @@ public class GameTestRegistry {
         registerTest(event, BP_SCAN_CHAIN, environment, structure, 40, 0);
         registerTest(event, BP_BREAK_SPLITS, environment, structure, 40, 0);
         registerTest(event, BP_SCAN_CAP, environment, structure, 40, 0);
+    }
+
+    private static void registerApparatusPipeAlignmentTests(RegisterGameTestsEvent event) {
+        var environment = event.registerEnvironment(Theurgy.loc("apparatus_pipe_alignment"));
+        var structure = Theurgy.loc("sal_ammoniac_tank_test");
+
+        registerTest(event, AP_FLANGES_MATCH_ANCHORS, environment, structure, 40, 0);
+        registerTest(event, AP_ON_FACE_CONVENTION, environment, structure, 40, 0);
+        registerTest(event, AP_BLOCKSTATE_ROTATION, environment, structure, 40, 0);
+        registerTest(event, AP_BRASS_MODELS, environment, structure, 40, 0);
     }
 
     private static void registerSalAmmoniacTankTests(RegisterGameTestsEvent event) {

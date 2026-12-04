@@ -8,11 +8,10 @@ import com.klikli_dev.theurgy.config.ClientConfig;
 import com.klikli_dev.theurgy.config.CommonConfig;
 import com.klikli_dev.theurgy.config.ServerConfig;
 import com.klikli_dev.theurgy.content.apparatus.calcinationoven.render.CalcinationOvenRenderer;
-import com.klikli_dev.theurgy.content.apparatus.multiblock.mercurialengine.MercurialEngineModel;
 import com.klikli_dev.theurgy.content.apparatus.multiblock.mercurialengine.MercurialEngineRenderer;
-import com.klikli_dev.theurgy.content.apparatus.multiblock.steamengine.SteamEngineModel;
 import com.klikli_dev.theurgy.content.apparatus.multiblock.steamengine.SteamEngineRenderer;
 import com.klikli_dev.theurgy.content.apparatus.multiblock.tank.TankRenderer;
+import com.klikli_dev.theurgy.content.render.StandaloneModels;
 import com.klikli_dev.theurgy.content.apparatus.digestionvat.DigestionVatRenderer;
 import com.klikli_dev.theurgy.content.apparatus.distiller.render.DistillerRenderer;
 import com.klikli_dev.theurgy.content.apparatus.incubator.render.IncubatorMercuryVesselRenderer;
@@ -143,6 +142,8 @@ public class Theurgy {
             modEventBus.addListener(ParticleRegistry::registerFactories);
             modEventBus.addListener(Client::onClientSetup);
             modEventBus.addListener(Client::onRegisterEntityRendererLayerDefinitions);
+            modEventBus.addListener(StandaloneModels::onRegisterStandalone);
+            modEventBus.addListener(StandaloneModels::onBakingCompleted);
             modEventBus.addListener(Client::onRegisterEntityRenderers);
             modEventBus.addListener(TheurgySpecialModelRenderers::onRegisterSpecialModelRenderers);
             modEventBus.addListener(Client::onRegisterFluidModels);
@@ -269,8 +270,6 @@ public class Theurgy {
         public static void onRegisterEntityRendererLayerDefinitions(EntityRenderersEvent.RegisterLayerDefinitions event) {
             event.registerLayerDefinition(TheurgyModelLayers.DIGESTION_VAT_BASE, DigestionVatRenderer::createBaseLayer);
             event.registerLayerDefinition(TheurgyModelLayers.DIGESTION_VAT_SIDES, DigestionVatRenderer::createSidesLayer);
-        event.registerLayerDefinition(TheurgyModelLayers.STEAM_ENGINE, SteamEngineModel::createLayer);
-        event.registerLayerDefinition(TheurgyModelLayers.MERCURIAL_ENGINE, MercurialEngineModel::createLayer);
         }
 
         public static void onRegisterEntityRenderers(EntityRenderersEvent.RegisterRenderers event) {

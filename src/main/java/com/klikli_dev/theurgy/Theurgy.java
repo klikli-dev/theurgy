@@ -9,6 +9,9 @@ import com.klikli_dev.theurgy.config.CommonConfig;
 import com.klikli_dev.theurgy.config.ServerConfig;
 import com.klikli_dev.theurgy.content.apparatus.calcinationoven.render.CalcinationOvenRenderer;
 import com.klikli_dev.theurgy.content.apparatus.multiblock.mercurialengine.MercurialEngineRenderer;
+import com.klikli_dev.theurgy.content.apparatus.multiblock.bellows.BellowsRenderer;
+import com.klikli_dev.theurgy.content.apparatus.multiblock.grinder.GrinderRenderer;
+import com.klikli_dev.theurgy.content.apparatus.multiblock.pump.PumpRenderer;
 import com.klikli_dev.theurgy.content.apparatus.multiblock.steamengine.SteamEngineRenderer;
 import com.klikli_dev.theurgy.content.apparatus.multiblock.tank.TankRenderer;
 import com.klikli_dev.theurgy.content.render.StandaloneModels;
@@ -287,6 +290,9 @@ public class Theurgy {
             event.registerBlockEntityRenderer(BlockEntityRegistry.MERCURY_CAPACITOR.get(), MercuryCapacitorRenderer::new);
             event.registerBlockEntityRenderer(BlockEntityRegistry.STEAM_ENGINE.get(), SteamEngineRenderer::new);
             event.registerBlockEntityRenderer(BlockEntityRegistry.MERCURIAL_ENGINE.get(), MercurialEngineRenderer::new);
+            event.registerBlockEntityRenderer(BlockEntityRegistry.BELLOWS.get(), BellowsRenderer::new);
+            event.registerBlockEntityRenderer(BlockEntityRegistry.GRINDER.get(), GrinderRenderer::new);
+            event.registerBlockEntityRenderer(BlockEntityRegistry.PUMP.get(), PumpRenderer::new);
         }
 
         public static void onRegisterItemProperties(RegisterRangeSelectItemModelPropertyEvent event) {

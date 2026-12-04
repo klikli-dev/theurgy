@@ -24,6 +24,9 @@ public record ApparatusRole(Identifier id) {
     public static final ApparatusRole STEAM_ENGINE = of("steam_engine");
     public static final ApparatusRole MERCURIAL_ENGINE = of("mercurial_engine");
     public static final ApparatusRole BOILER = of("boiler");
+    public static final ApparatusRole BELLOWS = of("bellows");
+    public static final ApparatusRole GRINDER = of("grinder");
+    public static final ApparatusRole PUMP = of("pump");
 
     public static ApparatusRole of(String path) {
         return new ApparatusRole(Theurgy.loc(path));

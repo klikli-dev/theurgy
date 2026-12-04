@@ -40,6 +40,19 @@ public final class StageSpeed {
     }
 
     /**
+     * Speed factor for a fractional count, linearly interpolated between the whole counts. Used for partial powers,
+     * e.g. a bellows that runs at half its power adds half of the next apparatus.
+     *
+     * @param count number of apparatus, may be fractional, not negative
+     * @return the speed factor, equal to {@link #speedFactor(int)} for whole counts
+     */
+    public static double speedFactor(double count) {
+        int whole = (int) Math.floor(count);
+        double fraction = count - whole;
+        return speedFactor(whole) + fraction * Math.pow(DECAY, whole);
+    }
+
+    /**
      * @param baseTicks the ticks one item needs at speed 1
      * @param count     number of apparatus of the stage
      * @return the ticks one item needs in this stage, rounded up. {@link #NEVER} for zero apparatus.

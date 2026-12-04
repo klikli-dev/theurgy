@@ -13,9 +13,10 @@ public interface MotionConsumer {
     /**
      * Called once per tick, before the pool distributes motion. Must not change any state.
      *
+     * @param context the fluid storage and parts of the network
      * @return the motion units per tick this consumer needs at full speed right now. Zero if it is idle.
      */
-    double getMotionDemand();
+    double getMotionDemand(MotionContext context);
 
     /**
      * Called once per tick by the pool with the share of the demand that the network can supply.

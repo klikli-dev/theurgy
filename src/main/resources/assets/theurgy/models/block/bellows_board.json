@@ -1,0 +1,390 @@
+{
+  "credit": "Theurgy motion apparatus (generated)",
+  "parent": "block/block",
+  "textures": {
+    "particle": "theurgy:block/apparatus_wood",
+    "wood": "theurgy:block/apparatus_wood",
+    "iron": "theurgy:block/apparatus_iron",
+    "brass": "theurgy:block/brass_trim"
+  },
+  "elements": [
+    {
+      "name": "board_top",
+      "from": [
+        3,
+        6,
+        5
+      ],
+      "to": [
+        13,
+        7,
+        15
+      ],
+      "faces": {
+        "north": {
+          "uv": [
+            3,
+            9,
+            13,
+            10
+          ],
+          "texture": "#wood"
+        },
+        "south": {
+          "uv": [
+            3,
+            9,
+            13,
+            10
+          ],
+          "texture": "#wood"
+        },
+        "east": {
+          "uv": [
+            1,
+            9,
+            11,
+            10
+          ],
+          "texture": "#wood"
+        },
+        "west": {
+          "uv": [
+            5,
+            9,
+            15,
+            10
+          ],
+          "texture": "#wood"
+        },
+        "up": {
+          "uv": [
+            3,
+            5,
+            13,
+            15
+          ],
+          "texture": "#wood"
+        },
+        "down": {
+          "uv": [
+            3,
+            1,
+            13,
+            11
+          ],
+          "texture": "#wood"
+        }
+      }
+    },
+    {
+      "name": "strap_w",
+      "from": [
+        4,
+        7,
+        5
+      ],
+      "to": [
+        5,
+        7.25,
+        11
+      ],
+      "faces": {
+        "north": {
+          "uv": [
+            11,
+            8.75,
+            12,
+            9
+          ],
+          "texture": "#iron"
+        },
+        "south": {
+          "uv": [
+            4,
+            8.75,
+            5,
+            9
+          ],
+          "texture": "#iron"
+        },
+        "east": {
+          "uv": [
+            5,
+            8.75,
+            11,
+            9
+          ],
+          "texture": "#iron"
+        },
+        "west": {
+          "uv": [
+            5,
+            8.75,
+            11,
+            9
+          ],
+          "texture": "#iron"
+        },
+        "up": {
+          "uv": [
+            4,
+            5,
+            5,
+            11
+          ],
+          "texture": "#iron"
+        }
+      }
+    },
+    {
+      "name": "strap_e",
+      "from": [
+        11,
+        7,
+        5
+      ],
+      "to": [
+        12,
+        7.25,
+        11
+      ],
+      "faces": {
+        "north": {
+          "uv": [
+            4,
+            8.75,
+            5,
+            9
+          ],
+          "texture": "#iron"
+        },
+        "south": {
+          "uv": [
+            11,
+            8.75,
+            12,
+            9
+          ],
+          "texture": "#iron"
+        },
+        "east": {
+          "uv": [
+            5,
+            8.75,
+            11,
+            9
+          ],
+          "texture": "#iron"
+        },
+        "west": {
+          "uv": [
+            5,
+            8.75,
+            11,
+            9
+          ],
+          "texture": "#iron"
+        },
+        "up": {
+          "uv": [
+            11,
+            5,
+            12,
+            11
+          ],
+          "texture": "#iron"
+        }
+      }
+    },
+    {
+      "name": "handle_post",
+      "from": [
+        7,
+        7,
+        13
+      ],
+      "to": [
+        9,
+        8,
+        14
+      ],
+      "faces": {
+        "north": {
+          "uv": [
+            7,
+            8,
+            9,
+            9
+          ],
+          "texture": "#wood"
+        },
+        "south": {
+          "uv": [
+            7,
+            8,
+            9,
+            9
+          ],
+          "texture": "#wood"
+        },
+        "east": {
+          "uv": [
+            2,
+            8,
+            3,
+            9
+          ],
+          "texture": "#wood"
+        },
+        "west": {
+          "uv": [
+            13,
+            8,
+            14,
+            9
+          ],
+          "texture": "#wood"
+        },
+        "up": {
+          "uv": [
+            7,
+            13,
+            9,
+            14
+          ],
+          "texture": "#wood"
+        }
+      }
+    },
+    {
+      "name": "handle",
+      "from": [
+        5,
+        8,
+        12.5
+      ],
+      "to": [
+        11,
+        9,
+        14.5
+      ],
+      "faces": {
+        "north": {
+          "uv": [
+            5,
+            7,
+            11,
+            8
+          ],
+          "texture": "#wood"
+        },
+        "south": {
+          "uv": [
+            5,
+            7,
+            11,
+            8
+          ],
+          "texture": "#wood"
+        },
+        "east": {
+          "uv": [
+            1.5,
+            7,
+            3.5,
+            8
+          ],
+          "texture": "#wood"
+        },
+        "west": {
+          "uv": [
+            12.5,
+            7,
+            14.5,
+            8
+          ],
+          "texture": "#wood"
+        },
+        "up": {
+          "uv": [
+            5,
+            12.5,
+            11,
+            14.5
+          ],
+          "texture": "#wood"
+        },
+        "down": {
+          "uv": [
+            5,
+            1.5,
+            11,
+            3.5
+          ],
+          "texture": "#wood"
+        }
+      }
+    },
+    {
+      "name": "valve_flap",
+      "from": [
+        6.5,
+        7,
+        7.5
+      ],
+      "to": [
+        9.5,
+        7.25,
+        10.5
+      ],
+      "faces": {
+        "north": {
+          "uv": [
+            6.5,
+            8.75,
+            9.5,
+            9
+          ],
+          "texture": "#brass"
+        },
+        "south": {
+          "uv": [
+            6.5,
+            8.75,
+            9.5,
+            9
+          ],
+          "texture": "#brass"
+        },
+        "east": {
+          "uv": [
+            5.5,
+            8.75,
+            8.5,
+            9
+          ],
+          "texture": "#brass"
+        },
+        "west": {
+          "uv": [
+            7.5,
+            8.75,
+            10.5,
+            9
+          ],
+          "texture": "#brass"
+        },
+        "up": {
+          "uv": [
+            6.5,
+            7.5,
+            9.5,
+            10.5
+          ],
+          "texture": "#brass"
+        }
+      }
+    }
+  ]
+}

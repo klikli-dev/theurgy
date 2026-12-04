@@ -27,7 +27,10 @@ import com.klikli_dev.theurgy.content.apparatus.logisticsnexus.LogisticsNexusBlo
 import com.klikli_dev.theurgy.content.apparatus.mercurycapacitor.MercuryCapacitorBlock;
 import com.klikli_dev.theurgy.content.apparatus.mercurycatalyst.MercuryCatalystBlock;
 import com.klikli_dev.theurgy.content.apparatus.mercuryfluxemitter.MercuryFluxEmitterBlock;
+import com.klikli_dev.theurgy.content.apparatus.multiblock.bellows.BellowsBlock;
 import com.klikli_dev.theurgy.content.apparatus.multiblock.boiler.BoilerBlock;
+import com.klikli_dev.theurgy.content.apparatus.multiblock.grinder.GrinderBlock;
+import com.klikli_dev.theurgy.content.apparatus.multiblock.pump.PumpBlock;
 import com.klikli_dev.theurgy.content.apparatus.multiblock.calcinationkiln.CalcinationKilnBlock;
 import com.klikli_dev.theurgy.content.apparatus.multiblock.mercurialengine.MercurialEngineBlock;
 import com.klikli_dev.theurgy.content.apparatus.multiblock.steamengine.SteamEngineBlock;
@@ -385,6 +388,30 @@ public class BlockRegistry {
                     .requiresCorrectToolForDrops()
                     .strength(3.5f, 6.0f)
                     .sound(SoundType.METAL));
+
+    public static final DeferredBlock<BellowsBlock> BELLOWS =
+            BLOCKS.registerBlock("bellows", BellowsBlock::new, () -> BlockBehaviour.Properties.of()
+                    .mapColor(MapColor.WOOD)
+                    .noOcclusion()
+                    .requiresCorrectToolForDrops()
+                    .strength(2.5f, 6.0f)
+                    .sound(SoundType.WOOD));
+
+    public static final DeferredBlock<GrinderBlock> GRINDER =
+            BLOCKS.registerBlock("grinder", GrinderBlock::new, () -> BlockBehaviour.Properties.of()
+                    .mapColor(MapColor.STONE)
+                    .noOcclusion()
+                    .requiresCorrectToolForDrops()
+                    .strength(3.5f, 6.0f)
+                    .sound(SoundType.STONE));
+
+    public static final DeferredBlock<PumpBlock> PUMP =
+            BLOCKS.registerBlock("pump", PumpBlock::new, () -> BlockBehaviour.Properties.of()
+                    .mapColor(MapColor.METAL)
+                    .noOcclusion()
+                    .requiresCorrectToolForDrops()
+                    .strength(3.5f, 6.0f)
+                    .sound(SoundType.COPPER));
 
     public static final DeferredBlock<BoilerBlock> BOILER =
             BLOCKS.registerBlock("boiler", BoilerBlock::new, () -> BlockBehaviour.Properties.of()

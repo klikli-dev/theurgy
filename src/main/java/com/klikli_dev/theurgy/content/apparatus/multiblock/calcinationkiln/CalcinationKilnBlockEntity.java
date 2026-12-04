@@ -12,6 +12,7 @@ import com.klikli_dev.theurgy.content.apparatus.multiblock.ApparatusPart;
 import com.klikli_dev.theurgy.content.apparatus.multiblock.ApparatusRole;
 import com.klikli_dev.theurgy.content.apparatus.multiblock.StageSpeed;
 import com.klikli_dev.theurgy.content.apparatus.multiblock.collector.CollectorBlockEntity;
+import com.klikli_dev.theurgy.content.apparatus.multiblock.grinder.GrinderBlockEntity;
 import com.klikli_dev.theurgy.content.apparatus.multiblock.heater.HeaterBlockEntity;
 import com.klikli_dev.theurgy.content.apparatus.multiblock.tank.TankBlockEntity;
 import com.klikli_dev.theurgy.content.recipe.CalcinationRecipe;
@@ -70,6 +71,8 @@ public class CalcinationKilnBlockEntity extends ApparatusControllerBlockEntity {
             .require(ApparatusRole.TANK, 1)
             .require(ApparatusRole.COLLECTOR, 1)
             .adjacent(ApparatusRole.CALCINATION_KILN, Direction.DOWN, ApparatusRole.HEATER)
+            .optional(ApparatusRole.GRINDER)
+            .optional(ApparatusRole.BELLOWS)
             .build();
 
     /**
@@ -77,6 +80,11 @@ public class CalcinationKilnBlockEntity extends ApparatusControllerBlockEntity {
      */
     public static final double CALCINATION_SHARE = 0.6;
     public static final int WATER_PER_CRYSTALLIZATION = 100;
+
+    /**
+     * Calcination time of a ground item relative to an unground one: the finer powder burns 40% faster.
+     */
+    public static final double GROUND_CALCINATION_FACTOR = 0.6;
 
     /**
      * The single input slot of the machine. Only the master's slot is used.
@@ -177,10 +185,16 @@ public class CalcinationKilnBlockEntity extends ApparatusControllerBlockEntity {
 
         List<CalcinationKilnBlockEntity> towers = this.validTowers(scan);
 
-        //Calcination: each tower takes an item from the input and progresses while its heater provides heat
+        //Grinding: the first grinder with work grinds, at the speed factor of all grinders times its motion ratio
+        GrinderBlockEntity grinder = GrinderBlockEntity.firstWithWork(scan, this.level);
+        if (grinder != null) {
+            grinder.grind(StageSpeed.speedFactor(scan.getPartsWithRole(ApparatusRole.GRINDER).size()) * grinder.getMotionRatio());
+        }
+
+        //Calcination: each tower takes an item (ground ones first) and progresses while its heater provides heat
         for (CalcinationKilnBlockEntity tower : towers) {
             if (tower.calcination == null) {
-                this.startCalcination(tower);
+                this.startCalcination(tower, scan);
             }
             boolean progressed = tower.progressCalcination();
             tower.setKilnActive(progressed);
@@ -291,8 +305,22 @@ public class CalcinationKilnBlockEntity extends ApparatusControllerBlockEntity {
     /**
      * Takes the ingredient of a matching recipe from the input slot and starts calcining it on the given tower.
      */
-    private void startCalcination(CalcinationKilnBlockEntity tower) {
-        Optional<Job> job = this.createJob(ItemUtil.getStack(this.input, 0));
+    private void startCalcination(CalcinationKilnBlockEntity tower, ApparatusNetwork scan) {
+        //ground items come first: they calcine faster
+        for (BlockPos pos : scan.getPartsWithRole(ApparatusRole.GRINDER).stream().sorted().toList()) {
+            if (this.level != null && this.level.getBlockEntity(pos) instanceof GrinderBlockEntity grinder && !grinder.getGround().isEmpty()) {
+                Optional<Job> groundJob = this.createJob(grinder.getGround(), GROUND_CALCINATION_FACTOR);
+                if (groundJob.isPresent() && grinder.getGround().getCount() >= groundJob.get().ingredient.getCount()) {
+                    tower.calcination = groundJob.get();
+                    grinder.takeGround(groundJob.get().ingredient.getCount());
+                    tower.setChanged();
+                    this.setChanged();
+                    return;
+                }
+            }
+        }
+
+        Optional<Job> job = this.createJob(ItemUtil.getStack(this.input, 0), 1);
         if (job.isEmpty()) {
             return;
         }
@@ -312,7 +340,7 @@ public class CalcinationKilnBlockEntity extends ApparatusControllerBlockEntity {
     /**
      * @return a new job for the item in the input, or empty if there is no recipe or not enough items
      */
-    private Optional<Job> createJob(ItemStack inputStack) {
+    private Optional<Job> createJob(ItemStack inputStack, double calcinationFactor) {
         if (this.level == null || inputStack.isEmpty()) {
             return Optional.empty();
         }
@@ -326,7 +354,7 @@ public class CalcinationKilnBlockEntity extends ApparatusControllerBlockEntity {
             return Optional.empty();
         }
 
-        int calcinationTicks = Math.max(1, (int) Math.round(recipe.getTime() * CALCINATION_SHARE));
+        int calcinationTicks = Math.max(1, (int) Math.round(recipe.getTime() * CALCINATION_SHARE * calcinationFactor));
         int crystallizationTicks = Math.max(1, recipe.getTime() - calcinationTicks);
         ItemStack result = recipe.getResultItem(this.level.registryAccess()).copy();
         return Optional.of(new Job(inputStack.copyWithCount(count), result, calcinationTicks, crystallizationTicks));
@@ -343,11 +371,16 @@ public class CalcinationKilnBlockEntity extends ApparatusControllerBlockEntity {
             return false;
         }
         HeaterBlockEntity heater = this.heaterOf(this);
-        if (heater == null || !heater.tryProvideHeat()) {
+        if (heater == null) {
+            return false;
+        }
+        //bellows raise the heat: it burns fuel faster, and the calcination progresses faster
+        double power = heater.getBellowsPower();
+        if (!heater.tryProvideHeat(1 + HeaterBlockEntity.FUEL_RATE_PER_BELLOWS * power)) {
             return false;
         }
 
-        job.progress += 1;
+        job.progress += StageSpeed.speedFactor(1 + power);
         if (job.progress >= job.calcinationTicks) {
             job.calcined = true;
         }
@@ -477,13 +510,25 @@ public class CalcinationKilnBlockEntity extends ApparatusControllerBlockEntity {
         int calcinationPerItem = towers.isEmpty() ? StageSpeed.NEVER : (int) Math.ceil(calcinationBase / (double) towers.size());
         int crystallizationPerItem = StageSpeed.effectiveTicks(crystallizationBase, crystallizers);
 
+        int grinders = network.getPartsWithRole(ApparatusRole.GRINDER).size();
+        int grindingPerItem = StageSpeed.effectiveTicks(Math.max(1, (int) Math.round(recipeTime * GrinderBlockEntity.GRIND_SHARE)), grinders);
+
         lines.add(Component.translatable("theurgy.apparatus.kiln.stage_calcination", calcinationPerItem, towers.size()));
         lines.add(Component.translatable("theurgy.apparatus.kiln.stage_crystallization", crystallizationPerItem, crystallizers));
-        ApparatusRole bottleneck = calcinationPerItem >= crystallizationPerItem ? ApparatusRole.CALCINATION_KILN : ApparatusRole.CRYSTALLIZER;
-        lines.add(Component.translatable("theurgy.apparatus.kiln.bottleneck",
-                Component.translatable(bottleneck == ApparatusRole.CALCINATION_KILN
-                        ? "theurgy.apparatus.kiln.stage.calcination"
-                        : "theurgy.apparatus.kiln.stage.crystallization")));
+        //the slowest stage is the bottleneck, ties go to the earlier stage
+        String bottleneck = "theurgy.apparatus.kiln.stage.calcination";
+        int slowest = calcinationPerItem;
+        if (crystallizationPerItem > slowest) {
+            bottleneck = "theurgy.apparatus.kiln.stage.crystallization";
+            slowest = crystallizationPerItem;
+        }
+        if (grinders > 0) {
+            lines.add(0, Component.translatable("theurgy.apparatus.kiln.stage_grinding", grindingPerItem, grinders));
+            if (grindingPerItem > slowest) {
+                bottleneck = "theurgy.apparatus.kiln.stage.grinding";
+            }
+        }
+        lines.add(Component.translatable("theurgy.apparatus.kiln.bottleneck", Component.translatable(bottleneck)));
 
         //runtime blockers
         if (!this.isRunning(network)) {

@@ -401,6 +401,35 @@ public class GameTestRegistry {
     public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> MOTION_MERCURIAL_ENGINE_STARVED =
             TEST_FUNCTIONS.register("motion_mercurial_engine_starved", () -> MotionGameTests::mercurialEngineStarvedWithoutFlux);
 
+    // --- Motion consumers ---
+
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> MC_BELLOWS_UNPOWERED =
+            TEST_FUNCTIONS.register("motion_consumers_bellows_unpowered", () -> MotionConsumerGameTests::unpoweredBellowsDoesNothing);
+
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> MC_BELLOWS_HEAT =
+            TEST_FUNCTIONS.register("motion_consumers_bellows_heat", () -> MotionConsumerGameTests::bellowsRaiseHeatMultiplier);
+
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> MC_GRINDER_DEMAND =
+            TEST_FUNCTIONS.register("motion_consumers_grinder_demand", () -> MotionConsumerGameTests::grinderDemandsMotionWhileWorking);
+
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> MC_GRINDER_FEEDS =
+            TEST_FUNCTIONS.register("motion_consumers_grinder_feeds_calcination", () -> MotionConsumerGameTests::grinderFeedsCalcination);
+
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> MC_GRINDER_BOILER =
+            TEST_FUNCTIONS.register("motion_consumers_grinder_boiler_power", () -> MotionConsumerGameTests::boilerPowersGrinderCalcination);
+
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> MC_GRINDER_IDLE =
+            TEST_FUNCTIONS.register("motion_consumers_grinder_without_motion", () -> MotionConsumerGameTests::grinderWithoutMotionStaysIdle);
+
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> MC_PUMP_FILLS =
+            TEST_FUNCTIONS.register("motion_consumers_pump_fills_tank", () -> MotionConsumerGameTests::pumpFillsTankFromSource);
+
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> MC_PUMP_FULL =
+            TEST_FUNCTIONS.register("motion_consumers_pump_stops_when_full", () -> MotionConsumerGameTests::pumpStopsWhenTankFull);
+
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> MC_PUMP_NO_SOURCE =
+            TEST_FUNCTIONS.register("motion_consumers_pump_no_source", () -> MotionConsumerGameTests::pumpWithoutSourceReportsNoSource);
+
     // --- Brass Pipe ---
 
     public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> BP_PLACEMENT_DEFAULT_STATE =
@@ -640,6 +669,7 @@ public class GameTestRegistry {
         registerBrassPipeTests(event);
         registerCalcinationKilnTests(event);
         registerMotionTests(event);
+        registerMotionConsumerTests(event);
         registerCaloricFluxEmitterTests(event);
         registerSulfuricFluxEmitterTests(event);
         registerMercuryFluxEmitterTests(event);
@@ -844,6 +874,21 @@ public class GameTestRegistry {
         registerTest(event, MOTION_UNDER_SUPPLY_RATIO, environment, structure, 40, 0);
         registerTest(event, MOTION_MERCURIAL_ENGINE_FLUX, environment, structure, 40, 0);
         registerTest(event, MOTION_MERCURIAL_ENGINE_STARVED, environment, structure, 40, 0);
+    }
+
+    private static void registerMotionConsumerTests(RegisterGameTestsEvent event) {
+        var environment = event.registerEnvironment(Theurgy.loc("motion_consumers"));
+        var structure = Theurgy.loc("sal_ammoniac_tank_test");
+
+        registerTest(event, MC_BELLOWS_UNPOWERED, environment, structure, 40, 0);
+        registerTest(event, MC_BELLOWS_HEAT, environment, structure, 60, 0);
+        registerTest(event, MC_GRINDER_DEMAND, environment, structure, 40, 0);
+        registerTest(event, MC_GRINDER_FEEDS, environment, structure, 400, 0);
+        registerTest(event, MC_GRINDER_BOILER, environment, structure, 400, 0);
+        registerTest(event, MC_GRINDER_IDLE, environment, structure, 300, 0);
+        registerTest(event, MC_PUMP_FILLS, environment, structure, 40, 0);
+        registerTest(event, MC_PUMP_FULL, environment, structure, 40, 0);
+        registerTest(event, MC_PUMP_NO_SOURCE, environment, structure, 40, 0);
     }
 
     private static void registerBrassPipeTests(RegisterGameTestsEvent event) {

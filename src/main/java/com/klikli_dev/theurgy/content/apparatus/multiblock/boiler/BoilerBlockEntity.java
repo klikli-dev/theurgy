@@ -6,6 +6,7 @@ package com.klikli_dev.theurgy.content.apparatus.multiblock.boiler;
 
 import com.klikli_dev.theurgy.content.apparatus.multiblock.ApparatusPartBlockEntity;
 import com.klikli_dev.theurgy.content.apparatus.multiblock.ApparatusRole;
+import com.klikli_dev.theurgy.content.apparatus.multiblock.StageSpeed;
 import com.klikli_dev.theurgy.content.apparatus.multiblock.heater.HeaterBlockEntity;
 import com.klikli_dev.theurgy.content.apparatus.multiblock.motion.MotionConstants;
 import com.klikli_dev.theurgy.content.apparatus.multiblock.motion.MotionContext;
@@ -134,14 +135,17 @@ public class BoilerBlockEntity extends ApparatusPartBlockEntity {
     public void tickBoiler(MotionContext context, boolean demanded) {
         boolean heated = false;
         int steam = this.getSteamAmount();
-        if (demanded && steam < MotionConstants.BOILER_CAPACITY) {
-            int steamOut = Math.min(MotionConstants.BOILER_STEAM_PER_TICK, MotionConstants.BOILER_CAPACITY - steam);
-            //rounded up, so a partial tick never produces steam for free
+        HeaterBlockEntity heater = this.getHeater();
+        if (demanded && heater != null && steam < MotionConstants.BOILER_CAPACITY) {
+            //bellows on the heater raise the output, and the fuel burns faster
+            double power = heater.getBellowsPower();
+            int perTick = (int) Math.round(MotionConstants.BOILER_STEAM_PER_TICK * StageSpeed.speedFactor(1 + power));
+            int steamOut = Math.min(perTick, MotionConstants.BOILER_CAPACITY - steam);
+            //water scales with steam, rounded up so a partial tick never produces steam for free
             int waterIn = (steamOut * MotionConstants.BOILER_WATER_PER_TICK + MotionConstants.BOILER_STEAM_PER_TICK - 1)
                     / MotionConstants.BOILER_STEAM_PER_TICK;
 
-            HeaterBlockEntity heater = this.getHeater();
-            if (heater != null && context.availableWater() >= waterIn && heater.tryProvideHeat()) {
+            if (context.availableWater() >= waterIn && heater.tryProvideHeat(1 + HeaterBlockEntity.FUEL_RATE_PER_BELLOWS * power)) {
                 context.drainWater(waterIn);
                 this.tanks.insertSteam(steamOut);
                 heated = true;

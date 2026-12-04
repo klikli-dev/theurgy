@@ -8,6 +8,7 @@ import com.klikli_dev.theurgy.content.apparatus.multiblock.ApparatusNetwork;
 import com.klikli_dev.theurgy.content.apparatus.multiblock.ApparatusPart;
 import com.klikli_dev.theurgy.content.apparatus.multiblock.ApparatusRole;
 import com.klikli_dev.theurgy.content.apparatus.multiblock.boiler.BoilerBlockEntity;
+import com.klikli_dev.theurgy.content.apparatus.multiblock.pump.PumpBlockEntity;
 import net.minecraft.core.BlockPos;
 import net.minecraft.network.chat.Component;
 import net.minecraft.world.level.LevelReader;
@@ -36,7 +37,8 @@ public final class MotionDiagnostics {
         List<MotionEngine> engines = MotionPool.engines(level, network);
         List<MotionConsumer> consumers = MotionPool.consumers(level, network);
         List<BoilerBlockEntity> boilers = new MotionContext(level, network).boilers();
-        if (engines.isEmpty() && consumers.isEmpty() && boilers.isEmpty()) {
+        MotionContext context = new MotionContext(level, network);
+        if (engines.isEmpty() && consumers.isEmpty() && boilers.isEmpty() && context.pumps().isEmpty()) {
             return lines;
         }
 
@@ -49,7 +51,6 @@ public final class MotionDiagnostics {
             }
         }
 
-        MotionContext context = new MotionContext(level, network);
         for (MotionEngine engine : engines) {
             if (!(engine instanceof ApparatusPart part) || engine.getAvailableMotion(context) > 0) {
                 continue;
@@ -63,6 +64,10 @@ public final class MotionDiagnostics {
         for (BoilerBlockEntity boiler : boilers) {
             lines.add(Component.translatable("theurgy.apparatus.motion.boiler." + boiler.getStatus(context).name().toLowerCase(Locale.ROOT),
                     pos(boiler.getBlockPos())));
+        }
+        for (PumpBlockEntity pump : context.pumps()) {
+            lines.add(Component.translatable("theurgy.apparatus.motion.pump." + pump.getStatus(context).name().toLowerCase(Locale.ROOT),
+                    pos(pump.getBlockPos())));
         }
         return lines;
     }

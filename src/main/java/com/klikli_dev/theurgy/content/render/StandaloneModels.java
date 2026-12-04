@@ -39,6 +39,10 @@ public final class StandaloneModels {
     public static final StandaloneModelKey<BlockStateModel> STEAM_ENGINE_PISTON = key("steam_engine_piston");
     public static final StandaloneModelKey<BlockStateModel> MERCURIAL_ENGINE_RING_OUTER = key("mercurial_engine_ring_outer");
     public static final StandaloneModelKey<BlockStateModel> MERCURIAL_ENGINE_RING_INNER = key("mercurial_engine_ring_inner");
+    public static final StandaloneModelKey<BlockStateModel> BELLOWS_BOARD = key("bellows_board");
+    public static final StandaloneModelKey<BlockStateModel> BELLOWS_LEATHER = key("bellows_leather");
+    public static final StandaloneModelKey<BlockStateModel> GRINDER_RUNNER = key("grinder_runner");
+    public static final StandaloneModelKey<BlockStateModel> PUMP_BEAM = key("pump_beam");
 
     private static volatile StandaloneModelLoader.BakedModels baked = StandaloneModelLoader.BakedModels.EMPTY;
 
@@ -58,6 +62,10 @@ public final class StandaloneModels {
         register(event, STEAM_ENGINE_PISTON, "steam_engine_piston");
         register(event, MERCURIAL_ENGINE_RING_OUTER, "mercurial_engine_ring_outer");
         register(event, MERCURIAL_ENGINE_RING_INNER, "mercurial_engine_ring_inner");
+        register(event, BELLOWS_BOARD, "bellows_board");
+        register(event, BELLOWS_LEATHER, "bellows_leather");
+        register(event, GRINDER_RUNNER, "grinder_runner");
+        register(event, PUMP_BEAM, "pump_beam");
     }
 
     private static void register(ModelEvent.RegisterStandalone event, StandaloneModelKey<BlockStateModel> key, String name) {
@@ -119,6 +127,21 @@ public final class StandaloneModels {
         return new Matrix4f(base)
                 .translate(px, py, pz)
                 .rotate((float) Math.toRadians(degrees), axisX, axisY, axisZ)
+                .translate(-px, -py, -pz);
+    }
+
+    /**
+     * Scales around a pivot given in model pixels, applied after the base transform.
+     *
+     * @return a new matrix: base * translate(pivot) * scale(sx, sy, sz) * translate(-pivot)
+     */
+    public static Matrix4f scaleAroundPivot(Matrix4fc base, float pivotX, float pivotY, float pivotZ, float sx, float sy, float sz) {
+        float px = pivotX / 16F;
+        float py = pivotY / 16F;
+        float pz = pivotZ / 16F;
+        return new Matrix4f(base)
+                .translate(px, py, pz)
+                .scale(sx, sy, sz)
                 .translate(-px, -py, -pz);
     }
 

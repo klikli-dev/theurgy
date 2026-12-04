@@ -1,0 +1,129 @@
+// SPDX-FileCopyrightText: 2026 klikli-dev
+//
+// SPDX-License-Identifier: MIT
+
+package com.klikli_dev.theurgy.content.apparatus.multiblock.grinder;
+
+import com.klikli_dev.theurgy.content.apparatus.multiblock.ApparatusBlock;
+import com.klikli_dev.theurgy.content.apparatus.multiblock.ApparatusDiagnostics;
+import com.klikli_dev.theurgy.content.apparatus.multiblock.ApparatusNetwork;
+import com.klikli_dev.theurgy.content.apparatus.multiblock.pipe.PipeLane;
+import com.klikli_dev.theurgy.content.storage.SettableItemStorage;
+import com.klikli_dev.theurgy.registry.BlockEntityRegistry;
+import net.minecraft.core.BlockPos;
+import net.minecraft.core.Direction;
+import net.minecraft.server.level.ServerLevel;
+import net.minecraft.world.InteractionHand;
+import net.minecraft.world.InteractionResult;
+import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.context.BlockPlaceContext;
+import net.minecraft.world.level.Level;
+import net.minecraft.world.level.block.Block;
+import net.minecraft.world.level.block.EntityBlock;
+import net.minecraft.world.level.block.entity.BlockEntity;
+import net.minecraft.world.level.block.entity.BlockEntityTicker;
+import net.minecraft.world.level.block.entity.BlockEntityType;
+import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.level.block.state.StateDefinition;
+import net.minecraft.world.level.block.state.properties.BlockStateProperties;
+import net.minecraft.world.level.block.state.properties.EnumProperty;
+import net.minecraft.world.phys.BlockHitResult;
+import net.neoforged.neoforge.transfer.item.ItemUtil;
+import net.neoforged.neoforge.transfer.transaction.Transaction;
+import org.jetbrains.annotations.Nullable;
+
+import java.util.Set;
+
+/**
+ * Grinder of a calcination machine. Items go in through the top (hopper) or by right-click. Ground items calcine faster.
+ */
+public class GrinderBlock extends Block implements EntityBlock, ApparatusBlock {
+
+    public static final EnumProperty<Direction> FACING = BlockStateProperties.HORIZONTAL_FACING;
+
+    public GrinderBlock(Properties properties) {
+        super(properties);
+        this.registerDefaultState(this.stateDefinition.any()
+                .setValue(FACING, Direction.NORTH));
+    }
+
+    @Override
+    public Set<PipeLane> getLocalPipeAnchors(Direction localFace) {
+        //the art has no pipe flanges yet, these anchors are declared for the art to follow
+        return switch (localFace) {
+            case EAST, WEST -> Set.of(PipeLane.onFace(localFace, 0, 0));
+            default -> Set.of();
+        };
+    }
+
+    @Override
+    protected void createBlockStateDefinition(StateDefinition.Builder<Block, BlockState> builder) {
+        builder.add(FACING);
+    }
+
+    @Override
+    public @Nullable BlockState getStateForPlacement(BlockPlaceContext context) {
+        return this.defaultBlockState()
+                .setValue(FACING, context.getHorizontalDirection().getOpposite());
+    }
+
+    @Override
+    protected InteractionResult useItemOn(ItemStack stack, BlockState state, Level level, BlockPos pos, Player player, InteractionHand hand, BlockHitResult hit) {
+        //client side block entities are separate objects, see PyromanticBrazierBlock
+        if (!(level.getBlockEntity(pos) instanceof GrinderBlockEntity grinder)) {
+            return InteractionResult.PASS;
+        }
+        SettableItemStorage target = grinder.inputInsertOnly;
+        try (var tx = Transaction.openRoot()) {
+            var remainder = ItemUtil.insertItemReturnRemaining(target, 0, stack, false, tx);
+            if (remainder.getCount() != stack.getCount()) {
+                tx.commit();
+                if (!player.getAbilities().instabuild) {
+                    player.setItemInHand(hand, stack.copyWithCount(remainder.getCount()));
+                }
+                return InteractionResult.SUCCESS;
+            }
+        }
+        return InteractionResult.PASS;
+    }
+
+    @Override
+    protected InteractionResult useWithoutItem(BlockState state, Level level, BlockPos pos, Player player, BlockHitResult hit) {
+        if (!level.isClientSide()) {
+            ApparatusDiagnostics.sendToPlayer(level, pos, player);
+        }
+        return InteractionResult.SUCCESS;
+    }
+
+    @Override
+    protected void onPlace(BlockState state, Level level, BlockPos pos, BlockState oldState, boolean movedByPiston) {
+        super.onPlace(state, level, pos, oldState, movedByPiston);
+        if (!oldState.is(this)) {
+            ApparatusNetwork.onChanged(level, pos);
+        }
+    }
+
+    @Override
+    protected void affectNeighborsAfterRemoval(BlockState state, ServerLevel level, BlockPos pos, boolean movedByPiston) {
+        ApparatusNetwork.onChanged(level, pos);
+    }
+
+    @Override
+    public @Nullable BlockEntity newBlockEntity(BlockPos pos, BlockState state) {
+        return BlockEntityRegistry.GRINDER.get().create(pos, state);
+    }
+
+    @Override
+    public <T extends BlockEntity> @Nullable BlockEntityTicker<T> getTicker(Level level, BlockState state, BlockEntityType<T> type) {
+        //the machine drives the grinding on the server; the client only animates the runner
+        if (!level.isClientSide()) {
+            return null;
+        }
+        return (lvl, pos, blockState, be) -> {
+            if (be instanceof GrinderBlockEntity grinder) {
+                grinder.tickClient();
+            }
+        };
+    }
+}

@@ -6,6 +6,7 @@ package com.klikli_dev.theurgy.content.apparatus.multiblock.motion;
 
 import com.klikli_dev.theurgy.content.apparatus.multiblock.ApparatusNetwork;
 import com.klikli_dev.theurgy.content.apparatus.multiblock.boiler.BoilerBlockEntity;
+import com.klikli_dev.theurgy.content.apparatus.multiblock.pump.PumpBlockEntity;
 import net.minecraft.core.BlockPos;
 import net.minecraft.world.level.LevelReader;
 import net.minecraft.world.level.block.entity.BlockEntity;
@@ -69,7 +70,7 @@ public final class MotionPool {
         consumers.addAll(extraConsumers);
         double demand = 0;
         for (MotionConsumer consumer : consumers) {
-            demand += Math.max(0, consumer.getMotionDemand());
+            demand += Math.max(0, consumer.getMotionDemand(context));
         }
 
         for (BoilerBlockEntity boiler : context.boilers()) {
@@ -87,6 +88,9 @@ public final class MotionPool {
         double ratio = ratio(demand, supply);
         for (MotionConsumer consumer : consumers) {
             consumer.setMotionRatio(ratio);
+        }
+        for (PumpBlockEntity pump : context.pumps()) {
+            pump.tickPump(context, ratio);
         }
         return new Result(demand, supply, ratio);
     }

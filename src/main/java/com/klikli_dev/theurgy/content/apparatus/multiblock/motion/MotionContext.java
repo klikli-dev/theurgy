@@ -6,14 +6,19 @@ package com.klikli_dev.theurgy.content.apparatus.multiblock.motion;
 
 import com.klikli_dev.theurgy.content.apparatus.multiblock.ApparatusNetwork;
 import com.klikli_dev.theurgy.content.apparatus.multiblock.ApparatusRole;
+import com.klikli_dev.theurgy.content.apparatus.multiblock.bellows.BellowsBlockEntity;
 import com.klikli_dev.theurgy.content.apparatus.multiblock.boiler.BoilerBlockEntity;
+import com.klikli_dev.theurgy.content.apparatus.multiblock.grinder.GrinderBlockEntity;
+import com.klikli_dev.theurgy.content.apparatus.multiblock.pump.PumpBlockEntity;
 import com.klikli_dev.theurgy.content.apparatus.multiblock.tank.TankBlockEntity;
 import com.klikli_dev.theurgy.registry.FluidTagRegistry;
 import net.minecraft.core.BlockPos;
 import net.minecraft.world.level.LevelReader;
 import net.minecraft.world.level.block.entity.BlockEntity;
+import net.minecraft.world.level.material.Fluids;
 import net.neoforged.neoforge.common.Tags;
 import net.neoforged.neoforge.fluids.FluidStack;
+import org.jetbrains.annotations.Nullable;
 
 import java.util.ArrayList;
 import java.util.Comparator;
@@ -43,6 +48,67 @@ public record MotionContext(LevelReader level, ApparatusNetwork network) {
      */
     public List<TankBlockEntity> tanks() {
         return this.blockEntities(ApparatusRole.TANK, TankBlockEntity.class);
+    }
+
+    /**
+     * @return the pumps of the network, sorted by position
+     */
+    public List<PumpBlockEntity> pumps() {
+        return this.blockEntities(ApparatusRole.PUMP, PumpBlockEntity.class);
+    }
+
+    /**
+     * @return the grinders of the network, sorted by position
+     */
+    public List<GrinderBlockEntity> grinders() {
+        return this.blockEntities(ApparatusRole.GRINDER, GrinderBlockEntity.class);
+    }
+
+    /**
+     * @return the first grinder (by position) that has something to grind, or null. Only this grinder works and demands
+     * motion, so parallel grinders share the work instead of each demanding motion.
+     */
+    public @Nullable GrinderBlockEntity firstGrinderWithWork() {
+        for (GrinderBlockEntity grinder : this.grinders()) {
+            if (grinder.hasWork()) {
+                return grinder;
+            }
+        }
+        return null;
+    }
+
+    /**
+     * @return true if some tank can take water: a water tank or an empty tank with room left
+     */
+    public boolean hasWaterRoom() {
+        for (TankBlockEntity tank : this.tanks()) {
+            if ((tank.tank.isEmpty() || tank.tank.getFluid().is(Tags.Fluids.WATER)) && tank.tank.getSpace() > 0) {
+                return true;
+            }
+        }
+        return false;
+    }
+
+    /**
+     * Fills water into the network tanks: tanks that already hold water first, then empty tanks.
+     *
+     * @return the amount inserted in mB, at most {@code amount}
+     */
+    public int fillWater(int amount) {
+        int remaining = amount;
+        for (boolean pass : new boolean[]{true, false}) {
+            for (TankBlockEntity tankEntity : this.tanks()) {
+                if (remaining <= 0) {
+                    return amount - remaining;
+                }
+                boolean holdsWater = tankEntity.tank.getFluid().is(Tags.Fluids.WATER);
+                if (holdsWater != pass || (!holdsWater && !tankEntity.tank.isEmpty())) {
+                    continue;
+                }
+                remaining -= tankEntity.tank.fill(new FluidStack(Fluids.WATER, remaining), false);
+            }
+        }
+        return amount - remaining;
     }
 
     /**

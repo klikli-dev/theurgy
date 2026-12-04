@@ -212,6 +212,12 @@ public class ItemRegistry {
             ITEMS.registerItem("steam_engine", p -> new BlockItem(BlockRegistry.STEAM_ENGINE.get(), p.useBlockDescriptionPrefix()));
     public static final DeferredItem<BlockItem> MERCURIAL_ENGINE =
             ITEMS.registerItem("mercurial_engine", p -> new BlockItem(BlockRegistry.MERCURIAL_ENGINE.get(), p.useBlockDescriptionPrefix()));
+    public static final DeferredItem<BlockItem> BELLOWS =
+            ITEMS.registerItem("bellows", p -> new BlockItem(BlockRegistry.BELLOWS.get(), p.useBlockDescriptionPrefix()));
+    public static final DeferredItem<BlockItem> GRINDER =
+            ITEMS.registerItem("grinder", p -> new BlockItem(BlockRegistry.GRINDER.get(), p.useBlockDescriptionPrefix()));
+    public static final DeferredItem<BlockItem> PUMP =
+            ITEMS.registerItem("pump", p -> new BlockItem(BlockRegistry.PUMP.get(), p.useBlockDescriptionPrefix()));
     public static final DeferredItem<BlockItem> BOILER =
             ITEMS.registerItem("boiler", p -> new BlockItem(BlockRegistry.BOILER.get(), p.useBlockDescriptionPrefix()));
 

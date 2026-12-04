@@ -6,10 +6,13 @@ package com.klikli_dev.theurgy.content.apparatus.multiblock.heater;
 
 import com.klikli_dev.theurgy.content.apparatus.multiblock.ApparatusPartBlockEntity;
 import com.klikli_dev.theurgy.content.apparatus.multiblock.ApparatusRole;
+import com.klikli_dev.theurgy.content.apparatus.multiblock.StageSpeed;
+import com.klikli_dev.theurgy.content.apparatus.multiblock.bellows.BellowsBlockEntity;
 import com.klikli_dev.theurgy.content.capability.SimpleMercuryFluxHandler;
 import com.klikli_dev.theurgy.content.storage.MonitoredItemStackHandler;
 import com.klikli_dev.theurgy.registry.BlockEntityRegistry;
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.Direction;
 import net.minecraft.world.Containers;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.crafting.RecipeType;
@@ -27,11 +30,13 @@ import org.jetbrains.annotations.NotNull;
 /**
  * The heater of an apparatus: burns furnace fuel or, without fuel, mercury flux.
  * <p>
- * The heater burns on demand only. The controller calls {@link #tryProvideHeat()} on every tick in which the
- * heated process needs heat; without a request, neither fuel nor flux is consumed. A started fuel item keeps
- * burning for its full burn time, even if the process pauses in between.
+ * The heater burns on demand only. A consumer calls {@link #tryProvideHeat(double)} on every tick in which the
+ * heated process needs heat. The rate is how fast the heat is consumed: 1 is normal, higher rates burn fuel and flux
+ * faster. The LIT block state reflects whether the heater provided heat in the last tick.
  * <p>
- * The LIT block state reflects whether the heater actually provided heat in the last tick.
+ * Bellows that blow into the heater raise its heat: {@link #getBellowsPower()} sums their motion ratios. The fuel rate
+ * is {@code 1 + FUEL_RATE_PER_BELLOWS * power}, and {@link #getHeatMultiplier()} is the speed factor of the heat, which
+ * speeds up calcination and boilers.
  */
 public class HeaterBlockEntity extends ApparatusPartBlockEntity {
 
@@ -41,11 +46,18 @@ public class HeaterBlockEntity extends ApparatusPartBlockEntity {
     public static final int FLUX_CAPACITY = 1000;
     public static final int FLUX_PER_TICK = 1;
 
+    /**
+     * Fuel and flux burn this much faster per unit of bellows power: a fully powered bellows burns 50% more.
+     */
+    public static final double FUEL_RATE_PER_BELLOWS = 0.5;
+
     public final FuelInventory fuel;
     public final SimpleMercuryFluxHandler mercuryFlux;
 
-    private int remainingBurnTicks = 0;
+    private double remainingBurnTicks = 0;
+    private double fluxCarry = 0;
     private boolean heatedThisTick = false;
+    private boolean heatedLastTick = false;
 
     public HeaterBlockEntity(BlockPos pos, BlockState state) {
         super(BlockEntityRegistry.HEATER.get(), pos, state);
@@ -83,29 +95,69 @@ public class HeaterBlockEntity extends ApparatusPartBlockEntity {
     }
 
     /**
-     * Requests one tick of heat. Burns fuel if the previous fuel has finished, otherwise consumes mercury flux.
-     * Only has an effect on the server.
+     * @return true if the heater provided heat in the last server tick. Bellows use this to know they are blowing.
+     */
+    public boolean isProvidingHeat() {
+        return this.heatedLastTick;
+    }
+
+    /**
+     * @return the sum of the motion ratios of all bellows blowing into this heater, 0 without bellows
+     */
+    public double getBellowsPower() {
+        if (this.level == null) {
+            return 0;
+        }
+        double power = 0;
+        for (Direction direction : Direction.Plane.HORIZONTAL) {
+            BlockPos neighbour = this.getBlockPos().relative(direction);
+            if (this.level.hasChunkAt(neighbour) && this.level.getBlockEntity(neighbour) instanceof BellowsBlockEntity bellows
+                    && bellows.isNozzleAt(this.getBlockPos())) {
+                power += bellows.getEffectivePower();
+            }
+        }
+        return power;
+    }
+
+    /**
+     * @return the speed factor of the heat: the calcination and boilers run this much faster. One without bellows.
+     */
+    public double getHeatMultiplier() {
+        return StageSpeed.speedFactor(1 + this.getBellowsPower());
+    }
+
+    /**
+     * Requests one tick of normal heat.
      *
      * @return true if the heater provided heat for this tick
      */
     public boolean tryProvideHeat() {
+        return this.tryProvideHeat(1);
+    }
+
+    /**
+     * Requests one tick of heat, consuming fuel or flux at the given rate. Burns fuel if the previous fuel has finished,
+     * otherwise consumes mercury flux. Only has an effect on the server.
+     *
+     * @param rate how fast the heat is consumed, 1 is normal
+     * @return true if the heater provided heat for this tick
+     */
+    public boolean tryProvideHeat(double rate) {
         if (this.level == null || this.level.isClientSide()) {
             return false;
         }
 
         if (this.remainingBurnTicks <= 0) {
-            if (this.startBurningFuel()) {
-                this.remainingBurnTicks--;
-            } else if (this.consumeMercuryFlux()) {
+            if (!this.startBurningFuel()) {
+                if (!this.consumeMercuryFlux(rate)) {
+                    return false;
+                }
                 this.heatedThisTick = true;
                 return true;
-            } else {
-                return false;
             }
-        } else {
-            this.remainingBurnTicks--;
         }
 
+        this.remainingBurnTicks -= rate;
         this.heatedThisTick = true;
         return true;
     }
@@ -127,10 +179,13 @@ public class HeaterBlockEntity extends ApparatusPartBlockEntity {
         return true;
     }
 
-    private boolean consumeMercuryFlux() {
+    private boolean consumeMercuryFlux(double rate) {
+        double need = this.fluxCarry + FLUX_PER_TICK * rate;
+        int amount = (int) Math.floor(need);
         try (var tx = Transaction.openRoot()) {
-            if (this.mercuryFlux.extract(FLUX_PER_TICK, tx) == FLUX_PER_TICK) {
+            if (amount > 0 && this.mercuryFlux.extract(amount, tx) == amount) {
                 tx.commit();
+                this.fluxCarry = need - amount;
                 return true;
             }
         }
@@ -155,6 +210,7 @@ public class HeaterBlockEntity extends ApparatusPartBlockEntity {
      */
     public void tickServer() {
         boolean lit = this.heatedThisTick;
+        this.heatedLastTick = lit;
         this.heatedThisTick = false;
 
         BlockState state = this.getBlockState();
@@ -175,7 +231,8 @@ public class HeaterBlockEntity extends ApparatusPartBlockEntity {
     @Override
     protected void saveAdditional(@NotNull ValueOutput output) {
         super.saveAdditional(output);
-        output.putInt("remainingBurnTicks", this.remainingBurnTicks);
+        output.putDouble("remainingBurn", this.remainingBurnTicks);
+        output.putDouble("fluxCarry", this.fluxCarry);
 
         ValueOutput fuelOutput = output.child("fuel");
         this.fuel.serialize(fuelOutput);
@@ -193,7 +250,8 @@ public class HeaterBlockEntity extends ApparatusPartBlockEntity {
     @Override
     public void loadAdditional(@NotNull ValueInput input) {
         super.loadAdditional(input);
-        this.remainingBurnTicks = input.getIntOr("remainingBurnTicks", 0);
+        this.remainingBurnTicks = input.getDoubleOr("remainingBurn", 0);
+        this.fluxCarry = input.getDoubleOr("fluxCarry", 0);
         input.child("fuel").ifPresent(this.fuel::deserialize);
         input.child("mercuryFlux").ifPresent(this.mercuryFlux::deserialize);
     }

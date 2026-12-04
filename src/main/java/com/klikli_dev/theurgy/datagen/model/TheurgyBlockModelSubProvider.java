@@ -12,7 +12,10 @@ import com.klikli_dev.theurgy.content.apparatus.digestionvat.DigestionVatItemRen
 import com.klikli_dev.theurgy.content.apparatus.fermentationvat.FermentationVatBlock;
 import com.klikli_dev.theurgy.content.apparatus.incubator.IncubatorBlock;
 import com.klikli_dev.theurgy.content.apparatus.liquefactioncauldron.LiquefactionCauldronBlock;
+import com.klikli_dev.theurgy.content.apparatus.multiblock.bellows.BellowsBlock;
 import com.klikli_dev.theurgy.content.apparatus.multiblock.boiler.BoilerBlock;
+import com.klikli_dev.theurgy.content.apparatus.multiblock.grinder.GrinderBlock;
+import com.klikli_dev.theurgy.content.apparatus.multiblock.pump.PumpBlock;
 import com.klikli_dev.theurgy.content.apparatus.multiblock.calcinationkiln.CalcinationKilnBlock;
 import com.klikli_dev.theurgy.content.apparatus.multiblock.mercurialengine.MercurialEngineBlock;
 import com.klikli_dev.theurgy.content.apparatus.multiblock.steamengine.SteamEngineBlock;
@@ -179,6 +182,10 @@ public class TheurgyBlockModelSubProvider {
         }
         blockModels.blockStateOutput.accept(boilerStates);
         this.registerParentedItemModel(itemModels, boiler, this.blockModel(boiler));
+
+        this.registerFacingBlock(blockModels, itemModels, BlockRegistry.BELLOWS.get(), BellowsBlock.FACING);
+        this.registerFacingBlock(blockModels, itemModels, BlockRegistry.GRINDER.get(), GrinderBlock.FACING);
+        this.registerFacingBlock(blockModels, itemModels, BlockRegistry.PUMP.get(), PumpBlock.FACING);
     }
 
     private void registerFacingBlock(BlockModelGenerators blockModels, ItemModelGenerators itemModels, Block block, EnumProperty<Direction> facingProperty) {

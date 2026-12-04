@@ -1,0 +1,17 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "key": {
+    "I": "#c:ingots/iron",
+    "L": "minecraft:leather",
+    "W": "#minecraft:planks"
+  },
+  "pattern": [
+    "LLL",
+    "WIW",
+    "LLL"
+  ],
+  "result": {
+    "id": "theurgy:bellows"
+  }
+}

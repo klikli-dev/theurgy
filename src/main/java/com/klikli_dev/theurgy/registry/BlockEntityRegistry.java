@@ -15,7 +15,10 @@ import com.klikli_dev.theurgy.content.apparatus.incubator.IncubatorMercuryVessel
 import com.klikli_dev.theurgy.content.apparatus.incubator.IncubatorSaltVesselBlockEntity;
 import com.klikli_dev.theurgy.content.apparatus.incubator.IncubatorSulfurVesselBlockEntity;
 import com.klikli_dev.theurgy.content.apparatus.liquefactioncauldron.LiquefactionCauldronBlockEntity;
+import com.klikli_dev.theurgy.content.apparatus.multiblock.bellows.BellowsBlockEntity;
 import com.klikli_dev.theurgy.content.apparatus.multiblock.boiler.BoilerBlockEntity;
+import com.klikli_dev.theurgy.content.apparatus.multiblock.grinder.GrinderBlockEntity;
+import com.klikli_dev.theurgy.content.apparatus.multiblock.pump.PumpBlockEntity;
 import com.klikli_dev.theurgy.content.apparatus.multiblock.calcinationkiln.CalcinationKilnBlockEntity;
 import com.klikli_dev.theurgy.content.apparatus.multiblock.mercurialengine.MercurialEngineBlockEntity;
 import com.klikli_dev.theurgy.content.apparatus.multiblock.steamengine.SteamEngineBlockEntity;
@@ -185,6 +188,18 @@ public class BlockEntityRegistry {
     public static final Supplier<BlockEntityType<MercurialEngineBlockEntity>> MERCURIAL_ENGINE =
             BLOCKS.register("mercurial_engine", () ->
                     new BlockEntityType<>(MercurialEngineBlockEntity::new, Set.of(BlockRegistry.MERCURIAL_ENGINE.get())));
+
+    public static final Supplier<BlockEntityType<BellowsBlockEntity>> BELLOWS =
+            BLOCKS.register("bellows", () ->
+                    new BlockEntityType<>(BellowsBlockEntity::new, Set.of(BlockRegistry.BELLOWS.get())));
+
+    public static final Supplier<BlockEntityType<GrinderBlockEntity>> GRINDER =
+            BLOCKS.register("grinder", () ->
+                    new BlockEntityType<>(GrinderBlockEntity::new, Set.of(BlockRegistry.GRINDER.get())));
+
+    public static final Supplier<BlockEntityType<PumpBlockEntity>> PUMP =
+            BLOCKS.register("pump", () ->
+                    new BlockEntityType<>(PumpBlockEntity::new, Set.of(BlockRegistry.PUMP.get())));
 
     public static final Supplier<BlockEntityType<BoilerBlockEntity>> BOILER =
             BLOCKS.register("boiler", () ->

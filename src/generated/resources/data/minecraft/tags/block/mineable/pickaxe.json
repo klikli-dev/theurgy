@@ -40,6 +40,9 @@
     "theurgy:collector",
     "theurgy:steam_engine",
     "theurgy:mercurial_engine",
-    "theurgy:boiler"
+    "theurgy:boiler",
+    "theurgy:bellows",
+    "theurgy:grinder",
+    "theurgy:pump"
   ]
 }

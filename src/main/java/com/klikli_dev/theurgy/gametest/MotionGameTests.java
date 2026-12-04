@@ -10,6 +10,7 @@ import com.klikli_dev.theurgy.content.apparatus.multiblock.heater.HeaterBlockEnt
 import com.klikli_dev.theurgy.content.apparatus.multiblock.mercurialengine.MercurialEngineBlockEntity;
 import com.klikli_dev.theurgy.content.apparatus.multiblock.motion.MotionConsumer;
 import com.klikli_dev.theurgy.content.apparatus.multiblock.motion.MotionConstants;
+import com.klikli_dev.theurgy.content.apparatus.multiblock.motion.MotionContext;
 import com.klikli_dev.theurgy.content.apparatus.multiblock.motion.MotionDiagnostics;
 import com.klikli_dev.theurgy.content.apparatus.multiblock.motion.MotionPool;
 import com.klikli_dev.theurgy.content.apparatus.multiblock.steamengine.SteamEngineBlockEntity;
@@ -63,7 +64,7 @@ public class MotionGameTests {
         }
 
         @Override
-        public double getMotionDemand() {
+        public double getMotionDemand(MotionContext context) {
             return this.demand;
         }
 

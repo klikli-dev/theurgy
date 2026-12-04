@@ -150,6 +150,34 @@ public class ShapedRecipeProvider extends JsonRecipeProvider {
                 .define('B', ItemTagRegistry.INGOTS_BRASS)
                 .define('F', Items.FURNACE)
         );
+        this.makeRecipe("bellows", new ShapedRecipeBuilder(
+                ItemRegistry.BELLOWS.get(), 1)
+                .pattern("LLL")
+                .pattern("WIW")
+                .pattern("LLL")
+                .define('L', Items.LEATHER)
+                .define('W', ItemTags.PLANKS)
+                .define('I', Tags.Items.INGOTS_IRON)
+        );
+        this.makeRecipe("grinder", new ShapedRecipeBuilder(
+                ItemRegistry.GRINDER.get(), 1)
+                .pattern("SIS")
+                .pattern("IPI")
+                .pattern("SSS")
+                .define('S', Items.STONE)
+                .define('I', Tags.Items.INGOTS_IRON)
+                .define('P', Items.PISTON)
+        );
+        this.makeRecipe("pump", new ShapedRecipeBuilder(
+                ItemRegistry.PUMP.get(), 1)
+                .pattern("BUB")
+                .pattern("IPI")
+                .pattern("BBB")
+                .define('B', ItemTagRegistry.INGOTS_BRASS)
+                .define('U', Items.BUCKET)
+                .define('I', Tags.Items.INGOTS_IRON)
+                .define('P', Items.PISTON)
+        );
         this.makeRecipe("collector", new ShapedRecipeBuilder(
                 ItemRegistry.COLLECTOR.get(), 1)
                 .pattern("IBI")

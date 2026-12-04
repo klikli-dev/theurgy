@@ -183,6 +183,15 @@ public class ENUSProvider extends AbstractModonomiconLanguageProvider implements
         this.add("theurgy.apparatus.motion.boiler.full", "Boiler at (%s) has a full steam buffer.");
         this.add("theurgy.apparatus.motion.boiler.running", "Boiler at (%s) is producing steam.");
         this.add("theurgy.apparatus.motion.boiler.idle", "Boiler at (%s) is idle, the network has no motion demand.");
+        this.add("theurgy.apparatus.role.bellows", "Bellows");
+        this.add("theurgy.apparatus.role.grinder", "Grinder");
+        this.add("theurgy.apparatus.role.pump", "Pump");
+        this.add("theurgy.apparatus.motion.pump.no_source", "Pump at (%s) has no water source below it.");
+        this.add("theurgy.apparatus.motion.pump.full", "Pump at (%s) has no room in the network tanks.");
+        this.add("theurgy.apparatus.motion.pump.running", "Pump at (%s) is pumping water into the tanks.");
+        this.add("theurgy.apparatus.motion.pump.idle", "Pump at (%s) is idle.");
+        this.add("theurgy.apparatus.kiln.stage_grinding", "Grinding: %s ticks per item, %s grinder(s)");
+        this.add("theurgy.apparatus.kiln.stage.grinding", "grinding");
         this.add("theurgy.apparatus.role.collector", "Collector");
         this.add("theurgy.apparatus.machine.calcination_kiln", "Calcination Kiln Apparatus");
         this.add("theurgy.apparatus.kiln.stage_calcination", "Calcination: %s ticks per item, %s tower(s)");
@@ -557,6 +566,9 @@ public class ENUSProvider extends AbstractModonomiconLanguageProvider implements
         this.addBlock(BlockRegistry.STEAM_ENGINE, "Steam Engine");
         this.addBlock(BlockRegistry.MERCURIAL_ENGINE, "Mercurial Engine");
         this.addBlock(BlockRegistry.BOILER, "Boiler");
+        this.addBlock(BlockRegistry.BELLOWS, "Bellows");
+        this.addBlock(BlockRegistry.GRINDER, "Grinder");
+        this.addBlock(BlockRegistry.PUMP, "Pump");
         this.addBlock(BlockRegistry.COLLECTOR, "Collector");
 
         this.addBlock(BlockRegistry.LOGISTICS_ITEM_INSERTER, "Mercurial Item Inserter");

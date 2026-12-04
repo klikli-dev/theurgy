@@ -1,0 +1,18 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "key": {
+    "B": "#c:ingots/brass",
+    "I": "#c:ingots/iron",
+    "P": "minecraft:piston",
+    "U": "minecraft:bucket"
+  },
+  "pattern": [
+    "BUB",
+    "IPI",
+    "BBB"
+  ],
+  "result": {
+    "id": "theurgy:pump"
+  }
+}

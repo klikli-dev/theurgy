@@ -33,7 +33,9 @@ public class TooltipHandler {
 
         var itemId = BuiltInRegistries.ITEM.getKey(stack.getItem());
         //only run for enabled namespaces to easily improve performance
-        if (namespacesToListenFor.contains(itemId.getNamespace()) || ServerConfig.get().tooltipHandler.additionalTooltipHandlerNamespaces.get().contains(itemId.getNamespace())) {
+        //the server config may not be loaded yet if tooltips are queried early (e.g. by recipe viewers during world creation)
+        if (namespacesToListenFor.contains(itemId.getNamespace()) ||
+                (ServerConfig.get().spec.isLoaded() && ServerConfig.get().tooltipHandler.additionalTooltipHandlerNamespaces.get().contains(itemId.getNamespace()))) {
             String tooltipKey = stack.getDescriptionId() + TheurgyConstants.I18n.Tooltip.SUFFIX;
             String extendedTooltipKey = stack.getDescriptionId() + TheurgyConstants.I18n.Tooltip.EXTENDED_SUFFIX;
             String usageTooltipKey = stack.getDescriptionId() + TheurgyConstants.I18n.Tooltip.USAGE_SUFFIX;

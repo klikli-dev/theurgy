@@ -4,6 +4,11 @@
 
 package com.klikli_dev.theurgy.content.apparatus.multiblock.grinder;
 
+import com.geckolib.animatable.GeoBlockEntity;
+import com.geckolib.animatable.instance.AnimatableInstanceCache;
+import com.geckolib.animatable.manager.AnimatableManager;
+import com.geckolib.animation.AnimationController;
+import com.geckolib.util.GeckoLibUtil;
 import com.klikli_dev.theurgy.content.apparatus.multiblock.ApparatusNetwork;
 import com.klikli_dev.theurgy.content.apparatus.multiblock.ApparatusPartBlockEntity;
 import com.klikli_dev.theurgy.content.apparatus.multiblock.ApparatusRole;
@@ -11,6 +16,7 @@ import com.klikli_dev.theurgy.content.apparatus.multiblock.calcinationkiln.Calci
 import com.klikli_dev.theurgy.content.apparatus.multiblock.motion.MotionConsumer;
 import com.klikli_dev.theurgy.content.apparatus.multiblock.motion.MotionConstants;
 import com.klikli_dev.theurgy.content.apparatus.multiblock.motion.MotionContext;
+import com.klikli_dev.theurgy.content.apparatus.multiblock.render.ApparatusAnimationHelper;
 import com.klikli_dev.theurgy.content.recipe.CalcinationRecipe;
 import com.klikli_dev.theurgy.content.storage.MonitoredItemStackHandler;
 import com.klikli_dev.theurgy.content.storage.PreventExtractWrapper;
@@ -36,7 +42,7 @@ import org.jetbrains.annotations.Nullable;
  * times the motion ratio. The grinder demands {@link #DEMAND} motion while it works. Ground items calcine faster, see
  * {@link CalcinationKilnBlockEntity}.
  */
-public class GrinderBlockEntity extends ApparatusPartBlockEntity implements MotionConsumer {
+public class GrinderBlockEntity extends ApparatusPartBlockEntity implements MotionConsumer, GeoBlockEntity {
 
     /**
      * Share of the recipe time spent grinding. Ground items calcine faster, the calcination stage is shortened.
@@ -64,12 +70,27 @@ public class GrinderBlockEntity extends ApparatusPartBlockEntity implements Moti
     private double progress = 0;
     private double motionRatio = 0;
 
+    private final AnimatableInstanceCache cache = GeckoLibUtil.createInstanceCache(this);
+    private final ApparatusAnimationHelper.LoadDriver<GrinderBlockEntity> animDriver =
+            new ApparatusAnimationHelper.LoadDriver<>("grinder", true);
+
     public GrinderBlockEntity(BlockPos pos, BlockState state) {
         super(BlockEntityRegistry.GRINDER.get(), pos, state);
 
         this.input = new InputSlot();
         this.inputInsertOnly = new PreventExtractWrapper(this.input);
         this.ground = new GroundSlot();
+    }
+
+    @Override
+    public void registerControllers(AnimatableManager.ControllerRegistrar controllers) {
+        controllers.add(new AnimationController<GrinderBlockEntity>("controller", 0,
+                event -> this.animDriver.handle(event, this.load)));
+    }
+
+    @Override
+    public AnimatableInstanceCache getAnimatableInstanceCache() {
+        return this.cache;
     }
 
     @Override
@@ -165,26 +186,10 @@ public class GrinderBlockEntity extends ApparatusPartBlockEntity implements Moti
         return this.motionRatio;
     }
 
-    /**
-     * Client side: the runner's rotation in degrees.
-     */
-    private float runnerDegrees = 0;
-
-    public float getRunnerDegrees(float partialTick) {
-        return this.runnerDegrees + partialTick * this.load / 100F * MotionConstants.ENGINE_ANIMATION_DEGREES_PER_TICK;
-    }
-
     private int load = 0;
 
     public int getLoad() {
         return this.load;
-    }
-
-    /**
-     * Client side: advances the runner by one tick at the current load.
-     */
-    public void tickClient() {
-        this.runnerDegrees = (this.runnerDegrees + this.load / 100F * MotionConstants.ENGINE_ANIMATION_DEGREES_PER_TICK) % 360F;
     }
 
     private void setLoad(double ratio) {

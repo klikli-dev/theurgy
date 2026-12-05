@@ -21,10 +21,12 @@ import com.klikli_dev.theurgy.content.apparatus.multiblock.grinder.GrinderBlockE
 import com.klikli_dev.theurgy.content.apparatus.multiblock.pump.PumpBlockEntity;
 import com.klikli_dev.theurgy.content.apparatus.multiblock.calcinationkiln.CalcinationKilnBlockEntity;
 import com.klikli_dev.theurgy.content.apparatus.multiblock.mercurialengine.MercurialEngineBlockEntity;
+import com.klikli_dev.theurgy.content.apparatus.multiblock.mercurialengine.MercurialEnginePedestalBlockEntity;
 import com.klikli_dev.theurgy.content.apparatus.multiblock.steamengine.SteamEngineBlockEntity;
 import com.klikli_dev.theurgy.content.apparatus.multiblock.collector.CollectorBlockEntity;
 import com.klikli_dev.theurgy.content.apparatus.multiblock.crystallizer.CrystallizerBlockEntity;
 import com.klikli_dev.theurgy.content.apparatus.multiblock.heater.HeaterBlockEntity;
+import com.klikli_dev.theurgy.content.apparatus.multiblock.pipe.BrassPipeBlockEntity;
 import com.klikli_dev.theurgy.content.apparatus.multiblock.tank.TankBlockEntity;
 import com.klikli_dev.theurgy.content.apparatus.logisticscapabilityproxy.LogisticsCapabilityProxyBlockEntity;
 import com.klikli_dev.theurgy.content.apparatus.logisticsfluidconnector.extractor.LogisticsFluidExtractorBlockEntity;
@@ -189,6 +191,10 @@ public class BlockEntityRegistry {
             BLOCKS.register("mercurial_engine", () ->
                     new BlockEntityType<>(MercurialEngineBlockEntity::new, Set.of(BlockRegistry.MERCURIAL_ENGINE.get())));
 
+    public static final Supplier<BlockEntityType<MercurialEnginePedestalBlockEntity>> MERCURIAL_ENGINE_PEDESTAL =
+            BLOCKS.register("mercurial_engine_pedestal", () ->
+                    new BlockEntityType<>(MercurialEnginePedestalBlockEntity::new, Set.of(BlockRegistry.MERCURIAL_ENGINE_PEDESTAL.get())));
+
     public static final Supplier<BlockEntityType<BellowsBlockEntity>> BELLOWS =
             BLOCKS.register("bellows", () ->
                     new BlockEntityType<>(BellowsBlockEntity::new, Set.of(BlockRegistry.BELLOWS.get())));
@@ -204,5 +210,9 @@ public class BlockEntityRegistry {
     public static final Supplier<BlockEntityType<BoilerBlockEntity>> BOILER =
             BLOCKS.register("boiler", () ->
                     new BlockEntityType<>(BoilerBlockEntity::new, Set.of(BlockRegistry.BOILER.get())));
+
+    public static final Supplier<BlockEntityType<BrassPipeBlockEntity>> BRASS_PIPE =
+            BLOCKS.register("brass_pipe", () ->
+                    new BlockEntityType<>(BrassPipeBlockEntity::new, Set.of(BlockRegistry.BRASS_PIPE.get())));
 
 }

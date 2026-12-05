@@ -3,36 +3,6 @@
     {
       "apply": {
         "model": "theurgy:block/crystallizer"
-      },
-      "when": {
-        "facing": "north"
-      }
-    },
-    {
-      "apply": {
-        "model": "theurgy:block/crystallizer",
-        "y": 90
-      },
-      "when": {
-        "facing": "east"
-      }
-    },
-    {
-      "apply": {
-        "model": "theurgy:block/crystallizer",
-        "y": 180
-      },
-      "when": {
-        "facing": "south"
-      }
-    },
-    {
-      "apply": {
-        "model": "theurgy:block/crystallizer",
-        "y": 270
-      },
-      "when": {
-        "facing": "west"
       }
     }
   ]

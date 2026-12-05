@@ -4,8 +4,14 @@
 
 package com.klikli_dev.theurgy.content.apparatus.multiblock.tank;
 
+import com.geckolib.animatable.GeoBlockEntity;
+import com.geckolib.animatable.instance.AnimatableInstanceCache;
+import com.geckolib.animatable.manager.AnimatableManager;
+import com.geckolib.animation.AnimationController;
+import com.geckolib.util.GeckoLibUtil;
 import com.klikli_dev.theurgy.content.apparatus.multiblock.ApparatusPartBlockEntity;
 import com.klikli_dev.theurgy.content.apparatus.multiblock.ApparatusRole;
+import com.klikli_dev.theurgy.content.apparatus.multiblock.render.ApparatusAnimationHelper;
 import com.klikli_dev.theurgy.content.storage.MonitoredFluidTank;
 import com.klikli_dev.theurgy.registry.BlockEntityRegistry;
 import net.minecraft.core.BlockPos;
@@ -19,9 +25,13 @@ import org.jetbrains.annotations.NotNull;
 /**
  * Tank part of an apparatus. Holds {@link #CAPACITY} mB of any fluid. Synced to clients for rendering the fluid.
  */
-public class TankBlockEntity extends ApparatusPartBlockEntity {
+public class TankBlockEntity extends ApparatusPartBlockEntity implements GeoBlockEntity {
 
     public static final int CAPACITY = 8000;
+
+    private final AnimatableInstanceCache cache = GeckoLibUtil.createInstanceCache(this);
+    private final ApparatusAnimationHelper.StateDriver<TankBlockEntity> animationDriver =
+            new ApparatusAnimationHelper.StateDriver<>("tank", false);
 
     public final Tank tank;
 
@@ -33,6 +43,17 @@ public class TankBlockEntity extends ApparatusPartBlockEntity {
     @Override
     public ApparatusRole getApparatusRole() {
         return ApparatusRole.TANK;
+    }
+
+    @Override
+    public void registerControllers(AnimatableManager.ControllerRegistrar controllerRegistrar) {
+        controllerRegistrar.add(new AnimationController<TankBlockEntity>("controller", 0,
+                event -> this.animationDriver.handle(event, this.isApparatusActive())));
+    }
+
+    @Override
+    public AnimatableInstanceCache getAnimatableInstanceCache() {
+        return this.cache;
     }
 
     public void sendBlockUpdated() {

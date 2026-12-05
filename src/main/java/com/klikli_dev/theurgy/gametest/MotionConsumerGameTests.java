@@ -13,8 +13,6 @@ import com.klikli_dev.theurgy.content.apparatus.multiblock.heater.HeaterBlockEnt
 import com.klikli_dev.theurgy.content.apparatus.multiblock.motion.MotionContext;
 import com.klikli_dev.theurgy.content.apparatus.multiblock.motion.MotionDiagnostics;
 import com.klikli_dev.theurgy.content.apparatus.multiblock.motion.MotionPool;
-import com.klikli_dev.theurgy.content.apparatus.multiblock.pipe.BrassPipeBlock;
-import com.klikli_dev.theurgy.content.apparatus.multiblock.pipe.PipeLaneOffset;
 import com.klikli_dev.theurgy.content.apparatus.multiblock.pump.PumpBlockEntity;
 import com.klikli_dev.theurgy.content.apparatus.multiblock.tank.TankBlockEntity;
 import com.klikli_dev.theurgy.registry.BlockRegistry;
@@ -66,13 +64,6 @@ public class MotionConsumerGameTests {
     private static final BlockPos PUMP_ENGINE_POS = new BlockPos(2, 2, 2);
     private static final BlockPos PUMP_STEAM_TANK_POS = new BlockPos(3, 2, 2);
 
-    private static BlockState pipe(PipeLaneOffset x, PipeLaneOffset y, PipeLaneOffset z) {
-        return BlockRegistry.BRASS_PIPE.get().defaultBlockState()
-                .setValue(BrassPipeBlock.OFFSET_X, x)
-                .setValue(BrassPipeBlock.OFFSET_Y, y)
-                .setValue(BrassPipeBlock.OFFSET_Z, z);
-    }
-
     private static boolean hasLine(List<Component> lines, String key) {
         return lines.stream().anyMatch(line -> line.getContents() instanceof TranslatableContents contents && contents.getKey().equals(key));
     }
@@ -86,7 +77,7 @@ public class MotionConsumerGameTests {
         helper.setBlock(TANK_POS, BlockRegistry.TANK.get());
         helper.setBlock(COLLECTOR_POS, BlockRegistry.COLLECTOR.get());
         helper.setBlock(CRYSTALLIZER_POS, BlockRegistry.CRYSTALLIZER.get());
-        helper.setBlock(PIPE_POS, pipe(PipeLaneOffset.CENTER, PipeLaneOffset.NEG, PipeLaneOffset.CENTER));
+        helper.setBlock(PIPE_POS, BlockRegistry.BRASS_PIPE.get());
         helper.setBlock(GRINDER_POS, BlockRegistry.GRINDER.get());
         if (withSteam) {
             helper.setBlock(ENGINE_POS, BlockRegistry.STEAM_ENGINE.get());

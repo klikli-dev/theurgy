@@ -5,6 +5,7 @@
 package com.klikli_dev.theurgy.gametest;
 
 import com.klikli_dev.theurgy.content.apparatus.multiblock.ApparatusNetwork;
+import com.klikli_dev.theurgy.content.apparatus.multiblock.ApparatusRole;
 import com.klikli_dev.theurgy.content.apparatus.multiblock.pipe.BrassPipeBlock;
 import com.klikli_dev.theurgy.content.apparatus.multiblock.pipe.BrassPipeGeometry;
 import com.klikli_dev.theurgy.content.apparatus.multiblock.pipe.PipeLane;
@@ -13,8 +14,10 @@ import com.klikli_dev.theurgy.registry.BlockRegistry;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.gametest.framework.GameTestHelper;
+import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.level.block.state.properties.BlockStateProperties;
 
 import java.util.List;
 
@@ -23,17 +26,9 @@ public class BrassPipeGameTests {
     private static final BlockPos A = new BlockPos(1, 2, 2);
     private static final BlockPos B = new BlockPos(2, 2, 2);
     private static final BlockPos C = new BlockPos(3, 2, 2);
-    private static final BlockPos D = new BlockPos(4, 2, 2);
-
-    private static BlockState pipe(PipeLaneOffset x, PipeLaneOffset y, PipeLaneOffset z) {
-        return BlockRegistry.BRASS_PIPE.get().defaultBlockState()
-                .setValue(BrassPipeBlock.OFFSET_X, x)
-                .setValue(BrassPipeBlock.OFFSET_Y, y)
-                .setValue(BrassPipeBlock.OFFSET_Z, z);
-    }
 
     private static BlockState centerPipe() {
-        return pipe(PipeLaneOffset.CENTER, PipeLaneOffset.CENTER, PipeLaneOffset.CENTER);
+        return BlockRegistry.BRASS_PIPE.get().defaultBlockState();
     }
 
     private static boolean connected(GameTestHelper helper, BlockPos pos, Direction direction) {
@@ -47,19 +42,22 @@ public class BrassPipeGameTests {
         helper.runAfterDelay(1, () -> {
             helper.assertBlockPresent(BlockRegistry.BRASS_PIPE.get(), A);
             BlockState state = helper.getBlockState(A);
-            helper.assertTrue(BrassPipeBlock.laneOf(state).equals(PipeLane.CENTER), "Pipe should default to the centre lane");
             helper.assertTrue(BrassPipeBlock.connectionMask(state) == 0, "Lone pipe should have no connections, state=" + state);
             helper.succeed();
         });
     }
 
     public static void armShapeReachesBlockBoundary(GameTestHelper helper) {
-        BlockState state = pipe(PipeLaneOffset.CENTER, PipeLaneOffset.CENTER, PipeLaneOffset.CENTER)
-                .setValue(BrassPipeBlock.CONNECTIONS.get(Direction.EAST), true);
-        var shape = BrassPipeGeometry.shape(state);
-        helper.assertTrue(Math.abs(shape.max(Direction.Axis.X) - 1.0) < 1e-6, "East arm should reach the east block boundary");
-        helper.assertTrue(Math.abs(shape.min(Direction.Axis.X) - 6.0 / 16.0) < 1e-6, "Core should start at 6/16 for the centre lane, min=" + shape.min(Direction.Axis.X) + " max=" + shape.max(Direction.Axis.X));
-        helper.succeed();
+        helper.setBlock(A, centerPipe());
+        helper.setBlock(B, centerPipe());
+        helper.runAfterDelay(1, () -> {
+            BlockState state = helper.getBlockState(A);
+            var shape = BrassPipeGeometry.shape(helper.getLevel(), helper.absolutePos(A), state);
+            helper.assertTrue(Math.abs(shape.max(Direction.Axis.X) - 1.0) < 1e-6, "East arm should reach the east block boundary");
+            helper.assertTrue(Math.abs(shape.min(Direction.Axis.X) - 6.0 / 16.0) < 1e-6,
+                    "Core should start at 6/16 for the centre hub, min=" + shape.min(Direction.Axis.X) + " max=" + shape.max(Direction.Axis.X));
+            helper.succeed();
+        });
     }
 
     public static void snapsToThreeByThreeGrid(GameTestHelper helper) {
@@ -92,21 +90,48 @@ public class BrassPipeGameTests {
         });
     }
 
-    public static void mismatchedPerpendicularLaneDoesNotConnect(GameTestHelper helper) {
-        helper.setBlock(A, centerPipe());
-        helper.setBlock(B, pipe(PipeLaneOffset.CENTER, PipeLaneOffset.POS, PipeLaneOffset.CENTER));
+    public static void lowerPortPipeConnectsToCenterPortPipe(GameTestHelper helper) {
+        BlockPos tankPos = new BlockPos(1, 2, 2);
+        BlockPos pipeTankPos = new BlockPos(2, 2, 2);
+        BlockPos pipeHeaterPos = new BlockPos(3, 2, 2);
+        BlockPos heaterPos = new BlockPos(4, 2, 2);
+
+        helper.setBlock(tankPos, BlockRegistry.TANK.get());
+        helper.setBlock(pipeTankPos, centerPipe());
+        helper.setBlock(pipeHeaterPos, centerPipe());
+        helper.setBlock(heaterPos, BlockRegistry.HEATER.get());
+
         helper.runAfterDelay(1, () -> {
-            helper.assertTrue(!connected(helper, A, Direction.EAST), "Pipes in different lanes must not connect");
-            helper.assertTrue(!connected(helper, B, Direction.WEST), "Pipes in different lanes must not connect");
+            helper.assertTrue(connected(helper, pipeTankPos, Direction.WEST), "Pipe should connect west to tank's lower port");
+            helper.assertTrue(connected(helper, pipeTankPos, Direction.EAST), "Tank-adjacent pipe should connect east to next pipe");
+            helper.assertTrue(connected(helper, pipeHeaterPos, Direction.WEST), "Heater-adjacent pipe should connect west to previous pipe");
+            helper.assertTrue(connected(helper, pipeHeaterPos, Direction.EAST), "Pipe should connect east to heater's centered port");
+
+            ApparatusNetwork network = ApparatusNetwork.scan(helper.getLevel(), helper.absolutePos(tankPos));
+            helper.assertTrue(network.isComplete(), "Network bridging lower and centered ports should be complete");
+            helper.assertTrue(network.getPipes().size() == 2, "Expected 2 pipes in network, got " + network.getPipes().size());
+            helper.assertTrue(!network.getPartsWithRole(ApparatusRole.HEATER).isEmpty(),
+                    "Heater should be reachable from tank across centered pipes");
             helper.succeed();
         });
     }
 
-    public static void axisOffsetDoesNotPreventConnection(GameTestHelper helper) {
-        helper.setBlock(A, centerPipe());
-        helper.setBlock(B, pipe(PipeLaneOffset.POS, PipeLaneOffset.CENTER, PipeLaneOffset.CENTER));
+    public static void offCenterPortGeneratesRoutedJogShape(GameTestHelper helper) {
+        BlockPos tankPos = new BlockPos(1, 2, 2);
+        BlockPos pipePos = new BlockPos(2, 2, 2);
+        helper.setBlock(tankPos, BlockRegistry.TANK.get());
+        helper.setBlock(pipePos, centerPipe());
+
         helper.runAfterDelay(1, () -> {
-            helper.assertTrue(connected(helper, A, Direction.EAST), "Offset along the connection axis must not prevent connecting");
+            BlockState state = helper.getBlockState(pipePos);
+            helper.assertTrue(BrassPipeBlock.isConnected(state, Direction.WEST), "Pipe should connect west to tank");
+            var shape = BrassPipeGeometry.shape(helper.getLevel(), helper.absolutePos(pipePos), state);
+            helper.assertTrue(Math.abs(shape.min(Direction.Axis.X) - 0.0) < 1e-6,
+                    "Routed arm should reach west face at x=0, got " + shape.min(Direction.Axis.X));
+            helper.assertTrue(Math.abs(shape.min(Direction.Axis.Y) - 2.0 / 16.0) < 1e-6,
+                    "Routed arm to lower port (y=4) should drop to min y=2/16, got " + shape.min(Direction.Axis.Y));
+            helper.assertTrue(Math.abs(shape.max(Direction.Axis.Y) - 10.0 / 16.0) < 1e-6,
+                    "Center hub should remain at max y=10/16, got " + shape.max(Direction.Axis.Y));
             helper.succeed();
         });
     }
@@ -152,5 +177,34 @@ public class BrassPipeGameTests {
             helper.assertTrue(!network.isComplete(), "Capped scan must not be complete");
             helper.succeed();
         });
+    }
+
+    public static void placementConnectsToAllApparatusPorts(GameTestHelper helper) {
+        // Lower (-4px) ports
+        assertPortConnection(helper, BlockRegistry.TANK.get(), Direction.NORTH, Direction.EAST, true);
+        assertPortConnection(helper, BlockRegistry.BOILER.get(), Direction.NORTH, Direction.SOUTH, true);
+        assertPortConnection(helper, BlockRegistry.CRYSTALLIZER.get(), Direction.NORTH, Direction.WEST, true);
+        assertPortConnection(helper, BlockRegistry.MERCURIAL_ENGINE_PEDESTAL.get(), Direction.NORTH, Direction.SOUTH, true);
+
+        // Centered ports
+        assertPortConnection(helper, BlockRegistry.HEATER.get(), Direction.NORTH, Direction.SOUTH, true);
+        assertPortConnection(helper, BlockRegistry.STEAM_ENGINE.get(), Direction.NORTH, Direction.WEST, true);
+
+        // Anchorless faces must not connect
+        assertPortConnection(helper, BlockRegistry.HEATER.get(), Direction.NORTH, Direction.NORTH, false);
+        assertPortConnection(helper, BlockRegistry.BELLOWS.get(), Direction.NORTH, Direction.EAST, false);
+
+        helper.succeed();
+    }
+
+    private static void assertPortConnection(GameTestHelper helper, Block block, Direction facing,
+                                             Direction pipeSide, boolean expectConnected) {
+        BlockState state = block.defaultBlockState();
+        if (state.hasProperty(BlockStateProperties.HORIZONTAL_FACING)) {
+            state = state.setValue(BlockStateProperties.HORIZONTAL_FACING, facing);
+        }
+        boolean actual = BrassPipeBlock.canConnect(pipeSide.getOpposite(), state);
+        helper.assertTrue(actual == expectConnected,
+                "Expected canConnect=" + expectConnected + " for " + block + " facing " + facing + " on side " + pipeSide + ", got " + actual);
     }
 }

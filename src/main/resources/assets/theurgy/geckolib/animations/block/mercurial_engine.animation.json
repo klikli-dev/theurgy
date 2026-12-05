@@ -1,0 +1,169 @@
+{
+	"format_version": "1.8.0",
+	"animations": {
+		"animation.mercurial_engine.off": {
+			"loop": "hold_on_last_frame",
+			"animation_length": 0.5,
+			"bones": {
+				"ring_outer": {
+					"rotation": {
+						"0.0": [
+							"0",
+							"0",
+							"0"
+						]
+					}
+				},
+				"ring_inner": {
+					"rotation": {
+						"0.0": [
+							"0",
+							"0",
+							"0"
+						]
+					}
+				},
+				"mercury_core": {
+					"position": {
+						"0.0": [
+							"0",
+							"0",
+							"0"
+						]
+					}
+				}
+			}
+		},
+		"animation.mercurial_engine.on": {
+			"loop": true,
+			"animation_length": 2,
+			"bones": {
+				"ring_outer": {
+					"rotation": {
+						"0.0": [
+							"0",
+							"0",
+							"0"
+						],
+						"2.0": [
+							"0",
+							"360",
+							"0"
+						]
+					}
+				},
+				"ring_inner": {
+					"rotation": {
+						"0.0": [
+							"0",
+							"0",
+							"0"
+						],
+						"2.0": [
+							"-540",
+							"0",
+							"0"
+						]
+					}
+				},
+				"mercury_core": {
+					"rotation": {
+						"0.0": [
+							"0",
+							"0",
+							"0"
+						],
+						"2.0": [
+							"0",
+							"360",
+							"0"
+						]
+					},
+					"position": {
+						"0.0": {
+							"post": [
+								"0",
+								"0",
+								"0"
+							],
+							"lerp_mode": "catmullrom"
+						},
+						"1.0": {
+							"post": [
+								"0",
+								"0.5",
+								"0"
+							],
+							"lerp_mode": "catmullrom"
+						},
+						"2.0": {
+							"post": [
+								"0",
+								"0",
+								"0"
+							],
+							"lerp_mode": "catmullrom"
+						}
+					}
+				}
+			}
+		},
+		"animation.mercurial_engine.stop": {
+			"loop": "hold_on_last_frame",
+			"animation_length": 0.5,
+			"bones": {
+				"ring_outer": {
+					"rotation": {
+						"0.5": {
+							"pre": [
+								"0",
+								"0",
+								"0"
+							],
+							"post": [
+								"0",
+								"0",
+								"0"
+							],
+							"lerp_mode": "catmullrom"
+						}
+					}
+				},
+				"ring_inner": {
+					"rotation": {
+						"0.5": {
+							"pre": [
+								"0",
+								"0",
+								"0"
+							],
+							"post": [
+								"0",
+								"0",
+								"0"
+							],
+							"lerp_mode": "catmullrom"
+						}
+					}
+				},
+				"mercury_core": {
+					"position": {
+						"0.5": {
+							"pre": [
+								"0",
+								"0",
+								"0"
+							],
+							"post": [
+								"0",
+								"0",
+								"0"
+							],
+							"lerp_mode": "catmullrom"
+						}
+					}
+				}
+			}
+		}
+	}
+}

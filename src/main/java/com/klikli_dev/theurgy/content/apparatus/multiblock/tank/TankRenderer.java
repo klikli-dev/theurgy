@@ -4,13 +4,16 @@
 
 package com.klikli_dev.theurgy.content.apparatus.multiblock.tank;
 
+import com.geckolib.constant.dataticket.DataTicket;
+import com.geckolib.renderer.GeoBlockRenderer;
+import com.geckolib.renderer.base.GeoRenderState;
+import com.klikli_dev.theurgy.content.apparatus.multiblock.render.ApparatusGeoModel;
 import com.klikli_dev.theurgy.content.render.FluidRenderer;
 import com.klikli_dev.theurgy.content.render.RenderTypes;
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.blaze3d.vertex.VertexConsumer;
 import net.minecraft.client.multiplayer.ClientLevel;
 import net.minecraft.client.renderer.SubmitNodeCollector;
-import net.minecraft.client.renderer.blockentity.BlockEntityRenderer;
 import net.minecraft.client.renderer.blockentity.BlockEntityRendererProvider;
 import net.minecraft.client.renderer.blockentity.state.BlockEntityRenderState;
 import net.minecraft.client.renderer.feature.ModelFeatureRenderer;
@@ -21,10 +24,13 @@ import net.minecraft.core.Vec3i;
 import net.minecraft.world.phys.Vec3;
 import org.jspecify.annotations.Nullable;
 
+import java.util.HashMap;
+import java.util.Map;
+
 /**
- * Renders the fluid inside the tank. The fluid fills the box from 2 to 14 pixels in x, y and z.
+ * Renders the GeckoLib tank model and the fluid inside it. The fluid fills the box from 2 to 14 pixels in x, y and z.
  */
-public class TankRenderer implements BlockEntityRenderer<TankBlockEntity, TankRenderer.RenderState> {
+public class TankRenderer extends GeoBlockRenderer<TankBlockEntity, TankRenderer.RenderState> {
 
     /**
      * Inner bounds of the tank box in block coordinates.
@@ -33,6 +39,7 @@ public class TankRenderer implements BlockEntityRenderer<TankBlockEntity, TankRe
     private static final float MAX = 14 / 16f;
 
     public TankRenderer(BlockEntityRendererProvider.Context context) {
+        super(context, ApparatusGeoModel.single("tank"));
     }
 
     private static void putVertex(VertexConsumer builder, PoseStack.Pose pose, float x, float y, float z, int color, float u, float v, Direction face, int light) {
@@ -52,7 +59,7 @@ public class TankRenderer implements BlockEntityRenderer<TankBlockEntity, TankRe
 
     @Override
     public void extractRenderState(TankBlockEntity blockEntity, RenderState state, float partialTick, Vec3 cameraPosition, ModelFeatureRenderer.@Nullable CrumblingOverlay breakProgress) {
-        BlockEntityRenderState.extractBase(blockEntity, state, breakProgress);
+        super.extractRenderState(blockEntity, state, partialTick, cameraPosition, breakProgress);
 
         if (blockEntity.tank.isEmpty()) {
             state.empty = true;
@@ -80,6 +87,8 @@ public class TankRenderer implements BlockEntityRenderer<TankBlockEntity, TankRe
 
     @Override
     public void submit(RenderState state, PoseStack poseStack, SubmitNodeCollector submitNodeCollector, CameraRenderState cameraRenderState) {
+        super.submit(state, poseStack, submitNodeCollector, cameraRenderState);
+
         if (state.empty) {
             return;
         }
@@ -120,7 +129,8 @@ public class TankRenderer implements BlockEntityRenderer<TankBlockEntity, TankRe
         poseStack.popPose();
     }
 
-    public static class RenderState extends BlockEntityRenderState {
+    public static class RenderState extends BlockEntityRenderState implements GeoRenderState {
+        private final Map<DataTicket<?>, Object> dataMap = new HashMap<>();
         public boolean empty = true;
         public int color;
         public int fluidLight;
@@ -130,5 +140,20 @@ public class TankRenderer implements BlockEntityRenderer<TankBlockEntity, TankRe
         public float v0;
         public float v1;
         public float sideV0;
+
+        @Override
+        public <D> void addGeckolibData(DataTicket<D> dataTicket, D data) {
+            this.dataMap.put(dataTicket, data);
+        }
+
+        @Override
+        public boolean hasGeckolibData(DataTicket<?> dataTicket) {
+            return this.dataMap.containsKey(dataTicket);
+        }
+
+        @Override
+        public Map<DataTicket<?>, Object> getDataMap() {
+            return this.dataMap;
+        }
     }
 }

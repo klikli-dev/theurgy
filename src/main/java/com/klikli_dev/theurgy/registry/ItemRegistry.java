@@ -19,6 +19,9 @@ import com.klikli_dev.theurgy.content.apparatus.logisticsnexus.LogisticsNexusBlo
 import com.klikli_dev.theurgy.content.apparatus.mercurycapacitor.MercuryCapacitorBlockItem;
 import com.klikli_dev.theurgy.content.apparatus.mercurycatalyst.MercuryCatalystBlockItem;
 import com.klikli_dev.theurgy.content.apparatus.mercuryfluxemitter.MercuryFluxEmitterBlockItem;
+import com.klikli_dev.theurgy.content.apparatus.multiblock.boiler.BoilerGaugeLayer;
+import com.klikli_dev.theurgy.content.apparatus.multiblock.render.ApparatusGeoBlockItem;
+import com.klikli_dev.theurgy.content.apparatus.multiblock.render.ApparatusGeoModel;
 import com.klikli_dev.theurgy.content.apparatus.reformationarray.SulfuricFluxEmitterBlockItem;
 import com.klikli_dev.theurgy.content.apparatus.salammoniacaccumulator.SalAmmoniacAccumulatorBlockItem;
 import com.klikli_dev.theurgy.content.apparatus.salammoniactank.SalAmmoniacTankBlockItem;
@@ -199,27 +202,47 @@ public class ItemRegistry {
     public static final DeferredItem<BlockItem> BRASS_PIPE =
             ITEMS.registerItem("brass_pipe", p -> new BlockItem(BlockRegistry.BRASS_PIPE.get(), p.useBlockDescriptionPrefix()));
     public static final DeferredItem<BlockItem> HEATER =
-            ITEMS.registerItem("heater", p -> new BlockItem(BlockRegistry.HEATER.get(), p.useBlockDescriptionPrefix()));
+            ITEMS.registerItem("heater", p -> ApparatusGeoBlockItem.simple(BlockRegistry.HEATER.get(), p.useBlockDescriptionPrefix(), "heater"));
     public static final DeferredItem<BlockItem> CALCINATION_KILN =
-            ITEMS.registerItem("calcination_kiln", p -> new BlockItem(BlockRegistry.CALCINATION_KILN.get(), p.useBlockDescriptionPrefix()));
+            ITEMS.registerItem("calcination_kiln", p -> ApparatusGeoBlockItem.simple(BlockRegistry.CALCINATION_KILN.get(), p.useBlockDescriptionPrefix(), "calcination_kiln"));
     public static final DeferredItem<BlockItem> TANK =
-            ITEMS.registerItem("tank", p -> new BlockItem(BlockRegistry.TANK.get(), p.useBlockDescriptionPrefix()));
+            ITEMS.registerItem("tank", p -> ApparatusGeoBlockItem.simple(BlockRegistry.TANK.get(), p.useBlockDescriptionPrefix(), "tank"));
     public static final DeferredItem<BlockItem> COLLECTOR =
-            ITEMS.registerItem("collector", p -> new BlockItem(BlockRegistry.COLLECTOR.get(), p.useBlockDescriptionPrefix()));
+            ITEMS.registerItem("collector", p -> ApparatusGeoBlockItem.simple(BlockRegistry.COLLECTOR.get(), p.useBlockDescriptionPrefix(), "collector"));
     public static final DeferredItem<BlockItem> CRYSTALLIZER =
-            ITEMS.registerItem("crystallizer", p -> new BlockItem(BlockRegistry.CRYSTALLIZER.get(), p.useBlockDescriptionPrefix()));
+            ITEMS.registerItem("crystallizer", p -> new ApparatusGeoBlockItem(
+                    BlockRegistry.CRYSTALLIZER.get(),
+                    p.useBlockDescriptionPrefix(),
+                    () -> ApparatusGeoModel.staticModel("crystallizer"),
+                    false,
+                    false));
     public static final DeferredItem<BlockItem> STEAM_ENGINE =
-            ITEMS.registerItem("steam_engine", p -> new BlockItem(BlockRegistry.STEAM_ENGINE.get(), p.useBlockDescriptionPrefix()));
+            ITEMS.registerItem("steam_engine", p -> ApparatusGeoBlockItem.simple(BlockRegistry.STEAM_ENGINE.get(), p.useBlockDescriptionPrefix(), "steam_engine"));
     public static final DeferredItem<BlockItem> MERCURIAL_ENGINE =
-            ITEMS.registerItem("mercurial_engine", p -> new BlockItem(BlockRegistry.MERCURIAL_ENGINE.get(), p.useBlockDescriptionPrefix()));
+            ITEMS.registerItem("mercurial_engine", p -> ApparatusGeoBlockItem.glowing(BlockRegistry.MERCURIAL_ENGINE.get(), p.useBlockDescriptionPrefix(), "mercurial_engine"));
+    public static final DeferredItem<BlockItem> MERCURIAL_ENGINE_PEDESTAL =
+            ITEMS.registerItem("mercurial_engine_pedestal", p -> new ApparatusGeoBlockItem(
+                    BlockRegistry.MERCURIAL_ENGINE_PEDESTAL.get(),
+                    p.useBlockDescriptionPrefix(),
+                    () -> ApparatusGeoModel.staticModel("mercurial_engine_pedestal"),
+                    false,
+                    false));
     public static final DeferredItem<BlockItem> BELLOWS =
-            ITEMS.registerItem("bellows", p -> new BlockItem(BlockRegistry.BELLOWS.get(), p.useBlockDescriptionPrefix()));
+            ITEMS.registerItem("bellows", p -> ApparatusGeoBlockItem.simple(BlockRegistry.BELLOWS.get(), p.useBlockDescriptionPrefix(), "bellows"));
     public static final DeferredItem<BlockItem> GRINDER =
-            ITEMS.registerItem("grinder", p -> new BlockItem(BlockRegistry.GRINDER.get(), p.useBlockDescriptionPrefix()));
+            ITEMS.registerItem("grinder", p -> ApparatusGeoBlockItem.simple(BlockRegistry.GRINDER.get(), p.useBlockDescriptionPrefix(), "grinder"));
     public static final DeferredItem<BlockItem> PUMP =
-            ITEMS.registerItem("pump", p -> new BlockItem(BlockRegistry.PUMP.get(), p.useBlockDescriptionPrefix()));
+            ITEMS.registerItem("pump", p -> ApparatusGeoBlockItem.simple(BlockRegistry.PUMP.get(), p.useBlockDescriptionPrefix(), "pump"));
     public static final DeferredItem<BlockItem> BOILER =
-            ITEMS.registerItem("boiler", p -> new BlockItem(BlockRegistry.BOILER.get(), p.useBlockDescriptionPrefix()));
+            ITEMS.registerItem("boiler", p -> new ApparatusGeoBlockItem(
+                    BlockRegistry.BOILER.get(),
+                    p.useBlockDescriptionPrefix(),
+                    () -> ApparatusGeoModel.single("boiler"),
+                    false,
+                    false,
+                    1.0F,
+                    r -> r.withRenderLayer(new BoilerGaugeLayer<>(r))
+            ));
 
     public static final DeferredItem<BlockItem> SAL_AMMONIAC_ORE =
             ITEMS.registerItem("sal_ammoniac_ore", p -> new BlockItem(BlockRegistry.SAL_AMMONIAC_ORE.get(), p.useBlockDescriptionPrefix()));

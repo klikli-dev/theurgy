@@ -1,6 +1,9 @@
 {
   "model": {
-    "type": "minecraft:model",
-    "model": "theurgy:item/boiler"
+    "type": "minecraft:special",
+    "base": "theurgy:item/boiler",
+    "model": {
+      "type": "geckolib:geckolib"
+    }
   }
 }

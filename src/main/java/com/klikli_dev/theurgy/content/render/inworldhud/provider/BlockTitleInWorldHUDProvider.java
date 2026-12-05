@@ -4,6 +4,8 @@
 
 package com.klikli_dev.theurgy.content.render.inworldhud.provider;
 
+import com.klikli_dev.theurgy.content.apparatus.multiblock.ApparatusBlock;
+import com.klikli_dev.theurgy.content.apparatus.multiblock.pipe.BrassPipeBlock;
 import com.klikli_dev.theurgy.content.render.inworldhud.InWorldHUDBuilder;
 import com.klikli_dev.theurgy.content.render.inworldhud.InWorldHUDProvider;
 import com.klikli_dev.theurgy.registry.CapabilityRegistry;
@@ -17,7 +19,9 @@ public class BlockTitleInWorldHUDProvider implements InWorldHUDProvider {
 
     @Override
     public boolean applies(Level level, BlockPos pos, BlockState state, @Nullable BlockEntity blockEntity) {
-        return level.getCapability(CapabilityRegistry.ITEM_HANDLER, pos, state, blockEntity, null) != null
+        return state.getBlock() instanceof ApparatusBlock
+                || state.getBlock() instanceof BrassPipeBlock
+                || level.getCapability(CapabilityRegistry.ITEM_HANDLER, pos, state, blockEntity, null) != null
                 || level.getCapability(CapabilityRegistry.FLUID_HANDLER, pos, state, blockEntity, null) != null
                 || level.getCapability(CapabilityRegistry.MERCURY_FLUX_HANDLER, pos, state, blockEntity, null) != null;
     }

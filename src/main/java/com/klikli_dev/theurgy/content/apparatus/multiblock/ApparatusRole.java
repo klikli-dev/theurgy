@@ -23,6 +23,7 @@ public record ApparatusRole(Identifier id) {
     public static final ApparatusRole COLLECTOR = of("collector");
     public static final ApparatusRole STEAM_ENGINE = of("steam_engine");
     public static final ApparatusRole MERCURIAL_ENGINE = of("mercurial_engine");
+    public static final ApparatusRole MERCURIAL_ENGINE_PEDESTAL = of("mercurial_engine_pedestal");
     public static final ApparatusRole BOILER = of("boiler");
     public static final ApparatusRole BELLOWS = of("bellows");
     public static final ApparatusRole GRINDER = of("grinder");

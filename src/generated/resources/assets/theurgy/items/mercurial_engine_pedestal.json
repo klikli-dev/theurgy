@@ -1,0 +1,9 @@
+{
+  "model": {
+    "type": "minecraft:special",
+    "base": "theurgy:item/mercurial_engine_pedestal",
+    "model": {
+      "type": "geckolib:geckolib"
+    }
+  }
+}

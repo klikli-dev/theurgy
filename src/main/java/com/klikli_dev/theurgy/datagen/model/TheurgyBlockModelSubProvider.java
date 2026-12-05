@@ -12,12 +12,10 @@ import com.klikli_dev.theurgy.content.apparatus.digestionvat.DigestionVatItemRen
 import com.klikli_dev.theurgy.content.apparatus.fermentationvat.FermentationVatBlock;
 import com.klikli_dev.theurgy.content.apparatus.incubator.IncubatorBlock;
 import com.klikli_dev.theurgy.content.apparatus.liquefactioncauldron.LiquefactionCauldronBlock;
-import com.klikli_dev.theurgy.content.apparatus.multiblock.bellows.BellowsBlock;
 import com.klikli_dev.theurgy.content.apparatus.multiblock.boiler.BoilerBlock;
 import com.klikli_dev.theurgy.content.apparatus.multiblock.grinder.GrinderBlock;
 import com.klikli_dev.theurgy.content.apparatus.multiblock.pump.PumpBlock;
 import com.klikli_dev.theurgy.content.apparatus.multiblock.calcinationkiln.CalcinationKilnBlock;
-import com.klikli_dev.theurgy.content.apparatus.multiblock.mercurialengine.MercurialEngineBlock;
 import com.klikli_dev.theurgy.content.apparatus.multiblock.steamengine.SteamEngineBlock;
 import com.klikli_dev.theurgy.content.apparatus.multiblock.collector.CollectorBlock;
 import com.klikli_dev.theurgy.content.apparatus.multiblock.crystallizer.CrystallizerBlock;
@@ -125,85 +123,33 @@ public class TheurgyBlockModelSubProvider {
      * Models face north, the blockstates rotate them by facing.
      */
     private void registerApparatusParts(BlockModelGenerators blockModels, ItemModelGenerators itemModels) {
-        Block heater = BlockRegistry.HEATER.get();
-        MultiPartGenerator heaterStates = MultiPartGenerator.multiPart(heater);
-        for (Direction facing : Direction.Plane.HORIZONTAL) {
-            int yRotation = horizontalYRotation(facing);
-            heaterStates = heaterStates.with(
-                    BlockModelGenerators.condition().term(HeaterBlock.FACING, facing).term(BlockStateProperties.LIT, false),
-                    BlockModelGenerators.variant(this.variant(this.blockModel(heater), 0, yRotation, false)));
-            heaterStates = heaterStates.with(
-                    BlockModelGenerators.condition().term(HeaterBlock.FACING, facing).term(BlockStateProperties.LIT, true),
-                    BlockModelGenerators.variant(this.variant(Theurgy.loc("block/heater_lit"), 0, yRotation, false)));
-        }
-        blockModels.blockStateOutput.accept(heaterStates);
-        this.registerParentedItemModel(itemModels, heater, this.blockModel(heater));
+        Identifier copperParticle = Identifier.withDefaultNamespace("block/copper_block");
+        this.registerGeoApparatus(blockModels, itemModels, BlockRegistry.HEATER.get(), copperParticle);
 
-        Block kiln = BlockRegistry.CALCINATION_KILN.get();
-        MultiPartGenerator kilnStates = MultiPartGenerator.multiPart(kiln);
-        for (Direction facing : Direction.Plane.HORIZONTAL) {
-            int yRotation = horizontalYRotation(facing);
-            kilnStates = kilnStates.with(
-                    BlockModelGenerators.condition().term(CalcinationKilnBlock.FACING, facing).term(CalcinationKilnBlock.ACTIVE, false),
-                    BlockModelGenerators.variant(this.variant(this.blockModel(kiln), 0, yRotation, false)));
-            kilnStates = kilnStates.with(
-                    BlockModelGenerators.condition().term(CalcinationKilnBlock.FACING, facing).term(CalcinationKilnBlock.ACTIVE, true),
-                    BlockModelGenerators.variant(this.variant(Theurgy.loc("block/calcination_kiln_active"), 0, yRotation, false)));
-        }
-        blockModels.blockStateOutput.accept(kilnStates);
-        this.registerParentedItemModel(itemModels, kiln, this.blockModel(kiln));
+        this.registerGeoApparatus(blockModels, itemModels, BlockRegistry.CALCINATION_KILN.get(), copperParticle);
 
-        Block crystallizer = BlockRegistry.CRYSTALLIZER.get();
-        this.registerFacingBlock(blockModels, itemModels, crystallizer, CrystallizerBlock.FACING);
+        this.registerGeoApparatus(blockModels, itemModels, BlockRegistry.CRYSTALLIZER.get(), copperParticle);
 
-        Block collector = BlockRegistry.COLLECTOR.get();
-        this.registerFacingBlock(blockModels, itemModels, collector, CollectorBlock.FACING);
+        this.registerGeoApparatus(blockModels, itemModels, BlockRegistry.COLLECTOR.get(), copperParticle);
 
-        Block tank = BlockRegistry.TANK.get();
-        this.registerSingleStateBlock(blockModels, tank, this.blockModel(tank));
-        this.registerParentedItemModel(itemModels, tank, this.blockModel(tank));
+        this.registerGeoApparatus(blockModels, itemModels, BlockRegistry.TANK.get(), copperParticle);
 
-        Block steamEngine = BlockRegistry.STEAM_ENGINE.get();
-        this.registerFacingBlock(blockModels, itemModels, steamEngine, SteamEngineBlock.FACING);
+        this.registerGeoApparatus(blockModels, itemModels, BlockRegistry.STEAM_ENGINE.get(), copperParticle);
 
-        Block mercurialEngine = BlockRegistry.MERCURIAL_ENGINE.get();
-        this.registerFacingBlock(blockModels, itemModels, mercurialEngine, MercurialEngineBlock.FACING);
+        this.registerGeoApparatus(blockModels, itemModels, BlockRegistry.MERCURIAL_ENGINE.get(), copperParticle);
+        this.registerGeoApparatus(blockModels, itemModels, BlockRegistry.MERCURIAL_ENGINE_PEDESTAL.get(), copperParticle);
 
-        Block boiler = BlockRegistry.BOILER.get();
-        MultiPartGenerator boilerStates = MultiPartGenerator.multiPart(boiler);
-        for (Direction facing : Direction.Plane.HORIZONTAL) {
-            int yRotation = horizontalYRotation(facing);
-            boilerStates = boilerStates.with(
-                    BlockModelGenerators.condition().term(BoilerBlock.FACING, facing).term(BoilerBlock.ACTIVE, false),
-                    BlockModelGenerators.variant(this.variant(this.blockModel(boiler), 0, yRotation, false)));
-            boilerStates = boilerStates.with(
-                    BlockModelGenerators.condition().term(BoilerBlock.FACING, facing).term(BoilerBlock.ACTIVE, true),
-                    BlockModelGenerators.variant(this.variant(Theurgy.loc("block/boiler_active"), 0, yRotation, false)));
-        }
-        blockModels.blockStateOutput.accept(boilerStates);
-        this.registerParentedItemModel(itemModels, boiler, this.blockModel(boiler));
+        this.registerGeoApparatus(blockModels, itemModels, BlockRegistry.BOILER.get(), copperParticle);
 
-        this.registerFacingBlock(blockModels, itemModels, BlockRegistry.BELLOWS.get(), BellowsBlock.FACING);
-        this.registerFacingBlock(blockModels, itemModels, BlockRegistry.GRINDER.get(), GrinderBlock.FACING);
-        this.registerFacingBlock(blockModels, itemModels, BlockRegistry.PUMP.get(), PumpBlock.FACING);
+        this.registerGeoApparatus(blockModels, itemModels, BlockRegistry.BELLOWS.get(), Identifier.withDefaultNamespace("block/dark_oak_planks"));
+        this.registerGeoApparatus(blockModels, itemModels, BlockRegistry.GRINDER.get(), copperParticle);
+        this.registerGeoApparatus(blockModels, itemModels, BlockRegistry.PUMP.get(), copperParticle);
     }
 
-    private void registerFacingBlock(BlockModelGenerators blockModels, ItemModelGenerators itemModels, Block block, EnumProperty<Direction> facingProperty) {
-        MultiPartGenerator states = MultiPartGenerator.multiPart(block);
-        for (Direction facing : Direction.Plane.HORIZONTAL) {
-            states = this.addFacingVariant(states, facingProperty, facing, this.blockModel(block), 0, horizontalYRotation(facing), false);
-        }
-        blockModels.blockStateOutput.accept(states);
-        this.registerParentedItemModel(itemModels, block, this.blockModel(block));
-    }
-
-    private static int horizontalYRotation(Direction facing) {
-        return switch (facing) {
-            case EAST -> 90;
-            case SOUTH -> 180;
-            case WEST -> 270;
-            default -> 0;
-        };
+    private void registerGeoApparatus(BlockModelGenerators blockModels, ItemModelGenerators itemModels, Block block, Identifier particleTexture) {
+        this.emitParticleModel(blockModels.modelOutput, this.blockModel(block), particleTexture);
+        this.registerSingleStateBlock(blockModels, block, this.blockModel(block));
+        this.registerGeckolibItem(itemModels, block, particleTexture);
     }
 
     private void registerCalcinationOven(BlockModelGenerators blockModels, ItemModelGenerators itemModels) {

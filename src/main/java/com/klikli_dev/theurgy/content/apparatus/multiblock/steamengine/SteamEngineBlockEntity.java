@@ -9,6 +9,7 @@ import com.klikli_dev.theurgy.content.apparatus.multiblock.ApparatusRole;
 import com.klikli_dev.theurgy.content.apparatus.multiblock.motion.MotionConstants;
 import com.klikli_dev.theurgy.content.apparatus.multiblock.motion.MotionContext;
 import com.klikli_dev.theurgy.content.apparatus.multiblock.motion.MotionEngine;
+import com.klikli_dev.theurgy.content.apparatus.multiblock.render.ApparatusAnimationHelper;
 import com.klikli_dev.theurgy.registry.BlockEntityRegistry;
 import net.minecraft.core.BlockPos;
 import net.minecraft.world.level.block.Block;
@@ -16,6 +17,11 @@ import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.storage.ValueInput;
 import net.minecraft.world.level.storage.ValueOutput;
 import org.jetbrains.annotations.NotNull;
+import com.geckolib.animatable.GeoBlockEntity;
+import com.geckolib.animatable.instance.AnimatableInstanceCache;
+import com.geckolib.animatable.manager.AnimatableManager;
+import com.geckolib.animation.AnimationController;
+import com.geckolib.util.GeckoLibUtil;
 
 /**
  * Steam engine: turns steam from the boilers and steam tanks of its network into motion.
@@ -23,7 +29,7 @@ import org.jetbrains.annotations.NotNull;
  * Consumes {@link MotionConstants#STEAM_PER_MOTION_UNIT} steam per motion unit it provides. Its load is synced to clients
  * in steps, the flywheel animation speed follows the load.
  */
-public class SteamEngineBlockEntity extends ApparatusPartBlockEntity implements MotionEngine {
+public class SteamEngineBlockEntity extends ApparatusPartBlockEntity implements MotionEngine, GeoBlockEntity {
 
     /**
      * Load in percent of the capacity, synced to clients.
@@ -35,13 +41,23 @@ public class SteamEngineBlockEntity extends ApparatusPartBlockEntity implements 
      */
     private double steamCarry = 0;
 
-    /**
-     * Client side only: accumulated flywheel rotation in degrees.
-     */
-    private float flywheelDegrees = 0;
+    private final AnimatableInstanceCache cache = GeckoLibUtil.createInstanceCache(this);
+    private final ApparatusAnimationHelper.LoadDriver<SteamEngineBlockEntity> animDriver =
+            new ApparatusAnimationHelper.LoadDriver<>("steam_engine", true);
 
     public SteamEngineBlockEntity(BlockPos pos, BlockState state) {
         super(BlockEntityRegistry.STEAM_ENGINE.get(), pos, state);
+    }
+
+    @Override
+    public void registerControllers(AnimatableManager.ControllerRegistrar controllers) {
+        controllers.add(new AnimationController<SteamEngineBlockEntity>("controller", 0,
+                event -> this.animDriver.handle(event, this.load)));
+    }
+
+    @Override
+    public AnimatableInstanceCache getAnimatableInstanceCache() {
+        return this.cache;
     }
 
     @Override
@@ -51,20 +67,6 @@ public class SteamEngineBlockEntity extends ApparatusPartBlockEntity implements 
 
     public int getLoad() {
         return this.load;
-    }
-
-    /**
-     * @return the flywheel rotation in degrees, interpolated for the given partial tick
-     */
-    public float getFlywheelDegrees(float partialTick) {
-        return this.flywheelDegrees + partialTick * this.load / 100F * MotionConstants.ENGINE_ANIMATION_DEGREES_PER_TICK;
-    }
-
-    /**
-     * Client side: advances the flywheel by one tick at the current load.
-     */
-    public void tickClient() {
-        this.flywheelDegrees = (this.flywheelDegrees + this.load / 100F * MotionConstants.ENGINE_ANIMATION_DEGREES_PER_TICK) % 360F;
     }
 
     @Override

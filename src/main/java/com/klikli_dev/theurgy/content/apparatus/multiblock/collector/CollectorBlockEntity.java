@@ -4,8 +4,14 @@
 
 package com.klikli_dev.theurgy.content.apparatus.multiblock.collector;
 
+import com.geckolib.animatable.GeoBlockEntity;
+import com.geckolib.animatable.instance.AnimatableInstanceCache;
+import com.geckolib.animatable.manager.AnimatableManager;
+import com.geckolib.animation.AnimationController;
+import com.geckolib.util.GeckoLibUtil;
 import com.klikli_dev.theurgy.content.apparatus.multiblock.ApparatusPartBlockEntity;
 import com.klikli_dev.theurgy.content.apparatus.multiblock.ApparatusRole;
+import com.klikli_dev.theurgy.content.apparatus.multiblock.render.ApparatusAnimationHelper;
 import com.klikli_dev.theurgy.content.storage.MonitoredItemStackHandler;
 import com.klikli_dev.theurgy.content.storage.PreventInsertWrapper;
 import com.klikli_dev.theurgy.registry.BlockEntityRegistry;
@@ -24,9 +30,13 @@ import org.jetbrains.annotations.NotNull;
  * Collector part of an apparatus: a 9 slot output buffer. The apparatus inserts into {@link #output} directly,
  * the outside only sees {@link #extractOnly}.
  */
-public class CollectorBlockEntity extends ApparatusPartBlockEntity {
+public class CollectorBlockEntity extends ApparatusPartBlockEntity implements GeoBlockEntity {
 
     public static final int SLOTS = 9;
+
+    private final AnimatableInstanceCache cache = GeckoLibUtil.createInstanceCache(this);
+    private final ApparatusAnimationHelper.StateDriver<CollectorBlockEntity> animationDriver =
+            new ApparatusAnimationHelper.StateDriver<>("collector", true);
 
     public final MonitoredItemStackHandler output;
     public final PreventInsertWrapper extractOnly;
@@ -41,6 +51,17 @@ public class CollectorBlockEntity extends ApparatusPartBlockEntity {
     @Override
     public ApparatusRole getApparatusRole() {
         return ApparatusRole.COLLECTOR;
+    }
+
+    @Override
+    public void registerControllers(AnimatableManager.ControllerRegistrar controllerRegistrar) {
+        controllerRegistrar.add(new AnimationController<CollectorBlockEntity>("controller", 0,
+                event -> this.animationDriver.handle(event, this.isApparatusActive())));
+    }
+
+    @Override
+    public AnimatableInstanceCache getAnimatableInstanceCache() {
+        return this.cache;
     }
 
     public boolean isEmpty() {

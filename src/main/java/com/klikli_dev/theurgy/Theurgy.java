@@ -8,13 +8,19 @@ import com.klikli_dev.theurgy.config.ClientConfig;
 import com.klikli_dev.theurgy.config.CommonConfig;
 import com.klikli_dev.theurgy.config.ServerConfig;
 import com.klikli_dev.theurgy.content.apparatus.calcinationoven.render.CalcinationOvenRenderer;
-import com.klikli_dev.theurgy.content.apparatus.multiblock.mercurialengine.MercurialEngineRenderer;
-import com.klikli_dev.theurgy.content.apparatus.multiblock.bellows.BellowsRenderer;
-import com.klikli_dev.theurgy.content.apparatus.multiblock.grinder.GrinderRenderer;
-import com.klikli_dev.theurgy.content.apparatus.multiblock.pump.PumpRenderer;
-import com.klikli_dev.theurgy.content.apparatus.multiblock.steamengine.SteamEngineRenderer;
+import com.klikli_dev.theurgy.content.apparatus.multiblock.boiler.BoilerBlock;
+import com.klikli_dev.theurgy.content.apparatus.multiblock.boiler.BoilerBlockEntity;
+import com.klikli_dev.theurgy.content.apparatus.multiblock.boiler.BoilerGaugeLayer;
+import com.klikli_dev.theurgy.content.apparatus.multiblock.calcinationkiln.CalcinationKilnBlock;
+import com.klikli_dev.theurgy.content.apparatus.multiblock.calcinationkiln.CalcinationKilnBlockEntity;
+import com.klikli_dev.theurgy.content.apparatus.multiblock.collector.CollectorBlockEntity;
+import com.klikli_dev.theurgy.content.apparatus.multiblock.crystallizer.CrystallizerBlockEntity;
+import com.klikli_dev.theurgy.content.apparatus.multiblock.heater.HeaterBlockEntity;
+import com.klikli_dev.theurgy.content.apparatus.multiblock.pipe.render.BrassPipeRenderer;
+import com.klikli_dev.theurgy.content.apparatus.multiblock.render.ApparatusGeoBlockRenderer;
+import com.klikli_dev.theurgy.content.apparatus.multiblock.render.ApparatusGeoModel;
 import com.klikli_dev.theurgy.content.apparatus.multiblock.tank.TankRenderer;
-import com.klikli_dev.theurgy.content.render.StandaloneModels;
+import net.minecraft.world.level.block.state.properties.BlockStateProperties;
 import com.klikli_dev.theurgy.content.apparatus.digestionvat.DigestionVatRenderer;
 import com.klikli_dev.theurgy.content.apparatus.distiller.render.DistillerRenderer;
 import com.klikli_dev.theurgy.content.apparatus.incubator.render.IncubatorMercuryVesselRenderer;
@@ -145,8 +151,6 @@ public class Theurgy {
             modEventBus.addListener(ParticleRegistry::registerFactories);
             modEventBus.addListener(Client::onClientSetup);
             modEventBus.addListener(Client::onRegisterEntityRendererLayerDefinitions);
-            modEventBus.addListener(StandaloneModels::onRegisterStandalone);
-            modEventBus.addListener(StandaloneModels::onBakingCompleted);
             modEventBus.addListener(Client::onRegisterEntityRenderers);
             modEventBus.addListener(TheurgySpecialModelRenderers::onRegisterSpecialModelRenderers);
             modEventBus.addListener(Client::onRegisterFluidModels);
@@ -279,6 +283,22 @@ public class Theurgy {
             event.registerBlockEntityRenderer(BlockEntityRegistry.LIQUEFACTION_CAULDRON.get(), LiquefactionCauldronRenderer::new);
             event.registerBlockEntityRenderer(BlockEntityRegistry.DISTILLER.get(), DistillerRenderer::new);
             event.registerBlockEntityRenderer(BlockEntityRegistry.CALCINATION_OVEN.get(), CalcinationOvenRenderer::new);
+            event.registerBlockEntityRenderer(BlockEntityRegistry.HEATER.get(), ctx -> new ApparatusGeoBlockRenderer<HeaterBlockEntity>(
+                    ctx, ApparatusGeoModel.litVariant("heater", "heater_lit"),
+                    be -> be.getBlockState().getValue(BlockStateProperties.LIT), true, false, false));
+            event.registerBlockEntityRenderer(BlockEntityRegistry.CALCINATION_KILN.get(), ctx -> new ApparatusGeoBlockRenderer<CalcinationKilnBlockEntity>(
+                    ctx, ApparatusGeoModel.litVariant("calcination_kiln", "calcination_kiln_active"),
+                    be -> be.getBlockState().getValue(CalcinationKilnBlock.ACTIVE), true, false, false));
+            event.registerBlockEntityRenderer(BlockEntityRegistry.CRYSTALLIZER.get(), ctx -> new ApparatusGeoBlockRenderer<CrystallizerBlockEntity>(
+                    ctx, ApparatusGeoModel.staticModel("crystallizer"), be -> false, false, false, false));
+            event.registerBlockEntityRenderer(BlockEntityRegistry.COLLECTOR.get(), ctx -> ApparatusGeoBlockRenderer.simple(ctx, "collector"));
+            event.registerBlockEntityRenderer(BlockEntityRegistry.BOILER.get(), ctx -> {
+                var renderer = new ApparatusGeoBlockRenderer<BoilerBlockEntity>(
+                        ctx, ApparatusGeoModel.activeTexture("boiler", "boiler_active"),
+                        be -> be.getBlockState().getValue(BoilerBlock.ACTIVE), true, false, false);
+                renderer.withRenderLayer(new BoilerGaugeLayer<>(renderer));
+                return renderer;
+            });
             event.registerBlockEntityRenderer(BlockEntityRegistry.TANK.get(), TankRenderer::new);
             event.registerBlockEntityRenderer(BlockEntityRegistry.SAL_AMMONIAC_ACCUMULATOR.get(), SalAmmoniacAccumulatorRenderer::new);
             event.registerBlockEntityRenderer(BlockEntityRegistry.INCUBATOR_MERCURY_VESSEL.get(), IncubatorMercuryVesselRenderer::new);
@@ -288,11 +308,15 @@ public class Theurgy {
             event.registerBlockEntityRenderer(BlockEntityRegistry.LOGISTICS_NEXUS.get(), LogisticsNexusRenderer::new);
             event.registerBlockEntityRenderer(BlockEntityRegistry.DIGESTION_VAT.get(), DigestionVatRenderer::new);
             event.registerBlockEntityRenderer(BlockEntityRegistry.MERCURY_CAPACITOR.get(), MercuryCapacitorRenderer::new);
-            event.registerBlockEntityRenderer(BlockEntityRegistry.STEAM_ENGINE.get(), SteamEngineRenderer::new);
-            event.registerBlockEntityRenderer(BlockEntityRegistry.MERCURIAL_ENGINE.get(), MercurialEngineRenderer::new);
-            event.registerBlockEntityRenderer(BlockEntityRegistry.BELLOWS.get(), BellowsRenderer::new);
-            event.registerBlockEntityRenderer(BlockEntityRegistry.GRINDER.get(), GrinderRenderer::new);
-            event.registerBlockEntityRenderer(BlockEntityRegistry.PUMP.get(), PumpRenderer::new);
+            event.registerBlockEntityRenderer(BlockEntityRegistry.STEAM_ENGINE.get(), ctx -> ApparatusGeoBlockRenderer.simple(ctx, "steam_engine"));
+            event.registerBlockEntityRenderer(BlockEntityRegistry.MERCURIAL_ENGINE.get(), ctx -> new ApparatusGeoBlockRenderer<>(
+                    ctx, ApparatusGeoModel.single("mercurial_engine"), be -> false, false, true, false));
+            event.registerBlockEntityRenderer(BlockEntityRegistry.MERCURIAL_ENGINE_PEDESTAL.get(), ctx -> new ApparatusGeoBlockRenderer<>(
+                    ctx, ApparatusGeoModel.staticModel("mercurial_engine_pedestal"), be -> false, false, false, false));
+            event.registerBlockEntityRenderer(BlockEntityRegistry.BELLOWS.get(), ctx -> ApparatusGeoBlockRenderer.simple(ctx, "bellows"));
+            event.registerBlockEntityRenderer(BlockEntityRegistry.GRINDER.get(), ctx -> ApparatusGeoBlockRenderer.simple(ctx, "grinder"));
+            event.registerBlockEntityRenderer(BlockEntityRegistry.PUMP.get(), ctx -> ApparatusGeoBlockRenderer.simple(ctx, "pump"));
+            event.registerBlockEntityRenderer(BlockEntityRegistry.BRASS_PIPE.get(), BrassPipeRenderer::new);
         }
 
         public static void onRegisterItemProperties(RegisterRangeSelectItemModelPropertyEvent event) {

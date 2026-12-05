@@ -18,21 +18,21 @@ import net.minecraft.world.item.context.BlockPlaceContext;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.EntityBlock;
+import net.minecraft.world.level.block.RenderShape;
 import net.minecraft.world.level.block.entity.BlockEntity;
-import net.minecraft.world.level.block.entity.BlockEntityTicker;
-import net.minecraft.world.level.block.entity.BlockEntityType;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.StateDefinition;
 import net.minecraft.world.level.block.state.properties.BlockStateProperties;
 import net.minecraft.world.level.block.state.properties.EnumProperty;
+import net.minecraft.world.level.redstone.Orientation;
 import net.minecraft.world.phys.BlockHitResult;
 import org.jetbrains.annotations.Nullable;
 
 import java.util.Set;
 
 /**
- * Mercurial engine of a motion network. Its pipe connection is on the south face of the north-facing model, four
- * pixels up from the bottom.
+ * Mercurial engine of a motion network. Sits on top of a {@link MercurialEnginePedestalBlock} and draws mercury flux
+ * from it to produce motion. Has no pipe connections, joining the network through adjacent apparatus blocks.
  */
 public class MercurialEngineBlock extends Block implements EntityBlock, ApparatusBlock {
 
@@ -46,10 +46,7 @@ public class MercurialEngineBlock extends Block implements EntityBlock, Apparatu
 
     @Override
     public Set<PipeLane> getLocalPipeAnchors(Direction localFace) {
-        return switch (localFace) {
-            case SOUTH -> Set.of(PipeLane.onFace(localFace, 0, -4));
-            default -> Set.of();
-        };
+        return Set.of();
     }
 
     @Override
@@ -61,6 +58,11 @@ public class MercurialEngineBlock extends Block implements EntityBlock, Apparatu
     public @Nullable BlockState getStateForPlacement(BlockPlaceContext context) {
         return this.defaultBlockState()
                 .setValue(FACING, context.getHorizontalDirection().getOpposite());
+    }
+
+    @Override
+    protected RenderShape getRenderShape(BlockState state) {
+        return RenderShape.INVISIBLE;
     }
 
     @Override
@@ -85,20 +87,16 @@ public class MercurialEngineBlock extends Block implements EntityBlock, Apparatu
     }
 
     @Override
-    public @Nullable BlockEntity newBlockEntity(BlockPos pos, BlockState state) {
-        return BlockEntityRegistry.MERCURIAL_ENGINE.get().create(pos, state);
+    protected void neighborChanged(BlockState state, Level level, BlockPos pos, Block neighborBlock, @Nullable Orientation orientation, boolean movedByPiston) {
+        if (!level.isClientSide()
+                && level.getBlockEntity(pos) instanceof MercurialEngineBlockEntity engine
+                && engine.getPedestal() == null) {
+            engine.stop();
+        }
     }
 
     @Override
-    public <T extends BlockEntity> @Nullable BlockEntityTicker<T> getTicker(Level level, BlockState state, BlockEntityType<T> type) {
-        //the engine itself is driven by the motion pool of the master controller; the client only animates the rings
-        if (!level.isClientSide()) {
-            return null;
-        }
-        return (lvl, pos, blockState, be) -> {
-            if (be instanceof MercurialEngineBlockEntity engine) {
-                engine.tickClient();
-            }
-        };
+    public @Nullable BlockEntity newBlockEntity(BlockPos pos, BlockState state) {
+        return BlockEntityRegistry.MERCURIAL_ENGINE.get().create(pos, state);
     }
 }

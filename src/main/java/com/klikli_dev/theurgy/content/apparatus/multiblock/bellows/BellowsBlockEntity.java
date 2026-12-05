@@ -4,12 +4,18 @@
 
 package com.klikli_dev.theurgy.content.apparatus.multiblock.bellows;
 
+import com.geckolib.animatable.GeoBlockEntity;
+import com.geckolib.animatable.instance.AnimatableInstanceCache;
+import com.geckolib.animatable.manager.AnimatableManager;
+import com.geckolib.animation.AnimationController;
+import com.geckolib.util.GeckoLibUtil;
 import com.klikli_dev.theurgy.content.apparatus.multiblock.ApparatusPartBlockEntity;
 import com.klikli_dev.theurgy.content.apparatus.multiblock.ApparatusRole;
 import com.klikli_dev.theurgy.content.apparatus.multiblock.heater.HeaterBlockEntity;
 import com.klikli_dev.theurgy.content.apparatus.multiblock.motion.MotionConstants;
 import com.klikli_dev.theurgy.content.apparatus.multiblock.motion.MotionConsumer;
 import com.klikli_dev.theurgy.content.apparatus.multiblock.motion.MotionContext;
+import com.klikli_dev.theurgy.content.apparatus.multiblock.render.ApparatusAnimationHelper;
 import com.klikli_dev.theurgy.registry.BlockEntityRegistry;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
@@ -28,22 +34,12 @@ import org.jetbrains.annotations.Nullable;
  * heat, and its effective power is its motion ratio then. The heater sums the power of all bellows blowing into it, see
  * {@link HeaterBlockEntity#getBellowsPower()}.
  */
-public class BellowsBlockEntity extends ApparatusPartBlockEntity implements MotionConsumer {
+public class BellowsBlockEntity extends ApparatusPartBlockEntity implements MotionConsumer, GeoBlockEntity {
 
     /**
      * Motion units the bellows needs while it blows.
      */
     public static final double DEMAND = 2;
-
-    /**
-     * Client side: radians per tick of the board cycle at full power.
-     */
-    private static final float CYCLE_RADIANS_PER_TICK = 0.3F;
-
-    /**
-     * Client side: the board is closed at 0 and open at this angle, in degrees.
-     */
-    public static final float MAX_BOARD_DEGREES = 22.5F;
 
     /**
      * Motion ratio given by the pool in the last tick.
@@ -55,14 +51,23 @@ public class BellowsBlockEntity extends ApparatusPartBlockEntity implements Moti
      */
     private int load = 0;
 
-    /**
-     * Client side only: the phase of the board cycle, and the board angle in degrees.
-     */
-    private float phase = 0;
-    private float boardDegrees = 0;
+    private final AnimatableInstanceCache cache = GeckoLibUtil.createInstanceCache(this);
+    private final ApparatusAnimationHelper.LoadDriver<BellowsBlockEntity> animDriver =
+            new ApparatusAnimationHelper.LoadDriver<>("bellows", true);
 
     public BellowsBlockEntity(BlockPos pos, BlockState state) {
         super(BlockEntityRegistry.BELLOWS.get(), pos, state);
+    }
+
+    @Override
+    public void registerControllers(AnimatableManager.ControllerRegistrar controllers) {
+        controllers.add(new AnimationController<BellowsBlockEntity>("controller", 0,
+                event -> this.animDriver.handle(event, this.load)));
+    }
+
+    @Override
+    public AnimatableInstanceCache getAnimatableInstanceCache() {
+        return this.cache;
     }
 
     @Override
@@ -111,13 +116,6 @@ public class BellowsBlockEntity extends ApparatusPartBlockEntity implements Moti
         return this.load;
     }
 
-    /**
-     * @return the board angle in degrees, 0 when closed
-     */
-    public float getBoardDegrees() {
-        return this.boardDegrees;
-    }
-
     @Override
     public double getMotionDemand(MotionContext context) {
         return this.isBlowing() ? DEMAND : 0;
@@ -127,18 +125,6 @@ public class BellowsBlockEntity extends ApparatusPartBlockEntity implements Moti
     public void setMotionRatio(double ratio) {
         this.motionRatio = ratio;
         this.setLoad(this.getEffectivePower());
-    }
-
-    /**
-     * Client side: advances the board cycle. Closes the board when the bellows is not blowing.
-     */
-    public void tickClient() {
-        if (this.load <= 0) {
-            this.boardDegrees = Math.max(0, this.boardDegrees - 1.5F);
-            return;
-        }
-        this.phase += this.load / 100F * CYCLE_RADIANS_PER_TICK;
-        this.boardDegrees = MAX_BOARD_DEGREES * (1 - (float) Math.cos(this.phase)) / 2F;
     }
 
     private void setLoad(double power) {

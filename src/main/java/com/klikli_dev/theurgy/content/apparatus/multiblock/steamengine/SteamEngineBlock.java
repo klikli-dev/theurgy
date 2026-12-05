@@ -18,9 +18,8 @@ import net.minecraft.world.item.context.BlockPlaceContext;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.EntityBlock;
+import net.minecraft.world.level.block.RenderShape;
 import net.minecraft.world.level.block.entity.BlockEntity;
-import net.minecraft.world.level.block.entity.BlockEntityTicker;
-import net.minecraft.world.level.block.entity.BlockEntityType;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.StateDefinition;
 import net.minecraft.world.level.block.state.properties.BlockStateProperties;
@@ -84,20 +83,12 @@ public class SteamEngineBlock extends Block implements EntityBlock, ApparatusBlo
     }
 
     @Override
-    public @Nullable BlockEntity newBlockEntity(BlockPos pos, BlockState state) {
-        return BlockEntityRegistry.STEAM_ENGINE.get().create(pos, state);
+    protected RenderShape getRenderShape(BlockState state) {
+        return RenderShape.INVISIBLE;
     }
 
     @Override
-    public <T extends BlockEntity> @Nullable BlockEntityTicker<T> getTicker(Level level, BlockState state, BlockEntityType<T> type) {
-        //the engine itself is driven by the motion pool of the master controller; the client only animates the flywheel
-        if (!level.isClientSide()) {
-            return null;
-        }
-        return (lvl, pos, blockState, be) -> {
-            if (be instanceof SteamEngineBlockEntity engine) {
-                engine.tickClient();
-            }
-        };
+    public @Nullable BlockEntity newBlockEntity(BlockPos pos, BlockState state) {
+        return BlockEntityRegistry.STEAM_ENGINE.get().create(pos, state);
     }
 }

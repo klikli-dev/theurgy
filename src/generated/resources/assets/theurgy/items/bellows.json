@@ -1,6 +1,9 @@
 {
   "model": {
-    "type": "minecraft:model",
-    "model": "theurgy:item/bellows"
+    "type": "minecraft:special",
+    "base": "theurgy:item/bellows",
+    "model": {
+      "type": "geckolib:geckolib"
+    }
   }
 }

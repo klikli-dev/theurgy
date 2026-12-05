@@ -72,6 +72,7 @@ public class CreativeModeTabRegistry {
                 output.accept(ItemRegistry.TANK.get());
                 output.accept(ItemRegistry.STEAM_ENGINE.get());
                 output.accept(ItemRegistry.MERCURIAL_ENGINE.get());
+                output.accept(ItemRegistry.MERCURIAL_ENGINE_PEDESTAL.get());
                 output.accept(ItemRegistry.BOILER.get());
                 output.accept(ItemRegistry.BELLOWS.get());
                 output.accept(ItemRegistry.GRINDER.get());

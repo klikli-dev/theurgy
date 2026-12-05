@@ -8,6 +8,7 @@ import com.klikli_dev.theurgy.content.apparatus.multiblock.ApparatusNetwork;
 import com.klikli_dev.theurgy.content.apparatus.multiblock.ApparatusPart;
 import com.klikli_dev.theurgy.content.apparatus.multiblock.ApparatusRole;
 import com.klikli_dev.theurgy.content.apparatus.multiblock.boiler.BoilerBlockEntity;
+import com.klikli_dev.theurgy.content.apparatus.multiblock.mercurialengine.MercurialEngineBlockEntity;
 import com.klikli_dev.theurgy.content.apparatus.multiblock.pump.PumpBlockEntity;
 import net.minecraft.core.BlockPos;
 import net.minecraft.network.chat.Component;
@@ -55,9 +56,14 @@ public final class MotionDiagnostics {
             if (!(engine instanceof ApparatusPart part) || engine.getAvailableMotion(context) > 0) {
                 continue;
             }
-            String key = part.getApparatusRole().equals(ApparatusRole.STEAM_ENGINE)
-                    ? "theurgy.apparatus.motion.starved.steam"
-                    : "theurgy.apparatus.motion.starved.flux";
+            String key;
+            if (part.getApparatusRole().equals(ApparatusRole.STEAM_ENGINE)) {
+                key = "theurgy.apparatus.motion.starved.steam";
+            } else if (engine instanceof MercurialEngineBlockEntity mercurialEngine && mercurialEngine.getPedestal() == null) {
+                key = "theurgy.apparatus.motion.mercurial_engine.no_pedestal";
+            } else {
+                key = "theurgy.apparatus.motion.starved.flux";
+            }
             lines.add(Component.translatable(key, pos(((BlockEntity) part).getBlockPos())));
         }
 

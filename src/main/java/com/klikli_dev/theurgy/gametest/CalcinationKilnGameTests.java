@@ -14,7 +14,6 @@ import com.klikli_dev.theurgy.content.apparatus.multiblock.heater.HeaterBlock;
 import com.klikli_dev.theurgy.content.apparatus.multiblock.heater.HeaterBlockEntity;
 import com.klikli_dev.theurgy.content.apparatus.multiblock.pipe.BrassPipeBlock;
 import com.klikli_dev.theurgy.content.apparatus.multiblock.pipe.PipeLane;
-import com.klikli_dev.theurgy.content.apparatus.multiblock.pipe.PipeLaneOffset;
 import com.klikli_dev.theurgy.content.apparatus.multiblock.tank.TankBlockEntity;
 import com.klikli_dev.theurgy.content.recipe.CalcinationRecipe;
 import com.klikli_dev.theurgy.registry.BlockRegistry;
@@ -61,20 +60,13 @@ public class CalcinationKilnGameTests {
     private static final BlockPos SECOND_HEATER_POS = new BlockPos(2, 1, 1);
     private static final BlockPos SECOND_KILN_POS = new BlockPos(2, 2, 1);
 
-    private static BlockState pipe(PipeLaneOffset x, PipeLaneOffset y, PipeLaneOffset z) {
-        return BlockRegistry.BRASS_PIPE.get().defaultBlockState()
-                .setValue(BrassPipeBlock.OFFSET_X, x)
-                .setValue(BrassPipeBlock.OFFSET_Y, y)
-                .setValue(BrassPipeBlock.OFFSET_Z, z);
-    }
-
     private static void buildFullMachine(GameTestHelper helper) {
         helper.setBlock(HEATER_POS, BlockRegistry.HEATER.get());
         helper.setBlock(KILN_POS, BlockRegistry.CALCINATION_KILN.get());
         helper.setBlock(TANK_POS, BlockRegistry.TANK.get());
         helper.setBlock(COLLECTOR_POS, BlockRegistry.COLLECTOR.get());
         helper.setBlock(CRYSTALLIZER_POS, BlockRegistry.CRYSTALLIZER.get());
-        helper.setBlock(PIPE_POS, pipe(PipeLaneOffset.CENTER, PipeLaneOffset.NEG, PipeLaneOffset.CENTER));
+        helper.setBlock(PIPE_POS, BlockRegistry.BRASS_PIPE.get());
     }
 
     private static void buildTwoTowers(GameTestHelper helper) {
@@ -141,7 +133,7 @@ public class CalcinationKilnGameTests {
         helper.setBlock(TANK_POS, BlockRegistry.TANK.get());
         helper.setBlock(COLLECTOR_POS, BlockRegistry.COLLECTOR.get());
         helper.setBlock(CRYSTALLIZER_POS, BlockRegistry.CRYSTALLIZER.get());
-        helper.setBlock(PIPE_POS, pipe(PipeLaneOffset.CENTER, PipeLaneOffset.NEG, PipeLaneOffset.CENTER));
+        helper.setBlock(PIPE_POS, BlockRegistry.BRASS_PIPE.get());
         helper.runAfterDelay(2, () -> {
             CalcinationKilnBlockEntity kiln = helper.getBlockEntity(KILN_POS, CalcinationKilnBlockEntity.class);
             kiln.rescan();
@@ -153,16 +145,17 @@ public class CalcinationKilnGameTests {
         });
     }
 
-    public static void mismatchedPipeLaneLeavesCrystallizerOut(GameTestHelper helper) {
+    public static void anchorlessFaceLeavesCrystallizerOut(GameTestHelper helper) {
         buildFullMachine(helper);
-        //the centre lane does not match the tank's lower anchor, so the crystallizer is not connected
-        helper.setBlock(PIPE_POS, pipe(PipeLaneOffset.CENTER, PipeLaneOffset.CENTER, PipeLaneOffset.CENTER));
+        //Facing WEST turns the crystallizer's anchorless front (local NORTH) towards the pipe on its west side.
+        helper.setBlock(CRYSTALLIZER_POS, BlockRegistry.CRYSTALLIZER.get().defaultBlockState()
+                .setValue(CrystallizerBlock.FACING, Direction.WEST));
         helper.runAfterDelay(2, () -> {
             CalcinationKilnBlockEntity kiln = helper.getBlockEntity(KILN_POS, CalcinationKilnBlockEntity.class);
             kiln.rescan();
             ApparatusNetwork scan = ApparatusNetwork.scan(helper.getLevel(), helper.absolutePos(KILN_POS));
             helper.assertTrue(scan.getPartsWithRole(ApparatusRole.CRYSTALLIZER).isEmpty(),
-                    "Crystallizer must not connect through a pipe in the wrong lane");
+                    "Crystallizer must not connect through an anchorless face");
             helper.assertTrue(!kiln.evaluate(scan).valid(), "Machine with unconnected crystallizer must be invalid");
             helper.succeed();
         });

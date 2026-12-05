@@ -1,6 +1,9 @@
 {
   "model": {
-    "type": "minecraft:model",
-    "model": "theurgy:item/crystallizer"
+    "type": "minecraft:special",
+    "base": "theurgy:item/crystallizer",
+    "model": {
+      "type": "geckolib:geckolib"
+    }
   }
 }

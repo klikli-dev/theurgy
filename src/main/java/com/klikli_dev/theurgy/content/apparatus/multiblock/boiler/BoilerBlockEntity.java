@@ -4,12 +4,18 @@
 
 package com.klikli_dev.theurgy.content.apparatus.multiblock.boiler;
 
+import com.geckolib.animatable.GeoBlockEntity;
+import com.geckolib.animatable.instance.AnimatableInstanceCache;
+import com.geckolib.animatable.manager.AnimatableManager;
+import com.geckolib.animation.AnimationController;
+import com.geckolib.util.GeckoLibUtil;
 import com.klikli_dev.theurgy.content.apparatus.multiblock.ApparatusPartBlockEntity;
 import com.klikli_dev.theurgy.content.apparatus.multiblock.ApparatusRole;
 import com.klikli_dev.theurgy.content.apparatus.multiblock.StageSpeed;
 import com.klikli_dev.theurgy.content.apparatus.multiblock.heater.HeaterBlockEntity;
 import com.klikli_dev.theurgy.content.apparatus.multiblock.motion.MotionConstants;
 import com.klikli_dev.theurgy.content.apparatus.multiblock.motion.MotionContext;
+import com.klikli_dev.theurgy.content.apparatus.multiblock.render.ApparatusAnimationHelper;
 import com.klikli_dev.theurgy.content.storage.FluidStorageHelper;
 import com.klikli_dev.theurgy.registry.BlockEntityRegistry;
 import com.klikli_dev.theurgy.registry.FluidRegistry;
@@ -41,10 +47,14 @@ import org.jetbrains.annotations.Nullable;
  * The boiler does not heat itself: it requests one tick of heat from the heater below, which then burns fuel or flux.
  * A heater serves the block above it, so a heater below a boiler is not a kiln's tower heater.
  */
-public class BoilerBlockEntity extends ApparatusPartBlockEntity {
+public class BoilerBlockEntity extends ApparatusPartBlockEntity implements GeoBlockEntity {
 
     public static final int STEAM_SLOT = 0;
     public static final int WATER_SLOT = 1;
+
+    private final AnimatableInstanceCache cache = GeckoLibUtil.createInstanceCache(this);
+    private final ApparatusAnimationHelper.StateDriver<BoilerBlockEntity> animationDriver =
+            new ApparatusAnimationHelper.StateDriver<>("boiler", true);
 
     /**
      * Steam and water slots. Insertion is only allowed for water, extraction only for steam. The boiler inserts steam
@@ -65,6 +75,17 @@ public class BoilerBlockEntity extends ApparatusPartBlockEntity {
     @Override
     public ApparatusRole getApparatusRole() {
         return ApparatusRole.BOILER;
+    }
+
+    @Override
+    public void registerControllers(AnimatableManager.ControllerRegistrar controllerRegistrar) {
+        controllerRegistrar.add(new AnimationController<BoilerBlockEntity>("controller", 0,
+                event -> this.animationDriver.handle(event, this.getBlockState().getValue(BoilerBlock.ACTIVE))));
+    }
+
+    @Override
+    public AnimatableInstanceCache getAnimatableInstanceCache() {
+        return this.cache;
     }
 
     /**

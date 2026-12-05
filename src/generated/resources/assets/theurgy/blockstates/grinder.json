@@ -3,36 +3,6 @@
     {
       "apply": {
         "model": "theurgy:block/grinder"
-      },
-      "when": {
-        "facing": "north"
-      }
-    },
-    {
-      "apply": {
-        "model": "theurgy:block/grinder",
-        "y": 90
-      },
-      "when": {
-        "facing": "east"
-      }
-    },
-    {
-      "apply": {
-        "model": "theurgy:block/grinder",
-        "y": 180
-      },
-      "when": {
-        "facing": "south"
-      }
-    },
-    {
-      "apply": {
-        "model": "theurgy:block/grinder",
-        "y": 270
-      },
-      "when": {
-        "facing": "west"
       }
     }
   ]

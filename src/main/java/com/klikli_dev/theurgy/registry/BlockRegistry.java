@@ -33,6 +33,7 @@ import com.klikli_dev.theurgy.content.apparatus.multiblock.grinder.GrinderBlock;
 import com.klikli_dev.theurgy.content.apparatus.multiblock.pump.PumpBlock;
 import com.klikli_dev.theurgy.content.apparatus.multiblock.calcinationkiln.CalcinationKilnBlock;
 import com.klikli_dev.theurgy.content.apparatus.multiblock.mercurialengine.MercurialEngineBlock;
+import com.klikli_dev.theurgy.content.apparatus.multiblock.mercurialengine.MercurialEnginePedestalBlock;
 import com.klikli_dev.theurgy.content.apparatus.multiblock.steamengine.SteamEngineBlock;
 import com.klikli_dev.theurgy.content.apparatus.multiblock.collector.CollectorBlock;
 import com.klikli_dev.theurgy.content.apparatus.multiblock.crystallizer.CrystallizerBlock;
@@ -383,6 +384,14 @@ public class BlockRegistry {
 
     public static final DeferredBlock<MercurialEngineBlock> MERCURIAL_ENGINE =
             BLOCKS.registerBlock("mercurial_engine", MercurialEngineBlock::new, () -> BlockBehaviour.Properties.of()
+                    .mapColor(MapColor.METAL)
+                    .noOcclusion()
+                    .requiresCorrectToolForDrops()
+                    .strength(3.5f, 6.0f)
+                    .sound(SoundType.METAL));
+
+    public static final DeferredBlock<MercurialEnginePedestalBlock> MERCURIAL_ENGINE_PEDESTAL =
+            BLOCKS.registerBlock("mercurial_engine_pedestal", MercurialEnginePedestalBlock::new, () -> BlockBehaviour.Properties.of()
                     .mapColor(MapColor.METAL)
                     .noOcclusion()
                     .requiresCorrectToolForDrops()

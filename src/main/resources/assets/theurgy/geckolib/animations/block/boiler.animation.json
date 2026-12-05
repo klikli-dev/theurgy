@@ -1,0 +1,142 @@
+{
+	"format_version": "1.8.0",
+	"animations": {
+		"animation.boiler.off": {
+			"loop": true,
+			"animation_length": 1,
+			"bones": {
+				"gauge_needle": {
+					"rotation": {
+						"0.0": [
+							"0",
+							"0",
+							"-55"
+						]
+					}
+				}
+			}
+		},
+		"animation.boiler.start": {
+			"loop": "hold_on_last_frame",
+			"animation_length": 0.7,
+			"bones": {
+				"gauge_needle": {
+					"rotation": {
+						"0.0": {
+							"post": [
+								"0",
+								"0",
+								"-55"
+							],
+							"lerp_mode": "catmullrom"
+						},
+						"0.7083": {
+							"post": [
+								"0",
+								"0",
+								"42"
+							],
+							"lerp_mode": "catmullrom"
+						}
+					}
+				}
+			}
+		},
+		"animation.boiler.on": {
+			"loop": true,
+			"animation_length": 1.4,
+			"bones": {
+				"gauge_needle": {
+					"rotation": {
+						"0.0": {
+							"post": [
+								"0",
+								"0",
+								"42"
+							],
+							"lerp_mode": "catmullrom"
+						},
+						"0.4167": {
+							"post": [
+								"0",
+								"0",
+								"52"
+							],
+							"lerp_mode": "catmullrom"
+						},
+						"0.9167": {
+							"post": [
+								"0",
+								"0",
+								"38"
+							],
+							"lerp_mode": "catmullrom"
+						},
+						"1.4167": {
+							"post": [
+								"0",
+								"0",
+								"42"
+							],
+							"lerp_mode": "catmullrom"
+						}
+					}
+				},
+				"pressure_bands": {
+					"position": {
+						"0.0": {
+							"post": [
+								"0",
+								"0",
+								"0"
+							],
+							"lerp_mode": "catmullrom"
+						},
+						"0.7083": {
+							"post": [
+								"0",
+								"0.15",
+								"0"
+							],
+							"lerp_mode": "catmullrom"
+						},
+						"1.4167": {
+							"post": [
+								"0",
+								"0",
+								"0"
+							],
+							"lerp_mode": "catmullrom"
+						}
+					}
+				}
+			}
+		},
+		"animation.boiler.stop": {
+			"loop": "hold_on_last_frame",
+			"animation_length": 0.7,
+			"bones": {
+				"gauge_needle": {
+					"rotation": {
+						"0.0": {
+							"post": [
+								"0",
+								"0",
+								"42"
+							],
+							"lerp_mode": "catmullrom"
+						},
+						"0.7083": {
+							"post": [
+								"0",
+								"0",
+								"-55"
+							],
+							"lerp_mode": "catmullrom"
+						}
+					}
+				}
+			}
+		}
+	}
+}

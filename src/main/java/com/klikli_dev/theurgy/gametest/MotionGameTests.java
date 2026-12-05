@@ -7,7 +7,7 @@ package com.klikli_dev.theurgy.gametest;
 import com.klikli_dev.theurgy.content.apparatus.multiblock.ApparatusNetwork;
 import com.klikli_dev.theurgy.content.apparatus.multiblock.boiler.BoilerBlockEntity;
 import com.klikli_dev.theurgy.content.apparatus.multiblock.heater.HeaterBlockEntity;
-import com.klikli_dev.theurgy.content.apparatus.multiblock.mercurialengine.MercurialEngineBlockEntity;
+import com.klikli_dev.theurgy.content.apparatus.multiblock.mercurialengine.MercurialEnginePedestalBlockEntity;
 import com.klikli_dev.theurgy.content.apparatus.multiblock.motion.MotionConsumer;
 import com.klikli_dev.theurgy.content.apparatus.multiblock.motion.MotionConstants;
 import com.klikli_dev.theurgy.content.apparatus.multiblock.motion.MotionContext;
@@ -23,6 +23,7 @@ import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.contents.TranslatableContents;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
+import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.material.Fluids;
 import net.neoforged.neoforge.fluids.FluidStack;
 import net.neoforged.neoforge.transfer.item.ItemResource;
@@ -237,29 +238,57 @@ public class MotionGameTests {
     // --- Mercurial engine ---
 
     public static void mercurialEngineUsesFlux(GameTestHelper helper) {
-        helper.setBlock(MERCURIAL_POS, BlockRegistry.MERCURIAL_ENGINE.get());
+        helper.setBlock(MERCURIAL_POS, BlockRegistry.MERCURIAL_ENGINE_PEDESTAL.get());
+        helper.setBlock(MERCURIAL_POS.above(), BlockRegistry.MERCURIAL_ENGINE.get());
         helper.runAfterDelay(2, () -> {
-            MercurialEngineBlockEntity engine = helper.getBlockEntity(MERCURIAL_POS, MercurialEngineBlockEntity.class);
-            engine.mercuryFlux.set(100);
+            MercurialEnginePedestalBlockEntity pedestal = helper.getBlockEntity(MERCURIAL_POS, MercurialEnginePedestalBlockEntity.class);
+            pedestal.mercuryFlux.set(100);
             TestConsumer consumer = new TestConsumer(MotionConstants.MERCURIAL_ENGINE_CAPACITY);
 
             MotionPool.Result result = tick(helper, MERCURIAL_POS, consumer);
             helper.assertTrue(Math.abs(result.supply() - MotionConstants.MERCURIAL_ENGINE_CAPACITY) < 1e-6,
                     "Mercurial engine should supply its full capacity, supplied " + result.supply());
             helper.assertTrue(consumer.ratio == 1, "A fully supplied consumer should run at ratio one, got " + consumer.ratio);
-            helper.assertTrue(engine.mercuryFlux.getAmountAsInt() == 98, "Mercurial engine should draw 2 flux at full load, has " + engine.mercuryFlux.getAmountAsInt());
+            helper.assertTrue(pedestal.mercuryFlux.getAmountAsInt() == 98, "Mercurial engine should draw 2 flux at full load, has " + pedestal.mercuryFlux.getAmountAsInt());
             helper.succeed();
         });
     }
 
     public static void mercurialEngineStarvedWithoutFlux(GameTestHelper helper) {
-        helper.setBlock(MERCURIAL_POS, BlockRegistry.MERCURIAL_ENGINE.get());
+        helper.setBlock(MERCURIAL_POS, BlockRegistry.MERCURIAL_ENGINE_PEDESTAL.get());
+        helper.setBlock(MERCURIAL_POS.above(), BlockRegistry.MERCURIAL_ENGINE.get());
         helper.runAfterDelay(2, () -> {
             MotionPool.Result result = tick(helper, MERCURIAL_POS, new TestConsumer(MotionConstants.MERCURIAL_ENGINE_CAPACITY));
             helper.assertTrue(result.supply() == 0, "Mercurial engine without flux must not supply motion");
             ApparatusNetwork network = ApparatusNetwork.scan(helper.getLevel(), helper.absolutePos(MERCURIAL_POS));
             helper.assertTrue(hasLine(MotionDiagnostics.describe(helper.getLevel(), network, result), "theurgy.apparatus.motion.starved.flux"),
                     "Diagnostics should report the starved mercurial engine");
+            helper.succeed();
+        });
+    }
+
+    public static void mercurialEngineWithoutPedestalReportsNoPedestal(GameTestHelper helper) {
+        helper.setBlock(MERCURIAL_POS.above(), BlockRegistry.MERCURIAL_ENGINE.get());
+        helper.runAfterDelay(2, () -> {
+            MotionPool.Result result = tick(helper, MERCURIAL_POS.above(), new TestConsumer(MotionConstants.MERCURIAL_ENGINE_CAPACITY));
+            helper.assertTrue(result.supply() == 0, "Mercurial engine without pedestal must not supply motion");
+            ApparatusNetwork network = ApparatusNetwork.scan(helper.getLevel(), helper.absolutePos(MERCURIAL_POS.above()));
+            helper.assertTrue(hasLine(MotionDiagnostics.describe(helper.getLevel(), network, result), "theurgy.apparatus.motion.mercurial_engine.no_pedestal"),
+                    "Diagnostics should report the mercurial engine without pedestal");
+            helper.succeed();
+        });
+    }
+
+    public static void mercurialEngineAndPedestalBreakIndependently(GameTestHelper helper) {
+        helper.setBlock(MERCURIAL_POS, BlockRegistry.MERCURIAL_ENGINE_PEDESTAL.get());
+        helper.setBlock(MERCURIAL_POS.above(), BlockRegistry.MERCURIAL_ENGINE.get());
+        helper.runAfterDelay(2, () -> {
+            helper.setBlock(MERCURIAL_POS, Blocks.AIR);
+            helper.assertBlockPresent(BlockRegistry.MERCURIAL_ENGINE.get(), MERCURIAL_POS.above());
+
+            helper.setBlock(MERCURIAL_POS, BlockRegistry.MERCURIAL_ENGINE_PEDESTAL.get());
+            helper.setBlock(MERCURIAL_POS.above(), Blocks.AIR);
+            helper.assertBlockPresent(BlockRegistry.MERCURIAL_ENGINE_PEDESTAL.get(), MERCURIAL_POS);
             helper.succeed();
         });
     }

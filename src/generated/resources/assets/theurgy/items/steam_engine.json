@@ -1,6 +1,9 @@
 {
   "model": {
-    "type": "minecraft:model",
-    "model": "theurgy:item/steam_engine"
+    "type": "minecraft:special",
+    "base": "theurgy:item/steam_engine",
+    "model": {
+      "type": "geckolib:geckolib"
+    }
   }
 }

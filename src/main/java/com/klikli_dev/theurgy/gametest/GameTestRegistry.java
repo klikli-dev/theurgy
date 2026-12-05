@@ -401,6 +401,12 @@ public class GameTestRegistry {
     public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> MOTION_MERCURIAL_ENGINE_STARVED =
             TEST_FUNCTIONS.register("motion_mercurial_engine_starved", () -> MotionGameTests::mercurialEngineStarvedWithoutFlux);
 
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> MOTION_MERCURIAL_ENGINE_NO_PEDESTAL =
+            TEST_FUNCTIONS.register("motion_mercurial_engine_no_pedestal", () -> MotionGameTests::mercurialEngineWithoutPedestalReportsNoPedestal);
+
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> MOTION_MERCURIAL_ENGINE_INDEPENDENT =
+            TEST_FUNCTIONS.register("motion_mercurial_engine_independent", () -> MotionGameTests::mercurialEngineAndPedestalBreakIndependently);
+
     // --- Motion consumers ---
 
     public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> MC_BELLOWS_UNPOWERED =
@@ -447,11 +453,11 @@ public class GameTestRegistry {
     public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> BP_EQUAL_LANES_CONNECT =
             TEST_FUNCTIONS.register("brass_pipe_equal_lanes_connect", () -> BrassPipeGameTests::equalLanesConnect);
 
-    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> BP_MISMATCHED_LANES =
-            TEST_FUNCTIONS.register("brass_pipe_mismatched_lanes_do_not_connect", () -> BrassPipeGameTests::mismatchedPerpendicularLaneDoesNotConnect);
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> BP_LOWER_TO_CENTER =
+            TEST_FUNCTIONS.register("brass_pipe_lower_port_connects_to_center_port", () -> BrassPipeGameTests::lowerPortPipeConnectsToCenterPortPipe);
 
-    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> BP_AXIS_OFFSET =
-            TEST_FUNCTIONS.register("brass_pipe_axis_offset_does_not_block_connection", () -> BrassPipeGameTests::axisOffsetDoesNotPreventConnection);
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> BP_ROUTED_JOG_SHAPE =
+            TEST_FUNCTIONS.register("brass_pipe_routed_jog_shape", () -> BrassPipeGameTests::offCenterPortGeneratesRoutedJogShape);
 
     public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> BP_SCAN_CHAIN =
             TEST_FUNCTIONS.register("brass_pipe_scan_follows_chain", () -> BrassPipeGameTests::scanFollowsConnectedChain);
@@ -461,6 +467,9 @@ public class GameTestRegistry {
 
     public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> BP_SCAN_CAP =
             TEST_FUNCTIONS.register("brass_pipe_scan_respects_size_cap", () -> BrassPipeGameTests::scanRespectsSizeCap);
+
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> BP_PLACEMENT_CONNECTS_PORTS =
+            TEST_FUNCTIONS.register("brass_pipe_placement_connects_ports", () -> BrassPipeGameTests::placementConnectsToAllApparatusPorts);
 
     // --- Apparatus pipe alignment ---
 
@@ -476,6 +485,9 @@ public class GameTestRegistry {
     public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> AP_BRASS_MODELS =
             TEST_FUNCTIONS.register("apparatus_pipe_brass_models_match_geometry", () -> ApparatusPipeAlignmentGameTests::brassPipeModelsMatchGeometry);
 
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> AP_HUD_AND_TRANSLATION =
+            TEST_FUNCTIONS.register("apparatus_hud_and_translation", () -> ApparatusPipeAlignmentGameTests::allApparatusBlocksHaveHudTitleAndTranslation);
+
     // --- Calcination Kiln and Heater ---
 
     public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> CK_FULL_MACHINE_VALID =
@@ -485,7 +497,7 @@ public class GameTestRegistry {
             TEST_FUNCTIONS.register("calcination_kiln_missing_heater_invalid", () -> CalcinationKilnGameTests::missingHeaterIsInvalid);
 
     public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> CK_MISMATCHED_PIPE =
-            TEST_FUNCTIONS.register("calcination_kiln_mismatched_pipe_lane", () -> CalcinationKilnGameTests::mismatchedPipeLaneLeavesCrystallizerOut);
+            TEST_FUNCTIONS.register("calcination_kiln_anchorless_face", () -> CalcinationKilnGameTests::anchorlessFaceLeavesCrystallizerOut);
 
     public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> CK_MATCHING_PIPE =
             TEST_FUNCTIONS.register("calcination_kiln_matching_pipe_lane", () -> CalcinationKilnGameTests::matchingPipeLaneConnectsCrystallizer);
@@ -889,6 +901,8 @@ public class GameTestRegistry {
         registerTest(event, MOTION_UNDER_SUPPLY_RATIO, environment, structure, 40, 0);
         registerTest(event, MOTION_MERCURIAL_ENGINE_FLUX, environment, structure, 40, 0);
         registerTest(event, MOTION_MERCURIAL_ENGINE_STARVED, environment, structure, 40, 0);
+        registerTest(event, MOTION_MERCURIAL_ENGINE_NO_PEDESTAL, environment, structure, 40, 0);
+        registerTest(event, MOTION_MERCURIAL_ENGINE_INDEPENDENT, environment, structure, 40, 0);
     }
 
     private static void registerMotionConsumerTests(RegisterGameTestsEvent event) {
@@ -915,11 +929,12 @@ public class GameTestRegistry {
         registerTest(event, BP_SNAP_GRID, environment, structure, 40, 0);
         registerTest(event, BP_LANE_ROTATION, environment, structure, 40, 0);
         registerTest(event, BP_EQUAL_LANES_CONNECT, environment, structure, 40, 0);
-        registerTest(event, BP_MISMATCHED_LANES, environment, structure, 40, 0);
-        registerTest(event, BP_AXIS_OFFSET, environment, structure, 40, 0);
+        registerTest(event, BP_LOWER_TO_CENTER, environment, structure, 40, 0);
+        registerTest(event, BP_ROUTED_JOG_SHAPE, environment, structure, 40, 0);
         registerTest(event, BP_SCAN_CHAIN, environment, structure, 40, 0);
         registerTest(event, BP_BREAK_SPLITS, environment, structure, 40, 0);
         registerTest(event, BP_SCAN_CAP, environment, structure, 40, 0);
+        registerTest(event, BP_PLACEMENT_CONNECTS_PORTS, environment, structure, 40, 0);
     }
 
     private static void registerApparatusPipeAlignmentTests(RegisterGameTestsEvent event) {
@@ -930,6 +945,7 @@ public class GameTestRegistry {
         registerTest(event, AP_ON_FACE_CONVENTION, environment, structure, 40, 0);
         registerTest(event, AP_BLOCKSTATE_ROTATION, environment, structure, 40, 0);
         registerTest(event, AP_BRASS_MODELS, environment, structure, 40, 0);
+        registerTest(event, AP_HUD_AND_TRANSLATION, environment, structure, 40, 0);
     }
 
     private static void registerSalAmmoniacTankTests(RegisterGameTestsEvent event) {

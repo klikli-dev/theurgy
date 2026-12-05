@@ -13,7 +13,10 @@ import com.klikli_dev.theurgy.content.apparatus.multiblock.ApparatusBlock;
 import com.klikli_dev.theurgy.content.apparatus.multiblock.pipe.BrassPipeGeometry;
 import com.klikli_dev.theurgy.content.apparatus.multiblock.pipe.PipeLane;
 import com.klikli_dev.theurgy.content.apparatus.multiblock.pipe.PipeLaneOffset;
-import com.klikli_dev.theurgy.content.render.StandaloneModels;
+import com.klikli_dev.theurgy.content.render.inworldhud.InWorldHUDRegistry;
+import com.klikli_dev.theurgy.content.render.inworldhud.InWorldHUDSnapshot;
+import com.klikli_dev.theurgy.registry.BlockRegistry;
+import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.gametest.framework.GameTestHelper;
@@ -21,7 +24,6 @@ import net.minecraft.resources.Identifier;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.properties.BlockStateProperties;
-import org.joml.Vector3f;
 
 import java.io.IOException;
 import java.io.InputStream;
@@ -51,6 +53,7 @@ public class ApparatusPipeAlignmentGameTests {
 
     private static final String NAMESPACE = Theurgy.loc("probe").getNamespace();
     private static final String MODEL_DIR = "/assets/theurgy/models/block/";
+    private static final String GECKOLIB_MODEL_DIR = "/assets/theurgy/geckolib/models/block/";
     private static final String BLOCKSTATE_DIR = "/assets/theurgy/blockstates/";
     private static final double EPSILON = 1e-4;
     private static final int[] LATTICE = {-4, 0, 4};
@@ -73,12 +76,18 @@ public class ApparatusPipeAlignmentGameTests {
                 continue;
             }
             checked++;
-            JsonObject model = readJson(MODEL_DIR + name + ".json");
-            if (model == null) {
-                failures.add(name + ": static block model missing");
-                continue;
+            JsonObject geoModel = readGeoModel(name);
+            Map<Direction, Set<PipeLane>> flanges;
+            if (geoModel != null) {
+                flanges = geoFlanges(geoModel, name, failures);
+            } else {
+                JsonObject model = readJson(MODEL_DIR + name + ".json");
+                if (model == null) {
+                    failures.add(name + ": static block model missing");
+                    continue;
+                }
+                flanges = flanges(model, name, failures);
             }
-            Map<Direction, Set<PipeLane>> flanges = flanges(model, name, failures);
             for (Direction face : Direction.values()) {
                 Set<PipeLane> declared = new HashSet<>();
                 for (PipeLane lane : apparatus.getLocalPipeAnchors(face)) {
@@ -143,13 +152,29 @@ public class ApparatusPipeAlignmentGameTests {
             if (name == null) {
                 continue;
             }
-            JsonObject model = readJson(MODEL_DIR + name + ".json");
+            JsonObject geoModel = readGeoModel(name);
             JsonObject blockstate = readJson(BLOCKSTATE_DIR + name + ".json");
-            if (model == null || blockstate == null) {
-                failures.add(name + ": model or blockstate missing");
+            if (blockstate == null) {
+                failures.add(name + ": blockstate missing");
                 continue;
             }
-            Map<Direction, Set<PipeLane>> flanges = flanges(model, name, failures);
+            Map<Direction, Set<PipeLane>> flanges;
+            boolean isGeckoLib = geoModel != null;
+            if (isGeckoLib) {
+                flanges = geoFlanges(geoModel, name, failures);
+                Integer singleDegrees = blockstateYDegrees(blockstate, name, null);
+                if (singleDegrees == null || singleDegrees != 0) {
+                    failures.add(name + ": GeckoLib apparatus must use a single unrotated particle blockstate");
+                    continue;
+                }
+            } else {
+                JsonObject model = readJson(MODEL_DIR + name + ".json");
+                if (model == null) {
+                    failures.add(name + ": model missing");
+                    continue;
+                }
+                flanges = flanges(model, name, failures);
+            }
             boolean hasFacing = block.defaultBlockState().hasProperty(BlockStateProperties.HORIZONTAL_FACING);
 
             for (Direction facing : hasFacing ? HORIZONTAL : List.of(Direction.NORTH)) {
@@ -157,14 +182,23 @@ public class ApparatusPipeAlignmentGameTests {
                 if (hasFacing) {
                     state = state.setValue(BlockStateProperties.HORIZONTAL_FACING, facing);
                 }
-                Integer degrees = blockstateYDegrees(blockstate, name, hasFacing ? facing : null);
-                if (degrees == null) {
-                    failures.add(name + " facing " + facing.getSerializedName() + ": no blockstate entry for the model");
-                    continue;
+                int turns;
+                int degrees;
+                if (isGeckoLib) {
+                    // GeoBlockRenderer.tryRotateByBlockstate rotates NORTH=0, EAST=90 CW (1 turn), SOUTH=180 (2 turns), WEST=270 CW (3 turns)
+                    turns = hasFacing ? facingTurns(facing) : 0;
+                    degrees = turns * 90;
+                } else {
+                    Integer bsDegrees = blockstateYDegrees(blockstate, name, hasFacing ? facing : null);
+                    if (bsDegrees == null) {
+                        failures.add(name + " facing " + facing.getSerializedName() + ": no blockstate entry for the model");
+                        continue;
+                    }
+                    degrees = bsDegrees;
+                    turns = Math.floorMod(degrees / 90, 4);
                 }
-                int turns = Math.floorMod(degrees / 90, 4);
 
-                //expected world flanges: the blockstate rotates the model clockwise, like Direction.getClockWise()
+                //expected world flanges: the blockstate/renderer rotates the model clockwise, like Direction.getClockWise()
                 Map<Direction, Set<PipeLane>> expected = new EnumMap<>(Direction.class);
                 for (Map.Entry<Direction, Set<PipeLane>> entry : flanges.entrySet()) {
                     Direction worldFace = rotateFace(entry.getKey(), turns);
@@ -175,10 +209,6 @@ public class ApparatusPipeAlignmentGameTests {
                                 PipeLaneOffset.fromPixels(rotated[1]),
                                 PipeLaneOffset.fromPixels(rotated[2])).inPlane(worldFace.getAxis());
                         expected.computeIfAbsent(worldFace, k -> new HashSet<>()).add(worldLane);
-                    }
-
-                    if (hasFacing) {
-                        checkRendererTransform(failures, name, facing, entry.getKey(), entry.getValue(), turns);
                     }
                 }
 
@@ -196,77 +226,155 @@ public class ApparatusPipeAlignmentGameTests {
         helper.succeed();
     }
 
-    /**
-     * The block entity renderer draws moving parts with {@link StandaloneModels#facingTransform(Direction)}. It must move
-     * every flange centre to the same place the blockstate rotation does.
-     */
-    private static void checkRendererTransform(List<String> failures, String name, Direction facing, Direction localFace,
-                                               Set<PipeLane> lanes, int turns) {
-        var transform = StandaloneModels.facingTransform(facing);
-        for (PipeLane lane : lanes) {
-            int[] offset = offsetOf(lane, localFace);
-            int[] rotated = rotateVector(offset, turns);
-            Vector3f actual = transform.transformPosition(
-                    (8 + offset[0]) / 16F, (8 + offset[1]) / 16F, (8 + offset[2]) / 16F, new Vector3f());
-            double[] want = {(8 + rotated[0]) / 16D, (8 + rotated[1]) / 16D, (8 + rotated[2]) / 16D};
-            if (Math.abs(actual.x - want[0]) > EPSILON || Math.abs(actual.y - want[1]) > EPSILON || Math.abs(actual.z - want[2]) > EPSILON) {
-                failures.add(name + " facing " + facing.getSerializedName() + ": facingTransform moves flange " + localFace.getSerializedName()
-                        + " centre to " + actual + ", blockstate rotation gives " + want);
-            }
-        }
-    }
-
     // --- Brass pipe models vs geometry ---
 
     public static void brassPipeModelsMatchGeometry(GameTestHelper helper) {
         List<String> failures = new ArrayList<>();
-        for (int i = 0; i < PipeLane.COUNT; i++) {
-            PipeLane lane = PipeLane.fromIndex(i);
-            String laneName = laneName(lane);
 
-            double[] core = BrassPipeGeometry.coreBox(lane);
+        double[] hub = BrassPipeGeometry.hubBox();
+        for (Direction.Axis axis : Direction.Axis.values()) {
+            if (!near(hub[axis.ordinal()], 6) || !near(hub[axis.ordinal() + 3], 10)) {
+                failures.add("hubBox is not [6..10] along " + axis + ": " + Arrays.toString(hub));
+            }
+        }
+
+        for (Direction direction : Direction.values()) {
+            List<double[]> straight = BrassPipeGeometry.armBoxes(direction, PipeLane.CENTER);
+            if (straight.size() != 1) {
+                failures.add("straight arm " + direction + " expected 1 box, got " + straight.size());
+                continue;
+            }
+            double[] arm = straight.get(0);
+            Direction.Axis armAxis = direction.getAxis();
+            boolean positive = direction.getAxisDirection() == Direction.AxisDirection.POSITIVE;
+            double boundary = positive ? 16 : 0;
+            if (!near(arm[armAxis.ordinal() + (positive ? 3 : 0)], boundary)) {
+                failures.add("straight arm " + direction + " does not reach boundary " + boundary);
+            }
             for (Direction.Axis axis : Direction.Axis.values()) {
-                double centre = lane.get(axis).centerPx();
-                if (!near(core[axis.ordinal()], centre - 2) || !near(core[axis.ordinal() + 3], centre + 2)) {
-                    failures.add(laneName + ": core is not 4px centred on " + centre + " along " + axis);
+                if (axis == armAxis) {
+                    continue;
+                }
+                double mid = (arm[axis.ordinal()] + arm[axis.ordinal() + 3]) / 2.0;
+                if (!near(mid, 8) || !near(arm[axis.ordinal() + 3] - arm[axis.ordinal()], 4)) {
+                    failures.add("straight arm " + direction + " cross-section not 4px centered along " + axis);
                 }
             }
-            JsonObject coreJson = readJson(MODEL_DIR + "brass_pipe/core_" + laneName + ".json");
-            if (coreJson == null) {
-                failures.add("core_" + laneName + ": generated model missing");
-            } else if (!sameBox(boundingBox(coreJson), core)) {
-                failures.add("core_" + laneName + ": generated box " + Arrays.toString(boundingBox(coreJson)) + " != geometry " + Arrays.toString(core));
-            }
 
-            for (Direction direction : Direction.values()) {
-                double[] arm = BrassPipeGeometry.armBox(direction, lane);
-                Direction.Axis armAxis = direction.getAxis();
-                boolean positive = direction.getAxisDirection() == Direction.AxisDirection.POSITIVE;
-                double boundary = positive ? 16 : 0;
-                if (!near(arm[armAxis.ordinal() + (positive ? 3 : 0)], boundary)) {
-                    failures.add("arm_" + direction.getSerializedName() + "_" + laneName + ": does not reach the block boundary");
+            for (int i = 0; i < PipeLane.COUNT; i++) {
+                PipeLane lane = PipeLane.fromIndex(i).inPlane(armAxis);
+                if (lane.equals(PipeLane.CENTER)) {
+                    continue;
+                }
+                List<BrassPipeGeometry.Segment> segments = BrassPipeGeometry.armSegments(direction, lane);
+                List<double[]> structural = new ArrayList<>();
+                for (BrassPipeGeometry.Segment seg : segments) {
+                    double[] b = seg.box();
+                    for (int axis = 0; axis < 3; axis++) {
+                        if (b[axis] < -EPSILON || b[axis + 3] > 16.0 + EPSILON || b[axis] >= b[axis + 3]) {
+                            failures.add("routed arm " + direction + " " + laneName(lane) + " out of [0..16] bounds: " + Arrays.toString(b));
+                        }
+                    }
+                    if (seg.kind() != BrassPipeGeometry.SegmentKind.JOG_BAND) {
+                        structural.add(b);
+                    }
+                }
+                if (structural.isEmpty()) {
+                    failures.add("routed arm " + direction + " " + laneName(lane) + " produced no structural segments");
+                    continue;
+                }
+                double[] last = structural.get(structural.size() - 1);
+                if (!near(last[armAxis.ordinal() + (positive ? 3 : 0)], boundary)) {
+                    failures.add("routed arm " + direction + " " + laneName(lane) + " last segment does not reach boundary " + boundary);
                 }
                 for (Direction.Axis axis : Direction.Axis.values()) {
                     if (axis == armAxis) {
                         continue;
                     }
-                    double centre = lane.get(axis).centerPx();
-                    double mid = (arm[axis.ordinal()] + arm[axis.ordinal() + 3]) / 2;
-                    if (!near(mid, centre) || !near(arm[axis.ordinal() + 3] - arm[axis.ordinal()], 4)) {
-                        failures.add("arm_" + direction.getSerializedName() + "_" + laneName + ": cross-section not 4px centred on the lane along " + axis);
+                    double targetCenter = lane.get(axis).centerPx();
+                    double mid = (last[axis.ordinal()] + last[axis.ordinal() + 3]) / 2.0;
+                    if (!near(mid, targetCenter) || !near(last[axis.ordinal() + 3] - last[axis.ordinal()], 4)) {
+                        failures.add("routed arm " + direction + " " + laneName(lane) + " stub not 4px centered on " + targetCenter + " along " + axis);
                     }
                 }
-
-                String armName = "arm_" + direction.getSerializedName() + "_" + laneName;
-                JsonObject armJson = readJson(MODEL_DIR + "brass_pipe/" + armName + ".json");
-                if (armJson == null) {
-                    failures.add(armName + ": generated model missing");
-                } else if (!sameBox(boundingBox(armJson), arm)) {
-                    failures.add(armName + ": generated box " + Arrays.toString(boundingBox(armJson)) + " != geometry " + Arrays.toString(arm));
+                for (int a = 0; a < structural.size(); a++) {
+                    if (boxesOverlap(hub, structural.get(a))) {
+                        failures.add("routed arm " + direction + " " + laneName(lane) + " overlaps hub: " + Arrays.toString(structural.get(a)));
+                    }
+                    for (int b = a + 1; b < structural.size(); b++) {
+                        if (boxesOverlap(structural.get(a), structural.get(b))) {
+                            failures.add("routed arm " + direction + " " + laneName(lane) + " has overlapping segments");
+                        }
+                    }
                 }
             }
         }
-        helper.assertTrue(failures.isEmpty(), "Brass pipe models disagree with BrassPipeGeometry:\n" + String.join("\n", failures));
+
+        if (readJson(BLOCKSTATE_DIR + "brass_pipe.json") == null) {
+            failures.add("blockstates/brass_pipe.json missing");
+        }
+        if (readJson(MODEL_DIR + "brass_pipe.json") == null) {
+            failures.add("models/block/brass_pipe.json missing");
+        }
+        if (readJson("/assets/theurgy/models/item/brass_pipe.json") == null) {
+            failures.add("models/item/brass_pipe.json missing");
+        }
+
+        helper.assertTrue(failures.isEmpty(), "Brass pipe geometry/models check failed:\n" + String.join("\n", failures));
+        helper.succeed();
+    }
+
+    private static boolean boxesOverlap(double[] a, double[] b) {
+        return a[0] + EPSILON < b[3] && a[3] - EPSILON > b[0]
+                && a[1] + EPSILON < b[4] && a[4] - EPSILON > b[1]
+                && a[2] + EPSILON < b[5] && a[5] - EPSILON > b[2];
+    }
+
+    // --- In-world HUD & Jade block names ---
+
+    public static void allApparatusBlocksHaveHudTitleAndTranslation(GameTestHelper helper) {
+        InWorldHUDRegistry.registerDefaults();
+        JsonObject enUs = readJson("/assets/theurgy/lang/en_us.json");
+        helper.assertTrue(enUs != null, "en_us.json language file missing");
+
+        List<Block> blocks = List.of(
+                BlockRegistry.BRASS_PIPE.get(),
+                BlockRegistry.HEATER.get(),
+                BlockRegistry.CALCINATION_KILN.get(),
+                BlockRegistry.CRYSTALLIZER.get(),
+                BlockRegistry.COLLECTOR.get(),
+                BlockRegistry.TANK.get(),
+                BlockRegistry.BOILER.get(),
+                BlockRegistry.STEAM_ENGINE.get(),
+                BlockRegistry.MERCURIAL_ENGINE.get(),
+                BlockRegistry.MERCURIAL_ENGINE_PEDESTAL.get(),
+                BlockRegistry.BELLOWS.get(),
+                BlockRegistry.GRINDER.get(),
+                BlockRegistry.PUMP.get()
+        );
+
+        BlockPos relPos = new BlockPos(1, 1, 1);
+        BlockPos absPos = helper.absolutePos(relPos);
+        List<String> failures = new ArrayList<>();
+
+        for (Block block : blocks) {
+            helper.setBlock(relPos, block);
+            String name = modelName(block);
+            if (!InWorldHUDRegistry.hasProviders(helper.getLevel(), absPos)) {
+                failures.add(name + ": InWorldHUDRegistry.hasProviders returned false");
+            } else {
+                InWorldHUDSnapshot snapshot = InWorldHUDRegistry.gatherClientSnapshot(helper.getLevel(), absPos);
+                if (snapshot.title().isEmpty() || !snapshot.title().get().equals(block.getName())) {
+                    failures.add(name + ": HUD title mismatch (" + snapshot.title() + ")");
+                }
+            }
+            String key = block.getDescriptionId();
+            if (!enUs.has(key) || enUs.get(key).getAsString().isBlank()) {
+                failures.add(name + ": missing or blank translation key " + key);
+            }
+        }
+
+        helper.assertTrue(failures.isEmpty(), "Apparatus HUD/translation checks failed:\n" + String.join("\n", failures));
         helper.succeed();
     }
 
@@ -287,55 +395,103 @@ public class ApparatusPipeAlignmentGameTests {
             JsonObject json = element.getAsJsonObject();
             double[] from = vec(json.getAsJsonArray("from"));
             double[] to = vec(json.getAsJsonArray("to"));
-
-            int thin = -1;
-            int thinCount = 0;
-            for (int axis = 0; axis < 3; axis++) {
-                if (to[axis] - from[axis] == 1) {
-                    thin = axis;
-                    thinCount++;
-                }
-            }
-            if (thinCount != 1) {
-                continue;
-            }
-            int a = (thin + 1) % 3;
-            int b = (thin + 2) % 3;
-            if (to[a] - from[a] != 6 || to[b] - from[b] != 6) {
-                continue;
-            }
-
-            Direction face;
-            if (from[thin] == 0) {
-                face = Direction.fromAxisAndDirection(Direction.Axis.values()[thin], Direction.AxisDirection.NEGATIVE);
-            } else if (to[thin] == 16) {
-                face = Direction.fromAxisAndDirection(Direction.Axis.values()[thin], Direction.AxisDirection.POSITIVE);
-            } else {
-                continue;
-            }
-
             String elementName = json.has("name") ? json.get("name").getAsString() : "<unnamed>";
-            PipeLaneOffset[] offsets = new PipeLaneOffset[3];
-            boolean onLattice = true;
-            for (int axis = 0; axis < 3; axis++) {
-                if (axis == thin) {
-                    offsets[axis] = PipeLaneOffset.CENTER;
-                    continue;
-                }
-                double centre = (from[axis] + to[axis]) / 2 - 8;
-                if (!isLattice(centre)) {
-                    onLattice = false;
-                    break;
-                }
-                offsets[axis] = PipeLaneOffset.fromPixels((int) Math.round(centre));
-            }
-            if (!onLattice) {
-                failures.add(name + " " + elementName + ": flange is not centred on the 3x3 lane grid");
-                continue;
-            }
-            result.computeIfAbsent(face, k -> new HashSet<>()).add(new PipeLane(offsets[0], offsets[1], offsets[2]));
+            collectFlange(result, from, to, elementName, name, failures);
         }
         return result;
+    }
+
+    private static JsonObject readGeoModel(String name) {
+        return readJson(GECKOLIB_MODEL_DIR + name + ".geo.json");
+    }
+
+    private static Map<Direction, Set<PipeLane>> geoFlanges(JsonObject geoModel, String name, List<String> failures) {
+        Map<Direction, Set<PipeLane>> result = new EnumMap<>(Direction.class);
+        JsonArray geometries = geoModel.getAsJsonArray("minecraft:geometry");
+        if (geometries == null || geometries.isEmpty()) {
+            return result;
+        }
+        JsonArray bones = geometries.get(0).getAsJsonObject().getAsJsonArray("bones");
+        if (bones == null) {
+            return result;
+        }
+        for (JsonElement boneEl : bones) {
+            JsonObject bone = boneEl.getAsJsonObject();
+            if (!bone.has("cubes")) {
+                continue;
+            }
+            String boneName = bone.has("name") ? bone.get("name").getAsString() : "<bone>";
+            int index = 0;
+            for (JsonElement cubeEl : bone.getAsJsonArray("cubes")) {
+                JsonObject cube = cubeEl.getAsJsonObject();
+                index++;
+                if (cube.has("rotation")) {
+                    double[] rot = vec(cube.getAsJsonArray("rotation"));
+                    if (!near(rot[0], 0) || !near(rot[1], 0) || !near(rot[2], 0)) {
+                        continue;
+                    }
+                }
+                double[] origin = vec(cube.getAsJsonArray("origin"));
+                double[] size = vec(cube.getAsJsonArray("size"));
+                double[] from = {8.0 - (origin[0] + size[0]), origin[1], 8.0 + origin[2]};
+                double[] to = {8.0 - origin[0], origin[1] + size[1], 8.0 + origin[2] + size[2]};
+                collectFlange(result, from, to, boneName + "[" + index + "]", name, failures);
+            }
+        }
+        return result;
+    }
+
+    private static void collectFlange(Map<Direction, Set<PipeLane>> result, double[] from, double[] to,
+                                      String elementName, String name, List<String> failures) {
+        int thin = -1;
+        int thinCount = 0;
+        for (int axis = 0; axis < 3; axis++) {
+            if (near(to[axis] - from[axis], 1)) {
+                thin = axis;
+                thinCount++;
+            }
+        }
+        if (thinCount != 1) {
+            return;
+        }
+        int a = (thin + 1) % 3;
+        int b = (thin + 2) % 3;
+        if (!near(to[a] - from[a], 6) || !near(to[b] - from[b], 6)) {
+            return;
+        }
+
+        Direction face;
+        if (near(from[thin], 0)) {
+            face = Direction.fromAxisAndDirection(Direction.Axis.values()[thin], Direction.AxisDirection.NEGATIVE);
+        } else if (near(to[thin], 16)) {
+            face = Direction.fromAxisAndDirection(Direction.Axis.values()[thin], Direction.AxisDirection.POSITIVE);
+        } else {
+            return;
+        }
+
+        PipeLaneOffset[] offsets = new PipeLaneOffset[3];
+        for (int axis = 0; axis < 3; axis++) {
+            if (axis == thin) {
+                offsets[axis] = PipeLaneOffset.CENTER;
+                continue;
+            }
+            double centre = (from[axis] + to[axis]) / 2 - 8;
+            if (!isLattice(centre)) {
+                failures.add(name + " " + elementName + ": flange is not centred on the 3x3 lane grid");
+                return;
+            }
+            offsets[axis] = PipeLaneOffset.fromPixels((int) Math.round(centre));
+        }
+        result.computeIfAbsent(face, k -> new HashSet<>()).add(new PipeLane(offsets[0], offsets[1], offsets[2]));
+    }
+
+    private static int facingTurns(Direction facing) {
+        return switch (facing) {
+            case EAST -> 1;
+            case SOUTH -> 2;
+            case WEST -> 3;
+            default -> 0;
+        };
     }
 
     /**

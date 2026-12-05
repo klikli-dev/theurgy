@@ -1,6 +1,9 @@
 {
   "model": {
-    "type": "minecraft:model",
-    "model": "theurgy:item/mercurial_engine"
+    "type": "minecraft:special",
+    "base": "theurgy:item/mercurial_engine",
+    "model": {
+      "type": "geckolib:geckolib"
+    }
   }
 }

@@ -173,6 +173,8 @@ public class ENUSProvider extends AbstractModonomiconLanguageProvider implements
         this.add("theurgy.apparatus.role.crystallizer", "Crystallizer");
         this.add("theurgy.apparatus.role.steam_engine", "Steam Engine");
         this.add("theurgy.apparatus.role.mercurial_engine", "Mercurial Engine");
+        this.add("theurgy.apparatus.role.mercurial_engine_pedestal", "Mercurial Engine Pedestal");
+        this.add("theurgy.apparatus.motion.mercurial_engine.no_pedestal", "Mercurial Engine at (%s) has no pedestal below it.");
         this.add("theurgy.apparatus.role.boiler", "Boiler");
         this.add("theurgy.apparatus.motion.idle", "Motion: idle, no part demands motion.");
         this.add("theurgy.apparatus.motion.summary", "Motion: %s of %s units supplied (%s%%).");
@@ -565,6 +567,7 @@ public class ENUSProvider extends AbstractModonomiconLanguageProvider implements
         this.addBlock(BlockRegistry.TANK, "Tank");
         this.addBlock(BlockRegistry.STEAM_ENGINE, "Steam Engine");
         this.addBlock(BlockRegistry.MERCURIAL_ENGINE, "Mercurial Engine");
+        this.addBlock(BlockRegistry.MERCURIAL_ENGINE_PEDESTAL, "Mercurial Engine Pedestal");
         this.addBlock(BlockRegistry.BOILER, "Boiler");
         this.addBlock(BlockRegistry.BELLOWS, "Bellows");
         this.addBlock(BlockRegistry.GRINDER, "Grinder");

@@ -4,11 +4,17 @@
 
 package com.klikli_dev.theurgy.content.apparatus.multiblock.pump;
 
+import com.geckolib.animatable.GeoBlockEntity;
+import com.geckolib.animatable.instance.AnimatableInstanceCache;
+import com.geckolib.animatable.manager.AnimatableManager;
+import com.geckolib.animation.AnimationController;
+import com.geckolib.util.GeckoLibUtil;
 import com.klikli_dev.theurgy.content.apparatus.multiblock.ApparatusPartBlockEntity;
 import com.klikli_dev.theurgy.content.apparatus.multiblock.ApparatusRole;
 import com.klikli_dev.theurgy.content.apparatus.multiblock.motion.MotionConstants;
 import com.klikli_dev.theurgy.content.apparatus.multiblock.motion.MotionConsumer;
 import com.klikli_dev.theurgy.content.apparatus.multiblock.motion.MotionContext;
+import com.klikli_dev.theurgy.content.apparatus.multiblock.render.ApparatusAnimationHelper;
 import com.klikli_dev.theurgy.registry.BlockEntityRegistry;
 import net.minecraft.core.BlockPos;
 import net.minecraft.world.level.block.Block;
@@ -26,7 +32,7 @@ import org.jetbrains.annotations.NotNull;
  * in a water or empty tank. The motion pool calls {@link #tickPump(MotionContext, double)} each tick, which moves
  * {@link #PUMP_PER_TICK} mB times the motion ratio.
  */
-public class PumpBlockEntity extends ApparatusPartBlockEntity implements MotionConsumer {
+public class PumpBlockEntity extends ApparatusPartBlockEntity implements MotionConsumer, GeoBlockEntity {
 
     /**
      * Water (mB) pumped per tick at full motion ratio.
@@ -60,14 +66,23 @@ public class PumpBlockEntity extends ApparatusPartBlockEntity implements MotionC
      */
     private int load = 0;
 
-    /**
-     * Client side only: the beam swing phase and angle in degrees.
-     */
-    private float phase = 0;
-    private float beamDegrees = 0;
+    private final AnimatableInstanceCache cache = GeckoLibUtil.createInstanceCache(this);
+    private final ApparatusAnimationHelper.LoadDriver<PumpBlockEntity> animDriver =
+            new ApparatusAnimationHelper.LoadDriver<>("pump", true);
 
     public PumpBlockEntity(BlockPos pos, BlockState state) {
         super(BlockEntityRegistry.PUMP.get(), pos, state);
+    }
+
+    @Override
+    public void registerControllers(AnimatableManager.ControllerRegistrar controllers) {
+        controllers.add(new AnimationController<PumpBlockEntity>("controller", 0,
+                event -> this.animDriver.handle(event, this.load)));
+    }
+
+    @Override
+    public AnimatableInstanceCache getAnimatableInstanceCache() {
+        return this.cache;
     }
 
     @Override
@@ -134,25 +149,6 @@ public class PumpBlockEntity extends ApparatusPartBlockEntity implements MotionC
 
     public int getLoad() {
         return this.load;
-    }
-
-    /**
-     * @return the beam angle in degrees, interpolated for the given partial tick
-     */
-    public float getBeamDegrees() {
-        return this.beamDegrees;
-    }
-
-    /**
-     * Client side: advances the beam swing at the current load, and brings it to rest without load.
-     */
-    public void tickClient() {
-        if (this.load <= 0) {
-            this.beamDegrees *= 0.8F;
-            return;
-        }
-        this.phase += this.load / 100F * 0.2F;
-        this.beamDegrees = 12F * (float) Math.sin(this.phase);
     }
 
     private void setLoad(double ratio) {

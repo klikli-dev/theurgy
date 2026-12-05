@@ -1,6 +1,9 @@
 {
   "model": {
-    "type": "minecraft:model",
-    "model": "theurgy:item/grinder"
+    "type": "minecraft:special",
+    "base": "theurgy:item/grinder",
+    "model": {
+      "type": "geckolib:geckolib"
+    }
   }
 }

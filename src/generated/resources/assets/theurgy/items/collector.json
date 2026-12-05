@@ -1,6 +1,9 @@
 {
   "model": {
-    "type": "minecraft:model",
-    "model": "theurgy:item/collector"
+    "type": "minecraft:special",
+    "base": "theurgy:item/collector",
+    "model": {
+      "type": "geckolib:geckolib"
+    }
   }
 }

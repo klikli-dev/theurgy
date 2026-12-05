@@ -4,10 +4,16 @@
 
 package com.klikli_dev.theurgy.content.apparatus.multiblock.heater;
 
+import com.geckolib.animatable.GeoBlockEntity;
+import com.geckolib.animatable.instance.AnimatableInstanceCache;
+import com.geckolib.animatable.manager.AnimatableManager;
+import com.geckolib.animation.AnimationController;
+import com.geckolib.util.GeckoLibUtil;
 import com.klikli_dev.theurgy.content.apparatus.multiblock.ApparatusPartBlockEntity;
 import com.klikli_dev.theurgy.content.apparatus.multiblock.ApparatusRole;
 import com.klikli_dev.theurgy.content.apparatus.multiblock.StageSpeed;
 import com.klikli_dev.theurgy.content.apparatus.multiblock.bellows.BellowsBlockEntity;
+import com.klikli_dev.theurgy.content.apparatus.multiblock.render.ApparatusAnimationHelper;
 import com.klikli_dev.theurgy.content.capability.SimpleMercuryFluxHandler;
 import com.klikli_dev.theurgy.content.storage.MonitoredItemStackHandler;
 import com.klikli_dev.theurgy.registry.BlockEntityRegistry;
@@ -38,7 +44,7 @@ import org.jetbrains.annotations.NotNull;
  * is {@code 1 + FUEL_RATE_PER_BELLOWS * power}, and {@link #getHeatMultiplier()} is the speed factor of the heat, which
  * speeds up calcination and boilers.
  */
-public class HeaterBlockEntity extends ApparatusPartBlockEntity {
+public class HeaterBlockEntity extends ApparatusPartBlockEntity implements GeoBlockEntity {
 
     /**
      * Capacity of the mercury flux buffer. Consumes {@link #FLUX_PER_TICK} per heated tick without fuel.
@@ -53,6 +59,10 @@ public class HeaterBlockEntity extends ApparatusPartBlockEntity {
 
     public final FuelInventory fuel;
     public final SimpleMercuryFluxHandler mercuryFlux;
+
+    private final AnimatableInstanceCache cache = GeckoLibUtil.createInstanceCache(this);
+    private final ApparatusAnimationHelper.StateDriver<HeaterBlockEntity> animationDriver =
+            new ApparatusAnimationHelper.StateDriver<>("heater", true);
 
     private double remainingBurnTicks = 0;
     private double fluxCarry = 0;
@@ -69,6 +79,17 @@ public class HeaterBlockEntity extends ApparatusPartBlockEntity {
     @Override
     public ApparatusRole getApparatusRole() {
         return ApparatusRole.HEATER;
+    }
+
+    @Override
+    public void registerControllers(AnimatableManager.ControllerRegistrar controllerRegistrar) {
+        controllerRegistrar.add(new AnimationController<HeaterBlockEntity>("controller", 0,
+                event -> this.animationDriver.handle(event, this.getBlockState().getValue(BlockStateProperties.LIT))));
+    }
+
+    @Override
+    public AnimatableInstanceCache getAnimatableInstanceCache() {
+        return this.cache;
     }
 
     /**

@@ -3,36 +3,6 @@
     {
       "apply": {
         "model": "theurgy:block/steam_engine"
-      },
-      "when": {
-        "facing": "north"
-      }
-    },
-    {
-      "apply": {
-        "model": "theurgy:block/steam_engine",
-        "y": 90
-      },
-      "when": {
-        "facing": "east"
-      }
-    },
-    {
-      "apply": {
-        "model": "theurgy:block/steam_engine",
-        "y": 180
-      },
-      "when": {
-        "facing": "south"
-      }
-    },
-    {
-      "apply": {
-        "model": "theurgy:block/steam_engine",
-        "y": 270
-      },
-      "when": {
-        "facing": "west"
       }
     }
   ]

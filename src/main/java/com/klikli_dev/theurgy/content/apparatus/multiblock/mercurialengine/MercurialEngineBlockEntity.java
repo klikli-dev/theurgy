@@ -4,12 +4,17 @@
 
 package com.klikli_dev.theurgy.content.apparatus.multiblock.mercurialengine;
 
+import com.geckolib.animatable.GeoBlockEntity;
+import com.geckolib.animatable.instance.AnimatableInstanceCache;
+import com.geckolib.animatable.manager.AnimatableManager;
+import com.geckolib.animation.AnimationController;
+import com.geckolib.util.GeckoLibUtil;
 import com.klikli_dev.theurgy.content.apparatus.multiblock.ApparatusPartBlockEntity;
 import com.klikli_dev.theurgy.content.apparatus.multiblock.ApparatusRole;
 import com.klikli_dev.theurgy.content.apparatus.multiblock.motion.MotionConstants;
 import com.klikli_dev.theurgy.content.apparatus.multiblock.motion.MotionContext;
 import com.klikli_dev.theurgy.content.apparatus.multiblock.motion.MotionEngine;
-import com.klikli_dev.theurgy.content.capability.SimpleMercuryFluxHandler;
+import com.klikli_dev.theurgy.content.apparatus.multiblock.render.ApparatusAnimationHelper;
 import com.klikli_dev.theurgy.registry.BlockEntityRegistry;
 import net.minecraft.core.BlockPos;
 import net.minecraft.world.level.block.Block;
@@ -18,16 +23,15 @@ import net.minecraft.world.level.storage.ValueInput;
 import net.minecraft.world.level.storage.ValueOutput;
 import net.neoforged.neoforge.transfer.transaction.Transaction;
 import org.jetbrains.annotations.NotNull;
+import org.jetbrains.annotations.Nullable;
 
 /**
- * Mercurial engine: turns mercury flux into motion. Holds its own flux buffer, which other flux logistics can fill
- * through the mercury flux capability.
+ * Mercurial engine: sits directly on a {@link MercurialEnginePedestalBlockEntity} and turns its mercury flux into
+ * motion.
  * <p>
  * Consumes {@link MotionConstants#FLUX_PER_MOTION_UNIT} flux per motion unit it provides.
  */
-public class MercurialEngineBlockEntity extends ApparatusPartBlockEntity implements MotionEngine {
-
-    public final SimpleMercuryFluxHandler mercuryFlux;
+public class MercurialEngineBlockEntity extends ApparatusPartBlockEntity implements MotionEngine, GeoBlockEntity {
 
     /**
      * Load in percent of the capacity, synced to clients.
@@ -39,15 +43,23 @@ public class MercurialEngineBlockEntity extends ApparatusPartBlockEntity impleme
      */
     private double fluxCarry = 0;
 
-    /**
-     * Client side only: accumulated rotation of the outer ring in degrees. The inner ring turns against it.
-     */
-    private float ringDegrees = 0;
+    private final AnimatableInstanceCache cache = GeckoLibUtil.createInstanceCache(this);
+    private final ApparatusAnimationHelper.LoadDriver<MercurialEngineBlockEntity> animDriver =
+            new ApparatusAnimationHelper.LoadDriver<>("mercurial_engine", true);
 
     public MercurialEngineBlockEntity(BlockPos pos, BlockState state) {
         super(BlockEntityRegistry.MERCURIAL_ENGINE.get(), pos, state);
-        this.mercuryFlux = new SimpleMercuryFluxHandler(MotionConstants.MERCURIAL_ENGINE_FLUX_CAPACITY,
-                MotionConstants.MERCURIAL_ENGINE_FLUX_CAPACITY, MotionConstants.MERCURIAL_ENGINE_FLUX_CAPACITY);
+    }
+
+    @Override
+    public void registerControllers(AnimatableManager.ControllerRegistrar controllers) {
+        controllers.add(new AnimationController<MercurialEngineBlockEntity>("controller", 0,
+                event -> this.animDriver.handle(event, this.load)));
+    }
+
+    @Override
+    public AnimatableInstanceCache getAnimatableInstanceCache() {
+        return this.cache;
     }
 
     @Override
@@ -60,39 +72,55 @@ public class MercurialEngineBlockEntity extends ApparatusPartBlockEntity impleme
     }
 
     /**
-     * @return the outer ring rotation in degrees, interpolated for the given partial tick
+     * @return the pedestal directly below the mercurial engine, or null if there is none (or it is not loaded)
      */
-    public float getRingDegrees(float partialTick) {
-        return this.ringDegrees + partialTick * this.load / 100F * MotionConstants.ENGINE_ANIMATION_DEGREES_PER_TICK;
-    }
-
-    /**
-     * Client side: advances the rings by one tick at the current load.
-     */
-    public void tickClient() {
-        this.ringDegrees = (this.ringDegrees + this.load / 100F * MotionConstants.ENGINE_ANIMATION_DEGREES_PER_TICK) % 360F;
+    public @Nullable MercurialEnginePedestalBlockEntity getPedestal() {
+        if (this.level == null || !this.level.hasChunkAt(this.getBlockPos().below())) {
+            return null;
+        }
+        return this.level.getBlockEntity(this.getBlockPos().below()) instanceof MercurialEnginePedestalBlockEntity pedestal ? pedestal : null;
     }
 
     @Override
     public double getAvailableMotion(MotionContext context) {
-        return Math.min(MotionConstants.MERCURIAL_ENGINE_CAPACITY, this.mercuryFlux.getAmountAsInt() / MotionConstants.FLUX_PER_MOTION_UNIT);
+        MercurialEnginePedestalBlockEntity pedestal = this.getPedestal();
+        if (pedestal == null) {
+            return 0;
+        }
+        return Math.min(MotionConstants.MERCURIAL_ENGINE_CAPACITY, pedestal.mercuryFlux.getAmountAsInt() / MotionConstants.FLUX_PER_MOTION_UNIT);
     }
 
     @Override
     public void provideMotion(MotionContext context, double units) {
+        MercurialEnginePedestalBlockEntity pedestal = this.getPedestal();
+        if (pedestal == null) {
+            this.stop();
+            return;
+        }
+
         double need = units * MotionConstants.FLUX_PER_MOTION_UNIT + this.fluxCarry;
         int amount = (int) Math.floor(need);
         int drawn = 0;
         if (amount > 0) {
             try (var tx = Transaction.openRoot()) {
-                drawn = this.mercuryFlux.extract(amount, tx);
+                drawn = pedestal.mercuryFlux.extract(amount, tx);
                 tx.commit();
+            }
+            if (drawn > 0) {
+                pedestal.setChanged();
             }
         }
         this.fluxCarry = drawn < amount ? 0 : need - amount;
 
         this.setApparatusActive(units > 0);
+        pedestal.setApparatusActive(units > 0);
         this.setLoad(units / MotionConstants.MERCURIAL_ENGINE_CAPACITY);
+    }
+
+    public void stop() {
+        this.fluxCarry = 0;
+        this.setApparatusActive(false);
+        this.setLoad(0);
     }
 
     private void setLoad(double fraction) {
@@ -112,18 +140,11 @@ public class MercurialEngineBlockEntity extends ApparatusPartBlockEntity impleme
     protected void saveAdditional(@NotNull ValueOutput output) {
         super.saveAdditional(output);
         output.putInt("load", this.load);
-
-        ValueOutput fluxOutput = output.child("mercuryFlux");
-        this.mercuryFlux.serialize(fluxOutput);
-        if (fluxOutput.isEmpty()) {
-            output.discard("mercuryFlux");
-        }
     }
 
     @Override
     public void loadAdditional(@NotNull ValueInput input) {
         super.loadAdditional(input);
         this.load = input.getIntOr("load", 0);
-        input.child("mercuryFlux").ifPresent(this.mercuryFlux::deserialize);
     }
 }

@@ -12,7 +12,6 @@ import com.klikli_dev.theurgy.content.apparatus.liquefactioncauldron.Liquefactio
 import com.klikli_dev.theurgy.content.apparatus.multiblock.boiler.BoilerBlockEntity;
 import com.klikli_dev.theurgy.content.apparatus.multiblock.grinder.GrinderBlockEntity;
 import com.klikli_dev.theurgy.content.apparatus.multiblock.calcinationkiln.CalcinationKilnBlockEntity;
-import com.klikli_dev.theurgy.content.apparatus.multiblock.mercurialengine.MercurialEngineBlockEntity;
 import com.klikli_dev.theurgy.content.apparatus.multiblock.collector.CollectorBlockEntity;
 import com.klikli_dev.theurgy.content.apparatus.multiblock.heater.HeaterBlockEntity;
 import com.klikli_dev.theurgy.content.apparatus.multiblock.tank.TankBlockEntity;
@@ -252,7 +251,7 @@ public class CapabilityRegistry {
     public static void registerMercurialEngine(RegisterCapabilitiesEvent event) {
         event.registerBlockEntity(
                 MERCURY_FLUX_HANDLER,
-                BlockEntityRegistry.MERCURIAL_ENGINE.get(),
+                BlockEntityRegistry.MERCURIAL_ENGINE_PEDESTAL.get(),
                 (blockEntity, side) -> blockEntity.mercuryFlux);
     }
 

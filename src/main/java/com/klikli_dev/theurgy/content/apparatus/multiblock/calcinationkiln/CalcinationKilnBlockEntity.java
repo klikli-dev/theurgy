@@ -4,6 +4,11 @@
 
 package com.klikli_dev.theurgy.content.apparatus.multiblock.calcinationkiln;
 
+import com.geckolib.animatable.GeoBlockEntity;
+import com.geckolib.animatable.instance.AnimatableInstanceCache;
+import com.geckolib.animatable.manager.AnimatableManager;
+import com.geckolib.animation.AnimationController;
+import com.geckolib.util.GeckoLibUtil;
 import com.klikli_dev.theurgy.Theurgy;
 import com.klikli_dev.theurgy.content.apparatus.multiblock.ApparatusControllerBlockEntity;
 import com.klikli_dev.theurgy.content.apparatus.multiblock.ApparatusMachineType;
@@ -14,6 +19,7 @@ import com.klikli_dev.theurgy.content.apparatus.multiblock.StageSpeed;
 import com.klikli_dev.theurgy.content.apparatus.multiblock.collector.CollectorBlockEntity;
 import com.klikli_dev.theurgy.content.apparatus.multiblock.grinder.GrinderBlockEntity;
 import com.klikli_dev.theurgy.content.apparatus.multiblock.heater.HeaterBlockEntity;
+import com.klikli_dev.theurgy.content.apparatus.multiblock.render.ApparatusAnimationHelper;
 import com.klikli_dev.theurgy.content.apparatus.multiblock.tank.TankBlockEntity;
 import com.klikli_dev.theurgy.content.recipe.CalcinationRecipe;
 import com.klikli_dev.theurgy.content.storage.MonitoredItemStackHandler;
@@ -62,7 +68,7 @@ import java.util.Optional;
  * Only the master kiln processes. Its input slot is used by the whole machine, and the other kilns expose the master's
  * input to pipes and players.
  */
-public class CalcinationKilnBlockEntity extends ApparatusControllerBlockEntity {
+public class CalcinationKilnBlockEntity extends ApparatusControllerBlockEntity implements GeoBlockEntity {
 
     public static final ApparatusMachineType MACHINE_TYPE = ApparatusMachineType.builder(Theurgy.loc("calcination_kiln"))
             .require(ApparatusRole.CALCINATION_KILN, 1)
@@ -85,6 +91,10 @@ public class CalcinationKilnBlockEntity extends ApparatusControllerBlockEntity {
      * Calcination time of a ground item relative to an unground one: the finer powder burns 40% faster.
      */
     public static final double GROUND_CALCINATION_FACTOR = 0.6;
+
+    private final AnimatableInstanceCache cache = GeckoLibUtil.createInstanceCache(this);
+    private final ApparatusAnimationHelper.StateDriver<CalcinationKilnBlockEntity> animationDriver =
+            new ApparatusAnimationHelper.StateDriver<>("calcination_kiln", true);
 
     /**
      * The single input slot of the machine. Only the master's slot is used.
@@ -122,6 +132,17 @@ public class CalcinationKilnBlockEntity extends ApparatusControllerBlockEntity {
     @Override
     public ApparatusMachineType getMachineType() {
         return MACHINE_TYPE;
+    }
+
+    @Override
+    public void registerControllers(AnimatableManager.ControllerRegistrar controllerRegistrar) {
+        controllerRegistrar.add(new AnimationController<CalcinationKilnBlockEntity>("controller", 0,
+                event -> this.animationDriver.handle(event, this.getBlockState().getValue(CalcinationKilnBlock.ACTIVE))));
+    }
+
+    @Override
+    public AnimatableInstanceCache getAnimatableInstanceCache() {
+        return this.cache;
     }
 
     /**

@@ -3,36 +3,6 @@
     {
       "apply": {
         "model": "theurgy:block/bellows"
-      },
-      "when": {
-        "facing": "north"
-      }
-    },
-    {
-      "apply": {
-        "model": "theurgy:block/bellows",
-        "y": 90
-      },
-      "when": {
-        "facing": "east"
-      }
-    },
-    {
-      "apply": {
-        "model": "theurgy:block/bellows",
-        "y": 180
-      },
-      "when": {
-        "facing": "south"
-      }
-    },
-    {
-      "apply": {
-        "model": "theurgy:block/bellows",
-        "y": 270
-      },
-      "when": {
-        "facing": "west"
       }
     }
   ]

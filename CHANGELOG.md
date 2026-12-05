@@ -4,6 +4,11 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [release/v1.21.1-1.80.1] - 2026-12-05
+### :bug: Bug Fixes
+- [`af13c9d`](https://github.com/klikli-dev/theurgy/commit/af13c9d2ddb454b385bbc2c9f422ab19ed6603fe) - prevent crash when tooltips are queried before server config is loaded *(commit by [@klikli-dev](https://github.com/klikli-dev))*
+
+
 ## [release/v1.21.1-1.80.0] - 2026-11-16
 ### :bug: Bug Fixes
 - [`3c348c0`](https://github.com/klikli-dev/theurgy/commit/3c348c07165068e2cbd4440943820dda496196f1) - replace placeholder colors in machine textures and update crystal textures *(commit by [@klikli-dev](https://github.com/klikli-dev))*
@@ -1371,3 +1376,4 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 [release/v1.21.1-1.78.0]: https://github.com/klikli-dev/theurgy/compare/release/v1.21.1-1.76.1...release/v1.21.1-1.78.0
 [release/v1.21.1-1.79.0]: https://github.com/klikli-dev/theurgy/compare/release/v1.21.1-1.78.0...release/v1.21.1-1.79.0
 [release/v1.21.1-1.80.0]: https://github.com/klikli-dev/theurgy/compare/release/v1.21.1-1.79.0...release/v1.21.1-1.80.0
+[release/v1.21.1-1.80.1]: https://github.com/klikli-dev/theurgy/compare/release/v1.21.1-1.80.0...release/v1.21.1-1.80.1

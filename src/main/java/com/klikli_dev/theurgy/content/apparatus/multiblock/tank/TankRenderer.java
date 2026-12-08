@@ -28,15 +28,22 @@ import java.util.HashMap;
 import java.util.Map;
 
 /**
- * Renders the GeckoLib tank model and the fluid inside it. The fluid fills the box from 2 to 14 pixels in x, y and z.
+ * Renders the GeckoLib tank model and the fluid inside it. The fluid fills the space just inside the glass panes
+ * (which span 2 to 2.6 and 13.4 to 14 pixels) and between the bottom and top collar plates (2 to 14 pixels in y),
+ * slightly inset to avoid z-fighting with the model.
  */
 public class TankRenderer extends GeoBlockRenderer<TankBlockEntity, TankRenderer.RenderState> {
 
     /**
-     * Inner bounds of the tank box in block coordinates.
+     * Horizontal fluid bounds in block coordinates, just inside the inner faces of the glass panes.
      */
-    private static final float MIN = 2 / 16f;
-    private static final float MAX = 14 / 16f;
+    private static final float MIN = 2.65f / 16f;
+    private static final float MAX = 13.35f / 16f;
+    /**
+     * Vertical fluid bounds in block coordinates, just inside the bottom and top collar plates.
+     */
+    private static final float MIN_Y = 2.05f / 16f;
+    private static final float MAX_Y = 13.95f / 16f;
 
     public TankRenderer(BlockEntityRendererProvider.Context context) {
         super(context, ApparatusGeoModel.single("tank"));
@@ -77,7 +84,7 @@ public class TankRenderer extends GeoBlockRenderer<TankBlockEntity, TankRenderer
                 ? FluidRenderer.getFluidColor(fluidStack, clientLevel, blockEntity.getBlockPos())
                 : FluidRenderer.getFluidColor(fluidStack);
         state.fluidLight = (state.lightCoords & 0xF00000) | luminosity << 4;
-        state.surfaceY = MIN + fillFraction * (MAX - MIN);
+        state.surfaceY = MIN_Y + fillFraction * (MAX_Y - MIN_Y);
         state.u0 = sprite.getU0();
         state.u1 = sprite.getU1();
         state.v0 = sprite.getV0();
@@ -104,7 +111,7 @@ public class TankRenderer extends GeoBlockRenderer<TankBlockEntity, TankRenderer
             putVertex(builder, pose, MAX, top, MIN, state.color, state.u1, state.v0, Direction.UP, state.fluidLight);
 
             //side faces, from the bottom of the box up to the surface
-            float bottom = MIN;
+            float bottom = MIN_Y;
             putVertex(builder, pose, MIN, bottom, MIN, state.color, state.u0, state.sideV0, Direction.NORTH, state.fluidLight);
             putVertex(builder, pose, MIN, top, MIN, state.color, state.u0, state.v0, Direction.NORTH, state.fluidLight);
             putVertex(builder, pose, MAX, top, MIN, state.color, state.u1, state.v0, Direction.NORTH, state.fluidLight);

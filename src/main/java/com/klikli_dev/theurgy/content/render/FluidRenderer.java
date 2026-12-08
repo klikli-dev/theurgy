@@ -7,7 +7,7 @@
 
 package com.klikli_dev.theurgy.content.render;
 
-import com.klikli_dev.theurgy.content.fluid.SolventFluidType;
+import com.klikli_dev.theurgy.registry.FluidRegistry;
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.blaze3d.vertex.VertexConsumer;
 import net.minecraft.client.Minecraft;
@@ -24,7 +24,6 @@ import net.minecraft.world.level.material.FluidState;
 import net.minecraft.world.phys.Vec3;
 import net.neoforged.neoforge.client.fluid.FluidTintSources;
 import net.neoforged.neoforge.fluids.FluidStack;
-import net.neoforged.neoforge.fluids.FluidType;
 import org.jetbrains.annotations.NotNull;
 import org.jspecify.annotations.Nullable;
 
@@ -45,8 +44,8 @@ public class FluidRenderer {
     }
 
     public static int getFluidColor(@NotNull FluidStack fluidStack, @Nullable BlockAndTintGetter level, @Nullable BlockPos pos) {
-        FluidType fluidType = fluidStack.getFluid().getFluidType();
-        FluidState fluidState = fluidStack.getFluid().defaultFluidState();
+        Fluid fluid = fluidStack.getFluid();
+        FluidState fluidState = fluid.defaultFluidState();
         var model = Minecraft.getInstance().getModelManager().getFluidStateModelSet().get(fluidState);
         var tintSource = FluidTintSources.of(model.tintSource());
 
@@ -58,8 +57,8 @@ public class FluidRenderer {
             return tintSource.colorAsStack(fluidStack);
         }
 
-        if (fluidType instanceof SolventFluidType solventFluidType) {
-            return solventFluidType.tint;
+        if (fluid == FluidRegistry.SAL_AMMONIAC.get()) {
+            return FluidRegistry.SAL_AMMONIAC_TINT;
         }
 
         return 0xFFFFFFFF;
@@ -76,12 +75,11 @@ public class FluidRenderer {
     public static void renderFluidBox(FluidStack fluidStack, float xMin, float yMin, float zMin, float xMax, float yMax,
                                       float zMax, VertexConsumer builder, PoseStack ms, int light, boolean renderBottom) {
         Fluid fluid = fluidStack.getFluid();
-        FluidType fluidAttributes = fluid.getFluidType();
 
         int color = getFluidColor(fluidStack);
         TextureAtlasSprite fluidTexture = getFluidTexture(fluidStack, FluidTextureType.STILL);
         int blockLightIn = (light >> 4) & 0xF;
-        int luminosity = Math.max(blockLightIn, fluidAttributes.getLightLevel(fluidStack));
+        int luminosity = Math.max(blockLightIn, fluid.getLightEmission());
         light = (light & 0xF00000) | luminosity << 4;
 
         Vec3 center = new Vec3(xMin + (xMax - xMin) / 2, yMin + (yMax - yMin) / 2, zMin + (zMax - zMin) / 2);

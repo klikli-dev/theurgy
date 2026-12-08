@@ -7,7 +7,7 @@ package com.klikli_dev.theurgy.content.storage;
 import net.minecraft.world.level.storage.ValueInput;
 import net.minecraft.world.level.storage.ValueOutput;
 import net.neoforged.neoforge.fluids.FluidStack;
-import net.neoforged.neoforge.fluids.FluidType;
+import net.neoforged.neoforge.fluids.FluidInstance;
 import net.neoforged.neoforge.transfer.fluid.FluidResource;
 import net.neoforged.neoforge.transfer.fluid.FluidStacksResourceHandler;
 import net.neoforged.neoforge.transfer.transaction.TransactionContext;
@@ -54,7 +54,7 @@ public class MonitoredFluidTank extends FluidStacksResourceHandler {
 
     @Override
     public boolean isValid(int index, FluidResource resource) {
-        return resource.isEmpty() || this.isFluidValid(resource.toStack(FluidType.BUCKET_VOLUME));
+        return resource.isEmpty() || this.isFluidValid(resource.toStack(FluidInstance.BUCKET_VOLUME));
     }
 
     @Override

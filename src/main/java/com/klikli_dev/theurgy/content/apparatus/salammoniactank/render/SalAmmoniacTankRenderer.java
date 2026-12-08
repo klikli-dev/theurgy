@@ -117,16 +117,15 @@ public class SalAmmoniacTankRenderer extends GeoBlockRenderer<SalAmmoniacTankBlo
 
         var fluidStack = blockEntity.tank.getFluid();
         var fluid = fluidStack.getFluid();
-        var fluidType = fluid.getFluidType();
         var fluidHeight = fluidStack.getAmount() / (float) blockEntity.tank.getCapacity();
 
         float blockHeight = 15 / 16f - 2 / 128f;
         float capHeight = 1 / 4f;
         float minPuddleHeight = 1 / 16f;
         float totalHeight = blockHeight - 2 * capHeight - minPuddleHeight;
-        float clampedLevel = Mth.clamp(fluidHeight * totalHeight, 0, totalHeight);
+        float clampedLevel = Math.clamp(fluidHeight * totalHeight, 0, totalHeight);
         int blockLightIn = (state.lightCoords >> 4) & 0xF;
-        int luminosity = Math.max(blockLightIn, fluidType.getLightLevel(fluidStack));
+        int luminosity = Math.max(blockLightIn, fluid.getLightEmission());
         var sprite = FluidRenderer.getFluidTexture(fluidStack, FluidRenderer.FluidTextureType.STILL);
 
         state.color = blockEntity.getLevel() instanceof ClientLevel clientLevel

@@ -27,7 +27,7 @@ public class TheurgyFluidTagsProvider extends FluidTagsProvider {
     }
 
     protected void addTags(HolderLookup.Provider pProvider) {
-        this.tag(FluidTagRegistry.SAL_AMMONIAC).add(this.key(FluidRegistry.SAL_AMMONIAC.get()), this.key(FluidRegistry.SAL_AMMONIAC_FLOWING.get()));
+        this.tag(FluidTagRegistry.SAL_AMMONIAC).add(this.key(FluidRegistry.SAL_AMMONIAC.get()));
         this.tag(FluidTagRegistry.SOLVENT).addTag(FluidTagRegistry.SAL_AMMONIAC);
     }
 }

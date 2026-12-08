@@ -8,7 +8,6 @@ import com.klikli_dev.theurgy.config.ClientConfig;
 import com.klikli_dev.theurgy.network.Networking;
 import com.klikli_dev.theurgy.network.messages.MessageRequestInWorldHUD;
 import com.mojang.datafixers.util.Either;
-import net.minecraft.client.DeltaTracker;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.screens.inventory.tooltip.ClientTooltipComponent;
@@ -70,7 +69,7 @@ public class InWorldHUD implements GuiLayer {
     }
 
     @Override
-    public void render(GuiGraphicsExtractor guiGraphics, DeltaTracker deltaTracker) {
+    public void render(GuiGraphicsExtractor guiGraphics) {
         Minecraft minecraft = Minecraft.getInstance();
         if (!this.canRun(minecraft) || this.currentPos == null || minecraft.level == null) {
             return;
@@ -106,7 +105,7 @@ public class InWorldHUD implements GuiLayer {
                 minecraft.font
         );
 
-        guiGraphics.tooltip(minecraft.font, components, guiGraphics.guiWidth() / 2, TOP_PADDING, TopCenterTooltipPositioner.INSTANCE, null, false);
+        guiGraphics.tooltip(minecraft.font, components, guiGraphics.guiWidth() / 2, TOP_PADDING, TopCenterTooltipPositioner.INSTANCE, null, 0);
     }
 
     private boolean canRun(Minecraft minecraft) {

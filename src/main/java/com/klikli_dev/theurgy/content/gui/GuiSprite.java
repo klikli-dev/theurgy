@@ -5,7 +5,7 @@
 package com.klikli_dev.theurgy.content.gui;
 
 import net.minecraft.client.gui.GuiGraphicsExtractor;
-import net.minecraft.client.renderer.RenderPipelines;
+import net.minecraft.client.gui.GuiPipeline;
 import net.minecraft.resources.Identifier;
 
 public record GuiSprite(Identifier sprite, int width, int height, int tint) {
@@ -26,6 +26,6 @@ public record GuiSprite(Identifier sprite, int width, int height, int tint) {
     }
 
     public void extractRenderState(GuiGraphicsExtractor guiGraphics, int x, int y, int width, int height) {
-        guiGraphics.blitSprite(RenderPipelines.GUI_TEXTURED, this.sprite, x, y, width, height, this.tint);
+        guiGraphics.blitSprite(GuiPipeline.TEXTURED, this.sprite, x, y, width, height, this.tint);
     }
 }

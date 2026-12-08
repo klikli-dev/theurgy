@@ -52,9 +52,13 @@ import com.klikli_dev.theurgy.tooltips.TooltipHandler;
 import com.klikli_dev.theurgy.util.ScrollHelper;
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.logging.LogUtils;
+import com.mojang.serialization.MapCodec;
 import net.minecraft.client.Minecraft;
+import net.minecraft.client.color.item.ItemTintSource;
+import net.minecraft.client.core.registries.ClientRegistries;
 import net.minecraft.client.renderer.SubmitNodeCollector;
 import net.minecraft.client.renderer.block.FluidModel;
+import net.minecraft.client.renderer.item.properties.numeric.RangeSelectItemModelProperty;
 import net.minecraft.client.resources.model.sprite.Material;
 import net.minecraft.resources.Identifier;
 import net.minecraft.world.InteractionResult;
@@ -74,11 +78,13 @@ import net.neoforged.neoforge.client.fluid.FluidTintSources;
 import net.neoforged.neoforge.client.gui.ConfigurationScreen;
 import net.neoforged.neoforge.client.gui.IConfigScreenFactory;
 import net.neoforged.neoforge.client.gui.VanillaGuiLayers;
+import net.neoforged.neoforge.client.registries.DeferredClientRegister;
 import net.neoforged.neoforge.common.NeoForge;
 import net.neoforged.neoforge.event.entity.player.PlayerEvent;
 import net.neoforged.neoforge.event.entity.player.PlayerInteractEvent;
 import net.neoforged.neoforge.event.tick.ServerTickEvent;
 import net.neoforged.neoforge.registries.DeferredHolder;
+import net.neoforged.neoforge.registries.DeferredRegister;
 import org.slf4j.Logger;
 
 import java.util.List;
@@ -136,13 +142,14 @@ public class Theurgy {
         NeoForge.EVENT_BUS.addListener(PyromanticBrazierBlock::onRightClickBlock);
 
         if (FMLEnvironment.getDist() == Dist.CLIENT) {
-            modEventBus.addListener(ParticleRegistry::registerFactories);
+            ParticleRegistry.PARTICLE_PROVIDERS.register(modEventBus);
+            TheurgySpecialModelRenderers.SPECIAL_MODEL_RENDERERS.register(modEventBus);
+            Client.BLOCK_ENTITY_RENDERERS.register(modEventBus);
+            Client.RANGE_SELECT_PROPERTIES.register(modEventBus);
+            Client.ITEM_TINT_SOURCES.register(modEventBus);
             modEventBus.addListener(Client::onClientSetup);
             modEventBus.addListener(Client::onRegisterEntityRendererLayerDefinitions);
-            modEventBus.addListener(Client::onRegisterEntityRenderers);
-            modEventBus.addListener(TheurgySpecialModelRenderers::onRegisterSpecialModelRenderers);
             modEventBus.addListener(Client::onRegisterFluidModels);
-            modEventBus.addListener(Client::onRegisterItemColors);
             modEventBus.addListener(Client::onRegisterBlockColors);
             modEventBus.addListener(Client::onRegisterGuiOverlays);
             modEventBus.addListener(Client::onRegisterRenderPipelines);
@@ -150,7 +157,6 @@ public class Theurgy {
             modEventBus.addListener(BlockOverlays::onTextureAtlasStitched);
             modEventBus.addListener(ParticleSprites::onTextureAtlasStitched);
             modEventBus.addListener(KeyMappingsRegistry::onRegisterKeyMappings);
-            modEventBus.addListener(Client::onRegisterItemProperties);
             NeoForge.EVENT_BUS.addListener(Client::onSubmitCustomGeometry);
             NeoForge.EVENT_BUS.addListener(Client::onClientTick);
             NeoForge.EVENT_BUS.addListener(Client::onMouseScrolling);
@@ -266,22 +272,30 @@ public class Theurgy {
             event.registerLayerDefinition(TheurgyModelLayers.DIGESTION_VAT_SIDES, DigestionVatRenderer::createSidesLayer);
         }
 
-        public static void onRegisterEntityRenderers(EntityRenderersEvent.RegisterRenderers event) {
-            event.registerBlockEntityRenderer(BlockEntityRegistry.LIQUEFACTION_CAULDRON.get(), LiquefactionCauldronRenderer::new);
-            event.registerBlockEntityRenderer(BlockEntityRegistry.DISTILLER.get(), DistillerRenderer::new);
-            event.registerBlockEntityRenderer(BlockEntityRegistry.CALCINATION_OVEN.get(), CalcinationOvenRenderer::new);
-            event.registerBlockEntityRenderer(BlockEntityRegistry.SAL_AMMONIAC_ACCUMULATOR.get(), SalAmmoniacAccumulatorRenderer::new);
-            event.registerBlockEntityRenderer(BlockEntityRegistry.INCUBATOR_MERCURY_VESSEL.get(), IncubatorMercuryVesselRenderer::new);
-            event.registerBlockEntityRenderer(BlockEntityRegistry.INCUBATOR_SULFUR_VESSEL.get(), IncubatorSulfurVesselRenderer::new);
-            event.registerBlockEntityRenderer(BlockEntityRegistry.INCUBATOR_SALT_VESSEL.get(), IncubatorSaltVesselRenderer::new);
-            event.registerBlockEntityRenderer(BlockEntityRegistry.SAL_AMMONIAC_TANK.get(), SalAmmoniacTankRenderer::new);
-            event.registerBlockEntityRenderer(BlockEntityRegistry.LOGISTICS_NEXUS.get(), LogisticsNexusRenderer::new);
-            event.registerBlockEntityRenderer(BlockEntityRegistry.DIGESTION_VAT.get(), DigestionVatRenderer::new);
-            event.registerBlockEntityRenderer(BlockEntityRegistry.MERCURY_CAPACITOR.get(), MercuryCapacitorRenderer::new);
-        }
+        public static final DeferredClientRegister.BlockEntityRenderers BLOCK_ENTITY_RENDERERS =
+                new DeferredClientRegister.BlockEntityRenderers(Theurgy.MODID);
+        public static final DeferredRegister<MapCodec<? extends RangeSelectItemModelProperty>> RANGE_SELECT_PROPERTIES =
+                DeferredRegister.create(ClientRegistries.RANGE_SELECT_ITEM_MODEL_PROPERTY_TYPE, Theurgy.MODID);
+        public static final DeferredRegister<MapCodec<? extends ItemTintSource>> ITEM_TINT_SOURCES =
+                DeferredRegister.create(ClientRegistries.ITEM_TINT_SOURCE_TYPE, Theurgy.MODID);
 
-        public static void onRegisterItemProperties(RegisterRangeSelectItemModelPropertyEvent event) {
-            event.register(Theurgy.loc("divination_distance"), DivinationDistanceProperty.MAP_CODEC);
+        static {
+            BLOCK_ENTITY_RENDERERS.registerRenderer(BlockEntityRegistry.LIQUEFACTION_CAULDRON, LiquefactionCauldronRenderer::new);
+            BLOCK_ENTITY_RENDERERS.registerRenderer(BlockEntityRegistry.DISTILLER, DistillerRenderer::new);
+            BLOCK_ENTITY_RENDERERS.registerRenderer(BlockEntityRegistry.CALCINATION_OVEN, CalcinationOvenRenderer::new);
+            BLOCK_ENTITY_RENDERERS.registerRenderer(BlockEntityRegistry.SAL_AMMONIAC_ACCUMULATOR, SalAmmoniacAccumulatorRenderer::new);
+            BLOCK_ENTITY_RENDERERS.registerRenderer(BlockEntityRegistry.INCUBATOR_MERCURY_VESSEL, IncubatorMercuryVesselRenderer::new);
+            BLOCK_ENTITY_RENDERERS.registerRenderer(BlockEntityRegistry.INCUBATOR_SULFUR_VESSEL, IncubatorSulfurVesselRenderer::new);
+            BLOCK_ENTITY_RENDERERS.registerRenderer(BlockEntityRegistry.INCUBATOR_SALT_VESSEL, IncubatorSaltVesselRenderer::new);
+            BLOCK_ENTITY_RENDERERS.registerRenderer(BlockEntityRegistry.SAL_AMMONIAC_TANK, SalAmmoniacTankRenderer::new);
+            BLOCK_ENTITY_RENDERERS.registerRenderer(BlockEntityRegistry.LOGISTICS_NEXUS, LogisticsNexusRenderer::new);
+            BLOCK_ENTITY_RENDERERS.registerRenderer(BlockEntityRegistry.DIGESTION_VAT, DigestionVatRenderer::new);
+            BLOCK_ENTITY_RENDERERS.registerRenderer(BlockEntityRegistry.MERCURY_CAPACITOR, MercuryCapacitorRenderer::new);
+
+            RANGE_SELECT_PROPERTIES.register("divination_distance", () -> DivinationDistanceProperty.MAP_CODEC);
+
+            ITEM_TINT_SOURCES.register("mercury_catalyst_tint", () -> MercuryCatalystBlock.ItemTintSource.MAP_CODEC);
+            ITEM_TINT_SOURCES.register("mercury_capacitor_tint", () -> MercuryCapacitorBlock.ItemTintSource.MAP_CODEC);
         }
 
         public static void onRegisterFluidModels(RegisterFluidModelsEvent event) {
@@ -291,12 +305,6 @@ public class Theurgy {
                     new Material(FluidRegistry.SAL_AMMONIAC_OVERLAY),
                     FluidTintSources.constant(FluidRegistry.SAL_AMMONIAC_TINT)
             ), FluidRegistry.SAL_AMMONIAC.get());
-        }
-
-        public static void onRegisterItemColors(RegisterColorHandlersEvent.ItemTintSources event) {
-            //event.register(new DynamicFluidContainerModel.Colors(), ItemRegistry.SAL_AMMONIAC_BUCKET.get());
-            event.register(Theurgy.loc("mercury_catalyst_tint"), MercuryCatalystBlock.ItemTintSource.MAP_CODEC);
-            event.register(Theurgy.loc("mercury_capacitor_tint"), MercuryCapacitorBlock.ItemTintSource.MAP_CODEC);
         }
 
         public static void onRegisterBlockColors(RegisterColorHandlersEvent.BlockTintSources event) {

@@ -26,7 +26,7 @@ public class MercuryFluxEmitterMercuryFluxBehaviour {
         if (this.blockEntity.selectedPoints.isEmpty()) return;
         var selectedPoint = this.blockEntity.selectedPoints.getFirst();
         if (!this.blockEntity.getSelectionBehaviour().isValid(selectedPoint)) return;
-        if (this.blockEntity.mercuryFluxHandler.getAmountAsInt() < MercuryFluxEmitterBlockEntity.FLUX_PER_TRANSFER)
+        if (this.blockEntity.mercuryFluxHandler.getAmountAsInt() <= 0)
             return;
         var target = level.getCapability(CapabilityRegistry.MERCURY_FLUX_HANDLER, selectedPoint.getBlockPos(), selectedPoint.getBlockState(), null, null);
         if (target == null) return;

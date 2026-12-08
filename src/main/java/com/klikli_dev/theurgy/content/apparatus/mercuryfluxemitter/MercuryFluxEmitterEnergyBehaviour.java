@@ -24,7 +24,7 @@ public class MercuryFluxEmitterEnergyBehaviour {
         if (this.blockEntity.selectedPoints.isEmpty()) return;
         var selectedPoint = this.blockEntity.selectedPoints.getFirst();
         if (!this.blockEntity.getSelectionBehaviour().isValid(selectedPoint)) return;
-        if (this.blockEntity.energyStorage.getAmountAsInt() < ENERGY_PER_TRANSFER) return;
+        if (this.blockEntity.energyStorage.getAmountAsInt() <= 0) return;
         int amount = ENERGY_PER_TRANSFER;
         EnergyHandler target = level.getCapability(Capabilities.Energy.BLOCK, selectedPoint.getBlockPos(), selectedPoint.getBlockState(), null, null);
         if (target == null) return;

@@ -31,7 +31,7 @@ import java.util.ArrayList;
 import java.util.List;
 
 public class MercuryFluxEmitterBlockEntity extends BlockEntity {
-    public static final int CAPACITY = 1000, FLUX_PER_TRANSFER = 10, TICK_INTERVAL = 20;
+    public static final int CAPACITY = 1000, FLUX_PER_TRANSFER = 40, TICK_INTERVAL = 20;
     public MercuryFluxEmitterMercuryFluxHandler mercuryFluxHandler;
     public MercuryFluxEmitterEnergyStorage energyStorage;
     protected MercuryFluxEmitterMercuryFluxBehaviour mercuryFluxEmissionBehaviour;

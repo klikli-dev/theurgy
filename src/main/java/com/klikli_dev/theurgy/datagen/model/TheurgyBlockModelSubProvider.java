@@ -123,27 +123,24 @@ public class TheurgyBlockModelSubProvider {
      * Models face north, the blockstates rotate them by facing.
      */
     private void registerApparatusParts(BlockModelGenerators blockModels, ItemModelGenerators itemModels) {
-        Identifier copperParticle = Identifier.withDefaultNamespace("block/copper_block");
-        this.registerGeoApparatus(blockModels, itemModels, BlockRegistry.HEATER.get(), copperParticle);
+        Identifier slateParticle = Identifier.withDefaultNamespace("block/deepslate_tiles");
+        Identifier brassParticle = Theurgy.loc("block/brass_block");
+        Identifier glassParticle = Identifier.withDefaultNamespace("block/glass");
+        Identifier stoneParticle = Identifier.withDefaultNamespace("block/stone_bricks");
+        Identifier woodParticle = Identifier.withDefaultNamespace("block/dark_oak_planks");
 
-        this.registerGeoApparatus(blockModels, itemModels, BlockRegistry.CALCINATION_KILN.get(), copperParticle);
-
-        this.registerGeoApparatus(blockModels, itemModels, BlockRegistry.CRYSTALLIZER.get(), copperParticle);
-
-        this.registerGeoApparatus(blockModels, itemModels, BlockRegistry.COLLECTOR.get(), copperParticle);
-
-        this.registerGeoApparatus(blockModels, itemModels, BlockRegistry.TANK.get(), copperParticle);
-
-        this.registerGeoApparatus(blockModels, itemModels, BlockRegistry.STEAM_ENGINE.get(), copperParticle);
-
-        this.registerGeoApparatus(blockModels, itemModels, BlockRegistry.MERCURIAL_ENGINE.get(), copperParticle);
-        this.registerGeoApparatus(blockModels, itemModels, BlockRegistry.MERCURIAL_ENGINE_PEDESTAL.get(), copperParticle);
-
-        this.registerGeoApparatus(blockModels, itemModels, BlockRegistry.BOILER.get(), copperParticle);
-
-        this.registerGeoApparatus(blockModels, itemModels, BlockRegistry.BELLOWS.get(), Identifier.withDefaultNamespace("block/dark_oak_planks"));
-        this.registerGeoApparatus(blockModels, itemModels, BlockRegistry.GRINDER.get(), copperParticle);
-        this.registerGeoApparatus(blockModels, itemModels, BlockRegistry.PUMP.get(), copperParticle);
+        this.registerGeoApparatus(blockModels, itemModels, BlockRegistry.HEATER.get(), slateParticle);
+        this.registerGeoApparatus(blockModels, itemModels, BlockRegistry.CALCINATION_KILN.get(), slateParticle);
+        this.registerGeoApparatus(blockModels, itemModels, BlockRegistry.CRYSTALLIZER.get(), brassParticle);
+        this.registerGeoApparatus(blockModels, itemModels, BlockRegistry.COLLECTOR.get(), slateParticle);
+        this.registerGeoApparatus(blockModels, itemModels, BlockRegistry.TANK.get(), glassParticle);
+        this.registerGeoApparatus(blockModels, itemModels, BlockRegistry.STEAM_ENGINE.get(), brassParticle);
+        this.registerGeoApparatus(blockModels, itemModels, BlockRegistry.MERCURIAL_ENGINE.get(), brassParticle);
+        this.registerGeoApparatus(blockModels, itemModels, BlockRegistry.MERCURIAL_ENGINE_PEDESTAL.get(), brassParticle);
+        this.registerGeoApparatus(blockModels, itemModels, BlockRegistry.BOILER.get(), slateParticle);
+        this.registerGeoApparatus(blockModels, itemModels, BlockRegistry.BELLOWS.get(), woodParticle);
+        this.registerGeoApparatus(blockModels, itemModels, BlockRegistry.GRINDER.get(), stoneParticle);
+        this.registerGeoApparatus(blockModels, itemModels, BlockRegistry.PUMP.get(), brassParticle);
     }
 
     private void registerGeoApparatus(BlockModelGenerators blockModels, ItemModelGenerators itemModels, Block block, Identifier particleTexture) {

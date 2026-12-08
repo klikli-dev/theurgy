@@ -72,6 +72,9 @@ public class TheurgyBlockTagsProvider extends BlockTagsProvider {
 
         this.tag(Tags.Blocks.ORES_IN_GROUND_STONE).add(BlockRegistry.SAL_AMMONIAC_ORE.get());
         this.tag(Tags.Blocks.ORES_IN_GROUND_DEEPSLATE).add(BlockRegistry.DEEPSLATE_SAL_AMMONIAC_ORE.get());
+        this.tag(BlockTags.MINEABLE_WITH_AXE)
+                .add(BlockRegistry.BELLOWS.get());
+
         this.tag(BlockTags.MINEABLE_WITH_PICKAXE)
                 .addTag(BlockTagRegistry.SAL_AMMONIAC_ORES)
                 //apparatus blocks
@@ -119,6 +122,9 @@ public class TheurgyBlockTagsProvider extends BlockTagsProvider {
                 .addTag(BlockTagRegistry.STORAGE_BLOCKS_ZINC)
                 .addTag(BlockTagRegistry.STORAGE_BLOCKS_RAW_ZINC)
                 .addTag(BlockTagRegistry.STORAGE_BLOCKS_BRASS);
+
+        this.tag(BlockTags.MINEABLE_WITH_AXE)
+                .add(BlockRegistry.BELLOWS.get());
 
         this.tag(BlockTags.MINEABLE_WITH_PICKAXE)
                 .addTag(BlockTagRegistry.ZINC_ORES)

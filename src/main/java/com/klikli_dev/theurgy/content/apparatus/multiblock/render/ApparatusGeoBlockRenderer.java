@@ -10,11 +10,16 @@ import com.geckolib.renderer.GeoBlockRenderer;
 import com.geckolib.renderer.base.GeoRenderState;
 import com.geckolib.renderer.base.RenderPassInfo;
 import com.geckolib.renderer.layer.builtin.AutoGlowingGeoLayer;
+import com.mojang.blaze3d.vertex.PoseStack;
+import com.mojang.blaze3d.vertex.SheetedDecalTextureGenerator;
+import com.mojang.blaze3d.vertex.VertexConsumer;
+import net.minecraft.client.renderer.OrderedSubmitNodeCollector;
 import net.minecraft.client.renderer.SubmitNodeCollector;
 import net.minecraft.client.renderer.blockentity.BlockEntityRendererProvider;
 import net.minecraft.client.renderer.blockentity.state.BlockEntityRenderState;
 import net.minecraft.client.renderer.rendertype.RenderType;
 import net.minecraft.client.renderer.rendertype.RenderTypes;
+import net.minecraft.client.resources.model.ModelBakery;
 import net.minecraft.resources.Identifier;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import org.jspecify.annotations.Nullable;
@@ -68,6 +73,31 @@ public class ApparatusGeoBlockRenderer<T extends BlockEntity & GeoBlockEntity>
     @Override
     public @Nullable RenderType getRenderType(RenderState renderState, Identifier texture) {
         return this.translucent ? RenderTypes.entityTranslucent(texture) : super.getRenderType(renderState, texture);
+    }
+
+    @Override
+    public void submitRenderTasks(RenderPassInfo<RenderState> renderPassInfo, OrderedSubmitNodeCollector renderTasks, @Nullable RenderType renderType) {
+        super.submitRenderTasks(renderPassInfo, renderTasks, renderType);
+        submitCrumblingOverlay(renderPassInfo, renderTasks, renderType);
+    }
+
+    public static <R extends BlockEntityRenderState & GeoRenderState> void submitCrumblingOverlay(
+            RenderPassInfo<R> renderPassInfo, OrderedSubmitNodeCollector renderTasks, @Nullable RenderType renderType) {
+        var breakProgress = renderPassInfo.renderState().breakProgress;
+        if (breakProgress != null && renderType != null && renderType.affectsCrumbling() && !renderPassInfo.model().isMissingno()) {
+            int packedLight = renderPassInfo.packedLight();
+            int packedOverlay = renderPassInfo.packedOverlay();
+            RenderType destroyType = ModelBakery.DESTROY_TYPES.get(breakProgress.progress());
+            var cameraPose = breakProgress.cameraPose();
+            renderTasks.submitCustomGeometry(renderPassInfo.poseStack(), destroyType, (pose, vertexConsumer) -> {
+                PoseStack poseStack = renderPassInfo.poseStack();
+                poseStack.pushPose();
+                poseStack.last().set(pose);
+                VertexConsumer breakingBuffer = new SheetedDecalTextureGenerator(vertexConsumer, cameraPose, 1.0F);
+                renderPassInfo.renderPosed(() -> renderPassInfo.model().render(renderPassInfo, breakingBuffer, packedLight, packedOverlay, -1));
+                poseStack.popPose();
+            });
+        }
     }
 
     public static class RenderState extends BlockEntityRenderState implements GeoRenderState {

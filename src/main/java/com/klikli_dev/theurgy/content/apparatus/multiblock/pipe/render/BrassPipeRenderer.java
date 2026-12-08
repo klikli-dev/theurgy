@@ -10,6 +10,7 @@ import com.klikli_dev.theurgy.content.apparatus.multiblock.pipe.BrassPipeBlockEn
 import com.klikli_dev.theurgy.content.apparatus.multiblock.pipe.BrassPipeGeometry;
 import com.klikli_dev.theurgy.content.apparatus.multiblock.pipe.PipeLane;
 import com.mojang.blaze3d.vertex.PoseStack;
+import com.mojang.blaze3d.vertex.SheetedDecalTextureGenerator;
 import com.mojang.blaze3d.vertex.VertexConsumer;
 import net.minecraft.client.renderer.SubmitNodeCollector;
 import net.minecraft.client.renderer.blockentity.BlockEntityRenderer;
@@ -19,6 +20,7 @@ import net.minecraft.client.renderer.feature.ModelFeatureRenderer;
 import net.minecraft.client.renderer.rendertype.RenderTypes;
 import net.minecraft.client.renderer.state.level.CameraRenderState;
 import net.minecraft.client.renderer.texture.OverlayTexture;
+import net.minecraft.client.resources.model.ModelBakery;
 import net.minecraft.core.Direction;
 import net.minecraft.core.Vec3i;
 import net.minecraft.resources.Identifier;
@@ -90,6 +92,17 @@ public class BrassPipeRenderer implements BlockEntityRenderer<BrassPipeBlockEnti
                 putBox(builder, pose, box, state.lightCoords);
             }
         });
+
+        if (state.breakProgress != null) {
+            var destroyType = ModelBakery.DESTROY_TYPES.get(state.breakProgress.progress());
+            var cameraPose = state.breakProgress.cameraPose();
+            submitNodeCollector.submitCustomGeometry(poseStack, destroyType, (pose, builder) -> {
+                VertexConsumer breakingBuffer = new SheetedDecalTextureGenerator(builder, cameraPose, 1.0F);
+                for (QuadBox box : state.boxes) {
+                    putBox(breakingBuffer, pose, box, state.lightCoords);
+                }
+            });
+        }
     }
 
     private static void addHubBoxes(List<QuadBox> out, BrassPipeGeometry.HubKind kind, int connMask) {

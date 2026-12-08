@@ -324,7 +324,7 @@ public class BlockRegistry {
                     .noOcclusion()
                     .forceSolidOff()
                     .requiresCorrectToolForDrops()
-                    .strength(1.5f, 6.0f)
+                    .strength(1.0f, 6.0f)
                     .sound(SoundType.COPPER));
 
     public static final DeferredBlock<Block> BRASS_BLOCK =
@@ -339,7 +339,7 @@ public class BlockRegistry {
                     .mapColor(MapColor.METAL)
                     .noOcclusion()
                     .requiresCorrectToolForDrops()
-                    .strength(3.5f, 6.0f)
+                    .strength(1.0f, 6.0f)
                     .sound(SoundType.COPPER));
 
     public static final DeferredBlock<CalcinationKilnBlock> CALCINATION_KILN =
@@ -347,7 +347,7 @@ public class BlockRegistry {
                     .mapColor(MapColor.TERRACOTTA_ORANGE)
                     .noOcclusion()
                     .requiresCorrectToolForDrops()
-                    .strength(3.5f, 6.0f)
+                    .strength(1.0f, 6.0f)
                     .sound(SoundType.STONE));
 
     public static final DeferredBlock<TankBlock> TANK =
@@ -355,7 +355,7 @@ public class BlockRegistry {
                     .mapColor(MapColor.METAL)
                     .noOcclusion()
                     .requiresCorrectToolForDrops()
-                    .strength(3.5f, 6.0f)
+                    .strength(1.0f, 6.0f)
                     .sound(SoundType.GLASS));
 
     public static final DeferredBlock<CollectorBlock> COLLECTOR =
@@ -363,7 +363,7 @@ public class BlockRegistry {
                     .mapColor(MapColor.METAL)
                     .noOcclusion()
                     .requiresCorrectToolForDrops()
-                    .strength(3.5f, 6.0f)
+                    .strength(1.0f, 6.0f)
                     .sound(SoundType.COPPER));
 
     public static final DeferredBlock<CrystallizerBlock> CRYSTALLIZER =
@@ -371,7 +371,7 @@ public class BlockRegistry {
                     .mapColor(MapColor.METAL)
                     .noOcclusion()
                     .requiresCorrectToolForDrops()
-                    .strength(3.5f, 6.0f)
+                    .strength(1.0f, 6.0f)
                     .sound(SoundType.COPPER));
 
     public static final DeferredBlock<SteamEngineBlock> STEAM_ENGINE =
@@ -379,7 +379,7 @@ public class BlockRegistry {
                     .mapColor(MapColor.METAL)
                     .noOcclusion()
                     .requiresCorrectToolForDrops()
-                    .strength(3.5f, 6.0f)
+                    .strength(1.0f, 6.0f)
                     .sound(SoundType.METAL));
 
     public static final DeferredBlock<MercurialEngineBlock> MERCURIAL_ENGINE =
@@ -387,7 +387,7 @@ public class BlockRegistry {
                     .mapColor(MapColor.METAL)
                     .noOcclusion()
                     .requiresCorrectToolForDrops()
-                    .strength(3.5f, 6.0f)
+                    .strength(1.0f, 6.0f)
                     .sound(SoundType.METAL));
 
     public static final DeferredBlock<MercurialEnginePedestalBlock> MERCURIAL_ENGINE_PEDESTAL =
@@ -395,7 +395,7 @@ public class BlockRegistry {
                     .mapColor(MapColor.METAL)
                     .noOcclusion()
                     .requiresCorrectToolForDrops()
-                    .strength(3.5f, 6.0f)
+                    .strength(1.0f, 6.0f)
                     .sound(SoundType.METAL));
 
     public static final DeferredBlock<BellowsBlock> BELLOWS =
@@ -403,7 +403,7 @@ public class BlockRegistry {
                     .mapColor(MapColor.WOOD)
                     .noOcclusion()
                     .requiresCorrectToolForDrops()
-                    .strength(2.5f, 6.0f)
+                    .strength(1.0f, 6.0f)
                     .sound(SoundType.WOOD));
 
     public static final DeferredBlock<GrinderBlock> GRINDER =
@@ -411,7 +411,7 @@ public class BlockRegistry {
                     .mapColor(MapColor.STONE)
                     .noOcclusion()
                     .requiresCorrectToolForDrops()
-                    .strength(3.5f, 6.0f)
+                    .strength(1.0f, 6.0f)
                     .sound(SoundType.STONE));
 
     public static final DeferredBlock<PumpBlock> PUMP =
@@ -419,7 +419,7 @@ public class BlockRegistry {
                     .mapColor(MapColor.METAL)
                     .noOcclusion()
                     .requiresCorrectToolForDrops()
-                    .strength(3.5f, 6.0f)
+                    .strength(1.0f, 6.0f)
                     .sound(SoundType.COPPER));
 
     public static final DeferredBlock<BoilerBlock> BOILER =
@@ -427,6 +427,6 @@ public class BlockRegistry {
                     .mapColor(MapColor.METAL)
                     .noOcclusion()
                     .requiresCorrectToolForDrops()
-                    .strength(3.5f, 6.0f)
+                    .strength(1.0f, 6.0f)
                     .sound(SoundType.COPPER));
 }

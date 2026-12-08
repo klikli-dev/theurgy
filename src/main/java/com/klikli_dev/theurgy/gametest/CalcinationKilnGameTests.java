@@ -39,30 +39,32 @@ import java.util.List;
  * The test structure is 5x5x5. The full machine is laid out as:
  * <pre>
  *   y=3: tank (1,3,1), pipe (2,3,1) in the lower lane, crystallizer (3,3,1)
- *   y=2: kiln (1,2,1), collector (1,2,2)
- *   y=1: heater (1,1,1)
+ *   y=2: kiln (0,2,1), pipe (1,2,1), collector (2,2,1)
+ *   y=1: heater (0,1,1)
  * </pre>
- * Apparatus blocks are always connected to directly adjacent apparatus, so the tank, kiln and collector connect without
- * pipes. The crystallizer connects through the pipe, because the crystallizer and the tank anchor in the lower lane.
+ * Stacked/nozzle-coupled parts (kiln on heater) connect directly; all other apparatus parts connect through brass pipes.
  */
 public class CalcinationKilnGameTests {
 
-    private static final BlockPos HEATER_POS = new BlockPos(1, 1, 1);
-    private static final BlockPos KILN_POS = new BlockPos(1, 2, 1);
+    private static final BlockPos HEATER_POS = new BlockPos(0, 1, 1);
+    private static final BlockPos KILN_POS = new BlockPos(0, 2, 1);
+    private static final BlockPos KILN_PIPE_POS = new BlockPos(1, 2, 1);
     private static final BlockPos TANK_POS = new BlockPos(1, 3, 1);
     private static final BlockPos PIPE_POS = new BlockPos(2, 3, 1);
     private static final BlockPos CRYSTALLIZER_POS = new BlockPos(3, 3, 1);
-    private static final BlockPos COLLECTOR_POS = new BlockPos(1, 2, 2);
+    private static final BlockPos COLLECTOR_POS = new BlockPos(2, 2, 1);
 
     /**
-     * A second tower next to the first kiln, with its own heater.
+     * A second tower beside the first kiln, with its own heater and a pipe joining the network.
      */
-    private static final BlockPos SECOND_HEATER_POS = new BlockPos(2, 1, 1);
-    private static final BlockPos SECOND_KILN_POS = new BlockPos(2, 2, 1);
+    private static final BlockPos SECOND_HEATER_POS = new BlockPos(0, 1, 2);
+    private static final BlockPos SECOND_KILN_POS = new BlockPos(0, 2, 2);
+    private static final BlockPos SECOND_PIPE_POS = new BlockPos(1, 2, 2);
 
     private static void buildFullMachine(GameTestHelper helper) {
         helper.setBlock(HEATER_POS, BlockRegistry.HEATER.get());
         helper.setBlock(KILN_POS, BlockRegistry.CALCINATION_KILN.get());
+        helper.setBlock(KILN_PIPE_POS, BlockRegistry.BRASS_PIPE.get());
         helper.setBlock(TANK_POS, BlockRegistry.TANK.get());
         helper.setBlock(COLLECTOR_POS, BlockRegistry.COLLECTOR.get());
         helper.setBlock(CRYSTALLIZER_POS, BlockRegistry.CRYSTALLIZER.get());
@@ -73,6 +75,7 @@ public class CalcinationKilnGameTests {
         buildFullMachine(helper);
         helper.setBlock(SECOND_HEATER_POS, BlockRegistry.HEATER.get());
         helper.setBlock(SECOND_KILN_POS, BlockRegistry.CALCINATION_KILN.get());
+        helper.setBlock(SECOND_PIPE_POS, BlockRegistry.BRASS_PIPE.get());
     }
 
     private static void fuelHeater(GameTestHelper helper, BlockPos pos, int coal) {
@@ -130,6 +133,7 @@ public class CalcinationKilnGameTests {
 
     public static void missingHeaterIsInvalid(GameTestHelper helper) {
         helper.setBlock(KILN_POS, BlockRegistry.CALCINATION_KILN.get());
+        helper.setBlock(KILN_PIPE_POS, BlockRegistry.BRASS_PIPE.get());
         helper.setBlock(TANK_POS, BlockRegistry.TANK.get());
         helper.setBlock(COLLECTOR_POS, BlockRegistry.COLLECTOR.get());
         helper.setBlock(CRYSTALLIZER_POS, BlockRegistry.CRYSTALLIZER.get());
@@ -141,6 +145,17 @@ public class CalcinationKilnGameTests {
             var status = kiln.evaluate(scan);
             helper.assertTrue(!status.valid(), "Machine without heater must be invalid");
             helper.assertTrue(!status.problems().isEmpty(), "Missing heater must be reported as problem");
+            helper.succeed();
+        });
+    }
+
+    public static void adjacentNonCoupledApparatusDoNotConnect(GameTestHelper helper) {
+        helper.setBlock(KILN_POS, BlockRegistry.CALCINATION_KILN.get());
+        helper.setBlock(KILN_POS.east(), BlockRegistry.COLLECTOR.get());
+        helper.runAfterDelay(2, () -> {
+            ApparatusNetwork scan = ApparatusNetwork.scan(helper.getLevel(), helper.absolutePos(KILN_POS));
+            helper.assertTrue(scan.getPartsWithRole(ApparatusRole.COLLECTOR).isEmpty(),
+                    "Non-coupled adjacent apparatus must not connect without a brass pipe");
             helper.succeed();
         });
     }

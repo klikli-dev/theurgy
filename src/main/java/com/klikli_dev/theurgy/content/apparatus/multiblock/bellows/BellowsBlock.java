@@ -7,6 +7,7 @@ package com.klikli_dev.theurgy.content.apparatus.multiblock.bellows;
 import com.klikli_dev.theurgy.content.apparatus.multiblock.ApparatusBlock;
 import com.klikli_dev.theurgy.content.apparatus.multiblock.ApparatusDiagnostics;
 import com.klikli_dev.theurgy.content.apparatus.multiblock.ApparatusNetwork;
+import com.klikli_dev.theurgy.content.apparatus.multiblock.heater.HeaterBlock;
 import com.klikli_dev.theurgy.content.apparatus.multiblock.pipe.PipeLane;
 import com.klikli_dev.theurgy.registry.BlockEntityRegistry;
 import net.minecraft.core.BlockPos;
@@ -44,6 +45,11 @@ public class BellowsBlock extends Block implements EntityBlock, ApparatusBlock {
         super(properties);
         this.registerDefaultState(this.stateDefinition.any()
                 .setValue(FACING, Direction.NORTH));
+    }
+
+    @Override
+    public boolean connectsDirectlyTo(BlockState state, Direction direction, BlockState neighbourState) {
+        return direction == state.getValue(FACING) && neighbourState.getBlock() instanceof HeaterBlock;
     }
 
     @Override

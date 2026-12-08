@@ -7,6 +7,7 @@ package com.klikli_dev.theurgy.content.apparatus.multiblock.boiler;
 import com.klikli_dev.theurgy.content.apparatus.multiblock.ApparatusBlock;
 import com.klikli_dev.theurgy.content.apparatus.multiblock.ApparatusDiagnostics;
 import com.klikli_dev.theurgy.content.apparatus.multiblock.ApparatusNetwork;
+import com.klikli_dev.theurgy.content.apparatus.multiblock.heater.HeaterBlock;
 import com.klikli_dev.theurgy.content.apparatus.multiblock.pipe.PipeLane;
 import com.klikli_dev.theurgy.registry.BlockEntityRegistry;
 import net.minecraft.core.BlockPos;
@@ -52,6 +53,11 @@ public class BoilerBlock extends Block implements EntityBlock, ApparatusBlock {
     @Override
     protected RenderShape getRenderShape(BlockState state) {
         return RenderShape.INVISIBLE;
+    }
+
+    @Override
+    public boolean connectsDirectlyTo(BlockState state, Direction direction, BlockState neighbourState) {
+        return direction == Direction.DOWN && neighbourState.getBlock() instanceof HeaterBlock;
     }
 
     @Override

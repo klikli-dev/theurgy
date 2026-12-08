@@ -7,12 +7,14 @@ package com.klikli_dev.theurgy.gametest;
 import com.klikli_dev.theurgy.content.apparatus.multiblock.ApparatusNetwork;
 import com.klikli_dev.theurgy.content.apparatus.multiblock.bellows.BellowsBlock;
 import com.klikli_dev.theurgy.content.apparatus.multiblock.bellows.BellowsBlockEntity;
+import com.klikli_dev.theurgy.content.apparatus.multiblock.boiler.BoilerBlock;
 import com.klikli_dev.theurgy.content.apparatus.multiblock.calcinationkiln.CalcinationKilnBlockEntity;
 import com.klikli_dev.theurgy.content.apparatus.multiblock.grinder.GrinderBlockEntity;
 import com.klikli_dev.theurgy.content.apparatus.multiblock.heater.HeaterBlockEntity;
 import com.klikli_dev.theurgy.content.apparatus.multiblock.motion.MotionContext;
 import com.klikli_dev.theurgy.content.apparatus.multiblock.motion.MotionDiagnostics;
 import com.klikli_dev.theurgy.content.apparatus.multiblock.motion.MotionPool;
+import com.klikli_dev.theurgy.content.apparatus.multiblock.pump.PumpBlock;
 import com.klikli_dev.theurgy.content.apparatus.multiblock.pump.PumpBlockEntity;
 import com.klikli_dev.theurgy.content.apparatus.multiblock.tank.TankBlockEntity;
 import com.klikli_dev.theurgy.registry.BlockRegistry;
@@ -39,20 +41,23 @@ import java.util.List;
  * <p>
  * Layout of the kiln network in the 5x5x5 structure:
  * <pre>
- *   y=3: tank (1,3,1), pipe (2,3,1), crystallizer (3,3,1)
- *   y=2: kiln (1,2,1), grinder (2,2,1), collector (1,2,2), steam engine (1,2,3), steam tank (1,2,4)
- *   y=1: heater (1,1,1), bellows (2,1,1) with its nozzle pointing at the heater
+ *   y=3: tank (1,3,1), pipe (2,3,1) in the lower lane, crystallizer (3,3,1)
+ *   y=2: kiln (0,2,1), pipe (1,2,1), collector (2,2,1), pipe (1,2,2), grinder (2,2,2), pipe (1,2,3), steam engine (2,2,3), steam tank (1,2,4)
+ *   y=1: heater (0,1,1), bellows (2,1,1) with its nozzle pointing at the heater
  * </pre>
- * The pump tests use their own layout with a water source at (1,1,1) and a pump at (1,2,1).
+ * The pump tests use their own layout with a water source at (1,1,1) and a pump at (1,2,1) connected via pipes.
  */
 public class MotionConsumerGameTests {
 
-    private static final BlockPos HEATER_POS = new BlockPos(1, 1, 1);
-    private static final BlockPos BELLOWS_POS = new BlockPos(2, 1, 1);
-    private static final BlockPos KILN_POS = new BlockPos(1, 2, 1);
-    private static final BlockPos GRINDER_POS = new BlockPos(2, 2, 1);
-    private static final BlockPos COLLECTOR_POS = new BlockPos(1, 2, 2);
-    private static final BlockPos ENGINE_POS = new BlockPos(1, 2, 3);
+    private static final BlockPos HEATER_POS = new BlockPos(0, 1, 1);
+    private static final BlockPos BELLOWS_POS = new BlockPos(1, 1, 1);
+    private static final BlockPos KILN_POS = new BlockPos(0, 2, 1);
+    private static final BlockPos KILN_PIPE_POS = new BlockPos(1, 2, 1);
+    private static final BlockPos COLLECTOR_POS = new BlockPos(2, 2, 1);
+    private static final BlockPos GRINDER_PIPE_POS = new BlockPos(1, 2, 2);
+    private static final BlockPos GRINDER_POS = new BlockPos(2, 2, 2);
+    private static final BlockPos ENGINE_PIPE_POS = new BlockPos(1, 2, 3);
+    private static final BlockPos ENGINE_POS = new BlockPos(2, 2, 3);
     private static final BlockPos STEAM_TANK_POS = new BlockPos(1, 2, 4);
     private static final BlockPos TANK_POS = new BlockPos(1, 3, 1);
     private static final BlockPos PIPE_POS = new BlockPos(2, 3, 1);
@@ -60,9 +65,11 @@ public class MotionConsumerGameTests {
 
     private static final BlockPos WATER_POS = new BlockPos(1, 1, 1);
     private static final BlockPos PUMP_POS = new BlockPos(1, 2, 1);
-    private static final BlockPos PUMP_TANK_POS = new BlockPos(2, 2, 1);
-    private static final BlockPos PUMP_ENGINE_POS = new BlockPos(2, 2, 2);
-    private static final BlockPos PUMP_STEAM_TANK_POS = new BlockPos(3, 2, 2);
+    private static final BlockPos PUMP_PIPE_POS = new BlockPos(2, 2, 1);
+    private static final BlockPos PUMP_TANK_POS = new BlockPos(3, 2, 1);
+    private static final BlockPos PUMP_ENGINE_PIPE_POS = new BlockPos(2, 2, 2);
+    private static final BlockPos PUMP_ENGINE_POS = new BlockPos(3, 2, 2);
+    private static final BlockPos PUMP_STEAM_TANK_POS = new BlockPos(2, 2, 3);
 
     private static boolean hasLine(List<Component> lines, String key) {
         return lines.stream().anyMatch(line -> line.getContents() instanceof TranslatableContents contents && contents.getKey().equals(key));
@@ -74,12 +81,15 @@ public class MotionConsumerGameTests {
     private static void buildKilnWithGrinder(GameTestHelper helper, boolean withSteam) {
         helper.setBlock(HEATER_POS, BlockRegistry.HEATER.get());
         helper.setBlock(KILN_POS, BlockRegistry.CALCINATION_KILN.get());
+        helper.setBlock(KILN_PIPE_POS, BlockRegistry.BRASS_PIPE.get());
         helper.setBlock(TANK_POS, BlockRegistry.TANK.get());
         helper.setBlock(COLLECTOR_POS, BlockRegistry.COLLECTOR.get());
         helper.setBlock(CRYSTALLIZER_POS, BlockRegistry.CRYSTALLIZER.get());
         helper.setBlock(PIPE_POS, BlockRegistry.BRASS_PIPE.get());
+        helper.setBlock(GRINDER_PIPE_POS, BlockRegistry.BRASS_PIPE.get());
         helper.setBlock(GRINDER_POS, BlockRegistry.GRINDER.get());
         if (withSteam) {
+            helper.setBlock(ENGINE_PIPE_POS, BlockRegistry.BRASS_PIPE.get());
             helper.setBlock(ENGINE_POS, BlockRegistry.STEAM_ENGINE.get());
             helper.setBlock(STEAM_TANK_POS, BlockRegistry.TANK.get());
         }
@@ -178,13 +188,15 @@ public class MotionConsumerGameTests {
      */
     public static void boilerPowersGrinderCalcination(GameTestHelper helper) {
         buildKilnWithGrinder(helper, false);
+        helper.setBlock(ENGINE_PIPE_POS, BlockRegistry.BRASS_PIPE.get());
         helper.setBlock(ENGINE_POS, BlockRegistry.STEAM_ENGINE.get());
         helper.setBlock(new BlockPos(1, 1, 4), BlockRegistry.HEATER.get());
-        helper.setBlock(STEAM_TANK_POS, BlockRegistry.BOILER.get());
-        helper.setBlock(new BlockPos(2, 2, 4), BlockRegistry.TANK.get());
+        helper.setBlock(STEAM_TANK_POS, BlockRegistry.BOILER.get().defaultBlockState().setValue(BoilerBlock.FACING, Direction.SOUTH));
+        helper.setBlock(new BlockPos(2, 2, 4), BlockRegistry.BRASS_PIPE.get());
+        helper.setBlock(new BlockPos(3, 2, 4), BlockRegistry.TANK.get());
         helper.runAfterDelay(2, () -> {
             helper.getBlockEntity(new BlockPos(1, 1, 4), HeaterBlockEntity.class).fuel.set(0, ItemResource.of(new ItemStack(Items.COAL, 8)), 8);
-            helper.getBlockEntity(new BlockPos(2, 2, 4), TankBlockEntity.class).tank.setFluid(new FluidStack(Fluids.WATER, 1000));
+            helper.getBlockEntity(new BlockPos(3, 2, 4), TankBlockEntity.class).tank.setFluid(new FluidStack(Fluids.WATER, 1000));
             helper.getBlockEntity(TANK_POS, TankBlockEntity.class).tank.setFluid(new FluidStack(Fluids.WATER, 1000));
             GrinderBlockEntity grinder = helper.getBlockEntity(GRINDER_POS, GrinderBlockEntity.class);
             CalcinationKilnBlockEntity kiln = helper.getBlockEntity(KILN_POS, CalcinationKilnBlockEntity.class);
@@ -214,9 +226,11 @@ public class MotionConsumerGameTests {
 
     private static void buildPumpNetwork(GameTestHelper helper, boolean withSteam) {
         helper.setBlock(WATER_POS, Blocks.WATER.defaultBlockState());
-        helper.setBlock(PUMP_POS, BlockRegistry.PUMP.get());
+        helper.setBlock(PUMP_POS, BlockRegistry.PUMP.get().defaultBlockState().setValue(PumpBlock.FACING, Direction.EAST));
+        helper.setBlock(PUMP_PIPE_POS, BlockRegistry.BRASS_PIPE.get());
         helper.setBlock(PUMP_TANK_POS, BlockRegistry.TANK.get());
         if (withSteam) {
+            helper.setBlock(PUMP_ENGINE_PIPE_POS, BlockRegistry.BRASS_PIPE.get());
             helper.setBlock(PUMP_ENGINE_POS, BlockRegistry.STEAM_ENGINE.get());
             helper.setBlock(PUMP_STEAM_TANK_POS, BlockRegistry.TANK.get());
         }
@@ -253,7 +267,8 @@ public class MotionConsumerGameTests {
     }
 
     public static void pumpWithoutSourceReportsNoSource(GameTestHelper helper) {
-        helper.setBlock(PUMP_POS, BlockRegistry.PUMP.get());
+        helper.setBlock(PUMP_POS, BlockRegistry.PUMP.get().defaultBlockState().setValue(PumpBlock.FACING, Direction.EAST));
+        helper.setBlock(PUMP_PIPE_POS, BlockRegistry.BRASS_PIPE.get());
         helper.setBlock(PUMP_TANK_POS, BlockRegistry.TANK.get());
         helper.runAfterDelay(2, () -> {
             PumpBlockEntity pump = helper.getBlockEntity(PUMP_POS, PumpBlockEntity.class);

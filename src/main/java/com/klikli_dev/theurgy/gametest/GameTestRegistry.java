@@ -496,6 +496,9 @@ public class GameTestRegistry {
     public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> CK_MISSING_HEATER =
             TEST_FUNCTIONS.register("calcination_kiln_missing_heater_invalid", () -> CalcinationKilnGameTests::missingHeaterIsInvalid);
 
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> CK_REQUIRES_PIPES =
+            TEST_FUNCTIONS.register("calcination_kiln_requires_pipes", () -> CalcinationKilnGameTests::adjacentNonCoupledApparatusDoNotConnect);
+
     public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> CK_MISMATCHED_PIPE =
             TEST_FUNCTIONS.register("calcination_kiln_anchorless_face", () -> CalcinationKilnGameTests::anchorlessFaceLeavesCrystallizerOut);
 
@@ -872,6 +875,7 @@ public class GameTestRegistry {
 
         registerTest(event, CK_FULL_MACHINE_VALID, environment, structure, 40, 0);
         registerTest(event, CK_MISSING_HEATER, environment, structure, 40, 0);
+        registerTest(event, CK_REQUIRES_PIPES, environment, structure, 40, 0);
         registerTest(event, CK_MISMATCHED_PIPE, environment, structure, 40, 0);
         registerTest(event, CK_MATCHING_PIPE, environment, structure, 40, 0);
         registerTest(event, CK_ROTATED_ANCHORS, environment, structure, 40, 0);

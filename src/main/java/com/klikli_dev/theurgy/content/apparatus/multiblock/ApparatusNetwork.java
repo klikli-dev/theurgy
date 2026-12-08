@@ -31,7 +31,8 @@ import java.util.Set;
  * <ul>
  *     <li>Brass pipe to brass pipe: both pipes have the connection bit set on the shared face.</li>
  *     <li>Brass pipe to apparatus block: the pipe has the connection bit set on the shared face.</li>
- *     <li>Apparatus block to apparatus block: always, when directly adjacent.</li>
+ *     <li>Apparatus block to apparatus block: only when both blocks explicitly couple via
+ *     {@link ApparatusBlock#connectsDirectlyTo} (e.g. stacked kiln/heater, boiler/heater, bellows/heater, engine/pedestal).</li>
  * </ul>
  * The connection bits are maintained by {@link BrassPipeBlock}, so the scan only reads block states.
  * <p>
@@ -174,9 +175,11 @@ public final class ApparatusNetwork {
         }
 
         BlockState neighbour = level.getBlockState(neighbourPos);
-        if (neighbour.getBlock() instanceof ApparatusBlock) {
-            //apparatus connects to adjacent apparatus, and pipes already checked their own bit
-            return true;
+        if (neighbour.getBlock() instanceof ApparatusBlock neighbourApparatus) {
+            return !fromPipe
+                    && state.getBlock() instanceof ApparatusBlock selfApparatus
+                    && selfApparatus.connectsDirectlyTo(state, direction, neighbour)
+                    && neighbourApparatus.connectsDirectlyTo(neighbour, direction.getOpposite(), state);
         }
         if (neighbour.getBlock() instanceof BrassPipeBlock) {
             //pipe to pipe, or apparatus to pipe: the pipe must point back at us

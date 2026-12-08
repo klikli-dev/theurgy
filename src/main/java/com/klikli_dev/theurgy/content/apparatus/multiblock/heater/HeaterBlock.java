@@ -7,6 +7,9 @@ package com.klikli_dev.theurgy.content.apparatus.multiblock.heater;
 import com.klikli_dev.theurgy.content.apparatus.multiblock.ApparatusBlock;
 import com.klikli_dev.theurgy.content.apparatus.multiblock.ApparatusDiagnostics;
 import com.klikli_dev.theurgy.content.apparatus.multiblock.ApparatusNetwork;
+import com.klikli_dev.theurgy.content.apparatus.multiblock.bellows.BellowsBlock;
+import com.klikli_dev.theurgy.content.apparatus.multiblock.boiler.BoilerBlock;
+import com.klikli_dev.theurgy.content.apparatus.multiblock.calcinationkiln.CalcinationKilnBlock;
 import com.klikli_dev.theurgy.content.apparatus.multiblock.pipe.PipeLane;
 import com.klikli_dev.theurgy.registry.BlockEntityRegistry;
 import net.minecraft.core.BlockPos;
@@ -56,6 +59,17 @@ public class HeaterBlock extends Block implements EntityBlock, ApparatusBlock {
     @Override
     protected RenderShape getRenderShape(BlockState state) {
         return RenderShape.INVISIBLE;
+    }
+
+    @Override
+    public boolean connectsDirectlyTo(BlockState state, Direction direction, BlockState neighbourState) {
+        if (direction == Direction.UP) {
+            return neighbourState.getBlock() instanceof CalcinationKilnBlock
+                    || neighbourState.getBlock() instanceof BoilerBlock;
+        }
+        return direction.getAxis().isHorizontal()
+                && neighbourState.getBlock() instanceof BellowsBlock
+                && neighbourState.getValue(BellowsBlock.FACING) == direction.getOpposite();
     }
 
     @Override

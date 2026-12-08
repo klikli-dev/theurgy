@@ -38,19 +38,22 @@ import java.util.List;
  * <p>
  * Layout in the 5x5x5 structure:
  * <pre>
- *   y=3: tank (1,3,1) above the boiler
- *   y=2: boiler (1,2,1), steam engine (2,2,1) east of the boiler
+ *   y=4: tank (1,4,1)
+ *   y=3: pipe (1,3,1) above the boiler, pipe (2,3,1), steam engine (3,3,1)
+ *   y=2: boiler (1,2,1)
  *   y=1: heater (1,1,1) below the boiler
  * </pre>
- * Apparatus blocks that are directly adjacent are connected, so no pipes are needed.
+ * Stacked parts (boiler on heater, engine on pedestal) connect directly; all other apparatus parts connect via brass pipes.
  */
 public class MotionGameTests {
 
     private static final BlockPos HEATER_POS = new BlockPos(1, 1, 1);
     private static final BlockPos BOILER_POS = new BlockPos(1, 2, 1);
-    private static final BlockPos TANK_POS = new BlockPos(1, 3, 1);
-    private static final BlockPos ENGINE_POS = new BlockPos(2, 2, 1);
-    private static final BlockPos TANK_BESIDE_ENGINE_POS = new BlockPos(1, 2, 1);
+    private static final BlockPos BOILER_PIPE_POS = new BlockPos(1, 3, 1);
+    private static final BlockPos TANK_POS = new BlockPos(1, 4, 1);
+    private static final BlockPos ENGINE_PIPE_POS = new BlockPos(2, 3, 1);
+    private static final BlockPos ENGINE_POS = new BlockPos(3, 3, 1);
+    private static final BlockPos TANK_BESIDE_ENGINE_POS = new BlockPos(1, 3, 1);
     private static final BlockPos MERCURIAL_POS = new BlockPos(2, 2, 1);
 
     /**
@@ -97,6 +100,7 @@ public class MotionGameTests {
     private static void buildBoilerSetup(GameTestHelper helper) {
         helper.setBlock(HEATER_POS, BlockRegistry.HEATER.get());
         helper.setBlock(BOILER_POS, BlockRegistry.BOILER.get());
+        helper.setBlock(BOILER_PIPE_POS, BlockRegistry.BRASS_PIPE.get());
         helper.setBlock(TANK_POS, BlockRegistry.TANK.get());
     }
 
@@ -137,6 +141,7 @@ public class MotionGameTests {
 
     public static void boilerWithoutHeaterReportsNoHeater(GameTestHelper helper) {
         helper.setBlock(BOILER_POS, BlockRegistry.BOILER.get());
+        helper.setBlock(BOILER_PIPE_POS, BlockRegistry.BRASS_PIPE.get());
         helper.setBlock(TANK_POS, BlockRegistry.TANK.get());
         helper.runAfterDelay(2, () -> {
             fillTank(helper, TANK_POS, new FluidStack(Fluids.WATER, 1000));
@@ -155,6 +160,7 @@ public class MotionGameTests {
 
     public static void steamEngineUsesBoilerSteam(GameTestHelper helper) {
         buildBoilerSetup(helper);
+        helper.setBlock(ENGINE_PIPE_POS, BlockRegistry.BRASS_PIPE.get());
         helper.setBlock(ENGINE_POS, BlockRegistry.STEAM_ENGINE.get());
         helper.runAfterDelay(2, () -> {
             fuelHeater(helper, HEATER_POS, 8);
@@ -176,6 +182,7 @@ public class MotionGameTests {
 
     public static void steamEngineUsesSteamTank(GameTestHelper helper) {
         helper.setBlock(TANK_BESIDE_ENGINE_POS, BlockRegistry.TANK.get());
+        helper.setBlock(ENGINE_PIPE_POS, BlockRegistry.BRASS_PIPE.get());
         helper.setBlock(ENGINE_POS, BlockRegistry.STEAM_ENGINE.get());
         helper.runAfterDelay(2, () -> {
             fillTank(helper, TANK_BESIDE_ENGINE_POS, new FluidStack(FluidRegistry.STEAM.get(), 1000));
@@ -193,6 +200,7 @@ public class MotionGameTests {
 
     public static void steamEngineIdleWithoutDemand(GameTestHelper helper) {
         helper.setBlock(TANK_BESIDE_ENGINE_POS, BlockRegistry.TANK.get());
+        helper.setBlock(ENGINE_PIPE_POS, BlockRegistry.BRASS_PIPE.get());
         helper.setBlock(ENGINE_POS, BlockRegistry.STEAM_ENGINE.get());
         helper.runAfterDelay(2, () -> {
             fillTank(helper, TANK_BESIDE_ENGINE_POS, new FluidStack(FluidRegistry.STEAM.get(), 1000));
@@ -221,6 +229,7 @@ public class MotionGameTests {
 
     public static void underSupplyLimitsRatio(GameTestHelper helper) {
         helper.setBlock(TANK_BESIDE_ENGINE_POS, BlockRegistry.TANK.get());
+        helper.setBlock(ENGINE_PIPE_POS, BlockRegistry.BRASS_PIPE.get());
         helper.setBlock(ENGINE_POS, BlockRegistry.STEAM_ENGINE.get());
         helper.runAfterDelay(2, () -> {
             fillTank(helper, TANK_BESIDE_ENGINE_POS, new FluidStack(FluidRegistry.STEAM.get(), 1000));

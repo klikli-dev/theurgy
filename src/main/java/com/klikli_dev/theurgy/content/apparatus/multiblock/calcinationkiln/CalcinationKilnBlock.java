@@ -7,6 +7,7 @@ package com.klikli_dev.theurgy.content.apparatus.multiblock.calcinationkiln;
 import com.klikli_dev.theurgy.content.apparatus.multiblock.ApparatusBlock;
 import com.klikli_dev.theurgy.content.apparatus.multiblock.ApparatusDiagnostics;
 import com.klikli_dev.theurgy.content.apparatus.multiblock.ApparatusNetwork;
+import com.klikli_dev.theurgy.content.apparatus.multiblock.heater.HeaterBlock;
 import com.klikli_dev.theurgy.content.apparatus.multiblock.pipe.PipeLane;
 import com.klikli_dev.theurgy.content.storage.SettableItemStorage;
 import com.klikli_dev.theurgy.registry.BlockEntityRegistry;
@@ -60,6 +61,11 @@ public class CalcinationKilnBlock extends Block implements EntityBlock, Apparatu
     @Override
     protected RenderShape getRenderShape(BlockState state) {
         return RenderShape.INVISIBLE;
+    }
+
+    @Override
+    public boolean connectsDirectlyTo(BlockState state, Direction direction, BlockState neighbourState) {
+        return direction == Direction.DOWN && neighbourState.getBlock() instanceof HeaterBlock;
     }
 
     @Override

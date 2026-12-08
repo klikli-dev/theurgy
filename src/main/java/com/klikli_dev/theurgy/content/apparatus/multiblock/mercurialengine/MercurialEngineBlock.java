@@ -45,6 +45,11 @@ public class MercurialEngineBlock extends Block implements EntityBlock, Apparatu
     }
 
     @Override
+    public boolean connectsDirectlyTo(BlockState state, Direction direction, BlockState neighbourState) {
+        return direction == Direction.DOWN && neighbourState.getBlock() instanceof MercurialEnginePedestalBlock;
+    }
+
+    @Override
     public Set<PipeLane> getLocalPipeAnchors(Direction localFace) {
         return Set.of();
     }

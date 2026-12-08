@@ -14,6 +14,7 @@ import com.klikli_dev.theurgy.content.apparatus.multiblock.heater.HeaterBlock;
 import com.klikli_dev.theurgy.content.apparatus.multiblock.heater.HeaterBlockEntity;
 import com.klikli_dev.theurgy.content.apparatus.multiblock.heater.MercurialHeaterBlock;
 import com.klikli_dev.theurgy.content.apparatus.multiblock.heater.MercurialHeaterBlockEntity;
+import com.klikli_dev.theurgy.content.apparatus.multiblock.hud.ApparatusHudSnapshot;
 import com.klikli_dev.theurgy.content.apparatus.multiblock.pipe.BrassPipeBlock;
 import com.klikli_dev.theurgy.content.apparatus.multiblock.pipe.PipeLane;
 import com.klikli_dev.theurgy.content.apparatus.multiblock.tank.TankBlockEntity;
@@ -255,8 +256,14 @@ public class CalcinationKilnGameTests {
         helper.runAfterDelay(recipeTime(helper) * 3, () -> {
             CalcinationKilnBlockEntity kiln = helper.getBlockEntity(KILN_POS, CalcinationKilnBlockEntity.class);
             helper.assertTrue(collectedCount(helper) == 0, "Without water nothing should reach the collector");
-            helper.assertTrue(kiln.hasCalcinatingItem(), "The calcined item should wait in its tower");
+            helper.assertTrue(!kiln.hasCalcinatingItem(), "Without water, calcination should not start");
             helper.assertTrue(!kiln.hasCrystallizingItem(), "Crystallization should not start without water");
+            ApparatusHudSnapshot hud = ApparatusHudSnapshot.gather(helper.getLevel(), helper.absolutePos(KILN_POS));
+            helper.assertTrue(hud.progress() == 0.0F, "Waiting craft without water should show 0% progress, got " + hud.progress());
+            helper.assertTrue(hud.blocker().isPresent()
+                    && hud.blocker().get().getContents() instanceof TranslatableContents tc
+                    && tc.getKey().equals("theurgy.apparatus.kiln.blocked.no_water"),
+                    "HUD should report missing water blocker");
             helper.succeed();
         });
     }

@@ -17,6 +17,7 @@ import com.klikli_dev.theurgy.content.apparatus.multiblock.ApparatusPart;
 import com.klikli_dev.theurgy.content.apparatus.multiblock.ApparatusRole;
 import com.klikli_dev.theurgy.content.apparatus.multiblock.StageSpeed;
 import com.klikli_dev.theurgy.content.apparatus.multiblock.collector.CollectorBlockEntity;
+import com.klikli_dev.theurgy.content.apparatus.multiblock.crystallizer.CrystallizerBlockEntity;
 import com.klikli_dev.theurgy.content.apparatus.multiblock.grinder.GrinderBlockEntity;
 import com.klikli_dev.theurgy.content.apparatus.multiblock.heater.AbstractHeaterBlockEntity;
 import com.klikli_dev.theurgy.content.apparatus.multiblock.render.ApparatusAnimationHelper;
@@ -204,7 +205,7 @@ public class CalcinationKilnBlockEntity extends ApparatusControllerBlockEntity i
         ApparatusNetwork scan = this.getLastScan();
         if (!this.isRunning(scan)) {
             this.setTowersActive(scan, false);
-            this.setCrystallizersActive(scan, false);
+            this.setCrystallizersState(scan, false, 0);
             return;
         }
 
@@ -231,6 +232,7 @@ public class CalcinationKilnBlockEntity extends ApparatusControllerBlockEntity i
                 if (tower.calcination != null && tower.calcination.calcined) {
                     if (this.drainWater(scan, WATER_PER_CRYSTALLIZATION)) {
                         this.crystallization = tower.calcination;
+                        this.crystallization.progress = 0;
                         tower.calcination = null;
                         tower.setChanged();
                         this.setChanged();
@@ -259,7 +261,20 @@ public class CalcinationKilnBlockEntity extends ApparatusControllerBlockEntity i
                 this.setChanged();
             }
         }
-        this.setCrystallizersActive(scan, crystallizing);
+        int crystalStage = 0;
+        if (this.crystallization != null) {
+            if (this.crystallization.crystallized) {
+                crystalStage = CrystallizerBlockEntity.MAX_CRYSTAL_STAGES;
+            } else if (this.crystallization.crystallizationTicks > 0) {
+                crystalStage = Mth.clamp(
+                        (int) Math.floor((this.crystallization.progress / this.crystallization.crystallizationTicks)
+                                * (CrystallizerBlockEntity.MAX_CRYSTAL_STAGES + 1)),
+                        0,
+                        CrystallizerBlockEntity.MAX_CRYSTAL_STAGES
+                );
+            }
+        }
+        this.setCrystallizersState(scan, crystallizing, crystalStage);
     }
 
     /**
@@ -329,8 +344,12 @@ public class CalcinationKilnBlockEntity extends ApparatusControllerBlockEntity i
 
     /**
      * Takes the ingredient of a matching recipe from the input slot and starts calcining it on the given tower.
+     * Does not start a new craft if the network lacks enough water for crystallization.
      */
     private void startCalcination(CalcinationKilnBlockEntity tower, ApparatusNetwork scan) {
+        if (!this.hasWater(scan, WATER_PER_CRYSTALLIZATION)) {
+            return;
+        }
         //ground items come first: they calcine faster
         for (BlockPos pos : scan.getPartsWithRole(ApparatusRole.GRINDER).stream().sorted().toList()) {
             if (this.level != null && this.level.getBlockEntity(pos) instanceof GrinderBlockEntity grinder && !grinder.getGround().isEmpty()) {
@@ -508,13 +527,16 @@ public class CalcinationKilnBlockEntity extends ApparatusControllerBlockEntity i
         }
     }
 
-    private void setCrystallizersActive(@Nullable ApparatusNetwork scan, boolean active) {
+    private void setCrystallizersState(@Nullable ApparatusNetwork scan, boolean active, int crystalStage) {
         if (scan == null || this.level == null) {
             return;
         }
         for (BlockPos pos : scan.getPartsWithRole(ApparatusRole.CRYSTALLIZER)) {
             if (this.level.getBlockEntity(pos) instanceof ApparatusPart part) {
                 part.setApparatusActive(active);
+            }
+            if (this.level.getBlockEntity(pos) instanceof CrystallizerBlockEntity crystallizer) {
+                crystallizer.setCrystalStage(crystalStage);
             }
         }
     }
@@ -580,8 +602,9 @@ public class CalcinationKilnBlockEntity extends ApparatusControllerBlockEntity i
                 && !this.insertIntoCollectors(network, master.crystallization.result, true)) {
             lines.add(Component.translatable("theurgy.apparatus.kiln.blocked.collector_full").withStyle(ChatFormatting.YELLOW));
         }
-        boolean waitingForWater = master.crystallization == null
-                && towers.stream().anyMatch(tower -> tower.calcination != null && tower.calcination.calcined);
+        boolean waitingForWater = (master.crystallization == null
+                && towers.stream().anyMatch(tower -> tower.calcination != null && tower.calcination.calcined))
+                || (master.crystallization == null && towers.stream().anyMatch(tower -> tower.calcination == null) && master.hasCraftableWaitingInput(network));
         if (waitingForWater && !hasWater(network, WATER_PER_CRYSTALLIZATION)) {
             lines.add(Component.translatable("theurgy.apparatus.kiln.blocked.no_water", WATER_PER_CRYSTALLIZATION).withStyle(ChatFormatting.YELLOW));
         }
@@ -613,6 +636,9 @@ public class CalcinationKilnBlockEntity extends ApparatusControllerBlockEntity i
                 }
             }
         }
+        if (best < 0.0F && master.hasCraftableWaitingInput(network)) {
+            return 0.0F;
+        }
         return best;
     }
 
@@ -637,12 +663,29 @@ public class CalcinationKilnBlockEntity extends ApparatusControllerBlockEntity i
                 && !master.insertIntoCollectors(network, master.crystallization.result, true)) {
             return Optional.of(Component.translatable("theurgy.apparatus.kiln.blocked.collector_full"));
         }
-        boolean waitingForWater = master.crystallization == null
-                && towers.stream().anyMatch(tower -> tower.calcination != null && tower.calcination.calcined);
+        boolean waitingForWater = (master.crystallization == null
+                && towers.stream().anyMatch(tower -> tower.calcination != null && tower.calcination.calcined))
+                || (master.crystallization == null && towers.stream().anyMatch(tower -> tower.calcination == null) && master.hasCraftableWaitingInput(network));
         if (waitingForWater && !master.hasWater(network, WATER_PER_CRYSTALLIZATION)) {
             return Optional.of(Component.translatable("theurgy.apparatus.kiln.blocked.no_water", WATER_PER_CRYSTALLIZATION));
         }
         return Optional.empty();
+    }
+
+    private boolean hasCraftableWaitingInput(ApparatusNetwork network) {
+        if (this.level == null) {
+            return false;
+        }
+        if (this.createJob(ItemUtil.getStack(this.input, 0), 1).isPresent()) {
+            return true;
+        }
+        for (BlockPos pos : network.getPartsWithRole(ApparatusRole.GRINDER)) {
+            if (this.level.getBlockEntity(pos) instanceof GrinderBlockEntity grinder && !grinder.getGround().isEmpty()
+                    && this.createJob(grinder.getGround(), GROUND_CALCINATION_FACTOR).isPresent()) {
+                return true;
+            }
+        }
+        return false;
     }
 
     private boolean hasWater(ApparatusNetwork scan, int amount) {

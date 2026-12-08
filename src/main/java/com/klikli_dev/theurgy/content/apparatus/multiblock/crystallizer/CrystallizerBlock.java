@@ -73,8 +73,9 @@ public class CrystallizerBlock extends Block implements EntityBlock, ApparatusBl
             return null;
         }
         return (lvl, pos, blockState, be) -> {
-            if (be instanceof CrystallizerBlockEntity crystallizer && crystallizer.isApparatusActive()) {
-                if (lvl instanceof ClientLevel clientLevel) {
+            if (be instanceof CrystallizerBlockEntity crystallizer) {
+                boolean active = crystallizer.isApparatusActive();
+                if (active && lvl instanceof ClientLevel clientLevel) {
                     ApparatusWorkingSound.ensurePlaying(
                             clientLevel,
                             pos,
@@ -82,8 +83,15 @@ public class CrystallizerBlock extends Block implements EntityBlock, ApparatusBl
                             () -> clientLevel.getBlockEntity(pos) instanceof CrystallizerBlockEntity c && c.isApparatusActive()
                     );
                 }
-                if (lvl.getGameTime() % 16 == 0) {
-                    lvl.addParticle(ParticleTypes.DRIPPING_WATER, pos.getX() + 0.5, pos.getY() + 9.0 / 16.0, pos.getZ() + 0.5, 0.0, 0.0, 0.0);
+                boolean stageGrew = crystallizer.consumeClientStageIncrement();
+                if (stageGrew || (active && lvl.getGameTime() % 12 == 0)) {
+                    lvl.addParticle(ParticleTypes.FALLING_WATER, pos.getX() + 0.5, pos.getY() + 8.8 / 16.0, pos.getZ() + 0.5, 0.0, 0.0, 0.0);
+                }
+                if (active && lvl.getGameTime() % 24 == 0) {
+                    lvl.addParticle(ParticleTypes.DRIPPING_WATER, pos.getX() + 0.5, pos.getY() + 8.95 / 16.0, pos.getZ() + 0.5, 0.0, 0.0, 0.0);
+                }
+                if (stageGrew) {
+                    lvl.addParticle(ParticleTypes.SPLASH, pos.getX() + 0.5, pos.getY() + 4.7 / 16.0, pos.getZ() + 0.5, 0.0, 0.04, 0.0);
                 }
             }
         };

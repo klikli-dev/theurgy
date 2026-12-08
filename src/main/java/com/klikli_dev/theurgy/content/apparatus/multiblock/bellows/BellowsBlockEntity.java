@@ -11,7 +11,7 @@ import com.geckolib.animation.AnimationController;
 import com.geckolib.util.GeckoLibUtil;
 import com.klikli_dev.theurgy.content.apparatus.multiblock.ApparatusPartBlockEntity;
 import com.klikli_dev.theurgy.content.apparatus.multiblock.ApparatusRole;
-import com.klikli_dev.theurgy.content.apparatus.multiblock.heater.HeaterBlockEntity;
+import com.klikli_dev.theurgy.content.apparatus.multiblock.heater.AbstractHeaterBlockEntity;
 import com.klikli_dev.theurgy.content.apparatus.multiblock.motion.MotionConstants;
 import com.klikli_dev.theurgy.content.apparatus.multiblock.motion.MotionConsumer;
 import com.klikli_dev.theurgy.content.apparatus.multiblock.motion.MotionContext;
@@ -89,19 +89,19 @@ public class BellowsBlockEntity extends ApparatusPartBlockEntity implements Moti
     /**
      * @return the heater in front of the nozzle, or null if there is none (or it is not loaded)
      */
-    public @Nullable HeaterBlockEntity getFrontHeater() {
+    public @Nullable AbstractHeaterBlockEntity getFrontHeater() {
         BlockPos front = this.getBlockPos().relative(this.getNozzleDirection());
         if (this.level == null || !this.level.hasChunkAt(front)) {
             return null;
         }
-        return this.level.getBlockEntity(front) instanceof HeaterBlockEntity heater ? heater : null;
+        return this.level.getBlockEntity(front) instanceof AbstractHeaterBlockEntity heater ? heater : null;
     }
 
     /**
      * @return true if a heater in front of the nozzle provides heat, so the bellows is blowing
      */
     public boolean isBlowing() {
-        HeaterBlockEntity heater = this.getFrontHeater();
+        AbstractHeaterBlockEntity heater = this.getFrontHeater();
         return heater != null && heater.isProvidingHeat();
     }
 

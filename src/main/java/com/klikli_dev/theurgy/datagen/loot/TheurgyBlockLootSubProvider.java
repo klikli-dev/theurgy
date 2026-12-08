@@ -98,6 +98,7 @@ public class TheurgyBlockLootSubProvider extends BlockLootSubProvider {
         this.dropSelf(BlockRegistry.BRASS_BLOCK.get());
         this.dropSelf(BlockRegistry.BRASS_PIPE.get());
         this.dropSelf(BlockRegistry.HEATER.get());
+        this.dropSelf(BlockRegistry.MERCURIAL_HEATER.get());
         this.dropSelf(BlockRegistry.CALCINATION_KILN.get());
         this.dropSelf(BlockRegistry.CRYSTALLIZER.get());
         this.dropSelf(BlockRegistry.TANK.get());

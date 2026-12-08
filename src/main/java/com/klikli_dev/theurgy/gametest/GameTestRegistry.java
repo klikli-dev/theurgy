@@ -535,6 +535,9 @@ public class GameTestRegistry {
     public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> HEATER_FLUX_WITHOUT_FUEL =
             TEST_FUNCTIONS.register("heater_mercury_flux_without_fuel", () -> CalcinationKilnGameTests::heaterUsesMercuryFluxWithoutFuel);
 
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> MERCURIAL_HEATER_POWERS_KILN =
+            TEST_FUNCTIONS.register("mercurial_heater_powers_kiln", () -> CalcinationKilnGameTests::mercurialHeaterPowersKiln);
+
     public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> HEATER_NO_HEAT =
             TEST_FUNCTIONS.register("heater_no_heat_without_fuel_or_flux", () -> CalcinationKilnGameTests::heaterWithoutFuelOrFluxProvidesNoHeat);
 
@@ -888,6 +891,7 @@ public class GameTestRegistry {
         registerTest(event, HEATER_FUEL_ON_DEMAND, environment, structure, 60, 0);
         registerTest(event, HEATER_BURNS_ON_REQUEST, environment, structure, 40, 0);
         registerTest(event, HEATER_FLUX_WITHOUT_FUEL, environment, structure, 40, 0);
+        registerTest(event, MERCURIAL_HEATER_POWERS_KILN, environment, structure, 500, 0);
         registerTest(event, HEATER_NO_HEAT, environment, structure, 40, 0);
     }
 

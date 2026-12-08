@@ -130,6 +130,7 @@ public class TheurgyBlockModelSubProvider {
         Identifier woodParticle = Identifier.withDefaultNamespace("block/dark_oak_planks");
 
         this.registerGeoApparatus(blockModels, itemModels, BlockRegistry.HEATER.get(), slateParticle);
+        this.registerGeoApparatus(blockModels, itemModels, BlockRegistry.MERCURIAL_HEATER.get(), brassParticle);
         this.registerGeoApparatus(blockModels, itemModels, BlockRegistry.CALCINATION_KILN.get(), slateParticle);
         this.registerGeoApparatus(blockModels, itemModels, BlockRegistry.CRYSTALLIZER.get(), brassParticle);
         this.registerGeoApparatus(blockModels, itemModels, BlockRegistry.COLLECTOR.get(), slateParticle);

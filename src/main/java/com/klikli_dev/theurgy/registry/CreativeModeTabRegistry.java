@@ -67,6 +67,7 @@ public class CreativeModeTabRegistry {
 
                 output.accept(ItemRegistry.CALCINATION_OVEN.get());
                 output.accept(ItemRegistry.HEATER.get());
+                output.accept(ItemRegistry.MERCURIAL_HEATER.get());
                 output.accept(ItemRegistry.CALCINATION_KILN.get());
                 output.accept(ItemRegistry.CRYSTALLIZER.get());
                 output.accept(ItemRegistry.TANK.get());

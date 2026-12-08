@@ -202,7 +202,8 @@ public class ENUSProvider extends AbstractModonomiconLanguageProvider implements
         this.add("theurgy.apparatus.kiln.stage.calcination", "calcination");
         this.add("theurgy.apparatus.kiln.stage.crystallization", "crystallization");
         this.add("theurgy.apparatus.kiln.blocked.not_running", "Not running: needs a complete network with a heater below a kiln.");
-        this.add("theurgy.apparatus.kiln.blocked.no_fuel", "Heater at (%s) has no fuel and no mercury flux.");
+        this.add("theurgy.apparatus.kiln.blocked.no_fuel", "Heater at (%s) has no fuel.");
+        this.add("theurgy.apparatus.kiln.blocked.no_flux", "Mercurial Heater at (%s) has no mercury flux.");
         this.add("theurgy.apparatus.kiln.blocked.collector_full", "Crystallization is done, but the collectors are full.");
         this.add("theurgy.apparatus.kiln.blocked.no_water", "Waiting for %s mB of water in the tanks.");
         this.add("theurgy.apparatus.diagnostic.no_controller", "No machine controller found in this network.");
@@ -567,6 +568,7 @@ public class ENUSProvider extends AbstractModonomiconLanguageProvider implements
         this.addBlock(BlockRegistry.BRASS_BLOCK, "Block of Brass");
         this.addBlock(BlockRegistry.BRASS_PIPE, "Brass Pipe");
         this.addBlock(BlockRegistry.HEATER, "Heater");
+        this.addBlock(BlockRegistry.MERCURIAL_HEATER, "Mercurial Heater");
         this.addBlock(BlockRegistry.CALCINATION_KILN, "Calcination Kiln");
         this.addBlock(BlockRegistry.CRYSTALLIZER, "Crystallizer");
         this.addBlock(BlockRegistry.TANK, "Tank");

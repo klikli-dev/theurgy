@@ -12,6 +12,8 @@ import com.klikli_dev.theurgy.content.apparatus.multiblock.collector.CollectorBl
 import com.klikli_dev.theurgy.content.apparatus.multiblock.crystallizer.CrystallizerBlock;
 import com.klikli_dev.theurgy.content.apparatus.multiblock.heater.HeaterBlock;
 import com.klikli_dev.theurgy.content.apparatus.multiblock.heater.HeaterBlockEntity;
+import com.klikli_dev.theurgy.content.apparatus.multiblock.heater.MercurialHeaterBlock;
+import com.klikli_dev.theurgy.content.apparatus.multiblock.heater.MercurialHeaterBlockEntity;
 import com.klikli_dev.theurgy.content.apparatus.multiblock.pipe.BrassPipeBlock;
 import com.klikli_dev.theurgy.content.apparatus.multiblock.pipe.PipeLane;
 import com.klikli_dev.theurgy.content.apparatus.multiblock.tank.TankBlockEntity;
@@ -349,16 +351,33 @@ public class CalcinationKilnGameTests {
     }
 
     public static void heaterUsesMercuryFluxWithoutFuel(GameTestHelper helper) {
-        helper.setBlock(HEATER_POS, BlockRegistry.HEATER.get());
+        helper.setBlock(HEATER_POS, BlockRegistry.MERCURIAL_HEATER.get());
         helper.runAfterDelay(2, () -> {
-            HeaterBlockEntity heater = helper.getBlockEntity(HEATER_POS, HeaterBlockEntity.class);
+            MercurialHeaterBlockEntity heater = helper.getBlockEntity(HEATER_POS, MercurialHeaterBlockEntity.class);
             heater.mercuryFlux.set(10);
             for (int i = 0; i < 3; i++) {
-                helper.assertTrue(heater.tryProvideHeat(), "Heater should provide heat from mercury flux without fuel");
+                helper.assertTrue(heater.tryProvideHeat(), "Mercurial heater should provide heat from mercury flux");
             }
             helper.assertTrue(heater.mercuryFlux.getAmountAsInt() == 7, "One flux per heated tick should be consumed, left " + heater.mercuryFlux.getAmountAsInt());
             heater.tickServer();
-            helper.assertTrue(helper.getBlockState(HEATER_POS).getValue(HeaterBlock.LIT), "Heater should be lit while heated by flux");
+            helper.assertTrue(helper.getBlockState(HEATER_POS).getValue(MercurialHeaterBlock.LIT), "Mercurial heater should be lit while heated by flux");
+            helper.succeed();
+        });
+    }
+
+    public static void mercurialHeaterPowersKiln(GameTestHelper helper) {
+        buildFullMachine(helper);
+        helper.setBlock(HEATER_POS, BlockRegistry.MERCURIAL_HEATER.get());
+        fillTank(helper, 1000);
+        helper.runAfterDelay(3, () -> {
+            MercurialHeaterBlockEntity heater = helper.getBlockEntity(HEATER_POS, MercurialHeaterBlockEntity.class);
+            heater.mercuryFlux.set(1000);
+            CalcinationKilnBlockEntity kiln = helper.getBlockEntity(KILN_POS, CalcinationKilnBlockEntity.class);
+            kiln.rescan();
+            insertStone(kiln, 1);
+        });
+        helper.runAfterDelay(recipeTime(helper) * 3, () -> {
+            helper.assertTrue(collectedCount(helper) >= 1, "Mercurial heater should power kiln to produce item in collector");
             helper.succeed();
         });
     }

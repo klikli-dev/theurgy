@@ -17,6 +17,7 @@ import com.klikli_dev.theurgy.content.apparatus.multiblock.collector.CollectorBl
 import com.klikli_dev.theurgy.content.apparatus.multiblock.collector.CollectorRenderer;
 import com.klikli_dev.theurgy.content.apparatus.multiblock.crystallizer.CrystallizerBlockEntity;
 import com.klikli_dev.theurgy.content.apparatus.multiblock.heater.HeaterBlockEntity;
+import com.klikli_dev.theurgy.content.apparatus.multiblock.heater.MercurialHeaterBlockEntity;
 import com.klikli_dev.theurgy.content.apparatus.multiblock.pipe.render.BrassPipeRenderer;
 import com.klikli_dev.theurgy.content.apparatus.multiblock.render.ApparatusGeoBlockRenderer;
 import com.klikli_dev.theurgy.content.apparatus.multiblock.render.ApparatusGeoModel;
@@ -286,6 +287,9 @@ public class Theurgy {
             event.registerBlockEntityRenderer(BlockEntityRegistry.CALCINATION_OVEN.get(), CalcinationOvenRenderer::new);
             event.registerBlockEntityRenderer(BlockEntityRegistry.HEATER.get(), ctx -> new ApparatusGeoBlockRenderer<HeaterBlockEntity>(
                     ctx, ApparatusGeoModel.litVariant("heater", "heater_lit"),
+                    be -> be.getBlockState().getValue(BlockStateProperties.LIT), true, false, false));
+            event.registerBlockEntityRenderer(BlockEntityRegistry.MERCURIAL_HEATER.get(), ctx -> new ApparatusGeoBlockRenderer<MercurialHeaterBlockEntity>(
+                    ctx, ApparatusGeoModel.litVariant("mercurial_heater", "mercurial_heater_lit"),
                     be -> be.getBlockState().getValue(BlockStateProperties.LIT), true, false, false));
             event.registerBlockEntityRenderer(BlockEntityRegistry.CALCINATION_KILN.get(), ctx -> new ApparatusGeoBlockRenderer<CalcinationKilnBlockEntity>(
                     ctx, ApparatusGeoModel.litVariant("calcination_kiln", "calcination_kiln_active"),

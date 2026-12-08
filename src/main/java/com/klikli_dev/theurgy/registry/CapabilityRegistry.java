@@ -263,7 +263,7 @@ public class CapabilityRegistry {
 
         event.registerBlockEntity(
                 MERCURY_FLUX_HANDLER,
-                BlockEntityRegistry.HEATER.get(),
+                BlockEntityRegistry.MERCURIAL_HEATER.get(),
                 (blockEntity, side) -> blockEntity.mercuryFlux);
     }
 

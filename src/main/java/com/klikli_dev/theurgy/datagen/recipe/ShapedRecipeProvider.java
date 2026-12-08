@@ -97,6 +97,16 @@ public class ShapedRecipeProvider extends JsonRecipeProvider {
                 .define('B', ItemTagRegistry.INGOTS_BRASS)
                 .define('F', Items.FURNACE)
         );
+        this.makeRecipe("mercurial_heater", new ShapedRecipeBuilder(
+                ItemRegistry.MERCURIAL_HEATER.get(), 1)
+                .pattern("IBI")
+                .pattern("CMC")
+                .pattern("IBI")
+                .define('I', Tags.Items.INGOTS_IRON)
+                .define('B', ItemTagRegistry.INGOTS_BRASS)
+                .define('C', Tags.Items.INGOTS_COPPER)
+                .define('M', ItemRegistry.MERCURY_CRYSTAL.get())
+        );
         this.makeRecipe("calcination_kiln", new ShapedRecipeBuilder(
                 ItemRegistry.CALCINATION_KILN.get(), 1)
                 .pattern("BBB")

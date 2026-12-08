@@ -203,6 +203,8 @@ public class ItemRegistry {
             ITEMS.registerItem("brass_pipe", p -> new BlockItem(BlockRegistry.BRASS_PIPE.get(), p.useBlockDescriptionPrefix()));
     public static final DeferredItem<BlockItem> HEATER =
             ITEMS.registerItem("heater", p -> ApparatusGeoBlockItem.simple(BlockRegistry.HEATER.get(), p.useBlockDescriptionPrefix(), "heater"));
+    public static final DeferredItem<BlockItem> MERCURIAL_HEATER =
+            ITEMS.registerItem("mercurial_heater", p -> ApparatusGeoBlockItem.simple(BlockRegistry.MERCURIAL_HEATER.get(), p.useBlockDescriptionPrefix(), "mercurial_heater"));
     public static final DeferredItem<BlockItem> CALCINATION_KILN =
             ITEMS.registerItem("calcination_kiln", p -> ApparatusGeoBlockItem.simple(BlockRegistry.CALCINATION_KILN.get(), p.useBlockDescriptionPrefix(), "calcination_kiln"));
     public static final DeferredItem<BlockItem> TANK =

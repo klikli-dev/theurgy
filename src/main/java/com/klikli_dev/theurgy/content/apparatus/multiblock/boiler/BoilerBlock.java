@@ -8,7 +8,7 @@ import com.klikli_dev.theurgy.content.apparatus.multiblock.ApparatusBlock;
 import com.klikli_dev.theurgy.content.apparatus.multiblock.ApparatusDiagnostics;
 import com.klikli_dev.theurgy.content.apparatus.multiblock.ApparatusNetwork;
 import com.klikli_dev.theurgy.content.apparatus.multiblock.client.ApparatusWorkingSound;
-import com.klikli_dev.theurgy.content.apparatus.multiblock.heater.HeaterBlock;
+import com.klikli_dev.theurgy.content.apparatus.multiblock.heater.AbstractHeaterBlock;
 import com.klikli_dev.theurgy.content.apparatus.multiblock.pipe.PipeLane;
 import com.klikli_dev.theurgy.registry.BlockEntityRegistry;
 import com.klikli_dev.theurgy.registry.SoundRegistry;
@@ -62,7 +62,7 @@ public class BoilerBlock extends Block implements EntityBlock, ApparatusBlock {
 
     @Override
     public boolean connectsDirectlyTo(BlockState state, Direction direction, BlockState neighbourState) {
-        return direction == Direction.DOWN && neighbourState.getBlock() instanceof HeaterBlock;
+        return direction == Direction.DOWN && neighbourState.getBlock() instanceof AbstractHeaterBlock;
     }
 
     @Override

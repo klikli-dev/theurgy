@@ -38,6 +38,7 @@ import com.klikli_dev.theurgy.content.apparatus.multiblock.steamengine.SteamEngi
 import com.klikli_dev.theurgy.content.apparatus.multiblock.collector.CollectorBlock;
 import com.klikli_dev.theurgy.content.apparatus.multiblock.crystallizer.CrystallizerBlock;
 import com.klikli_dev.theurgy.content.apparatus.multiblock.heater.HeaterBlock;
+import com.klikli_dev.theurgy.content.apparatus.multiblock.heater.MercurialHeaterBlock;
 import com.klikli_dev.theurgy.content.apparatus.multiblock.tank.TankBlock;
 import com.klikli_dev.theurgy.content.apparatus.multiblock.pipe.BrassPipeBlock;
 import com.klikli_dev.theurgy.content.apparatus.pyromanticbrazier.PyromanticBrazierBlock;
@@ -336,6 +337,14 @@ public class BlockRegistry {
 
     public static final DeferredBlock<HeaterBlock> HEATER =
             BLOCKS.registerBlock("heater", HeaterBlock::new, () -> BlockBehaviour.Properties.of()
+                    .mapColor(MapColor.METAL)
+                    .noOcclusion()
+                    .requiresCorrectToolForDrops()
+                    .strength(1.0f, 6.0f)
+                    .sound(SoundType.COPPER));
+
+    public static final DeferredBlock<MercurialHeaterBlock> MERCURIAL_HEATER =
+            BLOCKS.registerBlock("mercurial_heater", MercurialHeaterBlock::new, () -> BlockBehaviour.Properties.of()
                     .mapColor(MapColor.METAL)
                     .noOcclusion()
                     .requiresCorrectToolForDrops()

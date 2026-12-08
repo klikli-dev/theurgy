@@ -18,7 +18,7 @@ import com.klikli_dev.theurgy.content.apparatus.multiblock.ApparatusRole;
 import com.klikli_dev.theurgy.content.apparatus.multiblock.StageSpeed;
 import com.klikli_dev.theurgy.content.apparatus.multiblock.collector.CollectorBlockEntity;
 import com.klikli_dev.theurgy.content.apparatus.multiblock.grinder.GrinderBlockEntity;
-import com.klikli_dev.theurgy.content.apparatus.multiblock.heater.HeaterBlockEntity;
+import com.klikli_dev.theurgy.content.apparatus.multiblock.heater.AbstractHeaterBlockEntity;
 import com.klikli_dev.theurgy.content.apparatus.multiblock.render.ApparatusAnimationHelper;
 import com.klikli_dev.theurgy.content.apparatus.multiblock.tank.TankBlockEntity;
 import com.klikli_dev.theurgy.content.recipe.CalcinationRecipe;
@@ -321,8 +321,8 @@ public class CalcinationKilnBlockEntity extends ApparatusControllerBlockEntity i
         return towers;
     }
 
-    private @Nullable HeaterBlockEntity heaterOf(CalcinationKilnBlockEntity tower) {
-        return tower.level != null && tower.level.getBlockEntity(tower.getBlockPos().below()) instanceof HeaterBlockEntity heater
+    private @Nullable AbstractHeaterBlockEntity heaterOf(CalcinationKilnBlockEntity tower) {
+        return tower.level != null && tower.level.getBlockEntity(tower.getBlockPos().below()) instanceof AbstractHeaterBlockEntity heater
                 ? heater : null;
     }
 
@@ -394,13 +394,13 @@ public class CalcinationKilnBlockEntity extends ApparatusControllerBlockEntity i
         if (job == null || job.calcined) {
             return false;
         }
-        HeaterBlockEntity heater = this.heaterOf(this);
+        AbstractHeaterBlockEntity heater = this.heaterOf(this);
         if (heater == null) {
             return false;
         }
         //bellows raise the heat: it burns fuel faster, and the calcination progresses faster
         double power = heater.getBellowsPower();
-        if (!heater.tryProvideHeat(1 + HeaterBlockEntity.FUEL_RATE_PER_BELLOWS * power)) {
+        if (!heater.tryProvideHeat(1 + AbstractHeaterBlockEntity.FUEL_RATE_PER_BELLOWS * power)) {
             return false;
         }
 
@@ -570,9 +570,9 @@ public class CalcinationKilnBlockEntity extends ApparatusControllerBlockEntity i
         }
         for (CalcinationKilnBlockEntity tower : towers) {
             Job job = tower.calcination;
-            HeaterBlockEntity heater = this.heaterOf(tower);
+            AbstractHeaterBlockEntity heater = this.heaterOf(tower);
             if (job != null && !job.calcined && heater != null && !heater.hasHeatSource()) {
-                lines.add(Component.translatable("theurgy.apparatus.kiln.blocked.no_fuel", heater.getBlockPos().toShortString()).withStyle(ChatFormatting.YELLOW));
+                lines.add(Component.translatable(heater.noHeatDiagnosticKey(), heater.getBlockPos().toShortString()).withStyle(ChatFormatting.YELLOW));
             }
         }
         if (master.crystallization != null && master.crystallization.crystallized

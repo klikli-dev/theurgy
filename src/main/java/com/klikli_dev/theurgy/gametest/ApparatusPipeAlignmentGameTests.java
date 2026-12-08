@@ -340,6 +340,7 @@ public class ApparatusPipeAlignmentGameTests {
         List<Block> blocks = List.of(
                 BlockRegistry.BRASS_PIPE.get(),
                 BlockRegistry.HEATER.get(),
+                BlockRegistry.MERCURIAL_HEATER.get(),
                 BlockRegistry.CALCINATION_KILN.get(),
                 BlockRegistry.CRYSTALLIZER.get(),
                 BlockRegistry.COLLECTOR.get(),

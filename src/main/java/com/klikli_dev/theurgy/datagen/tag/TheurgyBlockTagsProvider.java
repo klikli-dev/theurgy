@@ -72,8 +72,6 @@ public class TheurgyBlockTagsProvider extends BlockTagsProvider {
 
         this.tag(Tags.Blocks.ORES_IN_GROUND_STONE).add(BlockRegistry.SAL_AMMONIAC_ORE.get());
         this.tag(Tags.Blocks.ORES_IN_GROUND_DEEPSLATE).add(BlockRegistry.DEEPSLATE_SAL_AMMONIAC_ORE.get());
-        this.tag(BlockTags.MINEABLE_WITH_AXE)
-                .add(BlockRegistry.BELLOWS.get());
 
         this.tag(BlockTags.MINEABLE_WITH_PICKAXE)
                 .addTag(BlockTagRegistry.SAL_AMMONIAC_ORES)
@@ -133,6 +131,7 @@ public class TheurgyBlockTagsProvider extends BlockTagsProvider {
                 .add(BlockRegistry.BRASS_BLOCK.get())
                 .add(BlockRegistry.BRASS_PIPE.get())
                 .add(BlockRegistry.HEATER.get())
+                .add(BlockRegistry.MERCURIAL_HEATER.get())
                 .add(BlockRegistry.CALCINATION_KILN.get())
                 .add(BlockRegistry.CRYSTALLIZER.get())
                 .add(BlockRegistry.TANK.get())
@@ -151,6 +150,7 @@ public class TheurgyBlockTagsProvider extends BlockTagsProvider {
                 .add(BlockRegistry.BRASS_BLOCK.get())
                 .add(BlockRegistry.BRASS_PIPE.get())
                 .add(BlockRegistry.HEATER.get())
+                .add(BlockRegistry.MERCURIAL_HEATER.get())
                 .add(BlockRegistry.CALCINATION_KILN.get())
                 .add(BlockRegistry.CRYSTALLIZER.get())
                 .add(BlockRegistry.TANK.get())

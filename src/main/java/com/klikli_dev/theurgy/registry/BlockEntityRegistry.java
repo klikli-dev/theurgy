@@ -26,6 +26,7 @@ import com.klikli_dev.theurgy.content.apparatus.multiblock.steamengine.SteamEngi
 import com.klikli_dev.theurgy.content.apparatus.multiblock.collector.CollectorBlockEntity;
 import com.klikli_dev.theurgy.content.apparatus.multiblock.crystallizer.CrystallizerBlockEntity;
 import com.klikli_dev.theurgy.content.apparatus.multiblock.heater.HeaterBlockEntity;
+import com.klikli_dev.theurgy.content.apparatus.multiblock.heater.MercurialHeaterBlockEntity;
 import com.klikli_dev.theurgy.content.apparatus.multiblock.pipe.BrassPipeBlockEntity;
 import com.klikli_dev.theurgy.content.apparatus.multiblock.tank.TankBlockEntity;
 import com.klikli_dev.theurgy.content.apparatus.logisticscapabilityproxy.LogisticsCapabilityProxyBlockEntity;
@@ -166,6 +167,10 @@ public class BlockEntityRegistry {
     public static final Supplier<BlockEntityType<HeaterBlockEntity>> HEATER =
             BLOCKS.register("heater", () ->
                     new BlockEntityType<>(HeaterBlockEntity::new, Set.of(BlockRegistry.HEATER.get())));
+
+    public static final Supplier<BlockEntityType<MercurialHeaterBlockEntity>> MERCURIAL_HEATER =
+            BLOCKS.register("mercurial_heater", () ->
+                    new BlockEntityType<>(MercurialHeaterBlockEntity::new, Set.of(BlockRegistry.MERCURIAL_HEATER.get())));
 
     public static final Supplier<BlockEntityType<CalcinationKilnBlockEntity>> CALCINATION_KILN =
             BLOCKS.register("calcination_kiln", () ->

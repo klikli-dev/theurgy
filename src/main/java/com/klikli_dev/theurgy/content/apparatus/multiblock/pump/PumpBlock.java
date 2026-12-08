@@ -62,8 +62,11 @@ public class PumpBlock extends Block implements EntityBlock, ApparatusBlock {
 
     @Override
     public @Nullable BlockState getStateForPlacement(BlockPlaceContext context) {
-        return this.defaultBlockState()
-                .setValue(FACING, context.getHorizontalDirection().getOpposite());
+        Direction clickedFace = context.getClickedFace();
+        Direction facing = clickedFace.getAxis().isHorizontal()
+                ? clickedFace.getOpposite()
+                : context.getHorizontalDirection();
+        return this.defaultBlockState().setValue(FACING, facing);
     }
 
     @Override

@@ -20,6 +20,7 @@ import com.klikli_dev.theurgy.content.apparatus.mercurycapacitor.MercuryCapacito
 import com.klikli_dev.theurgy.content.apparatus.mercurycatalyst.MercuryCatalystBlockItem;
 import com.klikli_dev.theurgy.content.apparatus.mercuryfluxemitter.MercuryFluxEmitterBlockItem;
 import com.klikli_dev.theurgy.content.apparatus.multiblock.boiler.BoilerGaugeLayer;
+import com.klikli_dev.theurgy.content.apparatus.multiblock.pump.PumpBlockItem;
 import com.klikli_dev.theurgy.content.apparatus.multiblock.render.ApparatusGeoBlockItem;
 import com.klikli_dev.theurgy.content.apparatus.multiblock.render.ApparatusGeoModel;
 import com.klikli_dev.theurgy.content.apparatus.reformationarray.SulfuricFluxEmitterBlockItem;
@@ -234,7 +235,7 @@ public class ItemRegistry {
     public static final DeferredItem<BlockItem> GRINDER =
             ITEMS.registerItem("grinder", p -> ApparatusGeoBlockItem.simple(BlockRegistry.GRINDER.get(), p.useBlockDescriptionPrefix(), "grinder"));
     public static final DeferredItem<BlockItem> PUMP =
-            ITEMS.registerItem("pump", p -> ApparatusGeoBlockItem.simple(BlockRegistry.PUMP.get(), p.useBlockDescriptionPrefix(), "pump"));
+            ITEMS.registerItem("pump", p -> new PumpBlockItem(BlockRegistry.PUMP.get(), p.useBlockDescriptionPrefix()));
     public static final DeferredItem<BlockItem> BOILER =
             ITEMS.registerItem("boiler", p -> new ApparatusGeoBlockItem(
                     BlockRegistry.BOILER.get(),

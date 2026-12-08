@@ -14,6 +14,7 @@ import com.klikli_dev.theurgy.content.apparatus.multiblock.grinder.GrinderBlockE
 import com.klikli_dev.theurgy.content.apparatus.multiblock.calcinationkiln.CalcinationKilnBlockEntity;
 import com.klikli_dev.theurgy.content.apparatus.multiblock.collector.CollectorBlockEntity;
 import com.klikli_dev.theurgy.content.apparatus.multiblock.heater.HeaterBlockEntity;
+import com.klikli_dev.theurgy.content.apparatus.multiblock.pump.PumpBlockEntity;
 import com.klikli_dev.theurgy.content.apparatus.multiblock.tank.TankBlockEntity;
 import com.klikli_dev.theurgy.content.apparatus.mercuryfluxemitter.MercuryFluxEmitterBlockEntity;
 import com.klikli_dev.theurgy.content.capability.HeatProvider;
@@ -232,6 +233,11 @@ public class CapabilityRegistry {
                 ITEM_HANDLER,
                 BlockEntityRegistry.CALCINATION_KILN.get(),
                 (blockEntity, side) -> blockEntity.getItemCapability());
+
+        event.registerBlockEntity(
+                FLUID_HANDLER,
+                BlockEntityRegistry.PUMP.get(),
+                (blockEntity, side) -> blockEntity.tank);
     }
 
     public static void registerBoiler(RegisterCapabilitiesEvent event) {

@@ -436,6 +436,15 @@ public class GameTestRegistry {
     public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> MC_PUMP_NO_SOURCE =
             TEST_FUNCTIONS.register("motion_consumers_pump_no_source", () -> MotionConsumerGameTests::pumpWithoutSourceReportsNoSource);
 
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> MC_PUMP_EVEN_TANKS =
+            TEST_FUNCTIONS.register("motion_consumers_pump_even_tanks", () -> MotionConsumerGameTests::pumpEvenlyFillsMultipleTanks);
+
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> MC_PUMP_STANDALONE =
+            TEST_FUNCTIONS.register("motion_consumers_pump_standalone", () -> MotionConsumerGameTests::standalonePumpFillsOwnBufferAndConnectedTank);
+
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> MC_PUMP_LAVA =
+            TEST_FUNCTIONS.register("motion_consumers_pump_lava", () -> MotionConsumerGameTests::pumpConsumesLavaSourceBlock);
+
     // --- Brass Pipe ---
 
     public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> BP_PLACEMENT_DEFAULT_STATE =
@@ -926,6 +935,9 @@ public class GameTestRegistry {
         registerTest(event, MC_PUMP_FILLS, environment, structure, 40, 0);
         registerTest(event, MC_PUMP_FULL, environment, structure, 40, 0);
         registerTest(event, MC_PUMP_NO_SOURCE, environment, structure, 40, 0);
+        registerTest(event, MC_PUMP_EVEN_TANKS, environment, structure, 40, 0);
+        registerTest(event, MC_PUMP_STANDALONE, environment, structure, 60, 0);
+        registerTest(event, MC_PUMP_LAVA, environment, structure, 40, 0);
     }
 
     private static void registerBrassPipeTests(RegisterGameTestsEvent event) {

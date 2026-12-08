@@ -78,37 +78,101 @@ public record MotionContext(LevelReader level, ApparatusNetwork network) {
     }
 
     /**
-     * @return true if some tank can take water: a water tank or an empty tank with room left
+     * @return the total free capacity (mB) across all tanks that are empty or already hold {@code fluid}
      */
-    public boolean hasWaterRoom() {
+    public int fluidRoom(FluidStack fluid) {
+        if (fluid.isEmpty()) {
+            return 0;
+        }
+        int room = 0;
         for (TankBlockEntity tank : this.tanks()) {
-            if ((tank.tank.isEmpty() || tank.tank.getFluid().is(Tags.Fluids.WATER)) && tank.tank.getSpace() > 0) {
-                return true;
+            if (tank.tank.isEmpty() || FluidStack.isSameFluidSameComponents(tank.tank.getFluid(), fluid)) {
+                room += tank.tank.getSpace();
             }
         }
-        return false;
+        return room;
     }
 
     /**
-     * Fills water into the network tanks: tanks that already hold water first, then empty tanks.
+     * @return true if some tank can take water: a water tank or an empty tank with room left
+     */
+    public boolean hasWaterRoom() {
+        return this.fluidRoom(new FluidStack(Fluids.WATER, 1)) > 0;
+    }
+
+    /**
+     * Fills {@code stack} evenly across all compatible network tanks (empty or holding the same fluid) by equalizing
+     * their levels.
+     *
+     * @return the total amount inserted in mB, at most {@code stack.getAmount()}
+     */
+    public int fillFluidEvenly(FluidStack stack) {
+        if (stack.isEmpty()) {
+            return 0;
+        }
+        int remaining = stack.getAmount();
+        List<TankBlockEntity> eligible = new ArrayList<>();
+        for (TankBlockEntity tankEntity : this.tanks()) {
+            if ((tankEntity.tank.isEmpty() || FluidStack.isSameFluidSameComponents(tankEntity.tank.getFluid(), stack))
+                    && tankEntity.tank.getSpace() > 0) {
+                eligible.add(tankEntity);
+            }
+        }
+
+        while (remaining > 0 && !eligible.isEmpty()) {
+            eligible.removeIf(t -> t.tank.getSpace() <= 0);
+            if (eligible.isEmpty()) {
+                break;
+            }
+
+            int minLevel = Integer.MAX_VALUE;
+            for (TankBlockEntity t : eligible) {
+                minLevel = Math.min(minLevel, t.tank.getFluidAmount());
+            }
+
+            int nextLevel = Integer.MAX_VALUE;
+            List<TankBlockEntity> lowest = new ArrayList<>();
+            for (TankBlockEntity t : eligible) {
+                int amt = t.tank.getFluidAmount();
+                if (amt == minLevel) {
+                    lowest.add(t);
+                } else if (amt > minLevel) {
+                    nextLevel = Math.min(nextLevel, amt);
+                }
+            }
+
+            int count = lowest.size();
+            int maxStep = nextLevel == Integer.MAX_VALUE ? remaining : (nextLevel - minLevel) * count;
+            int budget = Math.min(remaining, maxStep);
+            int base = budget / count;
+            int extra = budget % count;
+
+            int insertedThisRound = 0;
+            for (int i = 0; i < count; i++) {
+                int want = base + (i < extra ? 1 : 0);
+                if (want <= 0) {
+                    continue;
+                }
+                TankBlockEntity target = lowest.get(i);
+                int filled = target.tank.fill(stack.copyWithAmount(want), false);
+                remaining -= filled;
+                insertedThisRound += filled;
+            }
+            if (insertedThisRound == 0) {
+                break;
+            }
+        }
+
+        return stack.getAmount() - remaining;
+    }
+
+    /**
+     * Fills water evenly into compatible network tanks.
      *
      * @return the amount inserted in mB, at most {@code amount}
      */
     public int fillWater(int amount) {
-        int remaining = amount;
-        for (boolean pass : new boolean[]{true, false}) {
-            for (TankBlockEntity tankEntity : this.tanks()) {
-                if (remaining <= 0) {
-                    return amount - remaining;
-                }
-                boolean holdsWater = tankEntity.tank.getFluid().is(Tags.Fluids.WATER);
-                if (holdsWater != pass || (!holdsWater && !tankEntity.tank.isEmpty())) {
-                    continue;
-                }
-                remaining -= tankEntity.tank.fill(new FluidStack(Fluids.WATER, remaining), false);
-            }
-        }
-        return amount - remaining;
+        return amount <= 0 ? 0 : this.fillFluidEvenly(new FluidStack(Fluids.WATER, amount));
     }
 
     /**

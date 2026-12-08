@@ -6,6 +6,8 @@ package com.klikli_dev.theurgy.content.apparatus.multiblock;
 
 import com.klikli_dev.theurgy.content.apparatus.multiblock.ApparatusControllerBlockEntity.ApparatusStatus;
 import com.klikli_dev.theurgy.content.apparatus.multiblock.motion.MotionDiagnostics;
+import com.klikli_dev.theurgy.content.apparatus.multiblock.motion.MotionPool;
+import com.klikli_dev.theurgy.content.apparatus.multiblock.pump.PumpBlockEntity;
 import net.minecraft.ChatFormatting;
 import net.minecraft.core.BlockPos;
 import net.minecraft.network.chat.Component;
@@ -14,6 +16,7 @@ import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.LevelReader;
 import net.minecraft.world.level.block.entity.BlockEntity;
+import org.jetbrains.annotations.Nullable;
 
 import java.util.ArrayList;
 import java.util.Comparator;
@@ -51,6 +54,8 @@ public final class ApparatusDiagnostics {
         ControllerChoice choice = chooseController(level, network);
         if (choice == null) {
             lines.add(Component.translatable("theurgy.apparatus.diagnostic.no_controller").withStyle(ChatFormatting.YELLOW));
+            MotionPool.Result standaloneMotion = findStandaloneMotion(level, network);
+            lines.addAll(MotionDiagnostics.describe(level, network, standaloneMotion));
         } else {
             ApparatusControllerBlockEntity controller = choice.controller();
             ApparatusStatus status = controller.evaluate(network);
@@ -137,6 +142,19 @@ public final class ApparatusDiagnostics {
         BlockEntity blockEntity = level.getBlockEntity(best);
         if (blockEntity instanceof ApparatusControllerBlockEntity controller) {
             return new ControllerChoice(best, controller);
+        }
+        return null;
+    }
+
+    private static @Nullable MotionPool.Result findStandaloneMotion(LevelReader level, ApparatusNetwork network) {
+        BlockPos leader = null;
+        for (BlockPos candidate : network.getPartsWithRole(ApparatusRole.PUMP)) {
+            if (leader == null || candidate.compareTo(leader) < 0) {
+                leader = candidate;
+            }
+        }
+        if (leader != null && level.getBlockEntity(leader) instanceof PumpBlockEntity pump) {
+            return pump.getLastStandaloneMotion();
         }
         return null;
     }

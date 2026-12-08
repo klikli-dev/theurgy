@@ -9,40 +9,68 @@ import com.geckolib.animatable.instance.AnimatableInstanceCache;
 import com.geckolib.animatable.manager.AnimatableManager;
 import com.geckolib.animation.AnimationController;
 import com.geckolib.util.GeckoLibUtil;
+import com.klikli_dev.theurgy.content.apparatus.multiblock.ApparatusNetwork;
 import com.klikli_dev.theurgy.content.apparatus.multiblock.ApparatusPartBlockEntity;
 import com.klikli_dev.theurgy.content.apparatus.multiblock.ApparatusRole;
 import com.klikli_dev.theurgy.content.apparatus.multiblock.motion.MotionConstants;
 import com.klikli_dev.theurgy.content.apparatus.multiblock.motion.MotionConsumer;
 import com.klikli_dev.theurgy.content.apparatus.multiblock.motion.MotionContext;
+import com.klikli_dev.theurgy.content.apparatus.multiblock.motion.MotionPool;
 import com.klikli_dev.theurgy.content.apparatus.multiblock.render.ApparatusAnimationHelper;
+import com.klikli_dev.theurgy.content.storage.MonitoredFluidTank;
 import com.klikli_dev.theurgy.registry.BlockEntityRegistry;
 import net.minecraft.core.BlockPos;
+import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Block;
+import net.minecraft.world.level.block.Blocks;
+import net.minecraft.world.level.block.BucketPickup;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.material.FluidState;
 import net.minecraft.world.level.storage.ValueInput;
 import net.minecraft.world.level.storage.ValueOutput;
 import net.neoforged.neoforge.common.Tags;
+import net.neoforged.neoforge.fluids.FluidStack;
+import net.neoforged.neoforge.fluids.FluidType;
+import net.neoforged.neoforge.transfer.fluid.FluidResource;
+import net.neoforged.neoforge.transfer.transaction.Transaction;
+import net.neoforged.neoforge.transfer.transaction.TransactionContext;
 import org.jetbrains.annotations.NotNull;
+import org.jetbrains.annotations.Nullable;
+
+import java.util.List;
+import java.util.Set;
 
 /**
- * Pump: pumps water from the source block below it into the tanks of its network.
+ * Pump: draws source fluids from the block below into connected apparatus tanks (evenly) and its own extract-only
+ * internal fluid buffer.
  * <p>
- * The source is not consumed. The pump demands {@link #DEMAND} motion while it can pump: a water source below it and room
- * in a water or empty tank. The motion pool calls {@link #tickPump(MotionContext, double)} each tick, which moves
- * {@link #PUMP_PER_TICK} mB times the motion ratio.
+ * Runs slowly on its own ({@link #PASSIVE_PUMP_PER_TICK} mB/tick) and speeds up to {@link #PUMP_PER_TICK} mB/tick when
+ * powered by motion in either a controller-driven multiblock or a standalone {@code Pump + Pipe + Tank (+ Engine)}
+ * network. Water sources are infinite (never consumed); other fluid sources are consumed once {@code 1000} mB is pumped.
  */
 public class PumpBlockEntity extends ApparatusPartBlockEntity implements MotionConsumer, GeoBlockEntity {
 
     /**
-     * Water (mB) pumped per tick at full motion ratio.
+     * Passive baseline pump rate (mB/tick) without engine motion.
+     */
+    public static final int PASSIVE_PUMP_PER_TICK = 10;
+
+    /**
+     * Fluid (mB) pumped per tick at full motion ratio.
      */
     public static final int PUMP_PER_TICK = 50;
 
     /**
-     * Motion units the pump needs while it can pump.
+     * Capacity (mB) of the pump's own extract-only internal buffer.
+     */
+    public static final int BUFFER_CAPACITY = 4000;
+
+    /**
+     * Motion units the pump requests while it can pump.
      */
     public static final double DEMAND = 2;
+
+    private static final int STANDALONE_RESCAN_INTERVAL_TICKS = 20;
 
     /**
      * Diagnostic state of the pump.
@@ -54,9 +82,11 @@ public class PumpBlockEntity extends ApparatusPartBlockEntity implements MotionC
         IDLE
     }
 
+    public final PumpTank tank;
+
     private double motionRatio = 0;
     /**
-     * Water that is owed but not yet moved, as fractions of a mB. Not persisted.
+     * Fluid progress owed / accumulated as fractions of a mB (or towards 1000 mB for non-water sources). Not persisted.
      */
     private double carry = 0;
     private boolean pumpedLastTick = false;
@@ -66,12 +96,20 @@ public class PumpBlockEntity extends ApparatusPartBlockEntity implements MotionC
      */
     private int load = 0;
 
+    @Nullable
+    private ApparatusNetwork standaloneScan;
+    private boolean standaloneDirty = true;
+    private int ticksSinceScan = 0;
+    @Nullable
+    private MotionPool.Result lastStandaloneMotion;
+
     private final AnimatableInstanceCache cache = GeckoLibUtil.createInstanceCache(this);
     private final ApparatusAnimationHelper.LoadDriver<PumpBlockEntity> animDriver =
             new ApparatusAnimationHelper.LoadDriver<>("pump", true);
 
     public PumpBlockEntity(BlockPos pos, BlockState state) {
         super(BlockEntityRegistry.PUMP.get(), pos, state);
+        this.tank = new PumpTank(BUFFER_CAPACITY);
     }
 
     @Override
@@ -90,22 +128,60 @@ public class PumpBlockEntity extends ApparatusPartBlockEntity implements MotionC
         return ApparatusRole.PUMP;
     }
 
+    public void markNetworkDirty() {
+        this.standaloneDirty = true;
+    }
+
+    public @Nullable MotionPool.Result getLastStandaloneMotion() {
+        return this.lastStandaloneMotion;
+    }
+
+    /**
+     * @return the source fluid below the pump (amount {@link FluidType#BUCKET_VOLUME}), or {@link FluidStack#EMPTY}.
+     */
+    public FluidStack peekSourceFluidBelow() {
+        if (this.level == null || !this.level.hasChunkAt(this.getBlockPos().below())) {
+            return FluidStack.EMPTY;
+        }
+        FluidState fluid = this.level.getFluidState(this.getBlockPos().below());
+        if (fluid.isEmpty() || !fluid.isSource()) {
+            return FluidStack.EMPTY;
+        }
+        return new FluidStack(fluid.getType(), FluidType.BUCKET_VOLUME);
+    }
+
     /**
      * @return true if the block below is a water source. Sources are never consumed.
      */
     public boolean hasWaterSourceBelow() {
-        if (this.level == null || !this.level.hasChunkAt(this.getBlockPos().below())) {
+        return this.peekSourceFluidBelow().is(Tags.Fluids.WATER);
+    }
+
+    private int bufferSpaceFor(FluidStack source) {
+        if (this.tank.isEmpty() || FluidStack.isSameFluidSameComponents(this.tank.getFluid(), source)) {
+            return this.tank.getSpace();
+        }
+        return 0;
+    }
+
+    /**
+     * @return true if connected tanks or the pump's internal buffer can accept {@code source} (requiring 1000 mB room
+     * for non-water source blocks).
+     */
+    public boolean hasRoomFor(MotionContext context, FluidStack source) {
+        if (source.isEmpty()) {
             return false;
         }
-        FluidState fluid = this.level.getFluidState(this.getBlockPos().below());
-        return fluid.is(Tags.Fluids.WATER) && fluid.isSource();
+        int totalRoom = context.fluidRoom(source) + this.bufferSpaceFor(source);
+        return source.is(Tags.Fluids.WATER) ? totalRoom > 0 : totalRoom >= FluidType.BUCKET_VOLUME;
     }
 
     public Status getStatus(MotionContext context) {
-        if (!this.hasWaterSourceBelow()) {
+        FluidStack source = this.peekSourceFluidBelow();
+        if (source.isEmpty()) {
             return Status.NO_SOURCE;
         }
-        if (!context.hasWaterRoom()) {
+        if (!this.hasRoomFor(context, source)) {
             return Status.FULL;
         }
         return this.pumpedLastTick ? Status.RUNNING : Status.IDLE;
@@ -113,7 +189,8 @@ public class PumpBlockEntity extends ApparatusPartBlockEntity implements MotionC
 
     @Override
     public double getMotionDemand(MotionContext context) {
-        return this.hasWaterSourceBelow() && context.hasWaterRoom() ? DEMAND : 0;
+        FluidStack source = this.peekSourceFluidBelow();
+        return !source.isEmpty() && this.hasRoomFor(context, source) ? DEMAND : 0;
     }
 
     @Override
@@ -126,25 +203,98 @@ public class PumpBlockEntity extends ApparatusPartBlockEntity implements MotionC
     }
 
     /**
-     * Pumps water into the network tanks, scaled by the motion ratio. Called by the motion pool every tick.
-     *
-     * @param context the fluid storage of the network
-     * @param ratio   the motion ratio of this tick
+     * Pumps fluid from the source block below into connected tanks (evenly) and the pump's internal buffer,
+     * scaled between {@link #PASSIVE_PUMP_PER_TICK} and {@link #PUMP_PER_TICK} by the motion ratio.
      */
     public void tickPump(MotionContext context, double ratio) {
         this.motionRatio = ratio;
-        if (!this.hasWaterSourceBelow()) {
+        FluidStack source = this.peekSourceFluidBelow();
+        if (source.isEmpty() || !this.hasRoomFor(context, source)) {
+            this.carry = 0;
             this.pumpedLastTick = false;
             this.setLoad(0);
             return;
         }
 
-        double need = PUMP_PER_TICK * ratio + this.carry;
-        int whole = (int) Math.floor(need);
-        int moved = whole > 0 ? context.fillWater(whole) : 0;
-        this.carry = moved < whole ? 0 : need - whole;
-        this.pumpedLastTick = moved > 0;
-        this.setLoad(this.pumpedLastTick ? ratio : 0);
+        double clampedRatio = Math.max(0.0, Math.min(1.0, ratio));
+        double rate = PASSIVE_PUMP_PER_TICK + (PUMP_PER_TICK - PASSIVE_PUMP_PER_TICK) * clampedRatio;
+
+        if (source.is(Tags.Fluids.WATER)) {
+            double need = rate + this.carry;
+            int whole = (int) Math.floor(need);
+            int moved = 0;
+            if (whole > 0) {
+                int toTanks = context.fillFluidEvenly(new FluidStack(source.getFluid(), whole));
+                int toBuffer = whole > toTanks
+                        ? this.tank.fillInternal(new FluidStack(source.getFluid(), whole - toTanks))
+                        : 0;
+                moved = toTanks + toBuffer;
+            }
+            this.carry = moved < whole ? 0 : need - whole;
+            this.pumpedLastTick = moved > 0;
+            this.setLoad(this.pumpedLastTick ? rate / PUMP_PER_TICK : 0);
+            return;
+        }
+
+        this.carry += rate;
+        this.pumpedLastTick = true;
+        this.setLoad(rate / PUMP_PER_TICK);
+        if (this.carry >= FluidType.BUCKET_VOLUME && this.level != null) {
+            BlockPos below = this.getBlockPos().below();
+            BlockState belowState = this.level.getBlockState(below);
+            if (belowState.getBlock() instanceof BucketPickup pickup) {
+                pickup.pickupBlock(null, this.level, below, belowState);
+            } else {
+                this.level.setBlock(below, Blocks.AIR.defaultBlockState(), Block.UPDATE_ALL);
+            }
+
+            FluidStack bucket = source.copyWithAmount(FluidType.BUCKET_VOLUME);
+            int toTanks = context.fillFluidEvenly(bucket);
+            if (toTanks < FluidType.BUCKET_VOLUME) {
+                this.tank.fillInternal(source.copyWithAmount(FluidType.BUCKET_VOLUME - toTanks));
+            }
+            this.carry -= FluidType.BUCKET_VOLUME;
+        }
+    }
+
+    /**
+     * Ticks the pump when it is not part of a controller-driven multiblock (e.g., standalone or connected via brass pipes
+     * to tanks/engines without a machine controller).
+     */
+    public void tickServer() {
+        if (this.level == null || this.level.isClientSide()) {
+            return;
+        }
+        if (this.getController() != null) {
+            this.standaloneScan = null;
+            this.lastStandaloneMotion = null;
+            return;
+        }
+
+        this.ticksSinceScan++;
+        if (this.standaloneDirty || this.standaloneScan == null || this.ticksSinceScan >= STANDALONE_RESCAN_INTERVAL_TICKS) {
+            this.standaloneScan = ApparatusNetwork.scan(this.level, this.getBlockPos());
+            this.standaloneDirty = false;
+            this.ticksSinceScan = 0;
+        }
+
+        if (!this.standaloneScan.isComplete() || !this.standaloneScan.getControllers().isEmpty()) {
+            this.lastStandaloneMotion = null;
+            return;
+        }
+
+        Set<BlockPos> pumps = this.standaloneScan.getPartsWithRole(ApparatusRole.PUMP);
+        BlockPos leader = null;
+        for (BlockPos candidate : pumps) {
+            if (leader == null || candidate.compareTo(leader) < 0) {
+                leader = candidate;
+            }
+        }
+        if (!this.getBlockPos().equals(leader)) {
+            return;
+        }
+
+        this.lastStandaloneMotion = MotionPool.tick(this.level, this.standaloneScan, List.of());
     }
 
     public int getLoad() {
@@ -158,9 +308,13 @@ public class PumpBlockEntity extends ApparatusPartBlockEntity implements MotionC
         if (percent != this.load) {
             this.load = percent;
             this.setChanged();
-            if (this.level != null) {
-                this.level.sendBlockUpdated(this.getBlockPos(), this.getBlockState(), this.getBlockState(), Block.UPDATE_CLIENTS);
-            }
+            this.sendBlockUpdated();
+        }
+    }
+
+    public void sendBlockUpdated() {
+        if (this.level != null && !this.level.isClientSide()) {
+            this.level.sendBlockUpdated(this.getBlockPos(), this.getBlockState(), this.getBlockState(), Block.UPDATE_CLIENTS);
         }
     }
 
@@ -168,11 +322,51 @@ public class PumpBlockEntity extends ApparatusPartBlockEntity implements MotionC
     protected void saveAdditional(@NotNull ValueOutput output) {
         super.saveAdditional(output);
         output.putInt("load", this.load);
+        ValueOutput tankOutput = output.child("tank");
+        this.tank.serialize(tankOutput);
+        if (tankOutput.isEmpty()) {
+            output.discard("tank");
+        }
     }
 
     @Override
     public void loadAdditional(@NotNull ValueInput input) {
         super.loadAdditional(input);
         this.load = input.getIntOr("load", 0);
+        input.child("tank").ifPresentOrElse(this.tank::deserialize, () -> this.tank.setFluid(FluidStack.EMPTY));
+    }
+
+    /**
+     * Extract-only internal fluid buffer for external pipes and machinery.
+     */
+    public class PumpTank extends MonitoredFluidTank {
+
+        public PumpTank(int capacity) {
+            super(capacity);
+        }
+
+        @Override
+        public int insert(int index, FluidResource resource, int amount, TransactionContext transaction) {
+            return 0;
+        }
+
+        int fillInternal(FluidStack stack) {
+            if (stack.isEmpty()) {
+                return 0;
+            }
+            try (var tx = Transaction.openRoot()) {
+                int inserted = super.insert(0, FluidResource.of(stack), stack.getAmount(), tx);
+                if (inserted > 0) {
+                    tx.commit();
+                }
+                return inserted;
+            }
+        }
+
+        @Override
+        protected void onContentsChanged() {
+            PumpBlockEntity.this.setChanged();
+            PumpBlockEntity.this.sendBlockUpdated();
+        }
     }
 }

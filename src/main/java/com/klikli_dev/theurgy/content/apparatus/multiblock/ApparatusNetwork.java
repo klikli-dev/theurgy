@@ -5,6 +5,7 @@
 package com.klikli_dev.theurgy.content.apparatus.multiblock;
 
 import com.klikli_dev.theurgy.content.apparatus.multiblock.pipe.BrassPipeBlock;
+import com.klikli_dev.theurgy.content.apparatus.multiblock.pump.PumpBlockEntity;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.resources.Identifier;
@@ -284,6 +285,11 @@ public final class ApparatusNetwork {
                 if (level.getBlockEntity(controllerPos) instanceof ApparatusControllerBlockEntity controller) {
                     controller.markNetworkDirty();
                 }
+            }
+        }
+        for (BlockPos pumpPos : network.getPartsWithRole(ApparatusRole.PUMP)) {
+            if (level.getBlockEntity(pumpPos) instanceof PumpBlockEntity pump) {
+                pump.markNetworkDirty();
             }
         }
     }

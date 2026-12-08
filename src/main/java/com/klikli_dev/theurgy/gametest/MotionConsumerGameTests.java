@@ -240,7 +240,10 @@ public class MotionConsumerGameTests {
         buildPumpNetwork(helper, true);
         helper.runAfterDelay(2, () -> {
             fillSteam(helper, PUMP_STEAM_TANK_POS);
+            PumpBlockEntity pump = helper.getBlockEntity(PUMP_POS, PumpBlockEntity.class);
             TankBlockEntity tank = helper.getBlockEntity(PUMP_TANK_POS, TankBlockEntity.class);
+            pump.tank.setFluid(FluidStack.EMPTY);
+            tank.tank.setFluid(FluidStack.EMPTY);
 
             tickNetwork(helper, PUMP_POS);
             helper.assertTrue(tank.tank.getFluidAmount() == PumpBlockEntity.PUMP_PER_TICK,
@@ -257,10 +260,12 @@ public class MotionConsumerGameTests {
         buildPumpNetwork(helper, true);
         helper.runAfterDelay(2, () -> {
             fillSteam(helper, PUMP_STEAM_TANK_POS);
+            PumpBlockEntity pump = helper.getBlockEntity(PUMP_POS, PumpBlockEntity.class);
             TankBlockEntity tank = helper.getBlockEntity(PUMP_TANK_POS, TankBlockEntity.class);
             tank.tank.setFluid(new FluidStack(Fluids.WATER, TankBlockEntity.CAPACITY));
+            pump.tank.setFluid(new FluidStack(Fluids.WATER, PumpBlockEntity.BUFFER_CAPACITY));
             MotionPool.Result result = tickNetwork(helper, PUMP_POS);
-            helper.assertTrue(result.demand() == 0, "A full tank network should not demand motion for the pump, demand " + result.demand());
+            helper.assertTrue(result.demand() == 0, "A full tank and buffer network should not demand motion for the pump, demand " + result.demand());
             helper.assertTrue(tank.tank.getFluidAmount() == TankBlockEntity.CAPACITY, "A full tank must not take more water");
             helper.succeed();
         });
@@ -279,6 +284,68 @@ public class MotionConsumerGameTests {
             helper.assertTrue(result.demand() == 0, "A pump without source demands nothing");
             helper.assertTrue(hasLine(MotionDiagnostics.describe(helper.getLevel(), network, result), "theurgy.apparatus.motion.pump.no_source"),
                     "Diagnostics should report the pump without source");
+            helper.succeed();
+        });
+    }
+
+    public static void pumpEvenlyFillsMultipleTanks(GameTestHelper helper) {
+        buildPumpNetwork(helper, true);
+        BlockPos secondTankPos = PUMP_PIPE_POS.above();
+        helper.setBlock(secondTankPos, BlockRegistry.TANK.get());
+        helper.runAfterDelay(2, () -> {
+            fillSteam(helper, PUMP_STEAM_TANK_POS);
+            PumpBlockEntity pump = helper.getBlockEntity(PUMP_POS, PumpBlockEntity.class);
+            TankBlockEntity firstTank = helper.getBlockEntity(PUMP_TANK_POS, TankBlockEntity.class);
+            TankBlockEntity secondTank = helper.getBlockEntity(secondTankPos, TankBlockEntity.class);
+            pump.tank.setFluid(FluidStack.EMPTY);
+            firstTank.tank.setFluid(FluidStack.EMPTY);
+            secondTank.tank.setFluid(FluidStack.EMPTY);
+
+            tickNetwork(helper, PUMP_POS);
+            int expectedEach = PumpBlockEntity.PUMP_PER_TICK / 2;
+            helper.assertTrue(firstTank.tank.getFluidAmount() == expectedEach && secondTank.tank.getFluidAmount() == expectedEach,
+                    "Expected " + expectedEach + " mB in each tank, got " + firstTank.tank.getFluidAmount() + " and " + secondTank.tank.getFluidAmount());
+            helper.succeed();
+        });
+    }
+
+    public static void standalonePumpFillsOwnBufferAndConnectedTank(GameTestHelper helper) {
+        helper.setBlock(WATER_POS, Blocks.WATER.defaultBlockState());
+        helper.setBlock(PUMP_POS, BlockRegistry.PUMP.get().defaultBlockState().setValue(PumpBlock.FACING, Direction.EAST));
+        helper.runAfterDelay(6, () -> {
+            PumpBlockEntity pump = helper.getBlockEntity(PUMP_POS, PumpBlockEntity.class);
+            helper.assertTrue(pump.tank.getFluidAmount() >= PumpBlockEntity.PASSIVE_PUMP_PER_TICK,
+                    "Standalone pump should passively fill its internal buffer, got " + pump.tank.getFluidAmount());
+            helper.assertTrue(helper.getBlockState(WATER_POS).getFluidState().isSource(),
+                    "Standalone pump must not consume 1x1 water source");
+
+            helper.setBlock(PUMP_PIPE_POS, BlockRegistry.BRASS_PIPE.get());
+            helper.setBlock(PUMP_TANK_POS, BlockRegistry.TANK.get());
+            helper.runAfterDelay(6, () -> {
+                TankBlockEntity tank = helper.getBlockEntity(PUMP_TANK_POS, TankBlockEntity.class);
+                helper.assertTrue(tank.tank.getFluidAmount() > 0,
+                        "Standalone pump connected to a tank via pipe should fill the tank passively");
+                helper.assertTrue(helper.getBlockState(WATER_POS).getFluidState().isSource(),
+                        "Water source must remain intact");
+                helper.succeed();
+            });
+        });
+    }
+
+    public static void pumpConsumesLavaSourceBlock(GameTestHelper helper) {
+        buildPumpNetwork(helper, true);
+        helper.setBlock(WATER_POS, Blocks.LAVA.defaultBlockState());
+        helper.runAfterDelay(2, () -> {
+            fillSteam(helper, PUMP_STEAM_TANK_POS);
+            TankBlockEntity tank = helper.getBlockEntity(PUMP_TANK_POS, TankBlockEntity.class);
+            tank.tank.setFluid(FluidStack.EMPTY);
+            for (int i = 0; i < 20; i++) {
+                tickNetwork(helper, PUMP_POS);
+            }
+            helper.assertTrue(tank.tank.getFluid().is(Fluids.LAVA) && tank.tank.getFluidAmount() == 1000,
+                    "Pump should move 1000 mB of lava into connected tank, got " + tank.tank.getFluid() + " " + tank.tank.getFluidAmount());
+            helper.assertTrue(!helper.getBlockState(WATER_POS).getFluidState().isSource(),
+                    "Non-water lava source block should be consumed once 1000 mB is pumped");
             helper.succeed();
         });
     }

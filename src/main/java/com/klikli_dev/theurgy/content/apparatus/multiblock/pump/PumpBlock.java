@@ -103,7 +103,11 @@ public class PumpBlock extends Block implements EntityBlock, ApparatusBlock {
     @Override
     public <T extends BlockEntity> @Nullable BlockEntityTicker<T> getTicker(Level level, BlockState state, BlockEntityType<T> type) {
         if (!level.isClientSide()) {
-            return null;
+            return (lvl, pos, blockState, be) -> {
+                if (be instanceof PumpBlockEntity pump) {
+                    pump.tickServer();
+                }
+            };
         }
         return (lvl, pos, blockState, be) -> {
             if (lvl instanceof ClientLevel clientLevel && be instanceof PumpBlockEntity pump && pump.getLoad() > 0) {

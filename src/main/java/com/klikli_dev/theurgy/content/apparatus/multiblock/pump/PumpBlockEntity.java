@@ -274,21 +274,25 @@ public class PumpBlockEntity extends ApparatusPartBlockEntity implements MotionC
             this.carry = 0;
         }
 
-        if (this.canDischargeToTanks(context)) {
+        if (canIntake || this.canDischargeToTanks(context)) {
             double strokeInterval = PASSIVE_STROKE_INTERVAL
                     - (PASSIVE_STROKE_INTERVAL - POWERED_STROKE_INTERVAL) * clampedRatio;
             this.strokeProgress += 1.0 / strokeInterval;
             if (this.strokeProgress >= 1.0 - 1e-9) {
-                this.strokeProgress = 0;
-                int pushLimit = (int) Math.round(
-                        PASSIVE_STROKE_PUSH + (POWERED_STROKE_PUSH - PASSIVE_STROKE_PUSH) * clampedRatio);
-                FluidStack buffered = this.tank.getFluid();
-                int toPush = Math.min(buffered.getAmount(), pushLimit);
-                if (toPush > 0) {
-                    int pushed = context.fillFluidEvenly(buffered.copyWithAmount(toPush));
-                    if (pushed > 0) {
-                        this.tank.drain(pushed, false);
+                if (this.canDischargeToTanks(context)) {
+                    this.strokeProgress = 0;
+                    int pushLimit = (int) Math.round(
+                            PASSIVE_STROKE_PUSH + (POWERED_STROKE_PUSH - PASSIVE_STROKE_PUSH) * clampedRatio);
+                    FluidStack buffered = this.tank.getFluid();
+                    int toPush = Math.min(buffered.getAmount(), pushLimit);
+                    if (toPush > 0) {
+                        int pushed = context.fillFluidEvenly(buffered.copyWithAmount(toPush));
+                        if (pushed > 0) {
+                            this.tank.drain(pushed, false);
+                        }
                     }
+                } else {
+                    this.strokeProgress = 1.0;
                 }
             }
         } else {

@@ -7,10 +7,13 @@ package com.klikli_dev.theurgy.content.apparatus.multiblock.calcinationkiln;
 import com.klikli_dev.theurgy.content.apparatus.multiblock.ApparatusBlock;
 import com.klikli_dev.theurgy.content.apparatus.multiblock.ApparatusDiagnostics;
 import com.klikli_dev.theurgy.content.apparatus.multiblock.ApparatusNetwork;
+import com.klikli_dev.theurgy.content.apparatus.multiblock.client.ApparatusWorkingSound;
 import com.klikli_dev.theurgy.content.apparatus.multiblock.heater.HeaterBlock;
 import com.klikli_dev.theurgy.content.apparatus.multiblock.pipe.PipeLane;
 import com.klikli_dev.theurgy.content.storage.SettableItemStorage;
 import com.klikli_dev.theurgy.registry.BlockEntityRegistry;
+import com.klikli_dev.theurgy.registry.SoundRegistry;
+import net.minecraft.client.multiplayer.ClientLevel;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.particles.ParticleTypes;
@@ -147,6 +150,14 @@ public class CalcinationKilnBlock extends Block implements EntityBlock, Apparatu
         if (level.isClientSide()) {
             return (lvl, pos, blockState, be) -> {
                 if (blockState.getValue(ACTIVE)) {
+                    if (lvl instanceof ClientLevel clientLevel) {
+                        ApparatusWorkingSound.ensurePlaying(
+                                clientLevel,
+                                pos,
+                                SoundRegistry.APPARATUS_CALCINATION_KILN_WORK.get(),
+                                () -> clientLevel.getBlockState(pos).is(this) && clientLevel.getBlockState(pos).getValue(ACTIVE)
+                        );
+                    }
                     var random = lvl.getRandom();
                     if (lvl.getGameTime() % 4 == 0) {
                         double x = pos.getX() + 0.5 + (random.nextDouble() - 0.5) * 0.24;

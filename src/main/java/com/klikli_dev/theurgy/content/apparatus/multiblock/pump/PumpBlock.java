@@ -7,8 +7,11 @@ package com.klikli_dev.theurgy.content.apparatus.multiblock.pump;
 import com.klikli_dev.theurgy.content.apparatus.multiblock.ApparatusBlock;
 import com.klikli_dev.theurgy.content.apparatus.multiblock.ApparatusDiagnostics;
 import com.klikli_dev.theurgy.content.apparatus.multiblock.ApparatusNetwork;
+import com.klikli_dev.theurgy.content.apparatus.multiblock.client.ApparatusWorkingSound;
 import com.klikli_dev.theurgy.content.apparatus.multiblock.pipe.PipeLane;
 import com.klikli_dev.theurgy.registry.BlockEntityRegistry;
+import com.klikli_dev.theurgy.registry.SoundRegistry;
+import net.minecraft.client.multiplayer.ClientLevel;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.server.level.ServerLevel;
@@ -20,6 +23,8 @@ import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.EntityBlock;
 import net.minecraft.world.level.block.RenderShape;
 import net.minecraft.world.level.block.entity.BlockEntity;
+import net.minecraft.world.level.block.entity.BlockEntityTicker;
+import net.minecraft.world.level.block.entity.BlockEntityType;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.StateDefinition;
 import net.minecraft.world.level.block.state.properties.BlockStateProperties;
@@ -90,5 +95,23 @@ public class PumpBlock extends Block implements EntityBlock, ApparatusBlock {
     @Override
     public @Nullable BlockEntity newBlockEntity(BlockPos pos, BlockState state) {
         return BlockEntityRegistry.PUMP.get().create(pos, state);
+    }
+
+    @Override
+    public <T extends BlockEntity> @Nullable BlockEntityTicker<T> getTicker(Level level, BlockState state, BlockEntityType<T> type) {
+        if (!level.isClientSide()) {
+            return null;
+        }
+        return (lvl, pos, blockState, be) -> {
+            if (lvl instanceof ClientLevel clientLevel && be instanceof PumpBlockEntity pump && pump.getLoad() > 0) {
+                ApparatusWorkingSound.ensurePlaying(
+                        clientLevel,
+                        pos,
+                        SoundRegistry.APPARATUS_PUMP_WORK.get(),
+                        () -> clientLevel.getBlockEntity(pos) instanceof PumpBlockEntity p && p.getLoad() > 0,
+                        () -> 0.85 + 0.30 * (pump.getLoad() / 100.0)
+                );
+            }
+        };
     }
 }

@@ -7,8 +7,11 @@ package com.klikli_dev.theurgy.content.apparatus.multiblock.crystallizer;
 import com.klikli_dev.theurgy.content.apparatus.multiblock.ApparatusBlock;
 import com.klikli_dev.theurgy.content.apparatus.multiblock.ApparatusDiagnostics;
 import com.klikli_dev.theurgy.content.apparatus.multiblock.ApparatusNetwork;
+import com.klikli_dev.theurgy.content.apparatus.multiblock.client.ApparatusWorkingSound;
 import com.klikli_dev.theurgy.content.apparatus.multiblock.pipe.PipeLane;
 import com.klikli_dev.theurgy.registry.BlockEntityRegistry;
+import com.klikli_dev.theurgy.registry.SoundRegistry;
+import net.minecraft.client.multiplayer.ClientLevel;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.particles.ParticleTypes;
@@ -70,9 +73,18 @@ public class CrystallizerBlock extends Block implements EntityBlock, ApparatusBl
             return null;
         }
         return (lvl, pos, blockState, be) -> {
-            if (be instanceof CrystallizerBlockEntity crystallizer && crystallizer.isApparatusActive()
-                    && lvl.getGameTime() % 16 == 0) {
-                lvl.addParticle(ParticleTypes.DRIPPING_WATER, pos.getX() + 0.5, pos.getY() + 9.0 / 16.0, pos.getZ() + 0.5, 0.0, 0.0, 0.0);
+            if (be instanceof CrystallizerBlockEntity crystallizer && crystallizer.isApparatusActive()) {
+                if (lvl instanceof ClientLevel clientLevel) {
+                    ApparatusWorkingSound.ensurePlaying(
+                            clientLevel,
+                            pos,
+                            SoundRegistry.APPARATUS_CRYSTALLIZER_WORK.get(),
+                            () -> clientLevel.getBlockEntity(pos) instanceof CrystallizerBlockEntity c && c.isApparatusActive()
+                    );
+                }
+                if (lvl.getGameTime() % 16 == 0) {
+                    lvl.addParticle(ParticleTypes.DRIPPING_WATER, pos.getX() + 0.5, pos.getY() + 9.0 / 16.0, pos.getZ() + 0.5, 0.0, 0.0, 0.0);
+                }
             }
         };
     }

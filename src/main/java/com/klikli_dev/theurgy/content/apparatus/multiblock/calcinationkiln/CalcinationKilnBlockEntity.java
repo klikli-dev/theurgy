@@ -28,10 +28,12 @@ import com.klikli_dev.theurgy.content.storage.SettableItemStorage;
 import com.klikli_dev.theurgy.recipe.TheurgyRecipeManager;
 import com.klikli_dev.theurgy.registry.BlockEntityRegistry;
 import com.klikli_dev.theurgy.registry.RecipeTypeRegistry;
+import com.klikli_dev.theurgy.registry.SoundRegistry;
 import net.minecraft.ChatFormatting;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.network.chat.Component;
+import net.minecraft.sounds.SoundSource;
 import net.minecraft.world.Containers;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.crafting.RecipeHolder;
@@ -460,18 +462,27 @@ public class CalcinationKilnBlockEntity extends ApparatusControllerBlockEntity i
         }
         try (var tx = Transaction.openRoot()) {
             ItemStack remaining = stack.copy();
+            BlockPos depositedPos = null;
             for (BlockPos pos : scan.getPartsWithRole(ApparatusRole.COLLECTOR)) {
                 if (remaining.isEmpty()) {
                     break;
                 }
                 if (this.level.getBlockEntity(pos) instanceof CollectorBlockEntity collector) {
+                    int before = remaining.getCount();
                     for (int slot = 0; slot < collector.output.size() && !remaining.isEmpty(); slot++) {
                         remaining = ItemUtil.insertItemReturnRemaining(collector.output, slot, remaining, false, tx);
+                    }
+                    if (remaining.getCount() < before && depositedPos == null) {
+                        depositedPos = pos;
                     }
                 }
             }
             if (remaining.isEmpty() && !simulate) {
                 tx.commit();
+                if (depositedPos != null) {
+                    this.level.playSound(null, depositedPos, SoundRegistry.APPARATUS_COLLECTOR_DEPOSIT.get(),
+                            SoundSource.BLOCKS, 0.5F, 0.95F + this.level.getRandom().nextFloat() * 0.1F);
+                }
                 return true;
             }
             return remaining.isEmpty();

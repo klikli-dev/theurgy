@@ -10,8 +10,11 @@ import com.klikli_dev.theurgy.content.apparatus.multiblock.ApparatusNetwork;
 import com.klikli_dev.theurgy.content.apparatus.multiblock.bellows.BellowsBlock;
 import com.klikli_dev.theurgy.content.apparatus.multiblock.boiler.BoilerBlock;
 import com.klikli_dev.theurgy.content.apparatus.multiblock.calcinationkiln.CalcinationKilnBlock;
+import com.klikli_dev.theurgy.content.apparatus.multiblock.client.ApparatusWorkingSound;
 import com.klikli_dev.theurgy.content.apparatus.multiblock.pipe.PipeLane;
 import com.klikli_dev.theurgy.registry.BlockEntityRegistry;
+import com.klikli_dev.theurgy.registry.SoundRegistry;
+import net.minecraft.client.multiplayer.ClientLevel;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.server.level.ServerLevel;
@@ -147,7 +150,16 @@ public class HeaterBlock extends Block implements EntityBlock, ApparatusBlock {
     @Override
     public <T extends BlockEntity> @Nullable BlockEntityTicker<T> getTicker(Level level, BlockState state, BlockEntityType<T> type) {
         if (level.isClientSide()) {
-            return null;
+            return (lvl, pos, blockState, be) -> {
+                if (lvl instanceof ClientLevel clientLevel && blockState.getValue(LIT)) {
+                    ApparatusWorkingSound.ensurePlaying(
+                            clientLevel,
+                            pos,
+                            SoundRegistry.APPARATUS_HEATER_WORK.get(),
+                            () -> clientLevel.getBlockState(pos).is(this) && clientLevel.getBlockState(pos).getValue(LIT)
+                    );
+                }
+            };
         }
         return (lvl, pos, blockState, be) -> {
             if (be instanceof HeaterBlockEntity heater) {

@@ -16,6 +16,7 @@ import com.klikli_dev.theurgy.datagen.loot.TheurgyBlockLootSubProvider;
 import com.klikli_dev.theurgy.datagen.model.TheurgyModelProvider;
 import com.klikli_dev.theurgy.datagen.multiblock.TheurgyMultiblockProvider;
 import com.klikli_dev.theurgy.datagen.recipe.*;
+import com.klikli_dev.theurgy.datagen.sound.TheurgySoundDefinitionsProvider;
 import com.klikli_dev.theurgy.datagen.tag.TheurgyBlockTagsProvider;
 import com.klikli_dev.theurgy.datagen.tag.TheurgyFluidTagsProvider;
 import com.klikli_dev.theurgy.datagen.tag.TheurgyItemTagsProvider;
@@ -72,6 +73,7 @@ public class TheurgyDataGenerators {
         generator.addProvider(true, new DigestionRecipeProvider(generator.getPackOutput(), event.getLookupProvider()));
 
         generator.addProvider(true, new TheurgyMultiblockProvider(generator.getPackOutput()));
+        generator.addProvider(true, new TheurgySoundDefinitionsProvider(generator.getPackOutput()));
 
         var langCache = new LanguageProviderCache("en_us");
         var researchCache = new ResearchCache();

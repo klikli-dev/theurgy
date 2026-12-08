@@ -7,9 +7,12 @@ package com.klikli_dev.theurgy.content.apparatus.multiblock.grinder;
 import com.klikli_dev.theurgy.content.apparatus.multiblock.ApparatusBlock;
 import com.klikli_dev.theurgy.content.apparatus.multiblock.ApparatusDiagnostics;
 import com.klikli_dev.theurgy.content.apparatus.multiblock.ApparatusNetwork;
+import com.klikli_dev.theurgy.content.apparatus.multiblock.client.ApparatusWorkingSound;
 import com.klikli_dev.theurgy.content.apparatus.multiblock.pipe.PipeLane;
 import com.klikli_dev.theurgy.content.storage.SettableItemStorage;
 import com.klikli_dev.theurgy.registry.BlockEntityRegistry;
+import com.klikli_dev.theurgy.registry.SoundRegistry;
+import net.minecraft.client.multiplayer.ClientLevel;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.server.level.ServerLevel;
@@ -23,6 +26,8 @@ import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.EntityBlock;
 import net.minecraft.world.level.block.RenderShape;
 import net.minecraft.world.level.block.entity.BlockEntity;
+import net.minecraft.world.level.block.entity.BlockEntityTicker;
+import net.minecraft.world.level.block.entity.BlockEntityType;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.StateDefinition;
 import net.minecraft.world.level.block.state.properties.BlockStateProperties;
@@ -118,5 +123,23 @@ public class GrinderBlock extends Block implements EntityBlock, ApparatusBlock {
     @Override
     public @Nullable BlockEntity newBlockEntity(BlockPos pos, BlockState state) {
         return BlockEntityRegistry.GRINDER.get().create(pos, state);
+    }
+
+    @Override
+    public <T extends BlockEntity> @Nullable BlockEntityTicker<T> getTicker(Level level, BlockState state, BlockEntityType<T> type) {
+        if (!level.isClientSide()) {
+            return null;
+        }
+        return (lvl, pos, blockState, be) -> {
+            if (lvl instanceof ClientLevel clientLevel && be instanceof GrinderBlockEntity grinder && grinder.getLoad() > 0) {
+                ApparatusWorkingSound.ensurePlaying(
+                        clientLevel,
+                        pos,
+                        SoundRegistry.APPARATUS_GRINDER_WORK.get(),
+                        () -> clientLevel.getBlockEntity(pos) instanceof GrinderBlockEntity g && g.getLoad() > 0,
+                        () -> 0.85 + 0.30 * (grinder.getLoad() / 100.0)
+                );
+            }
+        };
     }
 }

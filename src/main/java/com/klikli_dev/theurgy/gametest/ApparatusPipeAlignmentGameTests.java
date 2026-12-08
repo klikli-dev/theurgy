@@ -10,6 +10,7 @@ import com.google.gson.JsonObject;
 import com.google.gson.JsonParser;
 import com.klikli_dev.theurgy.Theurgy;
 import com.klikli_dev.theurgy.content.apparatus.multiblock.ApparatusBlock;
+import com.klikli_dev.theurgy.content.apparatus.multiblock.ApparatusControllerBlockEntity;
 import com.klikli_dev.theurgy.content.apparatus.multiblock.hud.ApparatusHudSnapshot;
 import com.klikli_dev.theurgy.content.apparatus.multiblock.pipe.BrassPipeGeometry;
 import com.klikli_dev.theurgy.content.apparatus.multiblock.pipe.PipeLane;
@@ -360,7 +361,10 @@ public class ApparatusPipeAlignmentGameTests {
             helper.setBlock(relPos, block);
             String name = modelName(block);
             ApparatusHudSnapshot snapshot = ApparatusHudSnapshot.gather(helper.getLevel(), absPos);
-            if (snapshot.isEmpty() || !snapshot.title().equals(block.getName())) {
+            var expectedTitle = helper.getLevel().getBlockEntity(absPos) instanceof ApparatusControllerBlockEntity controller
+                    ? controller.getMachineType().displayName()
+                    : block.getName();
+            if (snapshot.isEmpty() || !snapshot.title().equals(expectedTitle)) {
                 failures.add(name + ": ApparatusHudSnapshot title mismatch (" + snapshot.title() + ")");
             }
             String key = block.getDescriptionId();

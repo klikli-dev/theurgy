@@ -176,8 +176,11 @@ public final class ApparatusNetwork {
 
         BlockState neighbour = level.getBlockState(neighbourPos);
         if (neighbour.getBlock() instanceof ApparatusBlock neighbourApparatus) {
-            return !fromPipe
-                    && state.getBlock() instanceof ApparatusBlock selfApparatus
+            if (fromPipe) {
+                //pipe already checked its own connection bit above
+                return true;
+            }
+            return state.getBlock() instanceof ApparatusBlock selfApparatus
                     && selfApparatus.connectsDirectlyTo(state, direction, neighbour)
                     && neighbourApparatus.connectsDirectlyTo(neighbour, direction.getOpposite(), state);
         }

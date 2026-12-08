@@ -211,6 +211,11 @@ public class ENUSProvider extends AbstractModonomiconLanguageProvider implements
         this.add("theurgy.apparatus.diagnostic.badge.valid", "[Valid]");
         this.add("theurgy.apparatus.diagnostic.badge.invalid", "[Invalid]");
         this.add("theurgy.apparatus.diagnostic.parts_summary", "Parts: %s");
+        this.add("theurgy.apparatus.hud.no_controller", "No controller");
+        this.add("theurgy.apparatus.hud.valid", "Valid");
+        this.add("theurgy.apparatus.hud.invalid", "Invalid");
+        this.add("theurgy.apparatus.hud.debug_hint", "Right-click with empty hand to debug");
+        this.add("theurgy.apparatus.hud.progress", "Progress: %s%%");
         this.add("theurgy.subtitle.apparatus.collector_deposit", "Collector stores item");
         this.add("theurgy.apparatus.diagnostic.machine", "Machine: %s");
         this.add("theurgy.apparatus.diagnostic.valid", "Status: valid");

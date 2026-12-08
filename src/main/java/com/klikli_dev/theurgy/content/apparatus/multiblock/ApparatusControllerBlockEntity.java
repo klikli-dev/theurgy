@@ -19,6 +19,7 @@ import java.util.Collections;
 import java.util.HashSet;
 import java.util.List;
 import java.util.Map;
+import java.util.Optional;
 import java.util.Set;
 
 /**
@@ -59,6 +60,20 @@ public abstract class ApparatusControllerBlockEntity extends ApparatusPartBlockE
      */
     protected List<Component> describeRuntime(ApparatusNetwork network) {
         return Collections.emptyList();
+    }
+
+    /**
+     * @return overall crafting progress in {@code [0, 1]} for the crosshair HUD, or {@code -1} when idle.
+     */
+    public float getOverallCraftingProgress(ApparatusNetwork network) {
+        return -1.0F;
+    }
+
+    /**
+     * @return an optional concise runtime blocker shown on the crosshair HUD when the machine is valid and stalled.
+     */
+    public Optional<Component> getHudBlocker(ApparatusNetwork network) {
+        return Optional.empty();
     }
 
     /**

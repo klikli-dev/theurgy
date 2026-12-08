@@ -10,11 +10,10 @@ import com.google.gson.JsonObject;
 import com.google.gson.JsonParser;
 import com.klikli_dev.theurgy.Theurgy;
 import com.klikli_dev.theurgy.content.apparatus.multiblock.ApparatusBlock;
+import com.klikli_dev.theurgy.content.apparatus.multiblock.hud.ApparatusHudSnapshot;
 import com.klikli_dev.theurgy.content.apparatus.multiblock.pipe.BrassPipeGeometry;
 import com.klikli_dev.theurgy.content.apparatus.multiblock.pipe.PipeLane;
 import com.klikli_dev.theurgy.content.apparatus.multiblock.pipe.PipeLaneOffset;
-import com.klikli_dev.theurgy.content.render.inworldhud.InWorldHUDRegistry;
-import com.klikli_dev.theurgy.content.render.inworldhud.InWorldHUDSnapshot;
 import com.klikli_dev.theurgy.registry.BlockRegistry;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
@@ -333,7 +332,6 @@ public class ApparatusPipeAlignmentGameTests {
     // --- In-world HUD & Jade block names ---
 
     public static void allApparatusBlocksHaveHudTitleAndTranslation(GameTestHelper helper) {
-        InWorldHUDRegistry.registerDefaults();
         JsonObject enUs = readJson("/assets/theurgy/lang/en_us.json");
         helper.assertTrue(enUs != null, "en_us.json language file missing");
 
@@ -361,13 +359,9 @@ public class ApparatusPipeAlignmentGameTests {
         for (Block block : blocks) {
             helper.setBlock(relPos, block);
             String name = modelName(block);
-            if (!InWorldHUDRegistry.hasProviders(helper.getLevel(), absPos)) {
-                failures.add(name + ": InWorldHUDRegistry.hasProviders returned false");
-            } else {
-                InWorldHUDSnapshot snapshot = InWorldHUDRegistry.gatherClientSnapshot(helper.getLevel(), absPos);
-                if (snapshot.title().isEmpty() || !snapshot.title().get().equals(block.getName())) {
-                    failures.add(name + ": HUD title mismatch (" + snapshot.title() + ")");
-                }
+            ApparatusHudSnapshot snapshot = ApparatusHudSnapshot.gather(helper.getLevel(), absPos);
+            if (snapshot.isEmpty() || !snapshot.title().equals(block.getName())) {
+                failures.add(name + ": ApparatusHudSnapshot title mismatch (" + snapshot.title() + ")");
             }
             String key = block.getDescriptionId();
             if (!enUs.has(key) || enUs.get(key).getAsString().isBlank()) {

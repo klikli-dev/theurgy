@@ -34,6 +34,7 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.network.chat.Component;
 import net.minecraft.sounds.SoundSource;
+import net.minecraft.util.Mth;
 import net.minecraft.world.Containers;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.crafting.RecipeHolder;
@@ -585,6 +586,63 @@ public class CalcinationKilnBlockEntity extends ApparatusControllerBlockEntity i
             lines.add(Component.translatable("theurgy.apparatus.kiln.blocked.no_water", WATER_PER_CRYSTALLIZATION).withStyle(ChatFormatting.YELLOW));
         }
         return lines;
+    }
+
+    @Override
+    public float getOverallCraftingProgress(ApparatusNetwork network) {
+        CalcinationKilnBlockEntity master = this.getMasterKiln();
+        if (master == null) {
+            master = this;
+        }
+        if (!master.isRunning(network)) {
+            return -1.0F;
+        }
+        if (master.crystallization != null) {
+            Job c = master.crystallization;
+            double total = c.calcinationTicks + c.crystallizationTicks;
+            return total > 0 ? Mth.clamp((float) ((c.calcinationTicks + c.progress) / total), 0.0F, 1.0F) : 1.0F;
+        }
+        float best = -1.0F;
+        for (CalcinationKilnBlockEntity tower : master.validTowers(network)) {
+            Job j = tower.calcination;
+            if (j != null) {
+                double total = j.calcinationTicks + j.crystallizationTicks;
+                float frac = total > 0 ? Mth.clamp((float) (j.progress / total), 0.0F, 1.0F) : 0.0F;
+                if (frac > best) {
+                    best = frac;
+                }
+            }
+        }
+        return best;
+    }
+
+    @Override
+    public Optional<Component> getHudBlocker(ApparatusNetwork network) {
+        CalcinationKilnBlockEntity master = this.getMasterKiln();
+        if (master == null) {
+            master = this;
+        }
+        if (!master.isRunning(network)) {
+            return Optional.empty();
+        }
+        List<CalcinationKilnBlockEntity> towers = master.validTowers(network);
+        for (CalcinationKilnBlockEntity tower : towers) {
+            Job job = tower.calcination;
+            AbstractHeaterBlockEntity heater = master.heaterOf(tower);
+            if (job != null && !job.calcined && heater != null && !heater.hasHeatSource()) {
+                return Optional.of(Component.translatable(heater.noHeatDiagnosticKey(), heater.getBlockPos().toShortString()));
+            }
+        }
+        if (master.crystallization != null && master.crystallization.crystallized
+                && !master.insertIntoCollectors(network, master.crystallization.result, true)) {
+            return Optional.of(Component.translatable("theurgy.apparatus.kiln.blocked.collector_full"));
+        }
+        boolean waitingForWater = master.crystallization == null
+                && towers.stream().anyMatch(tower -> tower.calcination != null && tower.calcination.calcined);
+        if (waitingForWater && !master.hasWater(network, WATER_PER_CRYSTALLIZATION)) {
+            return Optional.of(Component.translatable("theurgy.apparatus.kiln.blocked.no_water", WATER_PER_CRYSTALLIZATION));
+        }
+        return Optional.empty();
     }
 
     private boolean hasWater(ApparatusNetwork scan, int amount) {

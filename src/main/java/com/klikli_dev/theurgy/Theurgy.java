@@ -18,6 +18,7 @@ import com.klikli_dev.theurgy.content.apparatus.multiblock.collector.CollectorRe
 import com.klikli_dev.theurgy.content.apparatus.multiblock.crystallizer.CrystallizerBlockEntity;
 import com.klikli_dev.theurgy.content.apparatus.multiblock.heater.HeaterBlockEntity;
 import com.klikli_dev.theurgy.content.apparatus.multiblock.heater.MercurialHeaterBlockEntity;
+import com.klikli_dev.theurgy.content.apparatus.multiblock.hud.ApparatusHud;
 import com.klikli_dev.theurgy.content.apparatus.multiblock.pipe.render.BrassPipeRenderer;
 import com.klikli_dev.theurgy.content.apparatus.multiblock.render.ApparatusGeoBlockRenderer;
 import com.klikli_dev.theurgy.content.apparatus.multiblock.render.ApparatusGeoModel;
@@ -228,6 +229,7 @@ public class Theurgy {
             Player player = Minecraft.getInstance().player;
 
             InWorldHUD.get().tick(Minecraft.getInstance());
+            ApparatusHud.get().tick(Minecraft.getInstance());
             Outliner.get().tick();
             BlockRegistry.CALORIC_FLUX_EMITTER.get().selectionBehaviour().tick(player);
             BlockRegistry.SULFURIC_FLUX_EMITTER.get().selectionBehaviour().tick(player);
@@ -361,6 +363,7 @@ public class Theurgy {
         public static void onRegisterGuiOverlays(RegisterGuiLayersEvent event) {
             event.registerAbove(VanillaGuiLayers.HOTBAR, Theurgy.loc("in_world_hud"), InWorldHUD.get());
             event.registerAbove(VanillaGuiLayers.HOTBAR, Theurgy.loc("item_hud"), ItemHUD.get());
+            event.registerAboveAll(Theurgy.loc("apparatus_hud"), ApparatusHud.get());
         }
 
         public static void onRegisterRenderPipelines(RegisterRenderPipelinesEvent event) {

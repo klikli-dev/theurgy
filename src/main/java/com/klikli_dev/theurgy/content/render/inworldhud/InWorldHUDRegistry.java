@@ -5,6 +5,8 @@
 package com.klikli_dev.theurgy.content.render.inworldhud;
 
 import com.klikli_dev.theurgy.Theurgy;
+import com.klikli_dev.theurgy.content.apparatus.multiblock.ApparatusBlock;
+import com.klikli_dev.theurgy.content.apparatus.multiblock.pipe.BrassPipeBlock;
 import com.klikli_dev.theurgy.content.render.inworldhud.provider.*;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.registries.BuiltInRegistries;
@@ -85,8 +87,11 @@ public class InWorldHUDRegistry {
         BlockState state = level.getBlockState(pos);
         BlockEntity blockEntity = level.getBlockEntity(pos);
 
-        if(!Theurgy.MODID.equals(BuiltInRegistries.BLOCK.getKey(state.getBlock()).getNamespace()))
+        if (!Theurgy.MODID.equals(BuiltInRegistries.BLOCK.getKey(state.getBlock()).getNamespace())
+                || state.getBlock() instanceof ApparatusBlock
+                || state.getBlock() instanceof BrassPipeBlock) {
             return List.of();
+        }
 
         List<InWorldHUDProvider> applicableBlockProviders = new ArrayList<>();
         boolean hasActivatingProvider = false;

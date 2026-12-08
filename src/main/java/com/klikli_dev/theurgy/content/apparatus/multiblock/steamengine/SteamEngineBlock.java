@@ -62,8 +62,11 @@ public class SteamEngineBlock extends Block implements EntityBlock, ApparatusBlo
 
     @Override
     public @Nullable BlockState getStateForPlacement(BlockPlaceContext context) {
-        return this.defaultBlockState()
-                .setValue(FACING, context.getHorizontalDirection().getOpposite());
+        Direction clickedFace = context.getClickedFace();
+        Direction portDir = clickedFace.getAxis().isHorizontal()
+                ? clickedFace.getOpposite()
+                : context.getHorizontalDirection();
+        return this.defaultBlockState().setValue(FACING, portDir.getClockWise());
     }
 
     @Override

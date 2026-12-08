@@ -4,6 +4,20 @@
 
 package com.klikli_dev.theurgy.integration.jade;
 
+import com.klikli_dev.theurgy.content.apparatus.multiblock.bellows.BellowsBlock;
+import com.klikli_dev.theurgy.content.apparatus.multiblock.boiler.BoilerBlock;
+import com.klikli_dev.theurgy.content.apparatus.multiblock.calcinationkiln.CalcinationKilnBlock;
+import com.klikli_dev.theurgy.content.apparatus.multiblock.collector.CollectorBlock;
+import com.klikli_dev.theurgy.content.apparatus.multiblock.crystallizer.CrystallizerBlock;
+import com.klikli_dev.theurgy.content.apparatus.multiblock.grinder.GrinderBlock;
+import com.klikli_dev.theurgy.content.apparatus.multiblock.heater.HeaterBlock;
+import com.klikli_dev.theurgy.content.apparatus.multiblock.heater.MercurialHeaterBlock;
+import com.klikli_dev.theurgy.content.apparatus.multiblock.mercurialengine.MercurialEngineBlock;
+import com.klikli_dev.theurgy.content.apparatus.multiblock.mercurialengine.MercurialEnginePedestalBlock;
+import com.klikli_dev.theurgy.content.apparatus.multiblock.pipe.BrassPipeBlock;
+import com.klikli_dev.theurgy.content.apparatus.multiblock.pump.PumpBlock;
+import com.klikli_dev.theurgy.content.apparatus.multiblock.steamengine.SteamEngineBlock;
+import com.klikli_dev.theurgy.content.apparatus.multiblock.tank.TankBlock;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import snownee.jade.api.IWailaClientRegistration;
@@ -11,16 +25,45 @@ import snownee.jade.api.IWailaCommonRegistration;
 import snownee.jade.api.IWailaPlugin;
 import snownee.jade.api.WailaPlugin;
 
+import java.util.List;
+
 @WailaPlugin
 public class JadePlugin implements IWailaPlugin {
+
+    private static final List<Class<? extends Block>> APPARATUS_BLOCKS = List.of(
+            BrassPipeBlock.class,
+            HeaterBlock.class,
+            MercurialHeaterBlock.class,
+            CalcinationKilnBlock.class,
+            CrystallizerBlock.class,
+            CollectorBlock.class,
+            TankBlock.class,
+            BoilerBlock.class,
+            SteamEngineBlock.class,
+            MercurialEngineBlock.class,
+            MercurialEnginePedestalBlock.class,
+            BellowsBlock.class,
+            GrinderBlock.class,
+            PumpBlock.class
+    );
+
     @Override
     public void register(IWailaCommonRegistration registration) {
         registration.registerBlockDataProvider(MercuryFluxEnergyProvider.BLOCK, Block.class);
         registration.registerEnergyStorage(MercuryFluxEnergyProvider.Extension.INSTANCE, BlockEntity.class);
+        for (Class<? extends Block> blockClass : APPARATUS_BLOCKS) {
+            registration.registerFluidStorage(HiddenApparatusFluidStorage.INSTANCE, blockClass);
+            registration.registerItemStorage(HiddenApparatusItemStorage.INSTANCE, blockClass);
+        }
     }
 
     @Override
     public void registerClient(IWailaClientRegistration registration) {
         MercuryFluxEnergyClientProvider.register(registration);
+        for (Class<? extends Block> blockClass : APPARATUS_BLOCKS) {
+            registration.registerBlockComponent(ApparatusJadeProvider.INSTANCE, blockClass);
+        }
+        registration.registerFluidStorageClient(HiddenApparatusFluidStorage.INSTANCE);
+        registration.registerItemStorageClient(HiddenApparatusItemStorage.INSTANCE);
     }
 }

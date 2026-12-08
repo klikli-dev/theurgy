@@ -31,6 +31,9 @@ public class MercuryFluxEnergyClientProvider<T extends Accessor<?>> extends Merc
 
     @Override
     public void appendTooltip(ITooltip tooltip, T accessor, IPluginConfig config) {
+        if (ApparatusJadeCoverage.coversMercuryFlux(accessor)) {
+            return;
+        }
         if (!accessor.showDetails() && config.get(JadeIds.UNIVERSAL_ENERGY_STORAGE_DETAILED)) {
             return;
         }

@@ -5,6 +5,7 @@
 package com.klikli_dev.theurgy.content.render.inworldhud;
 
 import com.klikli_dev.theurgy.config.ClientConfig;
+import com.klikli_dev.theurgy.content.apparatus.multiblock.hud.ApparatusHud;
 import com.klikli_dev.theurgy.network.Networking;
 import com.klikli_dev.theurgy.network.messages.MessageRequestInWorldHUD;
 import com.mojang.datafixers.util.Either;
@@ -16,6 +17,7 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.network.chat.FormattedText;
 import net.minecraft.world.inventory.tooltip.TooltipComponent;
 import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.level.block.Block;
 import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.HitResult;
 import net.neoforged.neoforge.client.ClientHooks;
@@ -57,6 +59,11 @@ public class InWorldHUD implements GuiLayer {
             this.nextRequestTick = 0;
         }
 
+        if (this.isMinimalApparatusMode(minecraft.level.getBlockState(this.currentPos).getBlock())) {
+            this.serverSnapshot = InWorldHUDSnapshot.EMPTY;
+            return;
+        }
+
         if (minecraft.player.tickCount >= this.nextRequestTick) {
             Networking.sendToServer(new MessageRequestInWorldHUD(this.currentPos));
             this.nextRequestTick = minecraft.player.tickCount + REQUEST_INTERVAL_TICKS;
@@ -83,7 +90,9 @@ public class InWorldHUD implements GuiLayer {
 
         InWorldHUDBuilder builder = new InWorldHUDBuilder();
         builder.append(InWorldHUDRegistry.gatherClientSnapshot(minecraft.level, this.currentPos));
-        builder.append(this.serverSnapshot);
+        if (!this.isMinimalApparatusMode(minecraft.level.getBlockState(this.currentPos).getBlock())) {
+            builder.append(this.serverSnapshot);
+        }
 
         InWorldHUDSnapshot snapshot = builder.build();
         if (snapshot.isEmpty()) {
@@ -107,6 +116,12 @@ public class InWorldHUD implements GuiLayer {
         );
 
         guiGraphics.tooltip(minecraft.font, components, guiGraphics.guiWidth() / 2, TOP_PADDING, TopCenterTooltipPositioner.INSTANCE, null);
+    }
+
+    private boolean isMinimalApparatusMode(Block block) {
+        return ApparatusHud.isApparatusTarget(block)
+                && ClientConfig.get().rendering.enableApparatusCrosshairHUD.get()
+                && !ClientConfig.get().rendering.enableApparatusJadeInfo.get();
     }
 
     private boolean canRun(Minecraft minecraft) {

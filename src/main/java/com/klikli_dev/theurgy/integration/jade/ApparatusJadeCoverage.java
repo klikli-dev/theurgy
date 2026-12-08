@@ -1,0 +1,40 @@
+// SPDX-FileCopyrightText: 2026 klikli-dev
+//
+// SPDX-License-Identifier: MIT
+
+package com.klikli_dev.theurgy.integration.jade;
+
+import com.klikli_dev.theurgy.config.ClientConfig;
+import com.klikli_dev.theurgy.content.apparatus.multiblock.hud.ApparatusHud;
+import snownee.jade.api.Accessor;
+import snownee.jade.api.BlockAccessor;
+
+/**
+ * Decides when Jade's generic rows on apparatus blocks are redundant because Theurgy's own HUD shows them.
+ */
+public final class ApparatusJadeCoverage {
+
+    private ApparatusJadeCoverage() {
+    }
+
+    public static boolean ownInfoShown() {
+        var rendering = ClientConfig.get().rendering;
+        return rendering.enableApparatusCrosshairHUD.get() || rendering.enableApparatusJadeInfo.get();
+    }
+
+    public static boolean isApparatus(Accessor<?> accessor) {
+        return accessor instanceof BlockAccessor block && ApparatusHud.isApparatusTarget(block.getBlock());
+    }
+
+    public static boolean coversFluid(Accessor<?> accessor) {
+        return ownInfoShown() && isApparatus(accessor);
+    }
+
+    public static boolean coversItems(Accessor<?> accessor) {
+        return ownInfoShown() && isApparatus(accessor);
+    }
+
+    public static boolean coversMercuryFlux(Accessor<?> accessor) {
+        return ownInfoShown() && isApparatus(accessor);
+    }
+}

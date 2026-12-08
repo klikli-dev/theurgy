@@ -19,6 +19,8 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.world.Containers;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.level.Level;
+import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.storage.ValueInput;
 import net.minecraft.world.level.storage.ValueOutput;
@@ -110,7 +112,18 @@ public class CollectorBlockEntity extends ApparatusPartBlockEntity implements Ge
     @Override
     public void loadAdditional(@NotNull ValueInput input) {
         super.loadAdditional(input);
-        input.child("output").ifPresent(this.output::deserialize);
+        input.child("output").ifPresentOrElse(this.output::deserialize, () -> {
+            for (int i = 0; i < this.output.size(); i++) {
+                this.output.set(i, ItemResource.of(ItemStack.EMPTY), 0);
+            }
+        });
+    }
+
+    public void sendBlockUpdated() {
+        Level level = this.getLevel();
+        if (level != null && !level.isClientSide()) {
+            level.sendBlockUpdated(this.getBlockPos(), this.getBlockState(), this.getBlockState(), Block.UPDATE_CLIENTS);
+        }
     }
 
     private class Output extends MonitoredItemStackHandler {
@@ -122,6 +135,7 @@ public class CollectorBlockEntity extends ApparatusPartBlockEntity implements Ge
         @Override
         protected void onContentsChanged(int slot) {
             CollectorBlockEntity.this.setChanged();
+            CollectorBlockEntity.this.sendBlockUpdated();
         }
     }
 }

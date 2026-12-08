@@ -273,8 +273,10 @@ public class HeaterBlockEntity extends ApparatusPartBlockEntity implements GeoBl
         super.loadAdditional(input);
         this.remainingBurnTicks = input.getDoubleOr("remainingBurn", 0);
         this.fluxCarry = input.getDoubleOr("fluxCarry", 0);
-        input.child("fuel").ifPresent(this.fuel::deserialize);
-        input.child("mercuryFlux").ifPresent(this.mercuryFlux::deserialize);
+        input.child("fuel").ifPresentOrElse(this.fuel::deserialize,
+                () -> this.fuel.set(0, ItemResource.of(ItemStack.EMPTY), 0));
+        input.child("mercuryFlux").ifPresentOrElse(this.mercuryFlux::deserialize,
+                () -> this.mercuryFlux.set(0));
     }
 
     /**

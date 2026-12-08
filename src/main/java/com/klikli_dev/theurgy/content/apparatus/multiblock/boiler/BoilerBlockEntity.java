@@ -203,8 +203,12 @@ public class BoilerBlockEntity extends ApparatusPartBlockEntity implements GeoBl
     @Override
     public void loadAdditional(@NotNull ValueInput input) {
         super.loadAdditional(input);
-        input.read("steam", FluidStack.CODEC).ifPresent(stack -> this.tanks.set(STEAM_SLOT, FluidResource.of(stack), stack.getAmount()));
-        input.read("water", FluidStack.CODEC).ifPresent(stack -> this.tanks.set(WATER_SLOT, FluidResource.of(stack), stack.getAmount()));
+        input.read("steam", FluidStack.CODEC).ifPresentOrElse(
+                stack -> this.tanks.set(STEAM_SLOT, FluidResource.of(stack), stack.getAmount()),
+                () -> this.tanks.set(STEAM_SLOT, FluidResource.EMPTY, 0));
+        input.read("water", FluidStack.CODEC).ifPresentOrElse(
+                stack -> this.tanks.set(WATER_SLOT, FluidResource.of(stack), stack.getAmount()),
+                () -> this.tanks.set(WATER_SLOT, FluidResource.EMPTY, 0));
     }
 
     /**

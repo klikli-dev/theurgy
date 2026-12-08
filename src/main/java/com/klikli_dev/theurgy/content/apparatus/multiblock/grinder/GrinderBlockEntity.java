@@ -238,8 +238,10 @@ public class GrinderBlockEntity extends ApparatusPartBlockEntity implements Moti
         super.loadAdditional(input);
         this.progress = input.getDoubleOr("progress", 0);
         this.load = input.getIntOr("load", 0);
-        input.child("input").ifPresent(this.input::deserialize);
-        input.child("ground").ifPresent(this.ground::deserialize);
+        input.child("input").ifPresentOrElse(this.input::deserialize,
+                () -> this.input.set(0, ItemResource.of(ItemStack.EMPTY), 0));
+        input.child("ground").ifPresentOrElse(this.ground::deserialize,
+                () -> this.ground.set(0, ItemResource.of(ItemStack.EMPTY), 0));
     }
 
     /**

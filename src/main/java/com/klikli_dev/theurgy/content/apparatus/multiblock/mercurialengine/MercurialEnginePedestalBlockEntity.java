@@ -64,6 +64,7 @@ public class MercurialEnginePedestalBlockEntity extends ApparatusPartBlockEntity
     @Override
     public void loadAdditional(@NotNull ValueInput input) {
         super.loadAdditional(input);
-        input.child("mercuryFlux").ifPresent(this.mercuryFlux::deserialize);
+        input.child("mercuryFlux").ifPresentOrElse(this.mercuryFlux::deserialize,
+                () -> this.mercuryFlux.set(0));
     }
 }

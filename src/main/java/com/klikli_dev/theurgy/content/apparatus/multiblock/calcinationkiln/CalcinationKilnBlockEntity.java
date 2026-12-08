@@ -625,7 +625,8 @@ public class CalcinationKilnBlockEntity extends ApparatusControllerBlockEntity i
     public void loadAdditional(@NotNull ValueInput input) {
         super.loadAdditional(input);
 
-        input.child("input").ifPresent(this.input::deserialize);
+        input.child("input").ifPresentOrElse(this.input::deserialize,
+                () -> this.input.set(0, ItemResource.of(ItemStack.EMPTY), 0));
         this.calcination = loadJob(input, "calcination");
         this.crystallization = loadJob(input, "crystallization");
     }

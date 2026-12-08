@@ -23,7 +23,7 @@ public class FluidRegistry {
 
     public static final DeferredHolder<Fluid, FlowingFluid> SAL_AMMONIAC = FLUIDS.register("sal_ammoniac",
             () -> new BaseFlowingFluid(
-                    Fluid.Properties.of().bucketItem(ItemRegistry.SAL_AMMONIAC_BUCKET.getKey()),
+                    Fluid.Properties.of().bucketItem(ItemRegistry.SAL_AMMONIAC_BUCKET.key()),
                     BlockRegistry.SAL_AMMONIAC_FLUID
             ));
 }

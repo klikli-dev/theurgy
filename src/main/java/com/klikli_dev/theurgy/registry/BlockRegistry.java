@@ -38,7 +38,7 @@ import net.minecraft.util.valueproviders.UniformInt;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.DropExperienceBlock;
 import net.minecraft.world.level.block.LiquidBlock;
-import net.minecraft.world.level.block.SoundType;
+import net.minecraft.world.level.block.sounds.BlockSoundSets;
 import net.minecraft.world.level.block.state.BlockBehaviour;
 import net.minecraft.world.level.block.state.properties.BlockStateProperties;
 import net.minecraft.world.level.material.MapColor;
@@ -53,14 +53,14 @@ public class BlockRegistry {
             BLOCKS.registerBlock("calcination_oven", CalcinationOvenBlock::new, () -> BlockBehaviour.Properties.of()
                     .mapColor(MapColor.METAL)
                     .noOcclusion()
-                    .sound(SoundType.COPPER)
+                    .sound(BlockSoundSets.COPPER)
                     .strength(1.0f));
 
     public static final DeferredBlock<PyromanticBrazierBlock> PYROMANTIC_BRAZIER =
             BLOCKS.registerBlock("pyromantic_brazier", PyromanticBrazierBlock::new, () -> BlockBehaviour.Properties.of()
                     .mapColor(MapColor.METAL)
                     .noOcclusion()
-                    .sound(SoundType.COPPER)
+                    .sound(BlockSoundSets.COPPER)
                     .strength(1.0f)
                     .lightLevel((state) -> state.getValue(BlockStateProperties.LIT) ? 14 : 0));
 
@@ -68,125 +68,125 @@ public class BlockRegistry {
             BLOCKS.registerBlock("liquefaction_cauldron", LiquefactionCauldronBlock::new, () -> BlockBehaviour.Properties.of()
                     .mapColor(MapColor.METAL)
                     .noOcclusion()
-                    .sound(SoundType.COPPER)
+                    .sound(BlockSoundSets.COPPER)
                     .strength(1.0f));
 
     public static final DeferredBlock<DistillerBlock> DISTILLER =
             BLOCKS.registerBlock("distiller", DistillerBlock::new, () -> BlockBehaviour.Properties.of()
                     .mapColor(MapColor.METAL)
                     .noOcclusion()
-                    .sound(SoundType.COPPER)
+                    .sound(BlockSoundSets.COPPER)
                     .strength(1.0f));
 
     public static final DeferredBlock<IncubatorBlock> INCUBATOR =
             BLOCKS.registerBlock("incubator", IncubatorBlock::new, () -> BlockBehaviour.Properties.of()
                     .mapColor(MapColor.METAL)
                     .noOcclusion()
-                    .sound(SoundType.WOOD)
+                    .sound(BlockSoundSets.WOOD)
                     .strength(1.0f));
 
     public static final DeferredBlock<IncubatorMercuryVesselBlock> INCUBATOR_MERCURY_VESSEL =
             BLOCKS.registerBlock("incubator_mercury_vessel", IncubatorMercuryVesselBlock::new, () -> BlockBehaviour.Properties.of()
                     .mapColor(MapColor.METAL)
                     .noOcclusion()
-                    .sound(SoundType.WOOD)
+                    .sound(BlockSoundSets.WOOD)
                     .strength(1.0f));
 
     public static final DeferredBlock<IncubatorSaltVesselBlock> INCUBATOR_SALT_VESSEL =
             BLOCKS.registerBlock("incubator_salt_vessel", IncubatorSaltVesselBlock::new, () -> BlockBehaviour.Properties.of()
                     .mapColor(MapColor.METAL)
                     .noOcclusion()
-                    .sound(SoundType.WOOD)
+                    .sound(BlockSoundSets.WOOD)
                     .strength(1.0f));
 
     public static final DeferredBlock<IncubatorSulfurVesselBlock> INCUBATOR_SULFUR_VESSEL =
             BLOCKS.registerBlock("incubator_sulfur_vessel", IncubatorSulfurVesselBlock::new, () -> BlockBehaviour.Properties.of()
                     .mapColor(MapColor.METAL)
                     .noOcclusion()
-                    .sound(SoundType.WOOD)
+                    .sound(BlockSoundSets.WOOD)
                     .strength(1.0f));
 
     public static final DeferredBlock<SalAmmoniacAccumulatorBlock> SAL_AMMONIAC_ACCUMULATOR =
             BLOCKS.registerBlock("sal_ammoniac_accumulator", SalAmmoniacAccumulatorBlock::new, () -> BlockBehaviour.Properties.of()
                     .mapColor(MapColor.METAL)
                     .noOcclusion()
-                    .sound(SoundType.COPPER)
+                    .sound(BlockSoundSets.COPPER)
                     .strength(1.0f));
 
     public static final DeferredBlock<SalAmmoniacTankBlock> SAL_AMMONIAC_TANK =
             BLOCKS.registerBlock("sal_ammoniac_tank", SalAmmoniacTankBlock::new, () -> BlockBehaviour.Properties.of()
                     .mapColor(MapColor.METAL)
                     .noOcclusion()
-                    .sound(SoundType.COPPER)
+                    .sound(BlockSoundSets.COPPER)
                     .strength(1.0f));
 
     public static final DeferredBlock<LogisticsNexusBlock> LOGISTICS_NEXUS =
             BLOCKS.registerBlock("logistics_nexus", LogisticsNexusBlock::new, () -> BlockBehaviour.Properties.of()
                     .mapColor(MapColor.METAL)
                     .noOcclusion()
-                    .sound(SoundType.COPPER)
+                    .sound(BlockSoundSets.COPPER)
                     .strength(1.0f));
 
     public static final DeferredBlock<MercuryCatalystBlock> MERCURY_CATALYST =
             BLOCKS.registerBlock("mercury_catalyst", MercuryCatalystBlock::new, () -> BlockBehaviour.Properties.of()
                     .mapColor(MapColor.METAL)
                     .noOcclusion()
-                    .sound(SoundType.METAL)
+                    .sound(BlockSoundSets.METAL)
                     .strength(1.0f));
 
     public static final DeferredBlock<MercuryCapacitorBlock> MERCURY_CAPACITOR =
             BLOCKS.registerBlock("mercury_capacitor", MercuryCapacitorBlock::new, () -> BlockBehaviour.Properties.of()
                     .mapColor(MapColor.METAL)
                     .noOcclusion()
-                    .sound(SoundType.METAL)
+                    .sound(BlockSoundSets.METAL)
                     .strength(1.0f));
 
     public static final DeferredBlock<CaloricFluxEmitterBlock> CALORIC_FLUX_EMITTER =
             BLOCKS.registerBlock("caloric_flux_emitter", CaloricFluxEmitterBlock::new, () -> BlockBehaviour.Properties.of()
                     .mapColor(MapColor.METAL)
                     .noOcclusion()
-                    .sound(SoundType.METAL)
+                    .sound(BlockSoundSets.METAL)
                     .strength(1.0f));
 
     public static final DeferredBlock<SulfuricFluxEmitterBlock> SULFURIC_FLUX_EMITTER =
             BLOCKS.registerBlock("sulfuric_flux_emitter", SulfuricFluxEmitterBlock::new, () -> BlockBehaviour.Properties.of()
                     .mapColor(MapColor.METAL)
                     .noOcclusion()
-                    .sound(SoundType.METAL)
+                    .sound(BlockSoundSets.METAL)
                     .strength(1.0f));
 
     public static final DeferredBlock<MercuryFluxEmitterBlock> MERCURY_FLUX_EMITTER =
             BLOCKS.registerBlock("mercury_flux_emitter", MercuryFluxEmitterBlock::new, () -> BlockBehaviour.Properties.of()
                     .mapColor(MapColor.METAL)
                     .noOcclusion()
-                    .sound(SoundType.METAL)
+                    .sound(BlockSoundSets.METAL)
                     .strength(1.0f));
 
     public static final DeferredBlock<ReformationSourcePedestalBlock> REFORMATION_SOURCE_PEDESTAL =
             BLOCKS.registerBlock("reformation_source_pedestal", ReformationSourcePedestalBlock::new, () -> BlockBehaviour.Properties.of()
                     .mapColor(MapColor.METAL)
                     .noOcclusion()
-                    .sound(SoundType.STONE)
+                    .sound(BlockSoundSets.STONE)
                     .strength(1.0f));
 
     public static final DeferredBlock<ReformationTargetPedestalBlock> REFORMATION_TARGET_PEDESTAL =
             BLOCKS.registerBlock("reformation_target_pedestal", ReformationTargetPedestalBlock::new, () -> BlockBehaviour.Properties.of()
                     .mapColor(MapColor.METAL)
                     .noOcclusion()
-                    .sound(SoundType.STONE)
+                    .sound(BlockSoundSets.STONE)
                     .strength(1.0f));
 
     public static final DeferredBlock<ReformationResultPedestalBlock> REFORMATION_RESULT_PEDESTAL =
             BLOCKS.registerBlock("reformation_result_pedestal", ReformationResultPedestalBlock::new, () -> BlockBehaviour.Properties.of()
                     .mapColor(MapColor.METAL)
                     .noOcclusion()
-                    .sound(SoundType.STONE)
+                    .sound(BlockSoundSets.STONE)
                     .strength(1.0f));
 
     public static final DeferredBlock<FermentationVatBlock> FERMENTATION_VAT =
             BLOCKS.registerBlock("fermentation_vat", FermentationVatBlock::new, () -> BlockBehaviour.Properties.of()
                     .mapColor(MapColor.METAL)
-                    .sound(SoundType.METAL)
+                    .sound(BlockSoundSets.METAL)
                     .strength(1.0f)
                     //The vat only outputs redstone on its front (see VatRedstoneHasOutputBehaviour).
                     //As a full cube it would otherwise conduct that signal to all sides
@@ -198,7 +198,7 @@ public class BlockRegistry {
             BLOCKS.registerBlock("digestion_vat", DigestionVatBlock::new, () -> BlockBehaviour.Properties.of()
                     .noOcclusion()
                     .mapColor(MapColor.CLAY)
-                    .sound(SoundType.DECORATED_POT)
+                    .sound(BlockSoundSets.DECORATED_POT)
                     .strength(1.0f)
                     //Same as fermentation vat: only output redstone on the front,
                     //never conduct it to other sides.
@@ -262,7 +262,7 @@ public class BlockRegistry {
                             .pushReaction(PushReaction.POPPED)
                             .noLootTable()
                             .liquid()
-                            .sound(SoundType.EMPTY));
+                            .noSound());
 
     public static final DeferredBlock<Block> SAL_AMMONIAC_ORE =
             BLOCKS.registerBlock("sal_ammoniac_ore", p -> new DropExperienceBlock(
@@ -277,5 +277,5 @@ public class BlockRegistry {
                     () -> BlockBehaviour.Properties.of()
                             .mapColor(MapColor.DEEPSLATE)
                             .strength(4.5f, 3.0f)
-                            .sound(SoundType.DEEPSLATE));
+                            .sound(BlockSoundSets.DEEPSLATE));
 }

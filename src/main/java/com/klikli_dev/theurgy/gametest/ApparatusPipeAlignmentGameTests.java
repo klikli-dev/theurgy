@@ -20,6 +20,7 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.gametest.framework.GameTestHelper;
+import net.minecraft.network.chat.Component;
 import net.minecraft.resources.Identifier;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.state.BlockState;
@@ -362,7 +363,7 @@ public class ApparatusPipeAlignmentGameTests {
             String name = modelName(block);
             ApparatusHudSnapshot snapshot = ApparatusHudSnapshot.gather(helper.getLevel(), absPos);
             var expectedTitle = helper.getLevel().getBlockEntity(absPos) instanceof ApparatusControllerBlockEntity controller
-                    ? controller.getMachineType().displayName()
+                    ? Component.translatable("theurgy.apparatus.hud.title_with_block", controller.getMachineType().displayName(), block.getName())
                     : block.getName();
             if (snapshot.isEmpty() || !snapshot.title().equals(expectedTitle)) {
                 failures.add(name + ": ApparatusHudSnapshot title mismatch (" + snapshot.title() + ")");

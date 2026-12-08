@@ -32,6 +32,8 @@ public class ClientConfig {
         public final BooleanValue renderSulfurSourceItem;
         public final BooleanValue enableItemHUD;
         public final BooleanValue enableInWorldHUD;
+        public final BooleanValue enableApparatusCrosshairHUD;
+        public final BooleanValue enableApparatusJadeInfo;
         public final BooleanValue enableHeldStackFitOutline;
         public final ModConfigSpec.EnumValue<HeldStackFitRenderMode> heldStackFitOutlineRenderMode;
         public final ModConfigSpec.DoubleValue itemHUDScale;
@@ -54,6 +56,14 @@ public class ClientConfig {
                     .comment("True to enable the in-world HUD when looking at supported machine blocks, false to disable it.",
                             "Disable this if you use another overlay mod such as Jade and want it to provide the in-world block information instead.")
                     .define("enableInWorldHUD", true);
+
+            this.enableApparatusCrosshairHUD = builder
+                    .comment("True to show the crosshair HUD when looking at multiblock apparatus blocks and brass pipes, false to disable it.")
+                    .define("enableApparatusCrosshairHUD", true);
+
+            this.enableApparatusJadeInfo = builder
+                    .comment("True to show full multiblock apparatus details in Jade and the top-center in-world HUD instead of keeping them minimal.")
+                    .define("enableApparatusJadeInfo", false);
 
             this.enableHeldStackFitOutline = builder
                     .comment("True to enable held-stack fit outlines on supported apparatuses, false to disable them.")

@@ -7,22 +7,29 @@ package com.klikli_dev.theurgy.content.apparatus.multiblock.hud;
 import com.klikli_dev.theurgy.config.ClientConfig;
 import com.klikli_dev.theurgy.content.apparatus.multiblock.ApparatusBlock;
 import com.klikli_dev.theurgy.content.apparatus.multiblock.pipe.BrassPipeBlock;
+import com.klikli_dev.theurgy.content.render.FluidRenderer;
 import com.klikli_dev.theurgy.network.Networking;
 import com.klikli_dev.theurgy.network.messages.MessageRequestApparatusHud;
 import net.minecraft.client.DeltaTracker;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.Font;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
+import net.minecraft.client.renderer.block.BlockAndTintGetter;
 import net.minecraft.core.BlockPos;
 import net.minecraft.network.chat.Component;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.HitResult;
 import net.neoforged.neoforge.client.gui.GuiLayer;
+import net.neoforged.neoforge.common.Tags;
+import net.neoforged.neoforge.fluids.FluidStack;
 import org.jetbrains.annotations.Nullable;
 
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Optional;
 
 /**
  * Crosshair HUD for multiblock apparatus blocks and brass pipes, modeled after Principia Magica's CrosshairHud.
@@ -33,6 +40,7 @@ public class ApparatusHud implements GuiLayer {
     private static final int REQUEST_INTERVAL_TICKS = 5;
     private static final int OFFSET_X = 10;
     private static final int OFFSET_Y = 6;
+    private static final int LAVA_BAR_COLOR = 0xFFD96415;
 
     private @Nullable BlockPos currentPos;
     private ApparatusHudSnapshot snapshot = ApparatusHudSnapshot.EMPTY;
@@ -46,8 +54,12 @@ public class ApparatusHud implements GuiLayer {
         return block instanceof ApparatusBlock || block instanceof BrassPipeBlock;
     }
 
+    public ApparatusHudSnapshot getSnapshotFor(BlockPos pos) {
+        return this.currentPos != null && this.currentPos.equals(pos) ? this.snapshot : ApparatusHudSnapshot.EMPTY;
+    }
+
     public void tick(Minecraft minecraft) {
-        if (!this.canRun(minecraft)) {
+        if (!this.shouldPoll(minecraft)) {
             this.clear();
             return;
         }
@@ -65,7 +77,8 @@ public class ApparatusHud implements GuiLayer {
                     false,
                     false,
                     -1.0F,
-                    java.util.Optional.empty()
+                    Optional.empty(),
+                    ApparatusHudSnapshot.BlockContents.EMPTY
             );
             this.nextRequestTick = 0;
         }
@@ -82,10 +95,88 @@ public class ApparatusHud implements GuiLayer {
         }
     }
 
+    public static List<ApparatusInfoRow> buildRows(ApparatusHudSnapshot snapshot, @Nullable Level level, @Nullable BlockPos pos, boolean includeTitle) {
+        List<ApparatusInfoRow> rows = new ArrayList<>();
+        if (includeTitle) {
+            rows.add(ApparatusInfoRow.plain(snapshot.title()));
+        }
+
+        if (!snapshot.hasController()) {
+            rows.add(ApparatusInfoRow.colored(Component.translatable("theurgy.apparatus.hud.no_controller"), ApparatusInfoRow.NEUTRAL_COLOR));
+            rows.add(ApparatusInfoRow.colored(Component.translatable("theurgy.apparatus.hud.debug_hint"), ApparatusInfoRow.NEUTRAL_COLOR));
+        } else if (!snapshot.valid()) {
+            rows.add(ApparatusInfoRow.colored(Component.translatable("theurgy.apparatus.hud.invalid"), ApparatusInfoRow.PROBLEM_COLOR));
+            rows.add(ApparatusInfoRow.colored(Component.translatable("theurgy.apparatus.hud.debug_hint"), ApparatusInfoRow.NEUTRAL_COLOR));
+        } else {
+            rows.add(ApparatusInfoRow.colored(Component.translatable("theurgy.apparatus.hud.valid"), ApparatusInfoRow.VALID_COLOR));
+            if (snapshot.progress() >= 0.0F) {
+                int percent = Math.round(snapshot.progress() * 100.0F);
+                rows.add(ApparatusInfoRow.withBar(
+                        Component.translatable("theurgy.apparatus.hud.progress", percent),
+                        snapshot.progress(),
+                        ApparatusInfoRow.PROGRESS_COLOR
+                ));
+            }
+            snapshot.blocker().ifPresent(blocker ->
+                    rows.add(ApparatusInfoRow.colored(blocker, ApparatusInfoRow.WARNING_COLOR)));
+        }
+
+        ApparatusHudSnapshot.BlockContents contents = snapshot.contents();
+        for (ApparatusHudSnapshot.FluidEntry entry : contents.fluids()) {
+            if (entry.fluid().isEmpty()) {
+                rows.add(ApparatusInfoRow.withBar(
+                        Component.translatable("theurgy.apparatus.hud.fluid_empty", entry.capacity()),
+                        0.0F,
+                        ApparatusInfoRow.NEUTRAL_COLOR
+                ));
+            } else {
+                float fraction = entry.capacity() > 0 ? entry.fluid().getAmount() / (float) entry.capacity() : 0.0F;
+                int color = resolveFluidBarColor(entry.fluid(), level, pos);
+                rows.add(ApparatusInfoRow.withBar(
+                        Component.translatable("theurgy.apparatus.hud.fluid",
+                                entry.fluid().getHoverName(), entry.fluid().getAmount(), entry.capacity()),
+                        fraction,
+                        color
+                ));
+            }
+        }
+
+        contents.mercuryFlux().ifPresent(flux -> {
+            float fraction = flux.capacity() > 0 ? flux.amount() / (float) flux.capacity() : 0.0F;
+            rows.add(ApparatusInfoRow.withBar(
+                    Component.translatable("theurgy.apparatus.hud.mercury_flux", flux.amount(), flux.capacity()),
+                    fraction,
+                    ApparatusInfoRow.FLUX_COLOR
+            ));
+        });
+
+        for (ItemStack stack : contents.items()) {
+            if (stack.isEmpty()) {
+                continue;
+            }
+            Component label = stack.getCount() > 1
+                    ? Component.translatable("theurgy.apparatus.hud.item_count", stack.getHoverName(), stack.getCount())
+                    : stack.getHoverName();
+            rows.add(ApparatusInfoRow.withItem(stack, label));
+        }
+
+        return rows;
+    }
+
+    private static int resolveFluidBarColor(FluidStack fluid, @Nullable Level level, @Nullable BlockPos pos) {
+        int color = level instanceof BlockAndTintGetter tintGetter && pos != null
+                ? FluidRenderer.getFluidColor(fluid, tintGetter, pos)
+                : FluidRenderer.getFluidColor(fluid);
+        if (color == 0xFFFFFFFF && fluid.is(Tags.Fluids.LAVA)) {
+            return LAVA_BAR_COLOR;
+        }
+        return color;
+    }
+
     @Override
     public void render(GuiGraphicsExtractor graphics, DeltaTracker deltaTracker) {
         Minecraft minecraft = Minecraft.getInstance();
-        if (!this.canRun(minecraft) || this.currentPos == null || this.snapshot.isEmpty()) {
+        if (!this.canRender(minecraft) || this.currentPos == null || this.snapshot.isEmpty()) {
             return;
         }
 
@@ -94,28 +185,7 @@ public class ApparatusHud implements GuiLayer {
             return;
         }
 
-        List<ApparatusInfoRow> rows = new ArrayList<>();
-        rows.add(ApparatusInfoRow.plain(this.snapshot.title()));
-
-        if (!this.snapshot.hasController()) {
-            rows.add(ApparatusInfoRow.colored(Component.translatable("theurgy.apparatus.hud.no_controller"), ApparatusInfoRow.NEUTRAL_COLOR));
-            rows.add(ApparatusInfoRow.colored(Component.translatable("theurgy.apparatus.hud.debug_hint"), ApparatusInfoRow.NEUTRAL_COLOR));
-        } else if (!this.snapshot.valid()) {
-            rows.add(ApparatusInfoRow.colored(Component.translatable("theurgy.apparatus.hud.invalid"), ApparatusInfoRow.PROBLEM_COLOR));
-            rows.add(ApparatusInfoRow.colored(Component.translatable("theurgy.apparatus.hud.debug_hint"), ApparatusInfoRow.NEUTRAL_COLOR));
-        } else {
-            rows.add(ApparatusInfoRow.colored(Component.translatable("theurgy.apparatus.hud.valid"), ApparatusInfoRow.VALID_COLOR));
-            if (this.snapshot.progress() >= 0.0F) {
-                int percent = Math.round(this.snapshot.progress() * 100.0F);
-                rows.add(ApparatusInfoRow.withBar(
-                        Component.translatable("theurgy.apparatus.hud.progress", percent),
-                        this.snapshot.progress(),
-                        ApparatusInfoRow.PROGRESS_COLOR
-                ));
-            }
-            this.snapshot.blocker().ifPresent(blocker ->
-                    rows.add(ApparatusInfoRow.colored(blocker, ApparatusInfoRow.WARNING_COLOR)));
-        }
+        List<ApparatusInfoRow> rows = buildRows(this.snapshot, minecraft.level, this.currentPos, true);
 
         Font font = minecraft.font;
         int screenWidth = graphics.guiWidth();
@@ -131,13 +201,19 @@ public class ApparatusHud implements GuiLayer {
         layout.draw(graphics, ApparatusInfoPanel.clampX(anchorX, layout.width(), screenWidth), anchorY);
     }
 
-    private boolean canRun(Minecraft minecraft) {
+    private boolean shouldPoll(Minecraft minecraft) {
+        var rendering = ClientConfig.get().rendering;
         return !minecraft.options.hideGui
                 && minecraft.player != null
                 && minecraft.level != null
                 && minecraft.screen == null
                 && !minecraft.player.isSpectator()
-                && ClientConfig.get().rendering.enableInWorldHUD.get();
+                && (rendering.enableApparatusCrosshairHUD.get() || rendering.enableApparatusJadeInfo.get());
+    }
+
+    private boolean canRender(Minecraft minecraft) {
+        return this.shouldPoll(minecraft)
+                && ClientConfig.get().rendering.enableApparatusCrosshairHUD.get();
     }
 
     private void clear() {

@@ -66,6 +66,11 @@ public class BoilerBlock extends Block implements EntityBlock, ApparatusBlock {
     }
 
     @Override
+    public boolean requiresPipeConnection() {
+        return true;
+    }
+
+    @Override
     public Set<PipeLane> getLocalPipeAnchors(Direction localFace) {
         return switch (localFace) {
             case UP -> Set.of(PipeLane.onFace(localFace, 0, 0));

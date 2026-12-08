@@ -16,6 +16,7 @@ import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.LevelReader;
 import net.minecraft.world.level.block.entity.BlockEntity;
+import net.minecraft.world.level.block.state.BlockState;
 import org.jetbrains.annotations.Nullable;
 
 import java.util.ArrayList;
@@ -54,6 +55,20 @@ public final class ApparatusDiagnostics {
         ControllerChoice choice = chooseController(level, network);
         if (choice == null) {
             lines.add(Component.translatable("theurgy.apparatus.diagnostic.no_controller").withStyle(ChatFormatting.YELLOW));
+            List<BlockPos> sortedApparatus = new ArrayList<>(network.getApparatus());
+            sortedApparatus.sort(Comparator.naturalOrder());
+            for (BlockPos apparatusPos : sortedApparatus) {
+                if (!level.hasChunkAt(apparatusPos)) {
+                    continue;
+                }
+                BlockState state = level.getBlockState(apparatusPos);
+                if (state.getBlock() instanceof ApparatusBlock apparatus
+                        && apparatus.requiresPipeConnection()
+                        && !ApparatusNetwork.hasDirectPipe(level, apparatusPos)) {
+                    lines.add(Component.translatable("theurgy.apparatus.diagnostic.needs_pipe",
+                            state.getBlock().getName(), ApparatusControllerBlockEntity.format(apparatusPos)).withStyle(ChatFormatting.RED));
+                }
+            }
             MotionPool.Result standaloneMotion = findStandaloneMotion(level, network);
             lines.addAll(MotionDiagnostics.describe(level, network, standaloneMotion));
         } else {

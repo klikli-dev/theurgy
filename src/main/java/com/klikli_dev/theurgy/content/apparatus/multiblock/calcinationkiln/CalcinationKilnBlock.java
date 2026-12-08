@@ -73,6 +73,11 @@ public class CalcinationKilnBlock extends Block implements EntityBlock, Apparatu
     }
 
     @Override
+    public boolean requiresPipeConnection() {
+        return true;
+    }
+
+    @Override
     public Set<PipeLane> getLocalPipeAnchors(Direction localFace) {
         return switch (localFace) {
             case UP, EAST, WEST, SOUTH -> Set.of(PipeLane.onFace(localFace, 0, 0));

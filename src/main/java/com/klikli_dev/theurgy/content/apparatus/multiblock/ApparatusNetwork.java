@@ -263,6 +263,24 @@ public final class ApparatusNetwork {
     }
 
     /**
+     * @return true if {@code pos} has at least one neighbouring {@link BrassPipeBlock} connected to it.
+     */
+    public static boolean hasDirectPipe(LevelReader level, BlockPos pos) {
+        for (Direction direction : Direction.values()) {
+            BlockPos neighbourPos = pos.relative(direction);
+            if (!level.hasChunkAt(neighbourPos)) {
+                continue;
+            }
+            BlockState neighbour = level.getBlockState(neighbourPos);
+            if (neighbour.getBlock() instanceof BrassPipeBlock
+                    && BrassPipeBlock.isConnected(neighbour, direction.getOpposite())) {
+                return true;
+            }
+        }
+        return false;
+    }
+
+    /**
      * Marks all controllers in the network(s) touching the changed position as dirty, so that they rescan next tick.
      * Call this whenever a pipe or apparatus block is placed, removed, or changes its connections.
      * <p>

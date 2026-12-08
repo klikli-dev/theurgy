@@ -230,6 +230,7 @@ public class ENUSProvider extends AbstractModonomiconLanguageProvider implements
         this.add("theurgy.apparatus.diagnostic.mixed_machines", "Network contains more than one machine type: %s.");
         this.add("theurgy.apparatus.diagnostic.missing_role", "Missing %s: %s of %s required.");
         this.add("theurgy.apparatus.diagnostic.adjacency", "%s at (%s) needs a %s directly %s of it.");
+        this.add("theurgy.apparatus.diagnostic.needs_pipe", "%s at (%s) requires a brass pipe connection.");
         this.add("theurgy.apparatus.diagnostic.secondary", "Not the master of this machine; the master controller is at (%s).");
         this.add("theurgy.apparatus.diagnostic.role_count", "%s parts: %s");
         this.add("theurgy.apparatus.diagnostic.pipe_count", "Brass pipes: %s");

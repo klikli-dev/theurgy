@@ -163,6 +163,31 @@ public class CalcinationKilnGameTests {
         });
     }
 
+    public static void unpipedKilnAbovePipedHeaterReportsNeedsPipe(GameTestHelper helper) {
+        //Heater at (0,1,1) connects via pipe (1,1,1) -> (1,2,1) -> tank/collector/crystallizer, while kiln at (0,2,1) has no pipe touching it.
+        helper.setBlock(HEATER_POS, BlockRegistry.HEATER.get());
+        helper.setBlock(KILN_POS, BlockRegistry.CALCINATION_KILN.get());
+        helper.setBlock(HEATER_POS.east(), BlockRegistry.BRASS_PIPE.get());
+        helper.setBlock(new BlockPos(2, 1, 1), BlockRegistry.TANK.get());
+        helper.setBlock(new BlockPos(2, 1, 2), BlockRegistry.BRASS_PIPE.get());
+        helper.setBlock(new BlockPos(2, 2, 2), BlockRegistry.BRASS_PIPE.get());
+        helper.setBlock(new BlockPos(3, 2, 2), BlockRegistry.COLLECTOR.get());
+        helper.setBlock(new BlockPos(1, 1, 2), BlockRegistry.BRASS_PIPE.get());
+        helper.setBlock(new BlockPos(0, 1, 2), BlockRegistry.CRYSTALLIZER.get());
+        helper.runAfterDelay(2, () -> {
+            CalcinationKilnBlockEntity kiln = helper.getBlockEntity(KILN_POS, CalcinationKilnBlockEntity.class);
+            kiln.rescan();
+            ApparatusNetwork scan = ApparatusNetwork.scan(helper.getLevel(), helper.absolutePos(HEATER_POS));
+            helper.assertTrue(scan.getPartsWithRole(ApparatusRole.CALCINATION_KILN).contains(helper.absolutePos(KILN_POS)),
+                    "Kiln stacked on piped heater must still be counted in the network");
+            var status = kiln.evaluate(scan);
+            helper.assertTrue(!status.valid(), "Kiln without its own pipe connection must be invalid");
+            helper.assertTrue(hasLine(status.problems(), "theurgy.apparatus.diagnostic.needs_pipe"),
+                    "Diagnostics must report that the kiln needs a brass pipe connection");
+            helper.succeed();
+        });
+    }
+
     public static void anchorlessFaceLeavesCrystallizerOut(GameTestHelper helper) {
         buildFullMachine(helper);
         //Facing WEST turns the crystallizer's anchorless front (local NORTH) towards the pipe on its west side.

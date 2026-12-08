@@ -21,4 +21,12 @@ public interface ApparatusBlock extends PipeAnchorProvider {
     default boolean connectsDirectlyTo(BlockState state, Direction direction, BlockState neighbourState) {
         return false;
     }
+
+    /**
+     * @return true if this block needs a direct brass pipe connection to interact with the multiblock network
+     * (e.g. transferring fluids, items, or pooled motion), rather than only coupling physically to an adjacent block.
+     */
+    default boolean requiresPipeConnection() {
+        return false;
+    }
 }

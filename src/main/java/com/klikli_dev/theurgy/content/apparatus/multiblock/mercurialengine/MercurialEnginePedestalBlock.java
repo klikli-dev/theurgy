@@ -50,6 +50,11 @@ public class MercurialEnginePedestalBlock extends Block implements EntityBlock, 
     }
 
     @Override
+    public boolean requiresPipeConnection() {
+        return true;
+    }
+
+    @Override
     public Set<PipeLane> getLocalPipeAnchors(Direction localFace) {
         return switch (localFace) {
             case SOUTH -> Set.of(PipeLane.onFace(localFace, 0, -4));

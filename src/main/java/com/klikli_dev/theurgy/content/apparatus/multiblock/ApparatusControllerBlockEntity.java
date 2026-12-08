@@ -16,6 +16,7 @@ import org.jetbrains.annotations.Nullable;
 
 import java.util.ArrayList;
 import java.util.Collections;
+import java.util.Comparator;
 import java.util.HashSet;
 import java.util.List;
 import java.util.Map;
@@ -233,6 +234,23 @@ public abstract class ApparatusControllerBlockEntity extends ApparatusPartBlockE
                     problems.add(Component.translatable("theurgy.apparatus.diagnostic.adjacency",
                             rule.source().displayName(), format(source), rule.target().displayName(), rule.direction().getSerializedName())
                             .withStyle(ChatFormatting.RED));
+                }
+            }
+        }
+
+        if (this.level != null) {
+            List<BlockPos> sortedApparatus = new ArrayList<>(network.getApparatus());
+            sortedApparatus.sort(Comparator.naturalOrder());
+            for (BlockPos pos : sortedApparatus) {
+                if (!this.level.hasChunkAt(pos)) {
+                    continue;
+                }
+                BlockState state = this.level.getBlockState(pos);
+                if (state.getBlock() instanceof ApparatusBlock apparatus
+                        && apparatus.requiresPipeConnection()
+                        && !ApparatusNetwork.hasDirectPipe(this.level, pos)) {
+                    problems.add(Component.translatable("theurgy.apparatus.diagnostic.needs_pipe",
+                            state.getBlock().getName(), format(pos)).withStyle(ChatFormatting.RED));
                 }
             }
         }

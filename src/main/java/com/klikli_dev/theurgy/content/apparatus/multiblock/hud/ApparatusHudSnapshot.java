@@ -6,10 +6,12 @@ package com.klikli_dev.theurgy.content.apparatus.multiblock.hud;
 
 import com.klikli_dev.theurgy.content.apparatus.multiblock.ApparatusControllerBlockEntity;
 import com.klikli_dev.theurgy.content.apparatus.multiblock.ApparatusNetwork;
+import com.klikli_dev.theurgy.content.apparatus.multiblock.boiler.BoilerBlockEntity;
 import com.klikli_dev.theurgy.content.apparatus.multiblock.calcinationkiln.CalcinationKilnBlockEntity;
 import com.klikli_dev.theurgy.content.apparatus.multiblock.grinder.GrinderBlockEntity;
 import com.klikli_dev.theurgy.content.storage.FluidStorageHelper;
 import com.klikli_dev.theurgy.registry.CapabilityRegistry;
+import com.klikli_dev.theurgy.registry.FluidRegistry;
 import net.minecraft.ChatFormatting;
 import net.minecraft.core.BlockPos;
 import net.minecraft.network.RegistryFriendlyByteBuf;
@@ -22,6 +24,7 @@ import net.minecraft.world.level.Level;
 import net.minecraft.world.level.LevelReader;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.level.material.Fluids;
 import net.neoforged.neoforge.fluids.FluidStack;
 import net.neoforged.neoforge.transfer.item.ItemUtil;
 
@@ -127,7 +130,15 @@ public record ApparatusHudSnapshot(
             for (int i = 0; i < tanks; i++) {
                 FluidStack fluid = FluidStorageHelper.getFluidInTank(fluidHandler, i);
                 int capacity = FluidStorageHelper.getTankCapacity(fluidHandler, i);
-                fluids.add(new FluidEntry(fluid.isEmpty() ? FluidStack.EMPTY : fluid.copy(), capacity));
+                Optional<Component> emptyLabel = Optional.empty();
+                if (be instanceof BoilerBlockEntity) {
+                    if (i == BoilerBlockEntity.STEAM_SLOT) {
+                        emptyLabel = Optional.of(FluidRegistry.STEAM.get().getFluidType().getDescription());
+                    } else if (i == BoilerBlockEntity.WATER_SLOT) {
+                        emptyLabel = Optional.of(Fluids.WATER.getFluidType().getDescription());
+                    }
+                }
+                fluids.add(new FluidEntry(fluid.isEmpty() ? FluidStack.EMPTY : fluid.copy(), capacity, emptyLabel));
             }
         }
 
@@ -154,10 +165,11 @@ public record ApparatusHudSnapshot(
         items.add(stack.copy());
     }
 
-    public record FluidEntry(FluidStack fluid, int capacity) {
+    public record FluidEntry(FluidStack fluid, int capacity, Optional<Component> emptyLabel) {
         public static final StreamCodec<RegistryFriendlyByteBuf, FluidEntry> STREAM_CODEC = StreamCodec.composite(
                 FluidStack.OPTIONAL_STREAM_CODEC, FluidEntry::fluid,
                 ByteBufCodecs.VAR_INT, FluidEntry::capacity,
+                ByteBufCodecs.optional(ComponentSerialization.STREAM_CODEC), FluidEntry::emptyLabel,
                 FluidEntry::new
         );
     }

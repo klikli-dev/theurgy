@@ -124,11 +124,10 @@ public class ApparatusHud implements GuiLayer {
         ApparatusHudSnapshot.BlockContents contents = snapshot.contents();
         for (ApparatusHudSnapshot.FluidEntry entry : contents.fluids()) {
             if (entry.fluid().isEmpty()) {
-                rows.add(ApparatusInfoRow.withBar(
-                        Component.translatable("theurgy.apparatus.hud.fluid_empty", entry.capacity()),
-                        0.0F,
-                        ApparatusInfoRow.NEUTRAL_COLOR
-                ));
+                Component text = entry.emptyLabel().isPresent()
+                        ? Component.translatable("theurgy.apparatus.hud.fluid", entry.emptyLabel().get(), 0, entry.capacity())
+                        : Component.translatable("theurgy.apparatus.hud.fluid_empty", entry.capacity());
+                rows.add(ApparatusInfoRow.withBar(text, 0.0F, ApparatusInfoRow.NEUTRAL_COLOR));
             } else {
                 float fraction = entry.capacity() > 0 ? entry.fluid().getAmount() / (float) entry.capacity() : 0.0F;
                 int color = resolveFluidBarColor(entry.fluid(), level, pos);

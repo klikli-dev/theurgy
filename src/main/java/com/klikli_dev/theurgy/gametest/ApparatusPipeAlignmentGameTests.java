@@ -16,6 +16,7 @@ import com.klikli_dev.theurgy.content.apparatus.multiblock.pipe.BrassPipeGeometr
 import com.klikli_dev.theurgy.content.apparatus.multiblock.pipe.PipeLane;
 import com.klikli_dev.theurgy.content.apparatus.multiblock.pipe.PipeLaneOffset;
 import com.klikli_dev.theurgy.registry.BlockRegistry;
+import net.minecraft.ChatFormatting;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.registries.BuiltInRegistries;
@@ -363,7 +364,9 @@ public class ApparatusPipeAlignmentGameTests {
             String name = modelName(block);
             ApparatusHudSnapshot snapshot = ApparatusHudSnapshot.gather(helper.getLevel(), absPos);
             var expectedTitle = helper.getLevel().getBlockEntity(absPos) instanceof ApparatusControllerBlockEntity controller
-                    ? Component.translatable("theurgy.apparatus.hud.title_with_block", controller.getMachineType().displayName(), block.getName())
+                    ? Component.translatable("theurgy.apparatus.hud.title_with_block",
+                            controller.getMachineType().displayName(),
+                            block.getName().copy().withStyle(ChatFormatting.GOLD))
                     : block.getName();
             if (snapshot.isEmpty() || !snapshot.title().equals(expectedTitle)) {
                 failures.add(name + ": ApparatusHudSnapshot title mismatch (" + snapshot.title() + ")");

@@ -10,6 +10,7 @@ import com.klikli_dev.theurgy.content.apparatus.multiblock.calcinationkiln.Calci
 import com.klikli_dev.theurgy.content.apparatus.multiblock.grinder.GrinderBlockEntity;
 import com.klikli_dev.theurgy.content.storage.FluidStorageHelper;
 import com.klikli_dev.theurgy.registry.CapabilityRegistry;
+import net.minecraft.ChatFormatting;
 import net.minecraft.core.BlockPos;
 import net.minecraft.network.RegistryFriendlyByteBuf;
 import net.minecraft.network.chat.Component;
@@ -78,7 +79,8 @@ public record ApparatusHudSnapshot(
 
         var status = controller.evaluate(network);
         Component title = Component.translatable("theurgy.apparatus.hud.title_with_block",
-                controller.getMachineType().displayName(), blockName);
+                controller.getMachineType().displayName(),
+                blockName.copy().withStyle(ChatFormatting.GOLD));
         if (!status.valid()) {
             return new ApparatusHudSnapshot(title, true, false, -1.0F, Optional.empty(), contents);
         }

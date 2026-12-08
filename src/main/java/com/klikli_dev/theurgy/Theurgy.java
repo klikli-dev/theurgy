@@ -14,6 +14,7 @@ import com.klikli_dev.theurgy.content.apparatus.multiblock.boiler.BoilerGaugeLay
 import com.klikli_dev.theurgy.content.apparatus.multiblock.calcinationkiln.CalcinationKilnBlock;
 import com.klikli_dev.theurgy.content.apparatus.multiblock.calcinationkiln.CalcinationKilnBlockEntity;
 import com.klikli_dev.theurgy.content.apparatus.multiblock.collector.CollectorBlockEntity;
+import com.klikli_dev.theurgy.content.apparatus.multiblock.collector.CollectorRenderer;
 import com.klikli_dev.theurgy.content.apparatus.multiblock.crystallizer.CrystallizerBlockEntity;
 import com.klikli_dev.theurgy.content.apparatus.multiblock.heater.HeaterBlockEntity;
 import com.klikli_dev.theurgy.content.apparatus.multiblock.pipe.render.BrassPipeRenderer;
@@ -291,7 +292,7 @@ public class Theurgy {
                     be -> be.getBlockState().getValue(CalcinationKilnBlock.ACTIVE), true, false, false));
             event.registerBlockEntityRenderer(BlockEntityRegistry.CRYSTALLIZER.get(), ctx -> new ApparatusGeoBlockRenderer<CrystallizerBlockEntity>(
                     ctx, ApparatusGeoModel.staticModel("crystallizer"), be -> false, false, false, false));
-            event.registerBlockEntityRenderer(BlockEntityRegistry.COLLECTOR.get(), ctx -> ApparatusGeoBlockRenderer.simple(ctx, "collector"));
+            event.registerBlockEntityRenderer(BlockEntityRegistry.COLLECTOR.get(), CollectorRenderer::new);
             event.registerBlockEntityRenderer(BlockEntityRegistry.BOILER.get(), ctx -> {
                 var renderer = new ApparatusGeoBlockRenderer<BoilerBlockEntity>(
                         ctx, ApparatusGeoModel.activeTexture("boiler", "boiler_active"),

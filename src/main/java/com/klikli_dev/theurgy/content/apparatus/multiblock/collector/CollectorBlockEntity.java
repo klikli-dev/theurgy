@@ -58,7 +58,7 @@ public class CollectorBlockEntity extends ApparatusPartBlockEntity implements Ge
     @Override
     public void registerControllers(AnimatableManager.ControllerRegistrar controllerRegistrar) {
         controllerRegistrar.add(new AnimationController<CollectorBlockEntity>("controller", 0,
-                event -> this.animationDriver.handle(event, this.isApparatusActive())));
+                event -> this.animationDriver.handle(event, !this.isEmpty())));
     }
 
     @Override
@@ -73,6 +73,16 @@ public class CollectorBlockEntity extends ApparatusPartBlockEntity implements Ge
             }
         }
         return true;
+    }
+
+    public ItemStack getDisplayItem() {
+        for (int i = 0; i < this.output.size(); i++) {
+            ItemStack stack = ItemUtil.getStack(this.output, i);
+            if (!stack.isEmpty()) {
+                return stack;
+            }
+        }
+        return ItemStack.EMPTY;
     }
 
     /**

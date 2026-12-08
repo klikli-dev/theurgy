@@ -13,6 +13,7 @@ import com.klikli_dev.theurgy.content.storage.SettableItemStorage;
 import com.klikli_dev.theurgy.registry.BlockEntityRegistry;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
+import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
@@ -144,7 +145,26 @@ public class CalcinationKilnBlock extends Block implements EntityBlock, Apparatu
     @Override
     public <T extends BlockEntity> @Nullable BlockEntityTicker<T> getTicker(Level level, BlockState state, BlockEntityType<T> type) {
         if (level.isClientSide()) {
-            return null;
+            return (lvl, pos, blockState, be) -> {
+                if (blockState.getValue(ACTIVE)) {
+                    var random = lvl.getRandom();
+                    if (lvl.getGameTime() % 4 == 0) {
+                        double x = pos.getX() + 0.5 + (random.nextDouble() - 0.5) * 0.24;
+                        double y = pos.getY() + 1.02;
+                        double z = pos.getZ() + 0.5 + (random.nextDouble() - 0.5) * 0.24;
+                        lvl.addParticle(ParticleTypes.SMOKE, x, y, z, 0.0, 0.03, 0.0);
+                        if (random.nextInt(3) == 0) {
+                            lvl.addParticle(ParticleTypes.WHITE_ASH, x, y + 0.05, z, 0.0, 0.02, 0.0);
+                        }
+                    }
+                    if (lvl.getGameTime() % 12 == 0 && random.nextInt(2) == 0) {
+                        double x = pos.getX() + 0.5 + (random.nextDouble() - 0.5) * 0.16;
+                        double y = pos.getY() + 1.0;
+                        double z = pos.getZ() + 0.5 + (random.nextDouble() - 0.5) * 0.16;
+                        lvl.addParticle(ParticleTypes.SMALL_FLAME, x, y, z, 0.0, 0.015, 0.0);
+                    }
+                }
+            };
         }
         return (lvl, pos, blockState, be) -> {
             if (be instanceof CalcinationKilnBlockEntity kiln) {

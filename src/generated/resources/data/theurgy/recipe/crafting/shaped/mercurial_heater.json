@@ -1,0 +1,18 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "key": {
+    "B": "#c:ingots/brass",
+    "C": "#c:ingots/copper",
+    "I": "#c:ingots/iron",
+    "M": "theurgy:mercury_crystal"
+  },
+  "pattern": [
+    "IBI",
+    "CMC",
+    "IBI"
+  ],
+  "result": {
+    "id": "theurgy:mercurial_heater"
+  }
+}

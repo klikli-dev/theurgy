@@ -104,6 +104,6 @@
     }
   },
   "textures": {
-    "particle": "minecraft:block/copper_block"
+    "particle": "theurgy:block/brass_block"
   }
 }

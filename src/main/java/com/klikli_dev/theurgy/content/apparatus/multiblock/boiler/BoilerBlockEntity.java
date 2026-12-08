@@ -166,7 +166,7 @@ public class BoilerBlockEntity extends ApparatusPartBlockEntity implements GeoBl
             int waterIn = (steamOut * MotionConstants.BOILER_WATER_PER_TICK + MotionConstants.BOILER_STEAM_PER_TICK - 1)
                     / MotionConstants.BOILER_STEAM_PER_TICK;
 
-            if (context.availableWater() >= waterIn && heater.tryProvideHeat(1 + HeaterBlockEntity.FUEL_RATE_PER_BELLOWS * power)) {
+            if (context.availableWater() >= waterIn && heater.tryProvideHeat(1 + AbstractHeaterBlockEntity.FUEL_RATE_PER_BELLOWS * power)) {
                 context.drainWater(waterIn);
                 this.tanks.insertSteam(steamOut);
                 heated = true;

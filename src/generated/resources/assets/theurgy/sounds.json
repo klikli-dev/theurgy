@@ -1,0 +1,141 @@
+{
+  "apparatus.bellows_work": {
+    "sounds": [
+      {
+        "name": "theurgy:apparatus/bellows_work1",
+        "volume": 0.35
+      },
+      {
+        "name": "theurgy:apparatus/bellows_work2",
+        "volume": 0.35
+      }
+    ]
+  },
+  "apparatus.boiler_work": {
+    "sounds": [
+      {
+        "name": "theurgy:apparatus/boiler_work1",
+        "volume": 0.32
+      },
+      {
+        "name": "theurgy:apparatus/boiler_work2",
+        "volume": 0.32
+      }
+    ]
+  },
+  "apparatus.calcination_kiln_work": {
+    "sounds": [
+      {
+        "name": "theurgy:apparatus/calcination_kiln_work1",
+        "volume": 0.35
+      },
+      {
+        "name": "theurgy:apparatus/calcination_kiln_work2",
+        "volume": 0.35
+      }
+    ]
+  },
+  "apparatus.collector_deposit": {
+    "sounds": [
+      {
+        "name": "theurgy:apparatus/collector_deposit1",
+        "volume": 0.45
+      },
+      {
+        "name": "theurgy:apparatus/collector_deposit2",
+        "volume": 0.45
+      }
+    ],
+    "subtitle": "theurgy.subtitle.apparatus.collector_deposit"
+  },
+  "apparatus.crystallizer_work": {
+    "sounds": [
+      {
+        "name": "theurgy:apparatus/crystallizer_work1",
+        "volume": 0.3
+      },
+      {
+        "name": "theurgy:apparatus/crystallizer_work2",
+        "volume": 0.3
+      }
+    ]
+  },
+  "apparatus.grinder_work": {
+    "sounds": [
+      {
+        "name": "theurgy:apparatus/grinder_work1",
+        "volume": 0.35
+      },
+      {
+        "name": "theurgy:apparatus/grinder_work2",
+        "volume": 0.35
+      }
+    ]
+  },
+  "apparatus.heater_work": {
+    "sounds": [
+      {
+        "name": "theurgy:apparatus/heater_work1",
+        "volume": 0.3
+      },
+      {
+        "name": "theurgy:apparatus/heater_work2",
+        "volume": 0.3
+      }
+    ]
+  },
+  "apparatus.mercurial_engine_work": {
+    "sounds": [
+      {
+        "name": "theurgy:apparatus/mercurial_engine_work1",
+        "volume": 0.28
+      },
+      {
+        "name": "theurgy:apparatus/mercurial_engine_work2",
+        "volume": 0.28
+      }
+    ]
+  },
+  "apparatus.mercurial_heater_work": {
+    "sounds": [
+      {
+        "name": "theurgy:apparatus/mercurial_heater_work1",
+        "volume": 0.28
+      },
+      {
+        "name": "theurgy:apparatus/mercurial_heater_work2",
+        "volume": 0.28
+      }
+    ]
+  },
+  "apparatus.pump_work": {
+    "sounds": [
+      {
+        "name": "theurgy:apparatus/pump_work1",
+        "volume": 0.32
+      },
+      {
+        "name": "theurgy:apparatus/pump_work2",
+        "volume": 0.32
+      }
+    ]
+  },
+  "apparatus.steam_engine_work": {
+    "sounds": [
+      {
+        "name": "theurgy:apparatus/steam_engine_work1",
+        "volume": 0.35
+      },
+      {
+        "name": "theurgy:apparatus/steam_engine_work2",
+        "volume": 0.35
+      }
+    ]
+  },
+  "tuning_fork": {
+    "sounds": [
+      "theurgy:tuning_fork"
+    ],
+    "subtitle": "theurgy.subtitle.tuning_fork"
+  }
+}

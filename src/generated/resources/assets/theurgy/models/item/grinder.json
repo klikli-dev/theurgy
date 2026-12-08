@@ -104,6 +104,6 @@
     }
   },
   "textures": {
-    "particle": "minecraft:block/copper_block"
+    "particle": "minecraft:block/stone_bricks"
   }
 }

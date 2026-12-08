@@ -20,7 +20,7 @@ public class TheurgySoundDefinitionsProvider extends SoundDefinitionsProvider {
 
     @Override
     public void registerSounds() {
-        this.add(SoundRegistry.TUNING_FORK, definition()
+        this.add(SoundRegistry.TUNING_FORK.get(), definition()
                 .subtitle("theurgy.subtitle.tuning_fork")
                 .with(sound(Theurgy.loc("tuning_fork"))));
 
@@ -35,7 +35,7 @@ public class TheurgySoundDefinitionsProvider extends SoundDefinitionsProvider {
         this.addApparatusLoop(SoundRegistry.APPARATUS_GRINDER_WORK, "grinder_work", 0.35F);
         this.addApparatusLoop(SoundRegistry.APPARATUS_PUMP_WORK, "pump_work", 0.32F);
 
-        this.add(SoundRegistry.APPARATUS_COLLECTOR_DEPOSIT, definition()
+        this.add(SoundRegistry.APPARATUS_COLLECTOR_DEPOSIT.get(), definition()
                 .subtitle("theurgy.subtitle.apparatus.collector_deposit")
                 .with(
                         sound(Theurgy.loc("apparatus/collector_deposit1")).volume(0.45F),
@@ -43,7 +43,7 @@ public class TheurgySoundDefinitionsProvider extends SoundDefinitionsProvider {
     }
 
     private void addApparatusLoop(Supplier<SoundEvent> event, String name, float volume) {
-        this.add(event, definition()
+        this.add(event.get(), definition()
                 .with(
                         sound(Theurgy.loc("apparatus/" + name + "1")).volume(volume),
                         sound(Theurgy.loc("apparatus/" + name + "2")).volume(volume)));

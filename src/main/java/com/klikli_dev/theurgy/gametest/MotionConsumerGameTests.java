@@ -242,6 +242,7 @@ public class MotionConsumerGameTests {
             fillSteam(helper, PUMP_STEAM_TANK_POS);
             PumpBlockEntity pump = helper.getBlockEntity(PUMP_POS, PumpBlockEntity.class);
             TankBlockEntity tank = helper.getBlockEntity(PUMP_TANK_POS, TankBlockEntity.class);
+            pump.resetCycle();
             pump.tank.setFluid(FluidStack.EMPTY);
             tank.tank.setFluid(FluidStack.EMPTY);
 
@@ -260,6 +261,7 @@ public class MotionConsumerGameTests {
             helper.assertTrue(tank.tank.getFluid().is(Tags.Fluids.WATER), "The tank should hold water");
             helper.assertTrue(helper.getBlockState(WATER_POS).getFluidState().isSource(), "The source must not be consumed");
 
+            pump.resetCycle();
             pump.tank.setFluid(new FluidStack(Fluids.WATER, PumpBlockEntity.BUFFER_CAPACITY));
             tank.tank.setFluid(new FluidStack(Fluids.WATER, TankBlockEntity.CAPACITY - 500));
             for (int i = 0; i < PumpBlockEntity.POWERED_STROKE_INTERVAL; i++) {
@@ -314,6 +316,7 @@ public class MotionConsumerGameTests {
             PumpBlockEntity pump = helper.getBlockEntity(PUMP_POS, PumpBlockEntity.class);
             TankBlockEntity firstTank = helper.getBlockEntity(PUMP_TANK_POS, TankBlockEntity.class);
             TankBlockEntity secondTank = helper.getBlockEntity(secondTankPos, TankBlockEntity.class);
+            pump.resetCycle();
             pump.tank.setFluid(FluidStack.EMPTY);
             firstTank.tank.setFluid(FluidStack.EMPTY);
             secondTank.tank.setFluid(FluidStack.EMPTY);
@@ -363,6 +366,7 @@ public class MotionConsumerGameTests {
             fillSteam(helper, PUMP_STEAM_TANK_POS);
             PumpBlockEntity pump = helper.getBlockEntity(PUMP_POS, PumpBlockEntity.class);
             TankBlockEntity tank = helper.getBlockEntity(PUMP_TANK_POS, TankBlockEntity.class);
+            pump.resetCycle();
             pump.tank.setFluid(FluidStack.EMPTY);
             tank.tank.setFluid(FluidStack.EMPTY);
             for (int i = 0; i < 20; i++) {

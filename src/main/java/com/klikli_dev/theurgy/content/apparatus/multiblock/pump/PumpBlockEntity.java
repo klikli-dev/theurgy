@@ -225,6 +225,14 @@ public class PumpBlockEntity extends ApparatusPartBlockEntity implements MotionC
     }
 
     /**
+     * Resets transient intake and stroke accumulators. Intended for deterministic test setup.
+     */
+    public void resetCycle() {
+        this.carry = 0;
+        this.strokeProgress = 0;
+    }
+
+    /**
      * Draws fluid from the source block below into the pump's internal chamber and pushes pulses evenly into connected
      * tanks on a power-scaled stroke cadence.
      */

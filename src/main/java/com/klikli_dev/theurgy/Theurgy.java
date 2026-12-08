@@ -13,9 +13,7 @@ import com.klikli_dev.theurgy.content.apparatus.multiblock.boiler.BoilerBlockEnt
 import com.klikli_dev.theurgy.content.apparatus.multiblock.boiler.BoilerGaugeLayer;
 import com.klikli_dev.theurgy.content.apparatus.multiblock.calcinationkiln.CalcinationKilnBlock;
 import com.klikli_dev.theurgy.content.apparatus.multiblock.calcinationkiln.CalcinationKilnBlockEntity;
-import com.klikli_dev.theurgy.content.apparatus.multiblock.collector.CollectorBlockEntity;
-import com.klikli_dev.theurgy.content.apparatus.multiblock.collector.CollectorRenderer;
-import com.klikli_dev.theurgy.content.apparatus.multiblock.crystallizer.CrystallizerBlockEntity;
+import com.klikli_dev.theurgy.content.apparatus.multiblock.crystallizer.CrystallizerRenderer;
 import com.klikli_dev.theurgy.content.apparatus.multiblock.heater.HeaterBlockEntity;
 import com.klikli_dev.theurgy.content.apparatus.multiblock.heater.MercurialHeaterBlockEntity;
 import com.klikli_dev.theurgy.content.apparatus.multiblock.hud.ApparatusHud;
@@ -296,9 +294,8 @@ public class Theurgy {
             event.registerBlockEntityRenderer(BlockEntityRegistry.CALCINATION_KILN.get(), ctx -> new ApparatusGeoBlockRenderer<CalcinationKilnBlockEntity>(
                     ctx, ApparatusGeoModel.litVariant("calcination_kiln", "calcination_kiln_active"),
                     be -> be.getBlockState().getValue(CalcinationKilnBlock.ACTIVE), true, false, false));
-            event.registerBlockEntityRenderer(BlockEntityRegistry.CRYSTALLIZER.get(), ctx -> new ApparatusGeoBlockRenderer<CrystallizerBlockEntity>(
-                    ctx, ApparatusGeoModel.staticModel("crystallizer"), be -> false, false, false, false));
-            event.registerBlockEntityRenderer(BlockEntityRegistry.COLLECTOR.get(), CollectorRenderer::new);
+            event.registerBlockEntityRenderer(BlockEntityRegistry.CRYSTALLIZER.get(), CrystallizerRenderer::new);
+            event.registerBlockEntityRenderer(BlockEntityRegistry.COLLECTOR.get(), ctx -> ApparatusGeoBlockRenderer.simple(ctx, "collector"));
             event.registerBlockEntityRenderer(BlockEntityRegistry.BOILER.get(), ctx -> {
                 var renderer = new ApparatusGeoBlockRenderer<BoilerBlockEntity>(
                         ctx, ApparatusGeoModel.activeTexture("boiler", "boiler_active"),

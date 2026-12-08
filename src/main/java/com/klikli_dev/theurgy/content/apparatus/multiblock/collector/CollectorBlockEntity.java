@@ -75,16 +75,6 @@ public class CollectorBlockEntity extends ApparatusPartBlockEntity implements Ge
         return true;
     }
 
-    public ItemStack getDisplayItem() {
-        for (int i = 0; i < this.output.size(); i++) {
-            ItemStack stack = ItemUtil.getStack(this.output, i);
-            if (!stack.isEmpty()) {
-                return stack;
-            }
-        }
-        return ItemStack.EMPTY;
-    }
-
     /**
      * Moves all stored items to the player, the rest is dropped at the player's feet when the inventory is full.
      */

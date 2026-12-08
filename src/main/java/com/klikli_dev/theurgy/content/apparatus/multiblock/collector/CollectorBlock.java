@@ -50,7 +50,7 @@ public class CollectorBlock extends Block implements EntityBlock, ApparatusBlock
     @Override
     public Set<PipeLane> getLocalPipeAnchors(Direction localFace) {
         return switch (localFace) {
-            case UP, EAST, WEST, SOUTH -> Set.of(PipeLane.onFace(localFace, 0, 0));
+            case EAST, WEST -> Set.of(PipeLane.onFace(localFace, 0, 0));
             default -> Set.of();
         };
     }

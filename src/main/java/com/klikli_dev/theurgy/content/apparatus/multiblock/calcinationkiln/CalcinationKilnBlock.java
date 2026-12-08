@@ -90,6 +90,9 @@ public class CalcinationKilnBlock extends Block implements EntityBlock, Apparatu
 
     @Override
     protected InteractionResult useItemOn(ItemStack stack, BlockState state, Level level, BlockPos pos, Player player, InteractionHand hand, BlockHitResult hit) {
+        if (stack.isEmpty()) {
+            return InteractionResult.TRY_WITH_EMPTY_HAND;
+        }
         //We do not check for client side because client side BEs are separate objects, see PyromanticBrazierBlock.
         if (!(level.getBlockEntity(pos) instanceof CalcinationKilnBlockEntity kiln)) {
             return InteractionResult.PASS;

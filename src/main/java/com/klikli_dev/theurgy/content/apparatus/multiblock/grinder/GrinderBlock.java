@@ -68,6 +68,9 @@ public class GrinderBlock extends Block implements EntityBlock, ApparatusBlock {
 
     @Override
     protected InteractionResult useItemOn(ItemStack stack, BlockState state, Level level, BlockPos pos, Player player, InteractionHand hand, BlockHitResult hit) {
+        if (stack.isEmpty()) {
+            return InteractionResult.TRY_WITH_EMPTY_HAND;
+        }
         //client side block entities are separate objects, see PyromanticBrazierBlock
         if (!(level.getBlockEntity(pos) instanceof GrinderBlockEntity grinder)) {
             return InteractionResult.PASS;

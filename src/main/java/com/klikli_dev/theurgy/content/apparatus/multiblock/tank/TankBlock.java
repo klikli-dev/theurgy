@@ -55,6 +55,9 @@ public class TankBlock extends Block implements EntityBlock, ApparatusBlock {
 
     @Override
     protected InteractionResult useItemOn(ItemStack stack, BlockState state, Level level, BlockPos pos, Player player, InteractionHand hand, BlockHitResult hit) {
+        if (stack.isEmpty()) {
+            return InteractionResult.TRY_WITH_EMPTY_HAND;
+        }
         if (this.fluidHandlerBehaviour.useItemOn(stack, state, level, pos, player, hand, hit) == InteractionResult.SUCCESS) {
             return InteractionResult.SUCCESS;
         }

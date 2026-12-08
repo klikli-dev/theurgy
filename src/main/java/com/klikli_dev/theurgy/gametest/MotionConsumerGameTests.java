@@ -11,6 +11,7 @@ import com.klikli_dev.theurgy.content.apparatus.multiblock.boiler.BoilerBlock;
 import com.klikli_dev.theurgy.content.apparatus.multiblock.calcinationkiln.CalcinationKilnBlockEntity;
 import com.klikli_dev.theurgy.content.apparatus.multiblock.grinder.GrinderBlockEntity;
 import com.klikli_dev.theurgy.content.apparatus.multiblock.heater.HeaterBlockEntity;
+import com.klikli_dev.theurgy.content.apparatus.multiblock.hud.ApparatusHudSnapshot;
 import com.klikli_dev.theurgy.content.apparatus.multiblock.motion.MotionContext;
 import com.klikli_dev.theurgy.content.apparatus.multiblock.motion.MotionDiagnostics;
 import com.klikli_dev.theurgy.content.apparatus.multiblock.motion.MotionPool;
@@ -123,9 +124,19 @@ public class MotionConsumerGameTests {
             BellowsBlockEntity bellows = helper.getBlockEntity(BELLOWS_POS, BellowsBlockEntity.class);
             HeaterBlockEntity heater = helper.getBlockEntity(HEATER_POS, HeaterBlockEntity.class);
             bellows.setMotionRatio(1);
-            helper.assertTrue(bellows.getMotionDemand(new MotionContext(helper.getLevel(), ApparatusNetwork.scan(helper.getLevel(), helper.absolutePos(BELLOWS_POS)))) == 0,
+            ApparatusNetwork network = ApparatusNetwork.scan(helper.getLevel(), helper.absolutePos(BELLOWS_POS));
+            helper.assertTrue(bellows.getMotionDemand(new MotionContext(helper.getLevel(), network)) == 0,
                     "Bellows demands nothing while its heater is idle");
             helper.assertTrue(heater.getHeatMultiplier() == 1, "Heat is unchanged without blowing bellows");
+            helper.assertTrue(hasLine(MotionDiagnostics.describe(helper.getLevel(), network, null), "theurgy.apparatus.motion.bellows.no_motion"),
+                    "Diagnostics should report bellows without motion");
+            ApparatusHudSnapshot bellowsHud = ApparatusHudSnapshot.gather(helper.getLevel(), helper.absolutePos(BELLOWS_POS));
+            helper.assertTrue(bellowsHud.blocker().isPresent()
+                    && bellowsHud.blocker().get().getContents() instanceof TranslatableContents tc
+                    && tc.getKey().equals("theurgy.apparatus.hud.error.bellows.no_motion"),
+                    "Bellows HUD should report missing motion");
+            ApparatusHudSnapshot heaterHud = ApparatusHudSnapshot.gather(helper.getLevel(), helper.absolutePos(HEATER_POS));
+            helper.assertTrue(heaterHud.blocker().isEmpty(), "Heater HUD should not report bellows error");
             helper.succeed();
         });
     }

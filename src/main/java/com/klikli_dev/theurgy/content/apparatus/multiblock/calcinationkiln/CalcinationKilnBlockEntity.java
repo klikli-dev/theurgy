@@ -20,6 +20,7 @@ import com.klikli_dev.theurgy.content.apparatus.multiblock.collector.CollectorBl
 import com.klikli_dev.theurgy.content.apparatus.multiblock.crystallizer.CrystallizerBlockEntity;
 import com.klikli_dev.theurgy.content.apparatus.multiblock.grinder.GrinderBlockEntity;
 import com.klikli_dev.theurgy.content.apparatus.multiblock.heater.AbstractHeaterBlockEntity;
+import com.klikli_dev.theurgy.content.apparatus.multiblock.heater.MercurialHeaterBlockEntity;
 import com.klikli_dev.theurgy.content.apparatus.multiblock.render.ApparatusAnimationHelper;
 import com.klikli_dev.theurgy.content.apparatus.multiblock.tank.TankBlockEntity;
 import com.klikli_dev.theurgy.content.recipe.CalcinationRecipe;
@@ -41,6 +42,7 @@ import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.crafting.RecipeHolder;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Block;
+import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.storage.ValueInput;
 import net.minecraft.world.level.storage.ValueOutput;
@@ -643,31 +645,41 @@ public class CalcinationKilnBlockEntity extends ApparatusControllerBlockEntity i
     }
 
     @Override
-    public Optional<Component> getHudBlocker(ApparatusNetwork network) {
+    public Optional<Component> getHudBlocker(ApparatusNetwork network, BlockPos lookedAtPos) {
         CalcinationKilnBlockEntity master = this.getMasterKiln();
         if (master == null) {
             master = this;
         }
-        if (!master.isRunning(network)) {
+        if (!master.isRunning(network) || this.level == null) {
             return Optional.empty();
         }
+        BlockEntity lookedAtBe = this.level.getBlockEntity(lookedAtPos);
         List<CalcinationKilnBlockEntity> towers = master.validTowers(network);
-        for (CalcinationKilnBlockEntity tower : towers) {
-            Job job = tower.calcination;
-            AbstractHeaterBlockEntity heater = master.heaterOf(tower);
-            if (job != null && !job.calcined && heater != null && !heater.hasHeatSource()) {
-                return Optional.of(Component.translatable(heater.noHeatDiagnosticKey(), heater.getBlockPos().toShortString()));
+        if (lookedAtBe instanceof AbstractHeaterBlockEntity heater) {
+            for (CalcinationKilnBlockEntity tower : towers) {
+                Job job = tower.calcination;
+                if (master.heaterOf(tower) == heater && job != null && !job.calcined && !heater.hasHeatSource()) {
+                    return Optional.of(Component.translatable(heater instanceof MercurialHeaterBlockEntity
+                            ? "theurgy.apparatus.hud.error.heater.no_flux"
+                            : "theurgy.apparatus.hud.error.heater.no_fuel"));
+                }
             }
+            return Optional.empty();
         }
-        if (master.crystallization != null && master.crystallization.crystallized
-                && !master.insertIntoCollectors(network, master.crystallization.result, true)) {
-            return Optional.of(Component.translatable("theurgy.apparatus.kiln.blocked.collector_full"));
+        if (lookedAtBe instanceof CollectorBlockEntity) {
+            if (master.crystallization != null && master.crystallization.crystallized
+                    && !master.insertIntoCollectors(network, master.crystallization.result, true)) {
+                return Optional.of(Component.translatable("theurgy.apparatus.kiln.blocked.collector_full"));
+            }
+            return Optional.empty();
         }
-        boolean waitingForWater = (master.crystallization == null
-                && towers.stream().anyMatch(tower -> tower.calcination != null && tower.calcination.calcined))
-                || (master.crystallization == null && towers.stream().anyMatch(tower -> tower.calcination == null) && master.hasCraftableWaitingInput(network));
-        if (waitingForWater && !master.hasWater(network, WATER_PER_CRYSTALLIZATION)) {
-            return Optional.of(Component.translatable("theurgy.apparatus.kiln.blocked.no_water", WATER_PER_CRYSTALLIZATION));
+        if (lookedAtBe instanceof TankBlockEntity || lookedAtBe instanceof CrystallizerBlockEntity) {
+            boolean waitingForWater = (master.crystallization == null
+                    && towers.stream().anyMatch(tower -> tower.calcination != null && tower.calcination.calcined))
+                    || (master.crystallization == null && towers.stream().anyMatch(tower -> tower.calcination == null) && master.hasCraftableWaitingInput(network));
+            if (waitingForWater && !master.hasWater(network, WATER_PER_CRYSTALLIZATION)) {
+                return Optional.of(Component.translatable("theurgy.apparatus.kiln.blocked.no_water", WATER_PER_CRYSTALLIZATION));
+            }
         }
         return Optional.empty();
     }

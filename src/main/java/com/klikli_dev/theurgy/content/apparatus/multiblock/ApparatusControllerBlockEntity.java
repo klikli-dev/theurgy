@@ -71,9 +71,9 @@ public abstract class ApparatusControllerBlockEntity extends ApparatusPartBlockE
     }
 
     /**
-     * @return an optional concise runtime blocker shown on the crosshair HUD when the machine is valid and stalled.
+     * @return an optional concise runtime blocker for {@code lookedAtPos} shown on the crosshair HUD when the machine is valid and stalled.
      */
-    public Optional<Component> getHudBlocker(ApparatusNetwork network) {
+    public Optional<Component> getHudBlocker(ApparatusNetwork network, BlockPos lookedAtPos) {
         return Optional.empty();
     }
 

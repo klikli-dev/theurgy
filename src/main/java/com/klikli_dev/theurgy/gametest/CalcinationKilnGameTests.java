@@ -285,10 +285,17 @@ public class CalcinationKilnGameTests {
             helper.assertTrue(!kiln.hasCrystallizingItem(), "Crystallization should not start without water");
             ApparatusHudSnapshot hud = ApparatusHudSnapshot.gather(helper.getLevel(), helper.absolutePos(KILN_POS));
             helper.assertTrue(hud.progress() == 0.0F, "Waiting craft without water should show 0% progress, got " + hud.progress());
-            helper.assertTrue(hud.blocker().isPresent()
-                    && hud.blocker().get().getContents() instanceof TranslatableContents tc
+            helper.assertTrue(hud.blocker().isEmpty(), "Kiln HUD should not show another block's missing-water error");
+            ApparatusHudSnapshot tankHud = ApparatusHudSnapshot.gather(helper.getLevel(), helper.absolutePos(TANK_POS));
+            helper.assertTrue(tankHud.blocker().isPresent()
+                    && tankHud.blocker().get().getContents() instanceof TranslatableContents tc
                     && tc.getKey().equals("theurgy.apparatus.kiln.blocked.no_water"),
-                    "HUD should report missing water blocker");
+                    "Tank HUD should report missing water blocker");
+            ApparatusHudSnapshot crystallizerHud = ApparatusHudSnapshot.gather(helper.getLevel(), helper.absolutePos(CRYSTALLIZER_POS));
+            helper.assertTrue(crystallizerHud.blocker().isPresent()
+                    && crystallizerHud.blocker().get().getContents() instanceof TranslatableContents tc2
+                    && tc2.getKey().equals("theurgy.apparatus.kiln.blocked.no_water"),
+                    "Crystallizer HUD should report missing water blocker");
             helper.succeed();
         });
     }
@@ -310,6 +317,13 @@ public class CalcinationKilnGameTests {
             CalcinationKilnBlockEntity kiln = helper.getBlockEntity(KILN_POS, CalcinationKilnBlockEntity.class);
             helper.assertTrue(kiln.hasCrystallizingItem(), "A finished item should wait in the crystallizer while the collector is full");
             helper.assertTrue(collectedCount(helper) == 9 * 64, "The full collector should keep its contents");
+            ApparatusHudSnapshot collectorHud = ApparatusHudSnapshot.gather(helper.getLevel(), helper.absolutePos(COLLECTOR_POS));
+            helper.assertTrue(collectorHud.blocker().isPresent()
+                    && collectorHud.blocker().get().getContents() instanceof TranslatableContents tc
+                    && tc.getKey().equals("theurgy.apparatus.kiln.blocked.collector_full"),
+                    "Collector HUD should report full collector blocker");
+            ApparatusHudSnapshot tankHud = ApparatusHudSnapshot.gather(helper.getLevel(), helper.absolutePos(TANK_POS));
+            helper.assertTrue(tankHud.blocker().isEmpty(), "Tank HUD should not show collector-full blocker");
             helper.succeed();
         });
     }

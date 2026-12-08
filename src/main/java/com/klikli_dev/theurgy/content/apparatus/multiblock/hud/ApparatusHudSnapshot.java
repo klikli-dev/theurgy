@@ -4,11 +4,21 @@
 
 package com.klikli_dev.theurgy.content.apparatus.multiblock.hud;
 
+import com.klikli_dev.theurgy.content.apparatus.multiblock.ApparatusBlock;
 import com.klikli_dev.theurgy.content.apparatus.multiblock.ApparatusControllerBlockEntity;
+import com.klikli_dev.theurgy.content.apparatus.multiblock.ApparatusDiagnostics;
+import com.klikli_dev.theurgy.content.apparatus.multiblock.ApparatusMachineType;
 import com.klikli_dev.theurgy.content.apparatus.multiblock.ApparatusNetwork;
+import com.klikli_dev.theurgy.content.apparatus.multiblock.bellows.BellowsBlockEntity;
 import com.klikli_dev.theurgy.content.apparatus.multiblock.boiler.BoilerBlockEntity;
 import com.klikli_dev.theurgy.content.apparatus.multiblock.calcinationkiln.CalcinationKilnBlockEntity;
 import com.klikli_dev.theurgy.content.apparatus.multiblock.grinder.GrinderBlockEntity;
+import com.klikli_dev.theurgy.content.apparatus.multiblock.mercurialengine.MercurialEngineBlockEntity;
+import com.klikli_dev.theurgy.content.apparatus.multiblock.motion.MotionContext;
+import com.klikli_dev.theurgy.content.apparatus.multiblock.motion.MotionEngine;
+import com.klikli_dev.theurgy.content.apparatus.multiblock.motion.MotionPool;
+import com.klikli_dev.theurgy.content.apparatus.multiblock.pump.PumpBlockEntity;
+import com.klikli_dev.theurgy.content.apparatus.multiblock.steamengine.SteamEngineBlockEntity;
 import com.klikli_dev.theurgy.content.storage.FluidStorageHelper;
 import com.klikli_dev.theurgy.registry.CapabilityRegistry;
 import com.klikli_dev.theurgy.registry.FluidRegistry;
@@ -27,6 +37,7 @@ import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.material.Fluids;
 import net.neoforged.neoforge.fluids.FluidStack;
 import net.neoforged.neoforge.transfer.item.ItemUtil;
+import org.jetbrains.annotations.Nullable;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -77,7 +88,8 @@ public record ApparatusHudSnapshot(
         }
 
         if (bestPos == null || !(level.getBlockEntity(bestPos) instanceof ApparatusControllerBlockEntity controller)) {
-            return new ApparatusHudSnapshot(blockName, false, false, -1.0F, Optional.empty(), contents);
+            Optional<Component> error = findLookedAtError(level, network, pos, null, false);
+            return new ApparatusHudSnapshot(blockName, false, false, -1.0F, error, contents);
         }
 
         var status = controller.evaluate(network);
@@ -85,12 +97,88 @@ public record ApparatusHudSnapshot(
                 controller.getMachineType().displayName(),
                 blockName.copy().withStyle(ChatFormatting.GOLD));
         if (!status.valid()) {
-            return new ApparatusHudSnapshot(title, true, false, -1.0F, Optional.empty(), contents);
+            Optional<Component> error = findLookedAtError(level, network, pos, controller, false);
+            return new ApparatusHudSnapshot(title, true, false, -1.0F, error, contents);
         }
 
         float progress = controller.getOverallCraftingProgress(network);
-        Optional<Component> blocker = controller.getHudBlocker(network);
+        Optional<Component> blocker = findLookedAtError(level, network, pos, controller, true);
         return new ApparatusHudSnapshot(title, true, true, progress, blocker, contents);
+    }
+
+    private static Optional<Component> findLookedAtError(
+            LevelReader level,
+            ApparatusNetwork network,
+            BlockPos pos,
+            @Nullable ApparatusControllerBlockEntity controller,
+            boolean valid
+    ) {
+        BlockState state = level.getBlockState(pos);
+        if (state.getBlock() instanceof ApparatusBlock apparatus
+                && apparatus.requiresPipeConnection()
+                && !ApparatusNetwork.hasDirectPipe(level, pos)) {
+            return Optional.of(Component.translatable("theurgy.apparatus.hud.error.needs_pipe"));
+        }
+
+        if (controller != null) {
+            for (ApparatusMachineType.AdjacencyRule rule : controller.getMachineType().adjacencyRules()) {
+                if (network.getPartsWithRole(rule.source()).contains(pos)
+                        && !network.getPartsWithRole(rule.target()).contains(pos.relative(rule.direction()))) {
+                    return Optional.of(Component.translatable("theurgy.apparatus.hud.error.adjacency",
+                            rule.target().displayName(), rule.direction().getSerializedName()));
+                }
+            }
+        }
+
+        BlockEntity be = level.getBlockEntity(pos);
+        MotionContext context = new MotionContext(level, network);
+        List<MotionEngine> engines = MotionPool.engines(level, network);
+        MotionPool.Result lastMotion = controller != null
+                ? controller.getLastMotion()
+                : ApparatusDiagnostics.findStandaloneMotion(level, network);
+
+        if (be instanceof BellowsBlockEntity bellows) {
+            var bellowsStatus = bellows.getStatus(engines);
+            if (bellowsStatus == BellowsBlockEntity.Status.NO_HEATER) {
+                return Optional.of(Component.translatable("theurgy.apparatus.hud.error.bellows.no_heater"));
+            }
+            if (bellowsStatus == BellowsBlockEntity.Status.NO_MOTION) {
+                return Optional.of(Component.translatable("theurgy.apparatus.hud.error.bellows.no_motion"));
+            }
+        } else if (be instanceof PumpBlockEntity pump) {
+            if (pump.getStatus(context) == PumpBlockEntity.Status.NO_SOURCE) {
+                return Optional.of(Component.translatable("theurgy.apparatus.hud.error.pump.no_source"));
+            }
+        } else if (be instanceof BoilerBlockEntity boiler) {
+            var boilerStatus = boiler.getStatus(context);
+            if (boilerStatus == BoilerBlockEntity.Status.NO_HEATER) {
+                return Optional.of(Component.translatable("theurgy.apparatus.hud.error.boiler.no_heater"));
+            }
+            if (boilerStatus == BoilerBlockEntity.Status.NO_WATER) {
+                return Optional.of(Component.translatable("theurgy.apparatus.hud.error.boiler.no_water"));
+            }
+        } else if (be instanceof SteamEngineBlockEntity steamEngine) {
+            if (steamEngine.getAvailableMotion(context) <= 0
+                    && (context.boilers().isEmpty() || (lastMotion != null && lastMotion.demand() > 0))) {
+                return Optional.of(Component.translatable("theurgy.apparatus.hud.error.steam_engine.no_steam"));
+            }
+        } else if (be instanceof MercurialEngineBlockEntity mercurialEngine) {
+            if (mercurialEngine.getPedestal() == null) {
+                return Optional.of(Component.translatable("theurgy.apparatus.hud.error.mercurial_engine.no_pedestal"));
+            }
+            if (mercurialEngine.getAvailableMotion(context) <= 0) {
+                return Optional.of(Component.translatable("theurgy.apparatus.hud.error.mercurial_engine.no_flux"));
+            }
+        } else if (be instanceof GrinderBlockEntity grinder) {
+            if (grinder.hasWork() && (engines.isEmpty() || grinder.getMotionRatio() <= 0)) {
+                return Optional.of(Component.translatable("theurgy.apparatus.hud.error.grinder.no_motion"));
+            }
+        }
+
+        if (controller != null && valid) {
+            return controller.getHudBlocker(network, pos);
+        }
+        return Optional.empty();
     }
 
     private static BlockContents gatherBlockContents(LevelReader levelReader, BlockPos pos) {

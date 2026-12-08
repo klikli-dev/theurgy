@@ -103,9 +103,13 @@ public class ApparatusHud implements GuiLayer {
 
         if (!snapshot.hasController()) {
             rows.add(ApparatusInfoRow.colored(Component.translatable("theurgy.apparatus.hud.no_controller"), ApparatusInfoRow.NEUTRAL_COLOR));
+            snapshot.blocker().ifPresent(blocker ->
+                    rows.add(ApparatusInfoRow.colored(blocker, ApparatusInfoRow.WARNING_COLOR)));
             rows.add(ApparatusInfoRow.colored(Component.translatable("theurgy.apparatus.hud.debug_hint"), ApparatusInfoRow.NEUTRAL_COLOR));
         } else if (!snapshot.valid()) {
             rows.add(ApparatusInfoRow.colored(Component.translatable("theurgy.apparatus.hud.invalid"), ApparatusInfoRow.PROBLEM_COLOR));
+            snapshot.blocker().ifPresent(blocker ->
+                    rows.add(ApparatusInfoRow.colored(blocker, ApparatusInfoRow.PROBLEM_COLOR)));
             rows.add(ApparatusInfoRow.colored(Component.translatable("theurgy.apparatus.hud.debug_hint"), ApparatusInfoRow.NEUTRAL_COLOR));
         } else {
             rows.add(ApparatusInfoRow.colored(Component.translatable("theurgy.apparatus.hud.valid"), ApparatusInfoRow.VALID_COLOR));

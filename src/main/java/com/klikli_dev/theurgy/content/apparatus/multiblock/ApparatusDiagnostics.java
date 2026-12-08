@@ -161,7 +161,7 @@ public final class ApparatusDiagnostics {
         return null;
     }
 
-    private static @Nullable MotionPool.Result findStandaloneMotion(LevelReader level, ApparatusNetwork network) {
+    public static @Nullable MotionPool.Result findStandaloneMotion(LevelReader level, ApparatusNetwork network) {
         BlockPos leader = null;
         for (BlockPos candidate : network.getPartsWithRole(ApparatusRole.PUMP)) {
             if (leader == null || candidate.compareTo(leader) < 0) {

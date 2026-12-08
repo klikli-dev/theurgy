@@ -24,7 +24,7 @@ import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.storage.ValueInput;
 import net.minecraft.world.level.storage.ValueOutput;
 import net.neoforged.neoforge.fluids.FluidStack;
-import net.neoforged.neoforge.fluids.FluidType;
+import net.neoforged.neoforge.fluids.FluidInstance;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 
@@ -39,7 +39,7 @@ public class SalAmmoniacTankBlockEntity extends BlockEntity implements GeoBlockE
     public SalAmmoniacTankBlockEntity(BlockPos pPos, BlockState pBlockState) {
         super(BlockEntityRegistry.SAL_AMMONIAC_TANK.get(), pPos, pBlockState);
 
-        this.tank = new Tank(FluidType.BUCKET_VOLUME * 2, e -> true);
+        this.tank = new Tank(FluidInstance.BUCKET_VOLUME * 2, e -> true);
     }
 
     @Override

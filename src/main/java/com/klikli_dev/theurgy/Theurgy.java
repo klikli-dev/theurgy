@@ -100,7 +100,6 @@ public class Theurgy {
         SaltRegistry.SALTS.register(modEventBus);
         BlockRegistry.BLOCKS.register(modEventBus);
         BlockEntityRegistry.BLOCKS.register(modEventBus);
-        FluidTypeRegistry.FLUID_TYPES.register(modEventBus);
         FluidRegistry.FLUIDS.register(modEventBus);
         ParticleRegistry.PARTICLES.register(modEventBus);
         SoundRegistry.SOUNDS.register(modEventBus);
@@ -286,13 +285,12 @@ public class Theurgy {
         }
 
         public static void onRegisterFluidModels(RegisterFluidModelsEvent event) {
-            var salAmmoniac = FluidTypeRegistry.SAL_AMMONIAC.get();
             event.register(new FluidModel.Unbaked(
-                    new Material(salAmmoniac.still),
-                    new Material(salAmmoniac.flowing),
-                    new Material(salAmmoniac.overlay),
-                    FluidTintSources.constant(salAmmoniac.tint)
-            ), FluidRegistry.SAL_AMMONIAC.get(), FluidRegistry.SAL_AMMONIAC_FLOWING.get());
+                    new Material(FluidRegistry.SAL_AMMONIAC_STILL),
+                    new Material(FluidRegistry.SAL_AMMONIAC_FLOWING),
+                    new Material(FluidRegistry.SAL_AMMONIAC_OVERLAY),
+                    FluidTintSources.constant(FluidRegistry.SAL_AMMONIAC_TINT)
+            ), FluidRegistry.SAL_AMMONIAC.get());
         }
 
         public static void onRegisterItemColors(RegisterColorHandlersEvent.ItemTintSources event) {

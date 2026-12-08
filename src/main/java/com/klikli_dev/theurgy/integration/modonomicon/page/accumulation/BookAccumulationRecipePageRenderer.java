@@ -15,7 +15,7 @@ import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.world.item.crafting.display.RecipeDisplayEntry;
 import net.minecraft.world.item.crafting.display.SlotDisplayContext;
-import net.neoforged.neoforge.fluids.FluidType;
+import net.neoforged.neoforge.fluids.FluidInstance;
 
 public class BookAccumulationRecipePageRenderer extends BookRecipePageRenderer<AccumulationRecipe, BookRecipePage<AccumulationRecipe>> {
     public BookAccumulationRecipePageRenderer(BookAccumulationRecipePage page) {
@@ -46,7 +46,7 @@ public class BookAccumulationRecipePageRenderer extends BookRecipePageRenderer<A
         }
 
         if (display.evaporant().isPresent()) {
-            GuiSprites.MODONOMICON_SLOT.extractRenderState(guiGraphics, recipeX, recipeY); //render the fluid input slot            this.parentScreen.renderFluidStacks(guiGraphics, recipeX + 2, recipeY + 2, mouseX, mouseY, display.evaporant().ingredient().fluids().stream().map(f -> (FluidHolder) new NeoFluidHolder(new net.neoforged.neoforge.fluids.FluidStack(f.value(), display.evaporantAmount()))).toList(), FluidType.BUCKET_VOLUME);;
+            GuiSprites.MODONOMICON_SLOT.extractRenderState(guiGraphics, recipeX, recipeY); //render the fluid input slot            this.parentScreen.renderFluidStacks(guiGraphics, recipeX + 2, recipeY + 2, mouseX, mouseY, display.evaporant().ingredient().fluids().stream().map(f -> (FluidHolder) new NeoFluidHolder(new net.neoforged.neoforge.fluids.FluidStack(f.value(), display.evaporantAmount()))).toList(), FluidInstance.BUCKET_VOLUME);;
         }
 
         if (display.solute().isPresent()) {
@@ -56,7 +56,7 @@ public class BookAccumulationRecipePageRenderer extends BookRecipePageRenderer<A
 
         GuiSprites.MODONOMICON_SLOT.extractRenderState(guiGraphics, recipeX + 61, recipeY); //render the fluid output slot
         this.parentScreen.renderFluidStack(guiGraphics, recipeX + 61 + 2, recipeY + 2, mouseX, mouseY, new NeoFluidHolder(
-                display.resultFluidStack()), FluidType.BUCKET_VOLUME);
+                display.resultFluidStack()), FluidInstance.BUCKET_VOLUME);
 
         GuiSprites.MODONOMICON_ARROW_RIGHT.extractRenderState(guiGraphics, recipeX + 40, recipeY + 7); //render the arrow
         this.parentScreen.renderItemStack(guiGraphics, recipeX + 36, recipeY + 20, mouseX, mouseY, display.craftingStation().resolveForFirstStack(SlotDisplayContext.fromLevel(Minecraft.getInstance().level)));

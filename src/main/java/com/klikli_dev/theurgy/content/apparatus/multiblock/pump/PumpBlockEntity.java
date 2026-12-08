@@ -17,10 +17,10 @@ import com.klikli_dev.theurgy.content.apparatus.multiblock.motion.MotionConsumer
 import com.klikli_dev.theurgy.content.apparatus.multiblock.motion.MotionContext;
 import com.klikli_dev.theurgy.content.apparatus.multiblock.motion.MotionPool;
 import com.klikli_dev.theurgy.content.apparatus.multiblock.render.ApparatusAnimationHelper;
+import com.klikli_dev.theurgy.content.apparatus.multiblock.tank.TankBlockEntity;
 import com.klikli_dev.theurgy.content.storage.MonitoredFluidTank;
 import com.klikli_dev.theurgy.registry.BlockEntityRegistry;
 import net.minecraft.core.BlockPos;
-import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.BucketPickup;
@@ -37,6 +37,7 @@ import net.neoforged.neoforge.transfer.transaction.TransactionContext;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 
+import java.util.ArrayList;
 import java.util.List;
 import java.util.Set;
 
@@ -53,7 +54,7 @@ public class PumpBlockEntity extends ApparatusPartBlockEntity implements MotionC
     /**
      * Passive baseline pump rate (mB/tick) without engine motion.
      */
-    public static final int PASSIVE_PUMP_PER_TICK = 10;
+    public static final int PASSIVE_PUMP_PER_TICK = 1;
 
     /**
      * Fluid (mB) pumped per tick at full motion ratio.
@@ -224,11 +225,7 @@ public class PumpBlockEntity extends ApparatusPartBlockEntity implements MotionC
             int whole = (int) Math.floor(need);
             int moved = 0;
             if (whole > 0) {
-                int toTanks = context.fillFluidEvenly(new FluidStack(source.getFluid(), whole));
-                int toBuffer = whole > toTanks
-                        ? this.tank.fillInternal(new FluidStack(source.getFluid(), whole - toTanks))
-                        : 0;
-                moved = toTanks + toBuffer;
+                moved = this.fillTanksAndBufferEvenly(context, new FluidStack(source.getFluid(), whole));
             }
             this.carry = moved < whole ? 0 : need - whole;
             this.pumpedLastTick = moved > 0;
@@ -248,13 +245,79 @@ public class PumpBlockEntity extends ApparatusPartBlockEntity implements MotionC
                 this.level.setBlock(below, Blocks.AIR.defaultBlockState(), Block.UPDATE_ALL);
             }
 
-            FluidStack bucket = source.copyWithAmount(FluidType.BUCKET_VOLUME);
-            int toTanks = context.fillFluidEvenly(bucket);
-            if (toTanks < FluidType.BUCKET_VOLUME) {
-                this.tank.fillInternal(source.copyWithAmount(FluidType.BUCKET_VOLUME - toTanks));
-            }
+            this.fillTanksAndBufferEvenly(context, source.copyWithAmount(FluidType.BUCKET_VOLUME));
             this.carry -= FluidType.BUCKET_VOLUME;
         }
+    }
+
+    /**
+     * Distributes {@code stack} evenly across all compatible network tanks and this pump's own internal buffer
+     * by equalizing their levels.
+     */
+    private int fillTanksAndBufferEvenly(MotionContext context, FluidStack stack) {
+        if (stack.isEmpty()) {
+            return 0;
+        }
+        int remaining = stack.getAmount();
+        List<MonitoredFluidTank> eligible = new ArrayList<>();
+        for (TankBlockEntity tankEntity : context.tanks()) {
+            if ((tankEntity.tank.isEmpty() || FluidStack.isSameFluidSameComponents(tankEntity.tank.getFluid(), stack))
+                    && tankEntity.tank.getSpace() > 0) {
+                eligible.add(tankEntity.tank);
+            }
+        }
+        if ((this.tank.isEmpty() || FluidStack.isSameFluidSameComponents(this.tank.getFluid(), stack))
+                && this.tank.getSpace() > 0) {
+            eligible.add(this.tank);
+        }
+
+        while (remaining > 0 && !eligible.isEmpty()) {
+            eligible.removeIf(t -> t.getSpace() <= 0);
+            if (eligible.isEmpty()) {
+                break;
+            }
+
+            int minLevel = Integer.MAX_VALUE;
+            for (MonitoredFluidTank t : eligible) {
+                minLevel = Math.min(minLevel, t.getFluidAmount());
+            }
+
+            int nextLevel = Integer.MAX_VALUE;
+            List<MonitoredFluidTank> lowest = new ArrayList<>();
+            for (MonitoredFluidTank t : eligible) {
+                int amt = t.getFluidAmount();
+                if (amt == minLevel) {
+                    lowest.add(t);
+                } else if (amt > minLevel) {
+                    nextLevel = Math.min(nextLevel, amt);
+                }
+            }
+
+            int count = lowest.size();
+            int maxStep = nextLevel == Integer.MAX_VALUE ? remaining : (nextLevel - minLevel) * count;
+            int budget = Math.min(remaining, maxStep);
+            int base = budget / count;
+            int extra = budget % count;
+
+            int insertedThisRound = 0;
+            for (int i = 0; i < count; i++) {
+                int want = base + (i < extra ? 1 : 0);
+                if (want <= 0) {
+                    continue;
+                }
+                MonitoredFluidTank target = lowest.get(i);
+                int filled = target instanceof PumpTank pumpTank
+                        ? pumpTank.fillInternal(stack.copyWithAmount(want))
+                        : target.fill(stack.copyWithAmount(want), false);
+                remaining -= filled;
+                insertedThisRound += filled;
+            }
+            if (insertedThisRound == 0) {
+                break;
+            }
+        }
+
+        return stack.getAmount() - remaining;
     }
 
     /**
@@ -304,6 +367,9 @@ public class PumpBlockEntity extends ApparatusPartBlockEntity implements MotionC
     private void setLoad(double ratio) {
         int step = MotionConstants.LOAD_SYNC_STEP_PERCENT;
         int percent = (int) Math.round(ratio * 100 / step) * step;
+        if (ratio > 0 && percent == 0) {
+            percent = step;
+        }
         percent = Math.max(0, Math.min(100, percent));
         if (percent != this.load) {
             this.load = percent;

@@ -246,11 +246,16 @@ public class MotionConsumerGameTests {
             tank.tank.setFluid(FluidStack.EMPTY);
 
             tickNetwork(helper, PUMP_POS);
-            helper.assertTrue(tank.tank.getFluidAmount() == PumpBlockEntity.PUMP_PER_TICK,
-                    "Pump should move " + PumpBlockEntity.PUMP_PER_TICK + " mB per tick at full ratio, tank has " + tank.tank.getFluidAmount());
+            helper.assertTrue(tank.tank.getFluidAmount() + pump.tank.getFluidAmount() == PumpBlockEntity.PUMP_PER_TICK,
+                    "Pump should move " + PumpBlockEntity.PUMP_PER_TICK + " mB per tick across tank and buffer, got "
+                            + (tank.tank.getFluidAmount() + pump.tank.getFluidAmount()));
+            helper.assertTrue(tank.tank.getFluidAmount() == PumpBlockEntity.PUMP_PER_TICK / 2
+                    && pump.tank.getFluidAmount() == PumpBlockEntity.PUMP_PER_TICK / 2,
+                    "Pump should fill connected tank and own buffer evenly");
             helper.assertTrue(tank.tank.getFluid().is(Tags.Fluids.WATER), "The tank should hold water");
             tickNetwork(helper, PUMP_POS);
-            helper.assertTrue(tank.tank.getFluidAmount() == 2 * PumpBlockEntity.PUMP_PER_TICK, "Pump keeps pumping, tank has " + tank.tank.getFluidAmount());
+            helper.assertTrue(tank.tank.getFluidAmount() + pump.tank.getFluidAmount() == 2 * PumpBlockEntity.PUMP_PER_TICK,
+                    "Pump keeps pumping, total has " + (tank.tank.getFluidAmount() + pump.tank.getFluidAmount()));
             helper.assertTrue(helper.getBlockState(WATER_POS).getFluidState().isSource(), "The source must not be consumed");
             helper.succeed();
         });
@@ -302,9 +307,13 @@ public class MotionConsumerGameTests {
             secondTank.tank.setFluid(FluidStack.EMPTY);
 
             tickNetwork(helper, PUMP_POS);
-            int expectedEach = PumpBlockEntity.PUMP_PER_TICK / 2;
-            helper.assertTrue(firstTank.tank.getFluidAmount() == expectedEach && secondTank.tank.getFluidAmount() == expectedEach,
-                    "Expected " + expectedEach + " mB in each tank, got " + firstTank.tank.getFluidAmount() + " and " + secondTank.tank.getFluidAmount());
+            int total = firstTank.tank.getFluidAmount() + secondTank.tank.getFluidAmount() + pump.tank.getFluidAmount();
+            helper.assertTrue(total == PumpBlockEntity.PUMP_PER_TICK,
+                    "Expected " + PumpBlockEntity.PUMP_PER_TICK + " mB total across tanks and buffer, got " + total);
+            helper.assertTrue(Math.abs(firstTank.tank.getFluidAmount() - secondTank.tank.getFluidAmount()) <= 1
+                    && pump.tank.getFluidAmount() > 0,
+                    "Expected even distribution across both tanks and pump buffer, got "
+                            + firstTank.tank.getFluidAmount() + ", " + secondTank.tank.getFluidAmount() + ", " + pump.tank.getFluidAmount());
             helper.succeed();
         });
     }
@@ -337,13 +346,16 @@ public class MotionConsumerGameTests {
         helper.setBlock(WATER_POS, Blocks.LAVA.defaultBlockState());
         helper.runAfterDelay(2, () -> {
             fillSteam(helper, PUMP_STEAM_TANK_POS);
+            PumpBlockEntity pump = helper.getBlockEntity(PUMP_POS, PumpBlockEntity.class);
             TankBlockEntity tank = helper.getBlockEntity(PUMP_TANK_POS, TankBlockEntity.class);
+            pump.tank.setFluid(FluidStack.EMPTY);
             tank.tank.setFluid(FluidStack.EMPTY);
             for (int i = 0; i < 20; i++) {
                 tickNetwork(helper, PUMP_POS);
             }
-            helper.assertTrue(tank.tank.getFluid().is(Fluids.LAVA) && tank.tank.getFluidAmount() == 1000,
-                    "Pump should move 1000 mB of lava into connected tank, got " + tank.tank.getFluid() + " " + tank.tank.getFluidAmount());
+            int total = tank.tank.getFluidAmount() + pump.tank.getFluidAmount();
+            helper.assertTrue(tank.tank.getFluid().is(Fluids.LAVA) && pump.tank.getFluid().is(Fluids.LAVA) && total == 1000,
+                    "Pump should move 1000 mB of lava across connected tank and buffer, got " + tank.tank.getFluid() + " " + total);
             helper.assertTrue(!helper.getBlockState(WATER_POS).getFluidState().isSource(),
                     "Non-water lava source block should be consumed once 1000 mB is pumped");
             helper.succeed();

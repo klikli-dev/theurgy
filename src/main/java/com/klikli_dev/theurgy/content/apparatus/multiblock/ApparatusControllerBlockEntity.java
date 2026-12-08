@@ -4,6 +4,7 @@
 
 package com.klikli_dev.theurgy.content.apparatus.multiblock;
 
+import net.minecraft.ChatFormatting;
 import net.minecraft.core.BlockPos;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.MutableComponent;
@@ -187,8 +188,8 @@ public abstract class ApparatusControllerBlockEntity extends ApparatusPartBlockE
         List<Component> problems = new ArrayList<>();
 
         switch (network.getStatus()) {
-            case NOT_LOADED -> problems.add(Component.translatable("theurgy.apparatus.diagnostic.not_loaded"));
-            case TOO_LARGE -> problems.add(Component.translatable("theurgy.apparatus.diagnostic.too_large", ApparatusNetwork.MAX_SIZE));
+            case NOT_LOADED -> problems.add(Component.translatable("theurgy.apparatus.diagnostic.not_loaded").withStyle(ChatFormatting.RED));
+            case TOO_LARGE -> problems.add(Component.translatable("theurgy.apparatus.diagnostic.too_large", ApparatusNetwork.MAX_SIZE).withStyle(ChatFormatting.RED));
             case COMPLETE -> {
             }
         }
@@ -198,14 +199,14 @@ public abstract class ApparatusControllerBlockEntity extends ApparatusPartBlockE
             for (ApparatusMachineType other : network.getMachineTypes()) {
                 names.add(other.displayName());
             }
-            problems.add(Component.translatable("theurgy.apparatus.diagnostic.mixed_machines", joinNames(names)));
+            problems.add(Component.translatable("theurgy.apparatus.diagnostic.mixed_machines", joinNames(names)).withStyle(ChatFormatting.RED));
         }
 
         for (Map.Entry<ApparatusRole, Integer> required : type.requiredRoles().entrySet()) {
             int count = network.getPartsWithRole(required.getKey()).size();
             if (count < required.getValue()) {
                 problems.add(Component.translatable("theurgy.apparatus.diagnostic.missing_role",
-                        required.getKey().displayName(), count, required.getValue()));
+                        required.getKey().displayName(), count, required.getValue()).withStyle(ChatFormatting.RED));
             }
         }
 
@@ -215,7 +216,8 @@ public abstract class ApparatusControllerBlockEntity extends ApparatusPartBlockE
                 BlockPos neighbour = source.relative(rule.direction());
                 if (!targets.contains(neighbour)) {
                     problems.add(Component.translatable("theurgy.apparatus.diagnostic.adjacency",
-                            rule.source().displayName(), format(source), rule.target().displayName(), rule.direction().getSerializedName()));
+                            rule.source().displayName(), format(source), rule.target().displayName(), rule.direction().getSerializedName())
+                            .withStyle(ChatFormatting.RED));
                 }
             }
         }

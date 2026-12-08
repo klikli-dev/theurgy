@@ -6,8 +6,10 @@ package com.klikli_dev.theurgy.content.apparatus.multiblock;
 
 import com.klikli_dev.theurgy.content.apparatus.multiblock.ApparatusControllerBlockEntity.ApparatusStatus;
 import com.klikli_dev.theurgy.content.apparatus.multiblock.motion.MotionDiagnostics;
+import net.minecraft.ChatFormatting;
 import net.minecraft.core.BlockPos;
 import net.minecraft.network.chat.Component;
+import net.minecraft.network.chat.MutableComponent;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.LevelReader;
@@ -48,15 +50,18 @@ public final class ApparatusDiagnostics {
 
         ControllerChoice choice = chooseController(level, network);
         if (choice == null) {
-            lines.add(Component.translatable("theurgy.apparatus.diagnostic.no_controller"));
+            lines.add(Component.translatable("theurgy.apparatus.diagnostic.no_controller").withStyle(ChatFormatting.YELLOW));
         } else {
             ApparatusControllerBlockEntity controller = choice.controller();
             ApparatusStatus status = controller.evaluate(network);
 
-            lines.add(Component.translatable("theurgy.apparatus.diagnostic.machine", controller.getMachineType().displayName()));
-            lines.add(Component.translatable(status.valid()
-                    ? "theurgy.apparatus.diagnostic.valid"
-                    : "theurgy.apparatus.diagnostic.invalid"));
+            Component statusBadge = Component.translatable(status.valid()
+                    ? "theurgy.apparatus.diagnostic.badge.valid"
+                    : "theurgy.apparatus.diagnostic.badge.invalid")
+                    .withStyle(status.valid() ? ChatFormatting.GREEN : ChatFormatting.RED);
+            lines.add(Component.translatable("theurgy.apparatus.diagnostic.header",
+                    controller.getMachineType().displayName().copy().withStyle(ChatFormatting.GOLD, ChatFormatting.BOLD),
+                    statusBadge).withStyle(ChatFormatting.DARK_GRAY));
             lines.addAll(status.problems());
             lines.addAll(controller.describeRuntime(network));
             lines.addAll(MotionDiagnostics.describe(level, network, controller.getLastMotion()));
@@ -64,19 +69,46 @@ public final class ApparatusDiagnostics {
             Optional<BlockPos> master = network.getMasterController(controller.getMachineType().id());
             if (!network.hasMixedMachines() && master.isPresent() && !master.get().equals(choice.pos())) {
                 lines.add(Component.translatable("theurgy.apparatus.diagnostic.secondary",
-                        master.get().getX() + ", " + master.get().getY() + ", " + master.get().getZ()));
+                        master.get().getX() + ", " + master.get().getY() + ", " + master.get().getZ())
+                        .withStyle(ChatFormatting.GRAY));
             }
         }
 
-        for (Map.Entry<ApparatusRole, Set<BlockPos>> entry : sortedByRole(network)) {
-            lines.add(Component.translatable("theurgy.apparatus.diagnostic.role_count", entry.getKey().displayName(), entry.getValue().size()));
+        MutableComponent parts = buildPartsSummary(network);
+        if (parts != null) {
+            lines.add(Component.translatable("theurgy.apparatus.diagnostic.parts_summary", parts).withStyle(ChatFormatting.GRAY));
         }
-        lines.add(Component.translatable("theurgy.apparatus.diagnostic.pipe_count", network.getPipes().size()));
 
         if (network.getStatus() != ApparatusNetwork.Status.COMPLETE && choice == null) {
-            lines.add(Component.translatable("theurgy.apparatus.diagnostic.not_loaded"));
+            lines.add(Component.translatable("theurgy.apparatus.diagnostic.not_loaded").withStyle(ChatFormatting.RED));
         }
         return lines;
+    }
+
+    private static MutableComponent buildPartsSummary(ApparatusNetwork network) {
+        List<Map.Entry<ApparatusRole, Set<BlockPos>>> roles = sortedByRole(network);
+        int pipeCount = network.getPipes().size();
+        if (roles.isEmpty() && pipeCount == 0) {
+            return null;
+        }
+        MutableComponent joined = Component.empty();
+        boolean first = true;
+        for (Map.Entry<ApparatusRole, Set<BlockPos>> entry : roles) {
+            if (!first) {
+                joined.append(Component.literal(", ").withStyle(ChatFormatting.DARK_GRAY));
+            }
+            first = false;
+            joined.append(entry.getKey().displayName().copy().withStyle(ChatFormatting.WHITE))
+                    .append(Component.literal(" x" + entry.getValue().size()).withStyle(ChatFormatting.YELLOW));
+        }
+        if (pipeCount > 0) {
+            if (!first) {
+                joined.append(Component.literal(", ").withStyle(ChatFormatting.DARK_GRAY));
+            }
+            joined.append(Component.translatable("block.theurgy.brass_pipe").withStyle(ChatFormatting.WHITE))
+                    .append(Component.literal(" x" + pipeCount).withStyle(ChatFormatting.YELLOW));
+        }
+        return joined;
     }
 
     private static List<Map.Entry<ApparatusRole, Set<BlockPos>>> sortedByRole(ApparatusNetwork network) {

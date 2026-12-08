@@ -28,6 +28,7 @@ import com.klikli_dev.theurgy.content.storage.SettableItemStorage;
 import com.klikli_dev.theurgy.recipe.TheurgyRecipeManager;
 import com.klikli_dev.theurgy.registry.BlockEntityRegistry;
 import com.klikli_dev.theurgy.registry.RecipeTypeRegistry;
+import net.minecraft.ChatFormatting;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.network.chat.Component;
@@ -534,8 +535,8 @@ public class CalcinationKilnBlockEntity extends ApparatusControllerBlockEntity i
         int grinders = network.getPartsWithRole(ApparatusRole.GRINDER).size();
         int grindingPerItem = StageSpeed.effectiveTicks(Math.max(1, (int) Math.round(recipeTime * GrinderBlockEntity.GRIND_SHARE)), grinders);
 
-        lines.add(Component.translatable("theurgy.apparatus.kiln.stage_calcination", calcinationPerItem, towers.size()));
-        lines.add(Component.translatable("theurgy.apparatus.kiln.stage_crystallization", crystallizationPerItem, crystallizers));
+        lines.add(Component.translatable("theurgy.apparatus.kiln.stage_calcination", calcinationPerItem, towers.size()).withStyle(ChatFormatting.GRAY));
+        lines.add(Component.translatable("theurgy.apparatus.kiln.stage_crystallization", crystallizationPerItem, crystallizers).withStyle(ChatFormatting.GRAY));
         //the slowest stage is the bottleneck, ties go to the earlier stage
         String bottleneck = "theurgy.apparatus.kiln.stage.calcination";
         int slowest = calcinationPerItem;
@@ -544,33 +545,33 @@ public class CalcinationKilnBlockEntity extends ApparatusControllerBlockEntity i
             slowest = crystallizationPerItem;
         }
         if (grinders > 0) {
-            lines.add(0, Component.translatable("theurgy.apparatus.kiln.stage_grinding", grindingPerItem, grinders));
+            lines.add(0, Component.translatable("theurgy.apparatus.kiln.stage_grinding", grindingPerItem, grinders).withStyle(ChatFormatting.GRAY));
             if (grindingPerItem > slowest) {
                 bottleneck = "theurgy.apparatus.kiln.stage.grinding";
             }
         }
-        lines.add(Component.translatable("theurgy.apparatus.kiln.bottleneck", Component.translatable(bottleneck)));
+        lines.add(Component.translatable("theurgy.apparatus.kiln.bottleneck", Component.translatable(bottleneck)).withStyle(ChatFormatting.AQUA));
 
         //runtime blockers
         if (!this.isRunning(network)) {
-            lines.add(Component.translatable("theurgy.apparatus.kiln.blocked.not_running"));
+            lines.add(Component.translatable("theurgy.apparatus.kiln.blocked.not_running").withStyle(ChatFormatting.YELLOW));
             return lines;
         }
         for (CalcinationKilnBlockEntity tower : towers) {
             Job job = tower.calcination;
             HeaterBlockEntity heater = this.heaterOf(tower);
             if (job != null && !job.calcined && heater != null && !heater.hasHeatSource()) {
-                lines.add(Component.translatable("theurgy.apparatus.kiln.blocked.no_fuel", heater.getBlockPos().toShortString()));
+                lines.add(Component.translatable("theurgy.apparatus.kiln.blocked.no_fuel", heater.getBlockPos().toShortString()).withStyle(ChatFormatting.YELLOW));
             }
         }
         if (master.crystallization != null && master.crystallization.crystallized
                 && !this.insertIntoCollectors(network, master.crystallization.result, true)) {
-            lines.add(Component.translatable("theurgy.apparatus.kiln.blocked.collector_full"));
+            lines.add(Component.translatable("theurgy.apparatus.kiln.blocked.collector_full").withStyle(ChatFormatting.YELLOW));
         }
         boolean waitingForWater = master.crystallization == null
                 && towers.stream().anyMatch(tower -> tower.calcination != null && tower.calcination.calcined);
         if (waitingForWater && !hasWater(network, WATER_PER_CRYSTALLIZATION)) {
-            lines.add(Component.translatable("theurgy.apparatus.kiln.blocked.no_water", WATER_PER_CRYSTALLIZATION));
+            lines.add(Component.translatable("theurgy.apparatus.kiln.blocked.no_water", WATER_PER_CRYSTALLIZATION).withStyle(ChatFormatting.YELLOW));
         }
         return lines;
     }

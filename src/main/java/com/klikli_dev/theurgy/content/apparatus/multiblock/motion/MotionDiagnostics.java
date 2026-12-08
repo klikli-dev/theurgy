@@ -10,6 +10,7 @@ import com.klikli_dev.theurgy.content.apparatus.multiblock.ApparatusRole;
 import com.klikli_dev.theurgy.content.apparatus.multiblock.boiler.BoilerBlockEntity;
 import com.klikli_dev.theurgy.content.apparatus.multiblock.mercurialengine.MercurialEngineBlockEntity;
 import com.klikli_dev.theurgy.content.apparatus.multiblock.pump.PumpBlockEntity;
+import net.minecraft.ChatFormatting;
 import net.minecraft.core.BlockPos;
 import net.minecraft.network.chat.Component;
 import net.minecraft.world.level.LevelReader;
@@ -45,10 +46,10 @@ public final class MotionDiagnostics {
 
         if (last != null) {
             if (last.demand() <= 0) {
-                lines.add(Component.translatable("theurgy.apparatus.motion.idle"));
+                lines.add(Component.translatable("theurgy.apparatus.motion.idle").withStyle(ChatFormatting.GRAY));
             } else {
                 lines.add(Component.translatable("theurgy.apparatus.motion.summary",
-                        format(last.supply()), format(last.demand()), Math.round(last.ratio() * 100)));
+                        format(last.supply()), format(last.demand()), Math.round(last.ratio() * 100)).withStyle(ChatFormatting.AQUA));
             }
         }
 
@@ -64,16 +65,28 @@ public final class MotionDiagnostics {
             } else {
                 key = "theurgy.apparatus.motion.starved.flux";
             }
-            lines.add(Component.translatable(key, pos(((BlockEntity) part).getBlockPos())));
+            lines.add(Component.translatable(key, pos(((BlockEntity) part).getBlockPos())).withStyle(ChatFormatting.YELLOW));
         }
 
         for (BoilerBlockEntity boiler : boilers) {
-            lines.add(Component.translatable("theurgy.apparatus.motion.boiler." + boiler.getStatus(context).name().toLowerCase(Locale.ROOT),
-                    pos(boiler.getBlockPos())));
+            var status = boiler.getStatus(context);
+            ChatFormatting color = switch (status) {
+                case RUNNING -> ChatFormatting.GREEN;
+                case NO_HEATER, NO_WATER -> ChatFormatting.YELLOW;
+                default -> ChatFormatting.GRAY;
+            };
+            lines.add(Component.translatable("theurgy.apparatus.motion.boiler." + status.name().toLowerCase(Locale.ROOT),
+                    pos(boiler.getBlockPos())).withStyle(color));
         }
         for (PumpBlockEntity pump : context.pumps()) {
-            lines.add(Component.translatable("theurgy.apparatus.motion.pump." + pump.getStatus(context).name().toLowerCase(Locale.ROOT),
-                    pos(pump.getBlockPos())));
+            var status = pump.getStatus(context);
+            ChatFormatting color = switch (status) {
+                case RUNNING -> ChatFormatting.GREEN;
+                case NO_SOURCE -> ChatFormatting.YELLOW;
+                default -> ChatFormatting.GRAY;
+            };
+            lines.add(Component.translatable("theurgy.apparatus.motion.pump." + status.name().toLowerCase(Locale.ROOT),
+                    pos(pump.getBlockPos())).withStyle(color));
         }
         return lines;
     }

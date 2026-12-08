@@ -206,6 +206,10 @@ public class ENUSProvider extends AbstractModonomiconLanguageProvider implements
         this.add("theurgy.apparatus.kiln.blocked.collector_full", "Crystallization is done, but the collectors are full.");
         this.add("theurgy.apparatus.kiln.blocked.no_water", "Waiting for %s mB of water in the tanks.");
         this.add("theurgy.apparatus.diagnostic.no_controller", "No machine controller found in this network.");
+        this.add("theurgy.apparatus.diagnostic.header", "%s - %s");
+        this.add("theurgy.apparatus.diagnostic.badge.valid", "[Valid]");
+        this.add("theurgy.apparatus.diagnostic.badge.invalid", "[Invalid]");
+        this.add("theurgy.apparatus.diagnostic.parts_summary", "Parts: %s");
         this.add("theurgy.apparatus.diagnostic.machine", "Machine: %s");
         this.add("theurgy.apparatus.diagnostic.valid", "Status: valid");
         this.add("theurgy.apparatus.diagnostic.invalid", "Status: invalid");

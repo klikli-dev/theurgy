@@ -298,8 +298,8 @@ public class Theurgy {
             event.registerBlockEntityRenderer(BlockEntityRegistry.COLLECTOR.get(), ctx -> ApparatusGeoBlockRenderer.simple(ctx, "collector"));
             event.registerBlockEntityRenderer(BlockEntityRegistry.BOILER.get(), ctx -> {
                 var renderer = new ApparatusGeoBlockRenderer<BoilerBlockEntity>(
-                        ctx, ApparatusGeoModel.activeTexture("boiler", "boiler_active"),
-                        be -> be.getBlockState().getValue(BoilerBlock.ACTIVE), true, false, false);
+                        ctx, ApparatusGeoModel.single("boiler"),
+                        be -> false, false, false, false);
                 renderer.withRenderLayer(new BoilerGaugeLayer<>(renderer));
                 return renderer;
             });

@@ -15,6 +15,7 @@ import com.klikli_dev.theurgy.registry.SoundRegistry;
 import net.minecraft.client.multiplayer.ClientLevel;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
+import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.InteractionResult;
 import net.minecraft.world.entity.player.Player;
@@ -123,13 +124,28 @@ public class BoilerBlock extends Block implements EntityBlock, ApparatusBlock {
             return null;
         }
         return (lvl, pos, blockState, be) -> {
-            if (lvl instanceof ClientLevel clientLevel && blockState.getValue(ACTIVE)) {
-                ApparatusWorkingSound.ensurePlaying(
-                        clientLevel,
-                        pos,
-                        SoundRegistry.APPARATUS_BOILER_WORK.get(),
-                        () -> clientLevel.getBlockState(pos).is(this) && clientLevel.getBlockState(pos).getValue(ACTIVE)
-                );
+            if (blockState.getValue(ACTIVE)) {
+                if (lvl instanceof ClientLevel clientLevel) {
+                    ApparatusWorkingSound.ensurePlaying(
+                            clientLevel,
+                            pos,
+                            SoundRegistry.APPARATUS_BOILER_WORK.get(),
+                            () -> clientLevel.getBlockState(pos).is(this) && clientLevel.getBlockState(pos).getValue(ACTIVE)
+                    );
+                }
+                var random = lvl.getRandom();
+                if (lvl.getGameTime() % 5 == 0) {
+                    double x = pos.getX() + 0.5 + (random.nextDouble() - 0.5) * 0.20;
+                    double y = pos.getY() + 1.04;
+                    double z = pos.getZ() + 0.5 + (random.nextDouble() - 0.5) * 0.20;
+                    lvl.addParticle(ParticleTypes.CLOUD, x, y, z, 0.0, 0.04, 0.0);
+                }
+                if (lvl.getGameTime() % 8 == 0) {
+                    double x = pos.getX() + 0.5 + (random.nextDouble() - 0.5) * 0.16;
+                    double y = pos.getY() + 1.02;
+                    double z = pos.getZ() + 0.5 + (random.nextDouble() - 0.5) * 0.16;
+                    lvl.addParticle(ParticleTypes.SMOKE, x, y, z, 0.0, 0.03, 0.0);
+                }
             }
         };
     }

@@ -43,10 +43,10 @@ public class BoilerGaugeLayer<T extends GeoAnimatable, O, R extends GeoRenderSta
         int packedLight = renderPassInfo.packedLight();
 
         renderTasks.submitCustomGeometry(poseStack, RenderTypes.entityCutout(GAUGE_TEXTURE), (pose, builder) -> {
-            putVertex(builder, pose, -HALF_SIZE, -HALF_SIZE, 0, 0, 1, packedLight);
-            putVertex(builder, pose, -HALF_SIZE, HALF_SIZE, 0, 0, 0, packedLight);
-            putVertex(builder, pose, HALF_SIZE, HALF_SIZE, 0, 1, 0, packedLight);
-            putVertex(builder, pose, HALF_SIZE, -HALF_SIZE, 0, 1, 1, packedLight);
+            putVertex(builder, pose, -HALF_SIZE, -HALF_SIZE, 0, 1, 1, packedLight);
+            putVertex(builder, pose, -HALF_SIZE, HALF_SIZE, 0, 1, 0, packedLight);
+            putVertex(builder, pose, HALF_SIZE, HALF_SIZE, 0, 0, 0, packedLight);
+            putVertex(builder, pose, HALF_SIZE, -HALF_SIZE, 0, 0, 1, packedLight);
         });
     }
 

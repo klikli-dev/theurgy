@@ -10,7 +10,7 @@
 						"0.0": [
 							"0",
 							"0",
-							"-55"
+							"-65"
 						]
 					}
 				}
@@ -26,7 +26,7 @@
 							"post": [
 								"0",
 								"0",
-								"-55"
+								"-65"
 							],
 							"lerp_mode": "catmullrom"
 						},
@@ -34,7 +34,7 @@
 							"post": [
 								"0",
 								"0",
-								"42"
+								"68"
 							],
 							"lerp_mode": "catmullrom"
 						}
@@ -52,7 +52,7 @@
 							"post": [
 								"0",
 								"0",
-								"42"
+								"68"
 							],
 							"lerp_mode": "catmullrom"
 						},
@@ -60,7 +60,7 @@
 							"post": [
 								"0",
 								"0",
-								"52"
+								"84"
 							],
 							"lerp_mode": "catmullrom"
 						},
@@ -68,7 +68,7 @@
 							"post": [
 								"0",
 								"0",
-								"38"
+								"60"
 							],
 							"lerp_mode": "catmullrom"
 						},
@@ -76,35 +76,7 @@
 							"post": [
 								"0",
 								"0",
-								"42"
-							],
-							"lerp_mode": "catmullrom"
-						}
-					}
-				},
-				"pressure_bands": {
-					"position": {
-						"0.0": {
-							"post": [
-								"0",
-								"0",
-								"0"
-							],
-							"lerp_mode": "catmullrom"
-						},
-						"0.7083": {
-							"post": [
-								"0",
-								"0.15",
-								"0"
-							],
-							"lerp_mode": "catmullrom"
-						},
-						"1.4167": {
-							"post": [
-								"0",
-								"0",
-								"0"
+								"68"
 							],
 							"lerp_mode": "catmullrom"
 						}
@@ -122,7 +94,7 @@
 							"post": [
 								"0",
 								"0",
-								"42"
+								"68"
 							],
 							"lerp_mode": "catmullrom"
 						},
@@ -130,7 +102,7 @@
 							"post": [
 								"0",
 								"0",
-								"-55"
+								"-65"
 							],
 							"lerp_mode": "catmullrom"
 						}

@@ -7,6 +7,7 @@ package com.klikli_dev.theurgy.content.apparatus.multiblock.motion;
 import com.klikli_dev.theurgy.content.apparatus.multiblock.ApparatusNetwork;
 import com.klikli_dev.theurgy.content.apparatus.multiblock.ApparatusPart;
 import com.klikli_dev.theurgy.content.apparatus.multiblock.ApparatusRole;
+import com.klikli_dev.theurgy.content.apparatus.multiblock.bellows.BellowsBlockEntity;
 import com.klikli_dev.theurgy.content.apparatus.multiblock.boiler.BoilerBlockEntity;
 import com.klikli_dev.theurgy.content.apparatus.multiblock.mercurialengine.MercurialEngineBlockEntity;
 import com.klikli_dev.theurgy.content.apparatus.multiblock.pump.PumpBlockEntity;
@@ -87,6 +88,16 @@ public final class MotionDiagnostics {
             };
             lines.add(Component.translatable("theurgy.apparatus.motion.pump." + status.name().toLowerCase(Locale.ROOT),
                     pos(pump.getBlockPos())).withStyle(color));
+        }
+        for (BellowsBlockEntity bellows : context.bellows()) {
+            var status = bellows.getStatus(engines);
+            if (status == BellowsBlockEntity.Status.NO_MOTION) {
+                lines.add(Component.translatable("theurgy.apparatus.motion.bellows.no_motion",
+                        pos(bellows.getBlockPos())).withStyle(ChatFormatting.YELLOW));
+            } else if (status == BellowsBlockEntity.Status.NO_HEATER) {
+                lines.add(Component.translatable("theurgy.apparatus.motion.bellows.no_heater",
+                        pos(bellows.getBlockPos())).withStyle(ChatFormatting.YELLOW));
+            }
         }
         return lines;
     }

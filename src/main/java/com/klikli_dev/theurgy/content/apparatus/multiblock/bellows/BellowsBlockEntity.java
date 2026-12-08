@@ -15,6 +15,7 @@ import com.klikli_dev.theurgy.content.apparatus.multiblock.heater.AbstractHeater
 import com.klikli_dev.theurgy.content.apparatus.multiblock.motion.MotionConstants;
 import com.klikli_dev.theurgy.content.apparatus.multiblock.motion.MotionConsumer;
 import com.klikli_dev.theurgy.content.apparatus.multiblock.motion.MotionContext;
+import com.klikli_dev.theurgy.content.apparatus.multiblock.motion.MotionEngine;
 import com.klikli_dev.theurgy.content.apparatus.multiblock.render.ApparatusAnimationHelper;
 import com.klikli_dev.theurgy.registry.BlockEntityRegistry;
 import net.minecraft.core.BlockPos;
@@ -26,6 +27,8 @@ import net.minecraft.world.level.storage.ValueInput;
 import net.minecraft.world.level.storage.ValueOutput;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
+
+import java.util.List;
 
 /**
  * Bellows: blows air into the heater in front of its nozzle, which raises the heat of the heater.
@@ -40,6 +43,26 @@ public class BellowsBlockEntity extends ApparatusPartBlockEntity implements Moti
      * Motion units the bellows needs while it blows.
      */
     public static final double DEMAND = 2;
+
+    /**
+     * Diagnostic state of the bellows.
+     */
+    public enum Status {
+        NO_HEATER,
+        NO_MOTION,
+        BLOWING,
+        IDLE
+    }
+
+    public Status getStatus(List<MotionEngine> engines) {
+        if (this.getFrontHeater() == null) {
+            return Status.NO_HEATER;
+        }
+        if (engines.isEmpty() || (this.isBlowing() && this.getEffectivePower() <= 0)) {
+            return Status.NO_MOTION;
+        }
+        return this.isBlowing() ? Status.BLOWING : Status.IDLE;
+    }
 
     /**
      * Motion ratio given by the pool in the last tick.

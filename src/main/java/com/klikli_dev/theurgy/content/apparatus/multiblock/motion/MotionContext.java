@@ -65,6 +65,13 @@ public record MotionContext(LevelReader level, ApparatusNetwork network) {
     }
 
     /**
+     * @return the bellows of the network, sorted by position
+     */
+    public List<BellowsBlockEntity> bellows() {
+        return this.blockEntities(ApparatusRole.BELLOWS, BellowsBlockEntity.class);
+    }
+
+    /**
      * @return the first grinder (by position) that has something to grind, or null. Only this grinder works and demands
      * motion, so parallel grinders share the work instead of each demanding motion.
      */

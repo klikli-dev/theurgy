@@ -186,6 +186,8 @@ public class ENUSProvider extends AbstractModonomiconLanguageProvider implements
         this.add("theurgy.apparatus.motion.boiler.running", "Boiler at (%s) is producing steam.");
         this.add("theurgy.apparatus.motion.boiler.idle", "Boiler at (%s) is idle, the network has no motion demand.");
         this.add("theurgy.apparatus.role.bellows", "Bellows");
+        this.add("theurgy.apparatus.motion.bellows.no_motion", "Bellows at (%s) has no motion (needs a Steam or Mercurial Engine).");
+        this.add("theurgy.apparatus.motion.bellows.no_heater", "Bellows at (%s) is not pointing at a heater.");
         this.add("theurgy.apparatus.role.grinder", "Grinder");
         this.add("theurgy.apparatus.role.pump", "Pump");
         this.add("theurgy.apparatus.motion.pump.no_source", "Pump at (%s) has no water source below it.");

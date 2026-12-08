@@ -28,6 +28,7 @@ import com.klikli_dev.theurgy.content.item.filter.FilterStyles;
 import com.klikli_dev.theurgy.content.item.renderer.DivinationDistanceProperty;
 import com.klikli_dev.theurgy.content.item.salt.AlchemicalSaltItem;
 import com.klikli_dev.theurgy.content.item.wire.WireItem;
+import com.klikli_dev.theurgy.content.particle.ParticleRenderTypes;
 import com.klikli_dev.theurgy.content.render.*;
 import com.klikli_dev.theurgy.content.render.inworldhud.ClientItemStacksTooltip;
 import com.klikli_dev.theurgy.content.render.inworldhud.InWorldHUD;
@@ -56,6 +57,7 @@ import com.mojang.serialization.MapCodec;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.color.item.ItemTintSource;
 import net.minecraft.client.core.registries.ClientRegistries;
+import net.minecraft.client.renderer.RenderPassLayouts;
 import net.minecraft.client.renderer.SubmitNodeCollector;
 import net.minecraft.client.renderer.block.FluidModel;
 import net.minecraft.client.renderer.item.properties.numeric.RangeSelectItemModelProperty;
@@ -299,12 +301,12 @@ public class Theurgy {
         }
 
         public static void onRegisterFluidModels(RegisterFluidModelsEvent event) {
-            event.register(new FluidModel.Unbaked(
+            event.register(FluidRegistry.SAL_AMMONIAC, new FluidModel.Unbaked(
                     new Material(FluidRegistry.SAL_AMMONIAC_STILL),
                     new Material(FluidRegistry.SAL_AMMONIAC_FLOWING),
                     new Material(FluidRegistry.SAL_AMMONIAC_OVERLAY),
                     FluidTintSources.constant(FluidRegistry.SAL_AMMONIAC_TINT)
-            ), FluidRegistry.SAL_AMMONIAC.get());
+            ));
         }
 
         public static void onRegisterBlockColors(RegisterColorHandlersEvent.BlockTintSources event) {
@@ -318,7 +320,8 @@ public class Theurgy {
         }
 
         public static void onRegisterRenderPipelines(RegisterRenderPipelinesEvent event) {
-            event.registerPipeline(RenderTypes.DISTANCE_LINES_PIPELINE);
+            event.registerStaticPipeline(RenderTypes.DISTANCE_LINES_PIPELINE, RenderPassLayouts.COLOR_DEPTH);
+            ParticleRenderTypes.registerPipelines(event);
         }
 
         public static void onRegisterClientTooltipComponentFactories(RegisterClientTooltipComponentFactoriesEvent event) {

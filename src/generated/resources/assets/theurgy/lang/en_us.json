@@ -2800,6 +2800,7 @@
   "theurgy.apparatus.diagnostic.machine": "Machine: %s",
   "theurgy.apparatus.diagnostic.missing_role": "Missing %s: %s of %s required.",
   "theurgy.apparatus.diagnostic.mixed_machines": "Network contains more than one machine type: %s.",
+  "theurgy.apparatus.diagnostic.needs_pipe": "%s at (%s) requires a brass pipe connection.",
   "theurgy.apparatus.diagnostic.no_controller": "No machine controller found in this network.",
   "theurgy.apparatus.diagnostic.not_loaded": "Network is incomplete: part of it is in an unloaded chunk.",
   "theurgy.apparatus.diagnostic.parts_summary": "Parts: %s",

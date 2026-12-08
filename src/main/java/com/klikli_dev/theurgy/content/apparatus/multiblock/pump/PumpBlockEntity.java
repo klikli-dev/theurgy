@@ -17,7 +17,6 @@ import com.klikli_dev.theurgy.content.apparatus.multiblock.motion.MotionConsumer
 import com.klikli_dev.theurgy.content.apparatus.multiblock.motion.MotionContext;
 import com.klikli_dev.theurgy.content.apparatus.multiblock.motion.MotionPool;
 import com.klikli_dev.theurgy.content.apparatus.multiblock.render.ApparatusAnimationHelper;
-import com.klikli_dev.theurgy.content.apparatus.multiblock.tank.TankBlockEntity;
 import com.klikli_dev.theurgy.content.storage.MonitoredFluidTank;
 import com.klikli_dev.theurgy.registry.BlockEntityRegistry;
 import net.minecraft.core.BlockPos;
@@ -37,17 +36,18 @@ import net.neoforged.neoforge.transfer.transaction.TransactionContext;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 
-import java.util.ArrayList;
 import java.util.List;
 import java.util.Set;
 
 /**
- * Pump: draws source fluids from the block below into connected apparatus tanks (evenly) and its own extract-only
- * internal fluid buffer.
+ * Pump: draws source fluids from the block below into its extract-only internal chamber, then pushes pulses of fluid
+ * evenly into connected apparatus tanks on a power-scaled stroke cycle.
  * <p>
- * Runs slowly on its own ({@link #PASSIVE_PUMP_PER_TICK} mB/tick) and speeds up to {@link #PUMP_PER_TICK} mB/tick when
- * powered by motion in either a controller-driven multiblock or a standalone {@code Pump + Pipe + Tank (+ Engine)}
- * network. Water sources are infinite (never consumed); other fluid sources are consumed once {@code 1000} mB is pumped.
+ * Runs slowly on its own ({@link #PASSIVE_PUMP_PER_TICK} mB/tick, discharging {@link #PASSIVE_STROKE_PUSH} mB every
+ * {@link #PASSIVE_STROKE_INTERVAL} ticks) and speeds up to {@link #PUMP_PER_TICK} mB/tick (discharging up to
+ * {@link #POWERED_STROKE_PUSH} mB every {@link #POWERED_STROKE_INTERVAL} ticks) when powered by motion in either a
+ * controller-driven multiblock or a standalone {@code Pump + Pipe + Tank (+ Engine)} network. Water sources are
+ * infinite (never consumed); other fluid sources are consumed once {@code 1000} mB is pumped.
  */
 public class PumpBlockEntity extends ApparatusPartBlockEntity implements MotionConsumer, GeoBlockEntity {
 
@@ -71,6 +71,19 @@ public class PumpBlockEntity extends ApparatusPartBlockEntity implements MotionC
      */
     public static final double DEMAND = 2;
 
+    /**
+     * Ticks between discharge strokes when unpowered vs fully powered.
+     */
+    public static final int PASSIVE_STROKE_INTERVAL = 40;
+    public static final int POWERED_STROKE_INTERVAL = 20;
+
+    /**
+     * Maximum mB pushed from the internal chamber into connected tanks per discharge stroke.
+     * Exceeds the fluid gathered during one interval so the internal chamber visibly dips on each stroke.
+     */
+    public static final int PASSIVE_STROKE_PUSH = 50;
+    public static final int POWERED_STROKE_PUSH = 1250;
+
     private static final int STANDALONE_RESCAN_INTERVAL_TICKS = 20;
 
     /**
@@ -90,6 +103,10 @@ public class PumpBlockEntity extends ApparatusPartBlockEntity implements MotionC
      * Fluid progress owed / accumulated as fractions of a mB (or towards 1000 mB for non-water sources). Not persisted.
      */
     private double carry = 0;
+    /**
+     * Progress [0, 1) towards the next discharge stroke into connected tanks. Not persisted.
+     */
+    private double strokeProgress = 0;
     private boolean pumpedLastTick = false;
 
     /**
@@ -188,10 +205,14 @@ public class PumpBlockEntity extends ApparatusPartBlockEntity implements MotionC
         return this.pumpedLastTick ? Status.RUNNING : Status.IDLE;
     }
 
+    private boolean canDischargeToTanks(MotionContext context) {
+        return !this.tank.isEmpty() && context.fluidRoom(this.tank.getFluid()) > 0;
+    }
+
     @Override
     public double getMotionDemand(MotionContext context) {
         FluidStack source = this.peekSourceFluidBelow();
-        return !source.isEmpty() && this.hasRoomFor(context, source) ? DEMAND : 0;
+        return (!source.isEmpty() && this.hasRoomFor(context, source)) || this.canDischargeToTanks(context) ? DEMAND : 0;
     }
 
     @Override
@@ -204,14 +225,17 @@ public class PumpBlockEntity extends ApparatusPartBlockEntity implements MotionC
     }
 
     /**
-     * Pumps fluid from the source block below into connected tanks (evenly) and the pump's internal buffer,
-     * scaled between {@link #PASSIVE_PUMP_PER_TICK} and {@link #PUMP_PER_TICK} by the motion ratio.
+     * Draws fluid from the source block below into the pump's internal chamber and pushes pulses evenly into connected
+     * tanks on a power-scaled stroke cadence.
      */
     public void tickPump(MotionContext context, double ratio) {
         this.motionRatio = ratio;
         FluidStack source = this.peekSourceFluidBelow();
-        if (source.isEmpty() || !this.hasRoomFor(context, source)) {
+        boolean canIntake = !source.isEmpty() && this.hasRoomFor(context, source);
+        boolean canDischarge = this.canDischargeToTanks(context);
+        if (!canIntake && !canDischarge) {
             this.carry = 0;
+            this.strokeProgress = 0;
             this.pumpedLastTick = false;
             this.setLoad(0);
             return;
@@ -220,104 +244,59 @@ public class PumpBlockEntity extends ApparatusPartBlockEntity implements MotionC
         double clampedRatio = Math.max(0.0, Math.min(1.0, ratio));
         double rate = PASSIVE_PUMP_PER_TICK + (PUMP_PER_TICK - PASSIVE_PUMP_PER_TICK) * clampedRatio;
 
-        if (source.is(Tags.Fluids.WATER)) {
-            double need = rate + this.carry;
-            int whole = (int) Math.floor(need);
-            int moved = 0;
-            if (whole > 0) {
-                moved = this.fillTanksAndBufferEvenly(context, new FluidStack(source.getFluid(), whole));
+        if (canIntake) {
+            if (source.is(Tags.Fluids.WATER)) {
+                double need = rate + this.carry;
+                int whole = (int) Math.floor(need);
+                int moved = whole > 0 ? this.tank.fillInternal(new FluidStack(source.getFluid(), whole)) : 0;
+                this.carry = moved < whole ? 0 : need - whole;
+            } else {
+                this.carry += rate;
+                if (this.carry >= FluidType.BUCKET_VOLUME && this.level != null) {
+                    BlockPos below = this.getBlockPos().below();
+                    BlockState belowState = this.level.getBlockState(below);
+                    if (belowState.getBlock() instanceof BucketPickup pickup) {
+                        pickup.pickupBlock(null, this.level, below, belowState);
+                    } else {
+                        this.level.setBlock(below, Blocks.AIR.defaultBlockState(), Block.UPDATE_ALL);
+                    }
+
+                    FluidStack bucket = source.copyWithAmount(FluidType.BUCKET_VOLUME);
+                    int buffered = this.tank.fillInternal(bucket);
+                    int overflow = FluidType.BUCKET_VOLUME - buffered;
+                    if (overflow > 0) {
+                        context.fillFluidEvenly(source.copyWithAmount(overflow));
+                    }
+                    this.carry -= FluidType.BUCKET_VOLUME;
+                }
             }
-            this.carry = moved < whole ? 0 : need - whole;
-            this.pumpedLastTick = moved > 0;
-            this.setLoad(this.pumpedLastTick ? rate / PUMP_PER_TICK : 0);
-            return;
+        } else {
+            this.carry = 0;
         }
 
-        this.carry += rate;
+        if (this.canDischargeToTanks(context)) {
+            double strokeInterval = PASSIVE_STROKE_INTERVAL
+                    - (PASSIVE_STROKE_INTERVAL - POWERED_STROKE_INTERVAL) * clampedRatio;
+            this.strokeProgress += 1.0 / strokeInterval;
+            if (this.strokeProgress >= 1.0 - 1e-9) {
+                this.strokeProgress = 0;
+                int pushLimit = (int) Math.round(
+                        PASSIVE_STROKE_PUSH + (POWERED_STROKE_PUSH - PASSIVE_STROKE_PUSH) * clampedRatio);
+                FluidStack buffered = this.tank.getFluid();
+                int toPush = Math.min(buffered.getAmount(), pushLimit);
+                if (toPush > 0) {
+                    int pushed = context.fillFluidEvenly(buffered.copyWithAmount(toPush));
+                    if (pushed > 0) {
+                        this.tank.drain(pushed, false);
+                    }
+                }
+            }
+        } else {
+            this.strokeProgress = 0;
+        }
+
         this.pumpedLastTick = true;
         this.setLoad(rate / PUMP_PER_TICK);
-        if (this.carry >= FluidType.BUCKET_VOLUME && this.level != null) {
-            BlockPos below = this.getBlockPos().below();
-            BlockState belowState = this.level.getBlockState(below);
-            if (belowState.getBlock() instanceof BucketPickup pickup) {
-                pickup.pickupBlock(null, this.level, below, belowState);
-            } else {
-                this.level.setBlock(below, Blocks.AIR.defaultBlockState(), Block.UPDATE_ALL);
-            }
-
-            this.fillTanksAndBufferEvenly(context, source.copyWithAmount(FluidType.BUCKET_VOLUME));
-            this.carry -= FluidType.BUCKET_VOLUME;
-        }
-    }
-
-    /**
-     * Distributes {@code stack} evenly across all compatible network tanks and this pump's own internal buffer
-     * by equalizing their levels.
-     */
-    private int fillTanksAndBufferEvenly(MotionContext context, FluidStack stack) {
-        if (stack.isEmpty()) {
-            return 0;
-        }
-        int remaining = stack.getAmount();
-        List<MonitoredFluidTank> eligible = new ArrayList<>();
-        for (TankBlockEntity tankEntity : context.tanks()) {
-            if ((tankEntity.tank.isEmpty() || FluidStack.isSameFluidSameComponents(tankEntity.tank.getFluid(), stack))
-                    && tankEntity.tank.getSpace() > 0) {
-                eligible.add(tankEntity.tank);
-            }
-        }
-        if ((this.tank.isEmpty() || FluidStack.isSameFluidSameComponents(this.tank.getFluid(), stack))
-                && this.tank.getSpace() > 0) {
-            eligible.add(this.tank);
-        }
-
-        while (remaining > 0 && !eligible.isEmpty()) {
-            eligible.removeIf(t -> t.getSpace() <= 0);
-            if (eligible.isEmpty()) {
-                break;
-            }
-
-            int minLevel = Integer.MAX_VALUE;
-            for (MonitoredFluidTank t : eligible) {
-                minLevel = Math.min(minLevel, t.getFluidAmount());
-            }
-
-            int nextLevel = Integer.MAX_VALUE;
-            List<MonitoredFluidTank> lowest = new ArrayList<>();
-            for (MonitoredFluidTank t : eligible) {
-                int amt = t.getFluidAmount();
-                if (amt == minLevel) {
-                    lowest.add(t);
-                } else if (amt > minLevel) {
-                    nextLevel = Math.min(nextLevel, amt);
-                }
-            }
-
-            int count = lowest.size();
-            int maxStep = nextLevel == Integer.MAX_VALUE ? remaining : (nextLevel - minLevel) * count;
-            int budget = Math.min(remaining, maxStep);
-            int base = budget / count;
-            int extra = budget % count;
-
-            int insertedThisRound = 0;
-            for (int i = 0; i < count; i++) {
-                int want = base + (i < extra ? 1 : 0);
-                if (want <= 0) {
-                    continue;
-                }
-                MonitoredFluidTank target = lowest.get(i);
-                int filled = target instanceof PumpTank pumpTank
-                        ? pumpTank.fillInternal(stack.copyWithAmount(want))
-                        : target.fill(stack.copyWithAmount(want), false);
-                remaining -= filled;
-                insertedThisRound += filled;
-            }
-            if (insertedThisRound == 0) {
-                break;
-            }
-        }
-
-        return stack.getAmount() - remaining;
     }
 
     /**

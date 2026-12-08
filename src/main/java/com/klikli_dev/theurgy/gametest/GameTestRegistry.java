@@ -940,7 +940,7 @@ public class GameTestRegistry {
         registerTest(event, MC_PUMP_FULL, environment, structure, 40, 0);
         registerTest(event, MC_PUMP_NO_SOURCE, environment, structure, 40, 0);
         registerTest(event, MC_PUMP_EVEN_TANKS, environment, structure, 40, 0);
-        registerTest(event, MC_PUMP_STANDALONE, environment, structure, 60, 0);
+        registerTest(event, MC_PUMP_STANDALONE, environment, structure, 80, 0);
         registerTest(event, MC_PUMP_LAVA, environment, structure, 40, 0);
     }
 

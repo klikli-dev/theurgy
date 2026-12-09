@@ -96,6 +96,7 @@ public class EmiPlugin implements dev.emi.emi.api.EmiPlugin {
 
         registry.addCategory(LIQUEFACTION_CATEGORY);
         registry.addWorkstation(LIQUEFACTION_CATEGORY, LIQUEFACTION_ICON);
+        registry.addWorkstation(LIQUEFACTION_CATEGORY, EmiStack.of(ItemRegistry.DIGESTION_VESSEL.get()));
         for (var recipe : TheurgyRecipeManager.get().getRecipesByType(RecipeTypeRegistry.LIQUEFACTION.get(), level)) {
             registry.addRecipe(new LiquefactionEmiRecipe(recipe));
         }

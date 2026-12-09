@@ -377,6 +377,37 @@ def centrifuge_work(variant: int) -> list[float]:
     return normalize_to_peak(out)
 
 
+def digestion_vessel_work(variant: int) -> list[float]:
+    rng = seeded("digestion_vessel_work", variant)
+    count = round(SAMPLE_RATE * LOOP_SECONDS)
+    t_axis = time_axis(count)
+    simmer = seamless_noise_bed(rng, count, 175.0 + variant * 15.0)
+    steep = seamless_band_noise(rng, count, 520.0 + variant * 35.0, 1.5)
+    drone_f = whole_cycles(88.0 + variant * 5.0)
+    cycle = 1.0  # 3 gentle agitator revolutions per 3.0 s loop
+    bubbles = [
+        (0.14 + variant * 0.04, 340.0, 0.11),
+        (0.62 + variant * 0.05, 410.0, 0.10),
+        (1.18 + variant * 0.04, 360.0, 0.12),
+        (1.75 + variant * 0.03, 450.0, 0.09),
+        (2.26 + variant * 0.05, 380.0, 0.11),
+        (2.74 + variant * 0.03, 430.0, 0.10),
+    ]
+    out = [0.0] * count
+    for n, t in enumerate(t_axis):
+        dt = t % cycle
+        stir = 0.80 + 0.20 * math.sin(TWO_PI * dt / cycle)
+        b_sum = 0.0
+        for bt, bf, bw in bubbles:
+            bdt = (t - bt) % LOOP_SECONDS
+            if bdt < bw:
+                env = math.sin(math.pi * (bdt / bw))
+                f = bf + 160.0 * (bdt / bw)
+                b_sum += 0.36 * env * math.sin(TWO_PI * f * bdt)
+        out[n] = (0.45 * simmer[n] + 0.35 * steep[n] + 0.20 * math.sin(TWO_PI * drone_f * t)) * stir + b_sum
+    return normalize_to_peak(out)
+
+
 EVENTS = {
     "heater_work": heater_work,
     "mercurial_heater_work": mercurial_heater_work,
@@ -391,6 +422,7 @@ EVENTS = {
     "pump_work": pump_work,
     "distillation_chamber_work": distillation_chamber_work,
     "centrifuge_work": centrifuge_work,
+    "digestion_vessel_work": digestion_vessel_work,
 }
 
 

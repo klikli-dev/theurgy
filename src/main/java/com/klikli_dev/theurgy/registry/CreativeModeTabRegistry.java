@@ -71,6 +71,7 @@ public class CreativeModeTabRegistry {
                 output.accept(ItemRegistry.CALCINATION_KILN.get());
                 output.accept(ItemRegistry.CRYSTALLIZER.get());
                 output.accept(ItemRegistry.DISTILLATION_CHAMBER.get());
+                output.accept(ItemRegistry.DIGESTION_VESSEL.get());
                 output.accept(ItemRegistry.CENTRIFUGE_MOTOR.get());
                 output.accept(ItemRegistry.CENTRIFUGE_CHAMBER.get());
                 output.accept(ItemRegistry.CENTRIFUGE_CAP.get());

@@ -32,6 +32,7 @@ import com.klikli_dev.theurgy.content.apparatus.multiblock.boiler.BoilerBlock;
 import com.klikli_dev.theurgy.content.apparatus.multiblock.centrifuge.CentrifugeCapBlock;
 import com.klikli_dev.theurgy.content.apparatus.multiblock.centrifuge.CentrifugeChamberBlock;
 import com.klikli_dev.theurgy.content.apparatus.multiblock.centrifuge.CentrifugeMotorBlock;
+import com.klikli_dev.theurgy.content.apparatus.multiblock.digestionvessel.DigestionVesselBlock;
 import com.klikli_dev.theurgy.content.apparatus.multiblock.distillationchamber.DistillationChamberBlock;
 import com.klikli_dev.theurgy.content.apparatus.multiblock.grinder.GrinderBlock;
 import com.klikli_dev.theurgy.content.apparatus.multiblock.pump.PumpBlock;
@@ -469,6 +470,14 @@ public class BlockRegistry {
 
     public static final DeferredBlock<CentrifugeCapBlock> CENTRIFUGE_CAP =
             BLOCKS.registerBlock("centrifuge_cap", CentrifugeCapBlock::new, () -> BlockBehaviour.Properties.of()
+                    .mapColor(MapColor.METAL)
+                    .noOcclusion()
+                    .requiresCorrectToolForDrops()
+                    .strength(1.0f, 6.0f)
+                    .sound(SoundType.COPPER));
+
+    public static final DeferredBlock<DigestionVesselBlock> DIGESTION_VESSEL =
+            BLOCKS.registerBlock("digestion_vessel", DigestionVesselBlock::new, () -> BlockBehaviour.Properties.of()
                     .mapColor(MapColor.METAL)
                     .noOcclusion()
                     .requiresCorrectToolForDrops()

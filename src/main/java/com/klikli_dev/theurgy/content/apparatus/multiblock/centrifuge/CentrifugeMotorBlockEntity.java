@@ -12,7 +12,6 @@ import com.geckolib.util.GeckoLibUtil;
 import com.klikli_dev.theurgy.content.apparatus.multiblock.ApparatusNetwork;
 import com.klikli_dev.theurgy.content.apparatus.multiblock.ApparatusPartBlockEntity;
 import com.klikli_dev.theurgy.content.apparatus.multiblock.ApparatusRole;
-import com.klikli_dev.theurgy.content.apparatus.multiblock.distillationchamber.DistillationChamberBlockEntity;
 import com.klikli_dev.theurgy.content.apparatus.multiblock.motion.MotionConstants;
 import com.klikli_dev.theurgy.content.apparatus.multiblock.motion.MotionConsumer;
 import com.klikli_dev.theurgy.content.apparatus.multiblock.motion.MotionContext;
@@ -20,6 +19,7 @@ import com.klikli_dev.theurgy.content.apparatus.multiblock.motion.MotionEngine;
 import com.klikli_dev.theurgy.content.apparatus.multiblock.render.ApparatusAnimationHelper;
 import com.klikli_dev.theurgy.registry.BlockEntityRegistry;
 import net.minecraft.core.BlockPos;
+import net.minecraft.resources.Identifier;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.storage.ValueInput;
@@ -98,31 +98,32 @@ public class CentrifugeMotorBlockEntity extends ApparatusPartBlockEntity impleme
     }
 
     private boolean isControllerSeparating() {
-        if (this.getController() instanceof DistillationChamberBlockEntity chamber) {
-            DistillationChamberBlockEntity master = chamber.getMasterDistiller();
-            return master != null && master.hasSeparationWork();
-        }
-        return false;
+        return this.getController() instanceof CentrifugeController controller && controller.hasSeparationWork();
     }
 
     public boolean isDemandingMotion(ApparatusNetwork network) {
         if (!this.isStackComplete()) {
             return false;
         }
-        if (this.getController() instanceof DistillationChamberBlockEntity chamber) {
-            DistillationChamberBlockEntity master = chamber.getMasterDistiller();
-            return master != null && master.hasSeparationWork();
+        if (this.getController() instanceof CentrifugeController controller) {
+            return controller.hasSeparationWork();
         }
         if (this.level == null) {
             return false;
         }
-        return network.getMasterController(DistillationChamberBlockEntity.MACHINE_TYPE.id())
-                .filter(this.level::hasChunkAt)
-                .map(this.level::getBlockEntity)
-                .filter(DistillationChamberBlockEntity.class::isInstance)
-                .map(DistillationChamberBlockEntity.class::cast)
-                .map(DistillationChamberBlockEntity::hasSeparationWork)
-                .orElse(false);
+        for (Identifier machineId : network.getControllers().keySet()) {
+            boolean working = network.getMasterController(machineId)
+                    .filter(this.level::hasChunkAt)
+                    .map(this.level::getBlockEntity)
+                    .filter(CentrifugeController.class::isInstance)
+                    .map(CentrifugeController.class::cast)
+                    .map(CentrifugeController::hasSeparationWork)
+                    .orElse(false);
+            if (working) {
+                return true;
+            }
+        }
+        return false;
     }
 
     public Status getStatus(List<MotionEngine> engines) {

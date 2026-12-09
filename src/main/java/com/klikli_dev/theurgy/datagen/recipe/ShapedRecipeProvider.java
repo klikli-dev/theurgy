@@ -217,6 +217,17 @@ public class ShapedRecipeProvider extends JsonRecipeProvider {
                 .define('G', Tags.Items.GLASS_BLOCKS)
                 .define('I', Tags.Items.INGOTS_IRON)
         );
+        this.makeRecipe("digestion_vessel", new ShapedRecipeBuilder(
+                ItemRegistry.DIGESTION_VESSEL.get(), 1)
+                .pattern("BGB")
+                .pattern("CUC")
+                .pattern("IBI")
+                .define('B', ItemTagRegistry.INGOTS_BRASS)
+                .define('G', Tags.Items.GLASS_BLOCKS)
+                .define('C', Tags.Items.INGOTS_COPPER)
+                .define('U', Items.CAULDRON)
+                .define('I', Tags.Items.INGOTS_IRON)
+        );
         this.makeRecipe("centrifuge_motor", new ShapedRecipeBuilder(
                 ItemRegistry.CENTRIFUGE_MOTOR.get(), 1)
                 .pattern("IBI")

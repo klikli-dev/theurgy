@@ -212,6 +212,20 @@ public class ENUSProvider extends AbstractModonomiconLanguageProvider implements
         this.add("theurgy.apparatus.distillation.blocked.not_running", "Not running: needs a complete network with a heater below a distillation chamber, a grinder, a 3-block centrifuge, and a collector.");
         this.add("theurgy.apparatus.distillation.blocked.no_motion", "Centrifuge has no motion (needs a Steam or Mercurial Engine).");
         this.add("theurgy.apparatus.distillation.blocked.collector_full", "Separation is done, but the collectors are full.");
+        this.add("theurgy.apparatus.role.digestion_vessel", "Digestion Vessel");
+        this.add("theurgy.apparatus.machine.digestion_vessel", "Liquefaction Apparatus");
+        this.add("theurgy.apparatus.liquefaction.stage_grinding", "Grinding: %s ticks per item, %s grinder(s)");
+        this.add("theurgy.apparatus.liquefaction.stage_digestion", "Digestion: %s ticks per item, %s vessel(s)");
+        this.add("theurgy.apparatus.liquefaction.stage_separation", "Separation: %s ticks per item, %s centrifuge(s)");
+        this.add("theurgy.apparatus.liquefaction.bottleneck", "Bottleneck: %s");
+        this.add("theurgy.apparatus.liquefaction.stage.grinding", "grinding");
+        this.add("theurgy.apparatus.liquefaction.stage.digestion", "digestion");
+        this.add("theurgy.apparatus.liquefaction.stage.separation", "separation");
+        this.add("theurgy.apparatus.liquefaction.blocked.not_running", "Not running: needs a complete network with a heater below a digestion vessel, a grinder, a tank, a 3-block centrifuge, and a collector.");
+        this.add("theurgy.apparatus.liquefaction.blocked.no_solvent", "Waiting for %s mB of %s in the tanks.");
+        this.add("theurgy.apparatus.liquefaction.blocked.no_motion", "Centrifuge has no motion (needs a Steam or Mercurial Engine).");
+        this.add("theurgy.apparatus.liquefaction.blocked.collector_full", "Separation is done, but the collectors are full.");
+        this.add("theurgy.apparatus.liquefaction.solvent_fallback", "solvent");
         this.add("theurgy.apparatus.motion.centrifuge_motor.no_motion", "Centrifuge Motor at (%s) has no motion (needs a Steam or Mercurial Engine).");
         this.add("theurgy.apparatus.machine.calcination_kiln", "Calcination Kiln Apparatus");
         this.add("theurgy.apparatus.kiln.stage_calcination", "Calcination: %s ticks per item, %s tower(s)");
@@ -628,6 +642,7 @@ public class ENUSProvider extends AbstractModonomiconLanguageProvider implements
         this.addBlock(BlockRegistry.PUMP, "Pump");
         this.addBlock(BlockRegistry.COLLECTOR, "Collector");
         this.addBlock(BlockRegistry.DISTILLATION_CHAMBER, "Distillation Chamber");
+        this.addBlock(BlockRegistry.DIGESTION_VESSEL, "Digestion Vessel");
         this.addBlock(BlockRegistry.CENTRIFUGE_MOTOR, "Centrifuge Motor");
         this.addBlock(BlockRegistry.CENTRIFUGE_CHAMBER, "Centrifuge Chamber");
         this.addBlock(BlockRegistry.CENTRIFUGE_CAP, "Centrifuge Cap");

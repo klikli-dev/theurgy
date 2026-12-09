@@ -111,6 +111,7 @@ public class TheurgyBlockLootSubProvider extends BlockLootSubProvider {
         this.dropSelf(BlockRegistry.PUMP.get());
         this.dropSelf(BlockRegistry.COLLECTOR.get());
         this.dropSelf(BlockRegistry.DISTILLATION_CHAMBER.get());
+        this.dropSelf(BlockRegistry.DIGESTION_VESSEL.get());
         this.dropSelf(BlockRegistry.CENTRIFUGE_MOTOR.get());
         this.dropSelf(BlockRegistry.CENTRIFUGE_CHAMBER.get());
         this.dropSelf(BlockRegistry.CENTRIFUGE_CAP.get());

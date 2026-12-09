@@ -354,6 +354,7 @@ public class ApparatusPipeAlignmentGameTests {
                 BlockRegistry.GRINDER.get(),
                 BlockRegistry.PUMP.get(),
                 BlockRegistry.DISTILLATION_CHAMBER.get(),
+                BlockRegistry.DIGESTION_VESSEL.get(),
                 BlockRegistry.CENTRIFUGE_MOTOR.get(),
                 BlockRegistry.CENTRIFUGE_CHAMBER.get(),
                 BlockRegistry.CENTRIFUGE_CAP.get()

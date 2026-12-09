@@ -20,6 +20,7 @@ import com.klikli_dev.theurgy.content.apparatus.multiblock.boiler.BoilerBlockEnt
 import com.klikli_dev.theurgy.content.apparatus.multiblock.centrifuge.CentrifugeCapBlockEntity;
 import com.klikli_dev.theurgy.content.apparatus.multiblock.centrifuge.CentrifugeChamberBlockEntity;
 import com.klikli_dev.theurgy.content.apparatus.multiblock.centrifuge.CentrifugeMotorBlockEntity;
+import com.klikli_dev.theurgy.content.apparatus.multiblock.digestionvessel.DigestionVesselBlockEntity;
 import com.klikli_dev.theurgy.content.apparatus.multiblock.distillationchamber.DistillationChamberBlockEntity;
 import com.klikli_dev.theurgy.content.apparatus.multiblock.grinder.GrinderBlockEntity;
 import com.klikli_dev.theurgy.content.apparatus.multiblock.pump.PumpBlockEntity;
@@ -235,6 +236,10 @@ public class BlockEntityRegistry {
     public static final Supplier<BlockEntityType<CentrifugeCapBlockEntity>> CENTRIFUGE_CAP =
             BLOCKS.register("centrifuge_cap", () ->
                     new BlockEntityType<>(CentrifugeCapBlockEntity::new, Set.of(BlockRegistry.CENTRIFUGE_CAP.get())));
+
+    public static final Supplier<BlockEntityType<DigestionVesselBlockEntity>> DIGESTION_VESSEL =
+            BLOCKS.register("digestion_vessel", () ->
+                    new BlockEntityType<>(DigestionVesselBlockEntity::new, Set.of(BlockRegistry.DIGESTION_VESSEL.get())));
 
     public static final Supplier<BlockEntityType<BrassPipeBlockEntity>> BRASS_PIPE =
             BLOCKS.register("brass_pipe", () ->

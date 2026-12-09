@@ -143,6 +143,7 @@ public class TheurgyBlockModelSubProvider {
         this.registerGeoApparatus(blockModels, itemModels, BlockRegistry.GRINDER.get(), stoneParticle);
         this.registerGeoApparatus(blockModels, itemModels, BlockRegistry.PUMP.get(), brassParticle);
         this.registerGeoApparatus(blockModels, itemModels, BlockRegistry.DISTILLATION_CHAMBER.get(), slateParticle);
+        this.registerGeoApparatus(blockModels, itemModels, BlockRegistry.DIGESTION_VESSEL.get(), slateParticle);
         this.registerGeoApparatus(blockModels, itemModels, BlockRegistry.CENTRIFUGE_MOTOR.get(), brassParticle);
         this.registerGeoApparatus(blockModels, itemModels, BlockRegistry.CENTRIFUGE_CHAMBER.get(), brassParticle);
         this.registerGeoApparatus(blockModels, itemModels, BlockRegistry.CENTRIFUGE_CAP.get(), brassParticle);

@@ -72,6 +72,18 @@
       }
     ]
   },
+  "apparatus.digestion_vessel_work": {
+    "sounds": [
+      {
+        "name": "theurgy:apparatus/digestion_vessel_work1",
+        "volume": 0.32
+      },
+      {
+        "name": "theurgy:apparatus/digestion_vessel_work2",
+        "volume": 0.32
+      }
+    ]
+  },
   "apparatus.distillation_chamber_work": {
     "sounds": [
       {

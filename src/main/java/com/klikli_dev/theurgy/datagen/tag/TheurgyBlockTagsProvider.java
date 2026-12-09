@@ -144,6 +144,7 @@ public class TheurgyBlockTagsProvider extends BlockTagsProvider {
                 .add(BlockRegistry.GRINDER.get())
                 .add(BlockRegistry.PUMP.get())
                 .add(BlockRegistry.DISTILLATION_CHAMBER.get())
+                .add(BlockRegistry.DIGESTION_VESSEL.get())
                 .add(BlockRegistry.CENTRIFUGE_MOTOR.get())
                 .add(BlockRegistry.CENTRIFUGE_CHAMBER.get())
                 .add(BlockRegistry.CENTRIFUGE_CAP.get());
@@ -167,6 +168,7 @@ public class TheurgyBlockTagsProvider extends BlockTagsProvider {
                 .add(BlockRegistry.GRINDER.get())
                 .add(BlockRegistry.PUMP.get())
                 .add(BlockRegistry.DISTILLATION_CHAMBER.get())
+                .add(BlockRegistry.DIGESTION_VESSEL.get())
                 .add(BlockRegistry.CENTRIFUGE_MOTOR.get())
                 .add(BlockRegistry.CENTRIFUGE_CHAMBER.get())
                 .add(BlockRegistry.CENTRIFUGE_CAP.get());

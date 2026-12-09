@@ -606,6 +606,59 @@ public class GameTestRegistry {
     public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> DA_GRINDER_INCOMPATIBLE =
             TEST_FUNCTIONS.register("distillation_apparatus_grinder_incompatible", () -> DistillationApparatusGameTests::grinderReportsIncompatibleItemInDiagnosticsAndHud);
 
+    // --- Liquefaction Apparatus ---
+
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> LA_FULL_VALID =
+            TEST_FUNCTIONS.register("liquefaction_apparatus_full_valid", () -> LiquefactionApparatusGameTests::fullMachineIsValid);
+
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> LA_MISSING_GRINDER =
+            TEST_FUNCTIONS.register("liquefaction_apparatus_missing_grinder", () -> LiquefactionApparatusGameTests::missingGrinderIsInvalid);
+
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> LA_MISSING_HEATER =
+            TEST_FUNCTIONS.register("liquefaction_apparatus_missing_heater", () -> LiquefactionApparatusGameTests::missingHeaterIsInvalid);
+
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> LA_MISSING_TANK =
+            TEST_FUNCTIONS.register("liquefaction_apparatus_missing_tank", () -> LiquefactionApparatusGameTests::missingTankIsInvalid);
+
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> LA_INCOMPLETE_CENTRIFUGE =
+            TEST_FUNCTIONS.register("liquefaction_apparatus_incomplete_centrifuge", () -> LiquefactionApparatusGameTests::incompleteCentrifugeStackIsInvalid);
+
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> LA_UNPIPED_VESSEL =
+            TEST_FUNCTIONS.register("liquefaction_apparatus_unpiped_vessel", () -> LiquefactionApparatusGameTests::unpipedVesselReportsNeedsPipe);
+
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> LA_PRODUCES_SULFUR =
+            TEST_FUNCTIONS.register("liquefaction_apparatus_produces_sulfur", () -> LiquefactionApparatusGameTests::liquefactionProducesSulfurAndConsumesSolvent);
+
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> LA_MISSING_SOLVENT =
+            TEST_FUNCTIONS.register("liquefaction_apparatus_missing_solvent", () -> LiquefactionApparatusGameTests::missingSolventStallsDigestionAndReportsDiagnosticsAndHud);
+
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> LA_WRONG_FLUID =
+            TEST_FUNCTIONS.register("liquefaction_apparatus_wrong_fluid", () -> LiquefactionApparatusGameTests::wrongFluidInTankStallsDigestion);
+
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> LA_SPLIT_SOLVENT =
+            TEST_FUNCTIONS.register("liquefaction_apparatus_split_solvent", () -> LiquefactionApparatusGameTests::solventSplitAcrossTwoTanksIsDrainedCleanly);
+
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> LA_NO_MOTION =
+            TEST_FUNCTIONS.register("liquefaction_apparatus_no_motion", () -> LiquefactionApparatusGameTests::noMotionStallsGrinderAndCentrifuge);
+
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> LA_FULL_COLLECTOR =
+            TEST_FUNCTIONS.register("liquefaction_apparatus_full_collector", () -> LiquefactionApparatusGameTests::fullCollectorStallsSeparation);
+
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> LA_TWO_TOWERS =
+            TEST_FUNCTIONS.register("liquefaction_apparatus_two_towers", () -> LiquefactionApparatusGameTests::twoTowersFinishFasterThanOne);
+
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> LA_TWO_CENTRIFUGES =
+            TEST_FUNCTIONS.register("liquefaction_apparatus_two_centrifuges", () -> LiquefactionApparatusGameTests::secondCentrifugeSpeedsUpSeparation);
+
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> LA_BELLOWS =
+            TEST_FUNCTIONS.register("liquefaction_apparatus_bellows", () -> LiquefactionApparatusGameTests::bellowsSpeedsUpDigestion);
+
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> LA_DROPS_ON_BREAK =
+            TEST_FUNCTIONS.register("liquefaction_apparatus_drops_on_break", () -> LiquefactionApparatusGameTests::breakingVesselDropsInProgressIngredients);
+
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> LA_GRINDER_INCOMPATIBLE =
+            TEST_FUNCTIONS.register("liquefaction_apparatus_grinder_incompatible", () -> LiquefactionApparatusGameTests::grinderAcceptsLiquefactionAndRejectsIncompatibleItems);
+
     // --- Caloric Flux Emitter ---
 
     public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> CFE_PLACEMENT =
@@ -767,6 +820,7 @@ public class GameTestRegistry {
         registerApparatusPipeAlignmentTests(event);
         registerCalcinationKilnTests(event);
         registerDistillationApparatusTests(event);
+        registerLiquefactionApparatusTests(event);
         registerMotionTests(event);
         registerMotionConsumerTests(event);
         registerCaloricFluxEmitterTests(event);
@@ -983,6 +1037,29 @@ public class GameTestRegistry {
         registerTest(event, DA_GRINDER_BATCHING, environment, structure, 100, 0);
         registerTest(event, DA_GRINDER_EXTRACT, environment, structure, 40, 0);
         registerTest(event, DA_GRINDER_INCOMPATIBLE, environment, structure, 40, 0);
+    }
+
+    private static void registerLiquefactionApparatusTests(RegisterGameTestsEvent event) {
+        var environment = event.registerEnvironment(Theurgy.loc("liquefaction_apparatus"));
+        var structure = Theurgy.loc("sal_ammoniac_tank_test");
+
+        registerTest(event, LA_FULL_VALID, environment, structure, 40, 0);
+        registerTest(event, LA_MISSING_GRINDER, environment, structure, 40, 0);
+        registerTest(event, LA_MISSING_HEATER, environment, structure, 40, 0);
+        registerTest(event, LA_MISSING_TANK, environment, structure, 40, 0);
+        registerTest(event, LA_INCOMPLETE_CENTRIFUGE, environment, structure, 40, 0);
+        registerTest(event, LA_UNPIPED_VESSEL, environment, structure, 40, 0);
+        registerTest(event, LA_PRODUCES_SULFUR, environment, structure, 500, 0);
+        registerTest(event, LA_MISSING_SOLVENT, environment, structure, 100, 0);
+        registerTest(event, LA_WRONG_FLUID, environment, structure, 100, 0);
+        registerTest(event, LA_SPLIT_SOLVENT, environment, structure, 500, 0);
+        registerTest(event, LA_NO_MOTION, environment, structure, 100, 0);
+        registerTest(event, LA_FULL_COLLECTOR, environment, structure, 300, 0);
+        registerTest(event, LA_TWO_TOWERS, environment, structure, 500, 0);
+        registerTest(event, LA_TWO_CENTRIFUGES, environment, structure, 500, 0);
+        registerTest(event, LA_BELLOWS, environment, structure, 500, 0);
+        registerTest(event, LA_DROPS_ON_BREAK, environment, structure, 100, 0);
+        registerTest(event, LA_GRINDER_INCOMPATIBLE, environment, structure, 40, 0);
     }
 
     private static void registerMotionTests(RegisterGameTestsEvent event) {

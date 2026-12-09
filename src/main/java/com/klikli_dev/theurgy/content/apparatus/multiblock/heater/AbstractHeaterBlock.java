@@ -11,6 +11,7 @@ import com.klikli_dev.theurgy.content.apparatus.multiblock.bellows.BellowsBlock;
 import com.klikli_dev.theurgy.content.apparatus.multiblock.boiler.BoilerBlock;
 import com.klikli_dev.theurgy.content.apparatus.multiblock.calcinationkiln.CalcinationKilnBlock;
 import com.klikli_dev.theurgy.content.apparatus.multiblock.client.ApparatusWorkingSound;
+import com.klikli_dev.theurgy.content.apparatus.multiblock.digestionvessel.DigestionVesselBlock;
 import com.klikli_dev.theurgy.content.apparatus.multiblock.distillationchamber.DistillationChamberBlock;
 import com.klikli_dev.theurgy.content.apparatus.multiblock.pipe.PipeLane;
 import net.minecraft.client.multiplayer.ClientLevel;
@@ -65,7 +66,8 @@ public abstract class AbstractHeaterBlock extends Block implements EntityBlock, 
         if (direction == Direction.UP) {
             return neighbourState.getBlock() instanceof CalcinationKilnBlock
                     || neighbourState.getBlock() instanceof BoilerBlock
-                    || neighbourState.getBlock() instanceof DistillationChamberBlock;
+                    || neighbourState.getBlock() instanceof DistillationChamberBlock
+                    || neighbourState.getBlock() instanceof DigestionVesselBlock;
         }
         return direction.getAxis().isHorizontal()
                 && neighbourState.getBlock() instanceof BellowsBlock

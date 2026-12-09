@@ -17,6 +17,7 @@ import com.klikli_dev.theurgy.content.apparatus.multiblock.ApparatusRole;
 import com.klikli_dev.theurgy.content.apparatus.multiblock.StageSpeed;
 import com.klikli_dev.theurgy.content.apparatus.multiblock.centrifuge.CentrifugeCapBlockEntity;
 import com.klikli_dev.theurgy.content.apparatus.multiblock.centrifuge.CentrifugeChamberBlockEntity;
+import com.klikli_dev.theurgy.content.apparatus.multiblock.centrifuge.CentrifugeController;
 import com.klikli_dev.theurgy.content.apparatus.multiblock.centrifuge.CentrifugeMotorBlockEntity;
 import com.klikli_dev.theurgy.content.apparatus.multiblock.collector.CollectorBlockEntity;
 import com.klikli_dev.theurgy.content.apparatus.multiblock.grinder.GrinderBlockEntity;
@@ -66,7 +67,7 @@ import java.util.Optional;
  * </ul>
  * Finished items are inserted into collectors.
  */
-public class DistillationChamberBlockEntity extends ApparatusControllerBlockEntity implements GeoBlockEntity {
+public class DistillationChamberBlockEntity extends ApparatusControllerBlockEntity implements GeoBlockEntity, CentrifugeController {
 
     public static final ApparatusMachineType MACHINE_TYPE = ApparatusMachineType.builder(Theurgy.loc("distillation_chamber"))
             .require(ApparatusRole.DISTILLATION_CHAMBER, 1)

@@ -254,6 +254,8 @@ public class ItemRegistry {
             ITEMS.registerItem("centrifuge_chamber", p -> ApparatusGeoBlockItem.simple(BlockRegistry.CENTRIFUGE_CHAMBER.get(), p.useBlockDescriptionPrefix(), "centrifuge_chamber"));
     public static final DeferredItem<BlockItem> CENTRIFUGE_CAP =
             ITEMS.registerItem("centrifuge_cap", p -> ApparatusGeoBlockItem.simple(BlockRegistry.CENTRIFUGE_CAP.get(), p.useBlockDescriptionPrefix(), "centrifuge_cap"));
+    public static final DeferredItem<BlockItem> DIGESTION_VESSEL =
+            ITEMS.registerItem("digestion_vessel", p -> ApparatusGeoBlockItem.simple(BlockRegistry.DIGESTION_VESSEL.get(), p.useBlockDescriptionPrefix(), "digestion_vessel"));
 
     public static final DeferredItem<BlockItem> SAL_AMMONIAC_ORE =
             ITEMS.registerItem("sal_ammoniac_ore", p -> new BlockItem(BlockRegistry.SAL_AMMONIAC_ORE.get(), p.useBlockDescriptionPrefix()));

@@ -5,6 +5,7 @@
 package com.klikli_dev.theurgy.content.apparatus.multiblock;
 
 import com.klikli_dev.theurgy.content.apparatus.multiblock.ApparatusControllerBlockEntity.ApparatusStatus;
+import com.klikli_dev.theurgy.content.apparatus.multiblock.grinder.GrinderBlockEntity;
 import com.klikli_dev.theurgy.content.apparatus.multiblock.motion.MotionDiagnostics;
 import com.klikli_dev.theurgy.content.apparatus.multiblock.motion.MotionPool;
 import com.klikli_dev.theurgy.content.apparatus.multiblock.pump.PumpBlockEntity;
@@ -13,6 +14,7 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.MutableComponent;
 import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.LevelReader;
 import net.minecraft.world.level.block.entity.BlockEntity;
@@ -84,6 +86,20 @@ public final class ApparatusDiagnostics {
                     statusBadge).withStyle(ChatFormatting.DARK_GRAY));
             lines.addAll(status.problems());
             lines.addAll(controller.describeRuntime(network));
+            for (BlockPos grinderPos : network.getPartsWithRole(ApparatusRole.GRINDER).stream().sorted().toList()) {
+                if (!level.hasChunkAt(grinderPos)) {
+                    continue;
+                }
+                if (level.getBlockEntity(grinderPos) instanceof GrinderBlockEntity grinder) {
+                    ItemStack incompatible = grinder.getIncompatibleItem();
+                    if (!incompatible.isEmpty()) {
+                        lines.add(Component.translatable("theurgy.apparatus.diagnostic.grinder.incompatible_item",
+                                incompatible.getHoverName(),
+                                controller.getMachineType().displayName(),
+                                ApparatusControllerBlockEntity.format(grinderPos)).withStyle(ChatFormatting.RED));
+                    }
+                }
+            }
             lines.addAll(MotionDiagnostics.describe(level, network, controller.getLastMotion()));
 
             Optional<BlockPos> master = network.getMasterController(controller.getMachineType().id());

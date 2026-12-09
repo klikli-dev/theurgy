@@ -117,6 +117,7 @@ public class JeiPlugin implements IModPlugin {
         registration.addCraftingStation(JeiRecipeTypes.LIQUEFACTION, new ItemStack(BlockRegistry.LIQUEFACTION_CAULDRON.get()));
 
         registration.addCraftingStation(JeiRecipeTypes.DISTILLATION, new ItemStack(BlockRegistry.DISTILLER.get()));
+        registration.addCraftingStation(JeiRecipeTypes.DISTILLATION, new ItemStack(BlockRegistry.DISTILLATION_CHAMBER.get()));
 
         registration.addCraftingStation(JeiRecipeTypes.INCUBATION, new ItemStack(BlockRegistry.INCUBATOR.get()));
 

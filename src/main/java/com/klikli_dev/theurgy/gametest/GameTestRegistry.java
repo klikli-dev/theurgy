@@ -553,6 +553,59 @@ public class GameTestRegistry {
     public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> HEATER_NO_HEAT =
             TEST_FUNCTIONS.register("heater_no_heat_without_fuel_or_flux", () -> CalcinationKilnGameTests::heaterWithoutFuelOrFluxProvidesNoHeat);
 
+    // --- Distillation Apparatus ---
+
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> DA_FULL_VALID =
+            TEST_FUNCTIONS.register("distillation_apparatus_full_valid", () -> DistillationApparatusGameTests::fullMachineIsValid);
+
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> DA_MISSING_GRINDER =
+            TEST_FUNCTIONS.register("distillation_apparatus_missing_grinder", () -> DistillationApparatusGameTests::missingGrinderIsInvalid);
+
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> DA_MISSING_HEATER =
+            TEST_FUNCTIONS.register("distillation_apparatus_missing_heater", () -> DistillationApparatusGameTests::missingHeaterIsInvalid);
+
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> DA_INCOMPLETE_CENTRIFUGE =
+            TEST_FUNCTIONS.register("distillation_apparatus_incomplete_centrifuge", () -> DistillationApparatusGameTests::incompleteCentrifugeStackIsInvalid);
+
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> DA_UNPIPED_MOTOR =
+            TEST_FUNCTIONS.register("distillation_apparatus_unpiped_motor", () -> DistillationApparatusGameTests::unpipedCentrifugeMotorReportsNeedsPipe);
+
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> DA_PRODUCES_SHARD =
+            TEST_FUNCTIONS.register("distillation_apparatus_produces_shard", () -> DistillationApparatusGameTests::distillationProducesMercuryShardInCollector);
+
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> DA_GRINDER_MERGES =
+            TEST_FUNCTIONS.register("distillation_apparatus_grinder_merges", () -> DistillationApparatusGameTests::grinderMergesIncrementalDistillationInputs);
+
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> DA_DISTILLATION_ONLY =
+            TEST_FUNCTIONS.register("distillation_apparatus_distillation_only", () -> DistillationApparatusGameTests::grinderAcceptsDistillationOnlyIngredient);
+
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> DA_NO_MOTION =
+            TEST_FUNCTIONS.register("distillation_apparatus_no_motion", () -> DistillationApparatusGameTests::noMotionStallsGrinderAndCentrifuge);
+
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> DA_FULL_COLLECTOR =
+            TEST_FUNCTIONS.register("distillation_apparatus_full_collector", () -> DistillationApparatusGameTests::fullCollectorStallsSeparation);
+
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> DA_TWO_TOWERS =
+            TEST_FUNCTIONS.register("distillation_apparatus_two_towers", () -> DistillationApparatusGameTests::twoTowersFinishFasterThanOne);
+
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> DA_TWO_CENTRIFUGES =
+            TEST_FUNCTIONS.register("distillation_apparatus_two_centrifuges", () -> DistillationApparatusGameTests::secondCentrifugeSpeedsUpSeparation);
+
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> DA_BELLOWS =
+            TEST_FUNCTIONS.register("distillation_apparatus_bellows", () -> DistillationApparatusGameTests::bellowsSpeedsUpDistillation);
+
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> DA_DROPS_ON_BREAK =
+            TEST_FUNCTIONS.register("distillation_apparatus_drops_on_break", () -> DistillationApparatusGameTests::breakingChamberDropsInProgressIngredients);
+
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> DA_GRINDER_BATCHING =
+            TEST_FUNCTIONS.register("distillation_apparatus_grinder_batching", () -> DistillationApparatusGameTests::grinderGrindsOneBatchAtATime);
+
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> DA_GRINDER_EXTRACT =
+            TEST_FUNCTIONS.register("distillation_apparatus_grinder_extract", () -> DistillationApparatusGameTests::grinderContentsCanBeExtractedByPlayer);
+
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> DA_GRINDER_INCOMPATIBLE =
+            TEST_FUNCTIONS.register("distillation_apparatus_grinder_incompatible", () -> DistillationApparatusGameTests::grinderReportsIncompatibleItemInDiagnosticsAndHud);
+
     // --- Caloric Flux Emitter ---
 
     public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> CFE_PLACEMENT =
@@ -713,6 +766,7 @@ public class GameTestRegistry {
         registerBrassPipeTests(event);
         registerApparatusPipeAlignmentTests(event);
         registerCalcinationKilnTests(event);
+        registerDistillationApparatusTests(event);
         registerMotionTests(event);
         registerMotionConsumerTests(event);
         registerCaloricFluxEmitterTests(event);
@@ -906,6 +960,29 @@ public class GameTestRegistry {
         registerTest(event, HEATER_FLUX_WITHOUT_FUEL, environment, structure, 40, 0);
         registerTest(event, MERCURIAL_HEATER_POWERS_KILN, environment, structure, 500, 0);
         registerTest(event, HEATER_NO_HEAT, environment, structure, 40, 0);
+    }
+
+    private static void registerDistillationApparatusTests(RegisterGameTestsEvent event) {
+        var environment = event.registerEnvironment(Theurgy.loc("distillation_apparatus"));
+        var structure = Theurgy.loc("sal_ammoniac_tank_test");
+
+        registerTest(event, DA_FULL_VALID, environment, structure, 40, 0);
+        registerTest(event, DA_MISSING_GRINDER, environment, structure, 40, 0);
+        registerTest(event, DA_MISSING_HEATER, environment, structure, 40, 0);
+        registerTest(event, DA_INCOMPLETE_CENTRIFUGE, environment, structure, 40, 0);
+        registerTest(event, DA_UNPIPED_MOTOR, environment, structure, 40, 0);
+        registerTest(event, DA_PRODUCES_SHARD, environment, structure, 500, 0);
+        registerTest(event, DA_GRINDER_MERGES, environment, structure, 500, 0);
+        registerTest(event, DA_DISTILLATION_ONLY, environment, structure, 500, 0);
+        registerTest(event, DA_NO_MOTION, environment, structure, 100, 0);
+        registerTest(event, DA_FULL_COLLECTOR, environment, structure, 300, 0);
+        registerTest(event, DA_TWO_TOWERS, environment, structure, 500, 0);
+        registerTest(event, DA_TWO_CENTRIFUGES, environment, structure, 500, 0);
+        registerTest(event, DA_BELLOWS, environment, structure, 500, 0);
+        registerTest(event, DA_DROPS_ON_BREAK, environment, structure, 100, 0);
+        registerTest(event, DA_GRINDER_BATCHING, environment, structure, 100, 0);
+        registerTest(event, DA_GRINDER_EXTRACT, environment, structure, 40, 0);
+        registerTest(event, DA_GRINDER_INCOMPATIBLE, environment, structure, 40, 0);
     }
 
     private static void registerMotionTests(RegisterGameTestsEvent event) {

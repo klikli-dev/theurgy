@@ -45,6 +45,10 @@
     "theurgy:boiler",
     "theurgy:bellows",
     "theurgy:grinder",
-    "theurgy:pump"
+    "theurgy:pump",
+    "theurgy:distillation_chamber",
+    "theurgy:centrifuge_motor",
+    "theurgy:centrifuge_chamber",
+    "theurgy:centrifuge_cap"
   ]
 }

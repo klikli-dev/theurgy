@@ -142,7 +142,11 @@ public class TheurgyBlockTagsProvider extends BlockTagsProvider {
                 .add(BlockRegistry.BOILER.get())
                 .add(BlockRegistry.BELLOWS.get())
                 .add(BlockRegistry.GRINDER.get())
-                .add(BlockRegistry.PUMP.get());
+                .add(BlockRegistry.PUMP.get())
+                .add(BlockRegistry.DISTILLATION_CHAMBER.get())
+                .add(BlockRegistry.CENTRIFUGE_MOTOR.get())
+                .add(BlockRegistry.CENTRIFUGE_CHAMBER.get())
+                .add(BlockRegistry.CENTRIFUGE_CAP.get());
         this.tag(BlockTags.NEEDS_STONE_TOOL)
                 .addTag(BlockTagRegistry.ZINC_ORES)
                 .add(BlockRegistry.ZINC_BLOCK.get())
@@ -161,6 +165,10 @@ public class TheurgyBlockTagsProvider extends BlockTagsProvider {
                 .add(BlockRegistry.BOILER.get())
                 .add(BlockRegistry.BELLOWS.get())
                 .add(BlockRegistry.GRINDER.get())
-                .add(BlockRegistry.PUMP.get());
+                .add(BlockRegistry.PUMP.get())
+                .add(BlockRegistry.DISTILLATION_CHAMBER.get())
+                .add(BlockRegistry.CENTRIFUGE_MOTOR.get())
+                .add(BlockRegistry.CENTRIFUGE_CHAMBER.get())
+                .add(BlockRegistry.CENTRIFUGE_CAP.get());
     }
 }

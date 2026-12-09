@@ -9,6 +9,7 @@ import com.klikli_dev.theurgy.content.apparatus.multiblock.ApparatusPart;
 import com.klikli_dev.theurgy.content.apparatus.multiblock.ApparatusRole;
 import com.klikli_dev.theurgy.content.apparatus.multiblock.bellows.BellowsBlockEntity;
 import com.klikli_dev.theurgy.content.apparatus.multiblock.boiler.BoilerBlockEntity;
+import com.klikli_dev.theurgy.content.apparatus.multiblock.centrifuge.CentrifugeMotorBlockEntity;
 import com.klikli_dev.theurgy.content.apparatus.multiblock.mercurialengine.MercurialEngineBlockEntity;
 import com.klikli_dev.theurgy.content.apparatus.multiblock.pump.PumpBlockEntity;
 import net.minecraft.ChatFormatting;
@@ -97,6 +98,12 @@ public final class MotionDiagnostics {
             } else if (status == BellowsBlockEntity.Status.NO_HEATER) {
                 lines.add(Component.translatable("theurgy.apparatus.motion.bellows.no_heater",
                         pos(bellows.getBlockPos())).withStyle(ChatFormatting.YELLOW));
+            }
+        }
+        for (CentrifugeMotorBlockEntity motor : context.centrifugeMotors()) {
+            if (motor.getStatus(engines) == CentrifugeMotorBlockEntity.Status.NO_MOTION) {
+                lines.add(Component.translatable("theurgy.apparatus.motion.centrifuge_motor.no_motion",
+                        pos(motor.getBlockPos())).withStyle(ChatFormatting.YELLOW));
             }
         }
         return lines;

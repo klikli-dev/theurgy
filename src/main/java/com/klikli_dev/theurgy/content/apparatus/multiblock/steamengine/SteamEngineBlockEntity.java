@@ -51,7 +51,7 @@ public class SteamEngineBlockEntity extends ApparatusPartBlockEntity implements 
 
     @Override
     public void registerControllers(AnimatableManager.ControllerRegistrar controllers) {
-        controllers.add(new AnimationController<SteamEngineBlockEntity>("controller", 0,
+        controllers.add(new AnimationController<SteamEngineBlockEntity>("controller", 12,
                 event -> this.animDriver.handle(event, this.load)));
     }
 

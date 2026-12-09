@@ -7,8 +7,12 @@ package com.klikli_dev.theurgy.integration.jade;
 import com.klikli_dev.theurgy.content.apparatus.multiblock.bellows.BellowsBlock;
 import com.klikli_dev.theurgy.content.apparatus.multiblock.boiler.BoilerBlock;
 import com.klikli_dev.theurgy.content.apparatus.multiblock.calcinationkiln.CalcinationKilnBlock;
+import com.klikli_dev.theurgy.content.apparatus.multiblock.centrifuge.CentrifugeCapBlock;
+import com.klikli_dev.theurgy.content.apparatus.multiblock.centrifuge.CentrifugeChamberBlock;
+import com.klikli_dev.theurgy.content.apparatus.multiblock.centrifuge.CentrifugeMotorBlock;
 import com.klikli_dev.theurgy.content.apparatus.multiblock.collector.CollectorBlock;
 import com.klikli_dev.theurgy.content.apparatus.multiblock.crystallizer.CrystallizerBlock;
+import com.klikli_dev.theurgy.content.apparatus.multiblock.distillationchamber.DistillationChamberBlock;
 import com.klikli_dev.theurgy.content.apparatus.multiblock.grinder.GrinderBlock;
 import com.klikli_dev.theurgy.content.apparatus.multiblock.heater.HeaterBlock;
 import com.klikli_dev.theurgy.content.apparatus.multiblock.heater.MercurialHeaterBlock;
@@ -44,7 +48,11 @@ public class JadePlugin implements IWailaPlugin {
             MercurialEnginePedestalBlock.class,
             BellowsBlock.class,
             GrinderBlock.class,
-            PumpBlock.class
+            PumpBlock.class,
+            DistillationChamberBlock.class,
+            CentrifugeMotorBlock.class,
+            CentrifugeChamberBlock.class,
+            CentrifugeCapBlock.class
     );
 
     @Override

@@ -207,6 +207,45 @@ public class ShapedRecipeProvider extends JsonRecipeProvider {
                 .define('B', ItemTagRegistry.INGOTS_BRASS)
                 .define('C', Items.CHEST)
         );
+        this.makeRecipe("distillation_chamber", new ShapedRecipeBuilder(
+                ItemRegistry.DISTILLATION_CHAMBER.get(), 1)
+                .pattern("BCB")
+                .pattern("CGC")
+                .pattern("IBI")
+                .define('B', ItemTagRegistry.INGOTS_BRASS)
+                .define('C', Tags.Items.INGOTS_COPPER)
+                .define('G', Tags.Items.GLASS_BLOCKS)
+                .define('I', Tags.Items.INGOTS_IRON)
+        );
+        this.makeRecipe("centrifuge_motor", new ShapedRecipeBuilder(
+                ItemRegistry.CENTRIFUGE_MOTOR.get(), 1)
+                .pattern("IBI")
+                .pattern("BRB")
+                .pattern("ISI")
+                .define('I', Tags.Items.INGOTS_IRON)
+                .define('B', ItemTagRegistry.INGOTS_BRASS)
+                .define('R', Items.REDSTONE)
+                .define('S', Items.STONE)
+        );
+        this.makeRecipe("centrifuge_chamber", new ShapedRecipeBuilder(
+                ItemRegistry.CENTRIFUGE_CHAMBER.get(), 1)
+                .pattern("GBG")
+                .pattern("BCB")
+                .pattern("GBG")
+                .define('G', Tags.Items.GLASS_BLOCKS)
+                .define('B', ItemTagRegistry.INGOTS_BRASS)
+                .define('C', Tags.Items.INGOTS_COPPER)
+        );
+        this.makeRecipe("centrifuge_cap", new ShapedRecipeBuilder(
+                ItemRegistry.CENTRIFUGE_CAP.get(), 1)
+                .pattern(" B ")
+                .pattern("BCB")
+                .pattern("ISI")
+                .define('B', ItemTagRegistry.INGOTS_BRASS)
+                .define('C', Tags.Items.INGOTS_COPPER)
+                .define('I', Tags.Items.INGOTS_IRON)
+                .define('S', Items.STONE)
+        );
 
         //Divination Rods
         this.makeRecipe(new ShapedRecipeBuilder(

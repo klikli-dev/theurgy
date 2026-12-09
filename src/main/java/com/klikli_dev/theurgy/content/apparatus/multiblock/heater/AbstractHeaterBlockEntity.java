@@ -49,7 +49,7 @@ public abstract class AbstractHeaterBlockEntity extends ApparatusPartBlockEntity
 
     @Override
     public void registerControllers(AnimatableManager.ControllerRegistrar controllerRegistrar) {
-        controllerRegistrar.add(new AnimationController<AbstractHeaterBlockEntity>("controller", 0,
+        controllerRegistrar.add(new AnimationController<AbstractHeaterBlockEntity>("controller", 6,
                 event -> this.animationDriver.handle(event, this.getBlockState().getValue(BlockStateProperties.LIT))));
     }
 

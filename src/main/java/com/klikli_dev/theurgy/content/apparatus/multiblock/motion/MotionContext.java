@@ -8,6 +8,7 @@ import com.klikli_dev.theurgy.content.apparatus.multiblock.ApparatusNetwork;
 import com.klikli_dev.theurgy.content.apparatus.multiblock.ApparatusRole;
 import com.klikli_dev.theurgy.content.apparatus.multiblock.bellows.BellowsBlockEntity;
 import com.klikli_dev.theurgy.content.apparatus.multiblock.boiler.BoilerBlockEntity;
+import com.klikli_dev.theurgy.content.apparatus.multiblock.centrifuge.CentrifugeMotorBlockEntity;
 import com.klikli_dev.theurgy.content.apparatus.multiblock.grinder.GrinderBlockEntity;
 import com.klikli_dev.theurgy.content.apparatus.multiblock.pump.PumpBlockEntity;
 import com.klikli_dev.theurgy.content.apparatus.multiblock.tank.TankBlockEntity;
@@ -69,6 +70,13 @@ public record MotionContext(LevelReader level, ApparatusNetwork network) {
      */
     public List<BellowsBlockEntity> bellows() {
         return this.blockEntities(ApparatusRole.BELLOWS, BellowsBlockEntity.class);
+    }
+
+    /**
+     * @return the centrifuge motors of the network, sorted by position
+     */
+    public List<CentrifugeMotorBlockEntity> centrifugeMotors() {
+        return this.blockEntities(ApparatusRole.CENTRIFUGE_MOTOR, CentrifugeMotorBlockEntity.class);
     }
 
     /**

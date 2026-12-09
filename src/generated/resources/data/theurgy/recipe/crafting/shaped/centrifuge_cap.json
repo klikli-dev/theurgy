@@ -1,0 +1,18 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "key": {
+    "B": "#c:ingots/brass",
+    "C": "#c:ingots/copper",
+    "I": "#c:ingots/iron",
+    "S": "minecraft:stone"
+  },
+  "pattern": [
+    " B ",
+    "BCB",
+    "ISI"
+  ],
+  "result": {
+    "id": "theurgy:centrifuge_cap"
+  }
+}

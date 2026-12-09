@@ -1,0 +1,87 @@
+{
+	"format_version": "1.8.0",
+	"animations": {
+		"animation.centrifuge_motor.off": {
+			"loop": "hold_on_last_frame",
+			"animation_length": 0.5,
+			"bones": {
+				"spindle": {
+					"rotation": {
+						"0.0": [
+							"0",
+							"0",
+							"0"
+						]
+					}
+				},
+				"flywheel": {
+					"rotation": {
+						"0.0": [
+							"0",
+							"0",
+							"0"
+						]
+					}
+				}
+			}
+		},
+		"animation.centrifuge_motor.on": {
+			"loop": true,
+			"animation_length": 0.5,
+			"bones": {
+				"spindle": {
+					"rotation": {
+						"0.0": [
+							"0",
+							"-90",
+							"0"
+						],
+						"0.5": [
+							"0",
+							"-450",
+							"0"
+						]
+					}
+				},
+				"flywheel": {
+					"rotation": {
+						"0.0": [
+							"0",
+							"0",
+							"90"
+						],
+						"0.5": [
+							"0",
+							"0",
+							"450"
+						]
+					}
+				}
+			}
+		},
+		"animation.centrifuge_motor.stop": {
+			"loop": "hold_on_last_frame",
+			"animation_length": 0.5,
+			"bones": {
+				"spindle": {
+					"rotation": {
+						"0.0": [
+							"0",
+							"0",
+							"0"
+						]
+					}
+				},
+				"flywheel": {
+					"rotation": {
+						"0.0": [
+							"0",
+							"0",
+							"0"
+						]
+					}
+				}
+			}
+		}
+	}
+}

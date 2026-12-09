@@ -132,7 +132,7 @@ public class PumpBlockEntity extends ApparatusPartBlockEntity implements MotionC
 
     @Override
     public void registerControllers(AnimatableManager.ControllerRegistrar controllers) {
-        controllers.add(new AnimationController<PumpBlockEntity>("controller", 0,
+        controllers.add(new AnimationController<PumpBlockEntity>("controller", 10,
                 event -> this.animDriver.handle(event, this.load)));
     }
 

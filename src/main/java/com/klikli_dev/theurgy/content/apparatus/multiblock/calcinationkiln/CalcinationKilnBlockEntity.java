@@ -143,7 +143,7 @@ public class CalcinationKilnBlockEntity extends ApparatusControllerBlockEntity i
 
     @Override
     public void registerControllers(AnimatableManager.ControllerRegistrar controllerRegistrar) {
-        controllerRegistrar.add(new AnimationController<CalcinationKilnBlockEntity>("controller", 0,
+        controllerRegistrar.add(new AnimationController<CalcinationKilnBlockEntity>("controller", 6,
                 event -> this.animationDriver.handle(event, this.getBlockState().getValue(CalcinationKilnBlock.ACTIVE))));
     }
 

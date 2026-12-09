@@ -12,6 +12,7 @@ import com.klikli_dev.theurgy.content.apparatus.multiblock.ApparatusNetwork;
 import com.klikli_dev.theurgy.content.apparatus.multiblock.bellows.BellowsBlockEntity;
 import com.klikli_dev.theurgy.content.apparatus.multiblock.boiler.BoilerBlockEntity;
 import com.klikli_dev.theurgy.content.apparatus.multiblock.calcinationkiln.CalcinationKilnBlockEntity;
+import com.klikli_dev.theurgy.content.apparatus.multiblock.centrifuge.CentrifugeMotorBlockEntity;
 import com.klikli_dev.theurgy.content.apparatus.multiblock.grinder.GrinderBlockEntity;
 import com.klikli_dev.theurgy.content.apparatus.multiblock.mercurialengine.MercurialEngineBlockEntity;
 import com.klikli_dev.theurgy.content.apparatus.multiblock.motion.MotionContext;
@@ -170,8 +171,17 @@ public record ApparatusHudSnapshot(
                 return Optional.of(Component.translatable("theurgy.apparatus.hud.error.mercurial_engine.no_flux"));
             }
         } else if (be instanceof GrinderBlockEntity grinder) {
+            ItemStack incompatible = grinder.getIncompatibleItem();
+            if (!incompatible.isEmpty() && controller != null) {
+                return Optional.of(Component.translatable("theurgy.apparatus.hud.error.grinder.incompatible_item",
+                        incompatible.getHoverName(), controller.getMachineType().displayName()));
+            }
             if (grinder.hasWork() && (engines.isEmpty() || grinder.getMotionRatio() <= 0)) {
                 return Optional.of(Component.translatable("theurgy.apparatus.hud.error.grinder.no_motion"));
+            }
+        } else if (be instanceof CentrifugeMotorBlockEntity motor) {
+            if (motor.isStackComplete() && (engines.isEmpty() || (motor.isDemandingMotion(network) && motor.getMotionRatio() <= 0))) {
+                return Optional.of(Component.translatable("theurgy.apparatus.hud.error.centrifuge_motor.no_motion"));
             }
         }
 

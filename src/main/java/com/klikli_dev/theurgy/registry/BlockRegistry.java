@@ -29,6 +29,10 @@ import com.klikli_dev.theurgy.content.apparatus.mercurycatalyst.MercuryCatalystB
 import com.klikli_dev.theurgy.content.apparatus.mercuryfluxemitter.MercuryFluxEmitterBlock;
 import com.klikli_dev.theurgy.content.apparatus.multiblock.bellows.BellowsBlock;
 import com.klikli_dev.theurgy.content.apparatus.multiblock.boiler.BoilerBlock;
+import com.klikli_dev.theurgy.content.apparatus.multiblock.centrifuge.CentrifugeCapBlock;
+import com.klikli_dev.theurgy.content.apparatus.multiblock.centrifuge.CentrifugeChamberBlock;
+import com.klikli_dev.theurgy.content.apparatus.multiblock.centrifuge.CentrifugeMotorBlock;
+import com.klikli_dev.theurgy.content.apparatus.multiblock.distillationchamber.DistillationChamberBlock;
 import com.klikli_dev.theurgy.content.apparatus.multiblock.grinder.GrinderBlock;
 import com.klikli_dev.theurgy.content.apparatus.multiblock.pump.PumpBlock;
 import com.klikli_dev.theurgy.content.apparatus.multiblock.calcinationkiln.CalcinationKilnBlock;
@@ -433,6 +437,38 @@ public class BlockRegistry {
 
     public static final DeferredBlock<BoilerBlock> BOILER =
             BLOCKS.registerBlock("boiler", BoilerBlock::new, () -> BlockBehaviour.Properties.of()
+                    .mapColor(MapColor.METAL)
+                    .noOcclusion()
+                    .requiresCorrectToolForDrops()
+                    .strength(1.0f, 6.0f)
+                    .sound(SoundType.COPPER));
+
+    public static final DeferredBlock<DistillationChamberBlock> DISTILLATION_CHAMBER =
+            BLOCKS.registerBlock("distillation_chamber", DistillationChamberBlock::new, () -> BlockBehaviour.Properties.of()
+                    .mapColor(MapColor.METAL)
+                    .noOcclusion()
+                    .requiresCorrectToolForDrops()
+                    .strength(1.0f, 6.0f)
+                    .sound(SoundType.COPPER));
+
+    public static final DeferredBlock<CentrifugeMotorBlock> CENTRIFUGE_MOTOR =
+            BLOCKS.registerBlock("centrifuge_motor", CentrifugeMotorBlock::new, () -> BlockBehaviour.Properties.of()
+                    .mapColor(MapColor.METAL)
+                    .noOcclusion()
+                    .requiresCorrectToolForDrops()
+                    .strength(1.0f, 6.0f)
+                    .sound(SoundType.METAL));
+
+    public static final DeferredBlock<CentrifugeChamberBlock> CENTRIFUGE_CHAMBER =
+            BLOCKS.registerBlock("centrifuge_chamber", CentrifugeChamberBlock::new, () -> BlockBehaviour.Properties.of()
+                    .mapColor(MapColor.METAL)
+                    .noOcclusion()
+                    .requiresCorrectToolForDrops()
+                    .strength(1.0f, 6.0f)
+                    .sound(SoundType.COPPER));
+
+    public static final DeferredBlock<CentrifugeCapBlock> CENTRIFUGE_CAP =
+            BLOCKS.registerBlock("centrifuge_cap", CentrifugeCapBlock::new, () -> BlockBehaviour.Properties.of()
                     .mapColor(MapColor.METAL)
                     .noOcclusion()
                     .requiresCorrectToolForDrops()

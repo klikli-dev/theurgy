@@ -70,6 +70,10 @@ public class CreativeModeTabRegistry {
                 output.accept(ItemRegistry.MERCURIAL_HEATER.get());
                 output.accept(ItemRegistry.CALCINATION_KILN.get());
                 output.accept(ItemRegistry.CRYSTALLIZER.get());
+                output.accept(ItemRegistry.DISTILLATION_CHAMBER.get());
+                output.accept(ItemRegistry.CENTRIFUGE_MOTOR.get());
+                output.accept(ItemRegistry.CENTRIFUGE_CHAMBER.get());
+                output.accept(ItemRegistry.CENTRIFUGE_CAP.get());
                 output.accept(ItemRegistry.TANK.get());
                 output.accept(ItemRegistry.STEAM_ENGINE.get());
                 output.accept(ItemRegistry.MERCURIAL_ENGINE.get());

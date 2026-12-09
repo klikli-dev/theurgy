@@ -17,6 +17,10 @@ import com.klikli_dev.theurgy.content.apparatus.incubator.IncubatorSulfurVesselB
 import com.klikli_dev.theurgy.content.apparatus.liquefactioncauldron.LiquefactionCauldronBlockEntity;
 import com.klikli_dev.theurgy.content.apparatus.multiblock.bellows.BellowsBlockEntity;
 import com.klikli_dev.theurgy.content.apparatus.multiblock.boiler.BoilerBlockEntity;
+import com.klikli_dev.theurgy.content.apparatus.multiblock.centrifuge.CentrifugeCapBlockEntity;
+import com.klikli_dev.theurgy.content.apparatus.multiblock.centrifuge.CentrifugeChamberBlockEntity;
+import com.klikli_dev.theurgy.content.apparatus.multiblock.centrifuge.CentrifugeMotorBlockEntity;
+import com.klikli_dev.theurgy.content.apparatus.multiblock.distillationchamber.DistillationChamberBlockEntity;
 import com.klikli_dev.theurgy.content.apparatus.multiblock.grinder.GrinderBlockEntity;
 import com.klikli_dev.theurgy.content.apparatus.multiblock.pump.PumpBlockEntity;
 import com.klikli_dev.theurgy.content.apparatus.multiblock.calcinationkiln.CalcinationKilnBlockEntity;
@@ -215,6 +219,22 @@ public class BlockEntityRegistry {
     public static final Supplier<BlockEntityType<BoilerBlockEntity>> BOILER =
             BLOCKS.register("boiler", () ->
                     new BlockEntityType<>(BoilerBlockEntity::new, Set.of(BlockRegistry.BOILER.get())));
+
+    public static final Supplier<BlockEntityType<DistillationChamberBlockEntity>> DISTILLATION_CHAMBER =
+            BLOCKS.register("distillation_chamber", () ->
+                    new BlockEntityType<>(DistillationChamberBlockEntity::new, Set.of(BlockRegistry.DISTILLATION_CHAMBER.get())));
+
+    public static final Supplier<BlockEntityType<CentrifugeMotorBlockEntity>> CENTRIFUGE_MOTOR =
+            BLOCKS.register("centrifuge_motor", () ->
+                    new BlockEntityType<>(CentrifugeMotorBlockEntity::new, Set.of(BlockRegistry.CENTRIFUGE_MOTOR.get())));
+
+    public static final Supplier<BlockEntityType<CentrifugeChamberBlockEntity>> CENTRIFUGE_CHAMBER =
+            BLOCKS.register("centrifuge_chamber", () ->
+                    new BlockEntityType<>(CentrifugeChamberBlockEntity::new, Set.of(BlockRegistry.CENTRIFUGE_CHAMBER.get())));
+
+    public static final Supplier<BlockEntityType<CentrifugeCapBlockEntity>> CENTRIFUGE_CAP =
+            BLOCKS.register("centrifuge_cap", () ->
+                    new BlockEntityType<>(CentrifugeCapBlockEntity::new, Set.of(BlockRegistry.CENTRIFUGE_CAP.get())));
 
     public static final Supplier<BlockEntityType<BrassPipeBlockEntity>> BRASS_PIPE =
             BLOCKS.register("brass_pipe", () ->

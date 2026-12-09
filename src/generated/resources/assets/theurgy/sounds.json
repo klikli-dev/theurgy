@@ -35,6 +35,18 @@
       }
     ]
   },
+  "apparatus.centrifuge_work": {
+    "sounds": [
+      {
+        "name": "theurgy:apparatus/centrifuge_work1",
+        "volume": 0.32
+      },
+      {
+        "name": "theurgy:apparatus/centrifuge_work2",
+        "volume": 0.32
+      }
+    ]
+  },
   "apparatus.collector_deposit": {
     "sounds": [
       {
@@ -57,6 +69,18 @@
       {
         "name": "theurgy:apparatus/crystallizer_work2",
         "volume": 0.3
+      }
+    ]
+  },
+  "apparatus.distillation_chamber_work": {
+    "sounds": [
+      {
+        "name": "theurgy:apparatus/distillation_chamber_work1",
+        "volume": 0.32
+      },
+      {
+        "name": "theurgy:apparatus/distillation_chamber_work2",
+        "volume": 0.32
       }
     ]
   },

@@ -77,6 +77,7 @@ public class EmiPlugin implements dev.emi.emi.api.EmiPlugin {
 
         registry.addCategory(DISTILLATION_CATEGORY);
         registry.addWorkstation(DISTILLATION_CATEGORY, DISTILLATION_ICON);
+        registry.addWorkstation(DISTILLATION_CATEGORY, EmiStack.of(ItemRegistry.DISTILLATION_CHAMBER.get()));
         for (var recipe : TheurgyRecipeManager.get().getRecipesByType(RecipeTypeRegistry.DISTILLATION.get(), level)) {
             registry.addRecipe(new DistillationEmiRecipe(recipe));
         }

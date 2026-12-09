@@ -1,0 +1,55 @@
+{
+	"format_version": "1.8.0",
+	"animations": {
+		"animation.centrifuge_cap.off": {
+			"loop": "hold_on_last_frame",
+			"animation_length": 0.5,
+			"bones": {
+				"governor": {
+					"rotation": {
+						"0.0": [
+							"0",
+							"0",
+							"0"
+						]
+					}
+				}
+			}
+		},
+		"animation.centrifuge_cap.on": {
+			"loop": true,
+			"animation_length": 0.5,
+			"bones": {
+				"governor": {
+					"rotation": {
+						"0.0": [
+							"0",
+							"-90",
+							"0"
+						],
+						"0.5": [
+							"0",
+							"-450",
+							"0"
+						]
+					}
+				}
+			}
+		},
+		"animation.centrifuge_cap.stop": {
+			"loop": "hold_on_last_frame",
+			"animation_length": 0.5,
+			"bones": {
+				"governor": {
+					"rotation": {
+						"0.0": [
+							"0",
+							"0",
+							"0"
+						]
+					}
+				}
+			}
+		}
+	}
+}

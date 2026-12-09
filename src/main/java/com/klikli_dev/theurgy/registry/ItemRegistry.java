@@ -246,6 +246,14 @@ public class ItemRegistry {
                     1.0F,
                     r -> r.withRenderLayer(new BoilerGaugeLayer<>(r))
             ));
+    public static final DeferredItem<BlockItem> DISTILLATION_CHAMBER =
+            ITEMS.registerItem("distillation_chamber", p -> ApparatusGeoBlockItem.simple(BlockRegistry.DISTILLATION_CHAMBER.get(), p.useBlockDescriptionPrefix(), "distillation_chamber"));
+    public static final DeferredItem<BlockItem> CENTRIFUGE_MOTOR =
+            ITEMS.registerItem("centrifuge_motor", p -> ApparatusGeoBlockItem.simple(BlockRegistry.CENTRIFUGE_MOTOR.get(), p.useBlockDescriptionPrefix(), "centrifuge_motor"));
+    public static final DeferredItem<BlockItem> CENTRIFUGE_CHAMBER =
+            ITEMS.registerItem("centrifuge_chamber", p -> ApparatusGeoBlockItem.simple(BlockRegistry.CENTRIFUGE_CHAMBER.get(), p.useBlockDescriptionPrefix(), "centrifuge_chamber"));
+    public static final DeferredItem<BlockItem> CENTRIFUGE_CAP =
+            ITEMS.registerItem("centrifuge_cap", p -> ApparatusGeoBlockItem.simple(BlockRegistry.CENTRIFUGE_CAP.get(), p.useBlockDescriptionPrefix(), "centrifuge_cap"));
 
     public static final DeferredItem<BlockItem> SAL_AMMONIAC_ORE =
             ITEMS.registerItem("sal_ammoniac_ore", p -> new BlockItem(BlockRegistry.SAL_AMMONIAC_ORE.get(), p.useBlockDescriptionPrefix()));

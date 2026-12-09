@@ -352,7 +352,11 @@ public class ApparatusPipeAlignmentGameTests {
                 BlockRegistry.MERCURIAL_ENGINE_PEDESTAL.get(),
                 BlockRegistry.BELLOWS.get(),
                 BlockRegistry.GRINDER.get(),
-                BlockRegistry.PUMP.get()
+                BlockRegistry.PUMP.get(),
+                BlockRegistry.DISTILLATION_CHAMBER.get(),
+                BlockRegistry.CENTRIFUGE_MOTOR.get(),
+                BlockRegistry.CENTRIFUGE_CHAMBER.get(),
+                BlockRegistry.CENTRIFUGE_CAP.get()
         );
 
         BlockPos relPos = new BlockPos(1, 1, 1);

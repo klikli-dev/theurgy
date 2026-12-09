@@ -46,9 +46,9 @@ public final class ApparatusAnimationHelper {
 
         public PlayState handle(AnimationTest<T> event, boolean active) {
             AnimationController<T> controller = event.controller();
-            if (this.wasActive && !active && !controller.isTransitioning()) {
+            if (this.wasActive && !active) {
                 controller.setAnimation(this.stopAndOffAnim);
-            } else if (!this.wasActive && active && !controller.isTransitioning()) {
+            } else if (!this.wasActive && active) {
                 controller.setAnimation(this.startAndOnAnim);
             } else if (!this.wasActive && !active && !controller.isAnimatingBones()) {
                 controller.setAnimation(this.offAnim);
@@ -83,9 +83,9 @@ public final class ApparatusAnimationHelper {
             boolean running = load > 0;
             controller.setAnimationSpeed(running ? Math.max(0.15, load / 100.0) : 1.0);
 
-            if (this.wasRunning && !running && !controller.isTransitioning()) {
+            if (this.wasRunning && !running) {
                 controller.setAnimation(this.stopAndOffAnim);
-            } else if (!this.wasRunning && running && !controller.isTransitioning()) {
+            } else if (!this.wasRunning && running) {
                 controller.setAnimation(this.onAnim);
             } else if (!this.wasRunning && !running && !controller.isAnimatingBones()) {
                 controller.setAnimation(this.offAnim);

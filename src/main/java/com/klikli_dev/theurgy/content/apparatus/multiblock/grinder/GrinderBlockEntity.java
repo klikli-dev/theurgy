@@ -9,20 +9,26 @@ import com.geckolib.animatable.instance.AnimatableInstanceCache;
 import com.geckolib.animatable.manager.AnimatableManager;
 import com.geckolib.animation.AnimationController;
 import com.geckolib.util.GeckoLibUtil;
+import com.klikli_dev.theurgy.content.apparatus.multiblock.ApparatusControllerBlockEntity;
 import com.klikli_dev.theurgy.content.apparatus.multiblock.ApparatusNetwork;
 import com.klikli_dev.theurgy.content.apparatus.multiblock.ApparatusPartBlockEntity;
 import com.klikli_dev.theurgy.content.apparatus.multiblock.ApparatusRole;
 import com.klikli_dev.theurgy.content.apparatus.multiblock.calcinationkiln.CalcinationKilnBlockEntity;
+import com.klikli_dev.theurgy.content.apparatus.multiblock.distillationchamber.DistillationChamberBlockEntity;
 import com.klikli_dev.theurgy.content.apparatus.multiblock.motion.MotionConsumer;
 import com.klikli_dev.theurgy.content.apparatus.multiblock.motion.MotionConstants;
 import com.klikli_dev.theurgy.content.apparatus.multiblock.motion.MotionContext;
 import com.klikli_dev.theurgy.content.apparatus.multiblock.render.ApparatusAnimationHelper;
 import com.klikli_dev.theurgy.content.recipe.CalcinationRecipe;
+import com.klikli_dev.theurgy.content.recipe.DistillationRecipe;
 import com.klikli_dev.theurgy.content.storage.MonitoredItemStackHandler;
 import com.klikli_dev.theurgy.content.storage.PreventExtractWrapper;
 import com.klikli_dev.theurgy.registry.BlockEntityRegistry;
+import net.minecraft.ChatFormatting;
 import net.minecraft.core.BlockPos;
+import net.minecraft.network.chat.Component;
 import net.minecraft.world.Containers;
+import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Block;
@@ -84,7 +90,7 @@ public class GrinderBlockEntity extends ApparatusPartBlockEntity implements Moti
 
     @Override
     public void registerControllers(AnimatableManager.ControllerRegistrar controllers) {
-        controllers.add(new AnimationController<GrinderBlockEntity>("controller", 0,
+        controllers.add(new AnimationController<GrinderBlockEntity>("controller", 10,
                 event -> this.animDriver.handle(event, this.load)));
     }
 
@@ -102,9 +108,74 @@ public class GrinderBlockEntity extends ApparatusPartBlockEntity implements Moti
      * @return true if the grinder has an item to grind and room for the result
      */
     public boolean hasWork() {
-        return this.level != null && !ItemUtil.getStack(this.input, 0).isEmpty()
-                && ItemUtil.getStack(this.ground, 0).isEmpty()
-                && CalcinationKilnBlockEntity.findRecipe(this.level, ItemUtil.getStack(this.input, 0)).isPresent();
+        if (this.level == null) {
+            return false;
+        }
+        ItemStack inputStack = ItemUtil.getStack(this.input, 0);
+        return !inputStack.isEmpty()
+                && this.canAcceptIntoGround(inputStack)
+                && this.hasMatchingRecipe(inputStack);
+    }
+
+    private boolean canAcceptIntoGround(ItemStack inputStack) {
+        ItemStack groundStack = ItemUtil.getStack(this.ground, 0);
+        return groundStack.isEmpty()
+                || (ItemStack.isSameItemSameComponents(groundStack, inputStack)
+                && groundStack.getCount() < groundStack.getMaxStackSize());
+    }
+
+    public boolean hasMatchingRecipe(ItemStack stack) {
+        if (this.level == null || stack.isEmpty()) {
+            return false;
+        }
+        ApparatusControllerBlockEntity controller = this.getController();
+        if (controller instanceof DistillationChamberBlockEntity) {
+            return DistillationChamberBlockEntity.findRecipe(this.level, stack).isPresent();
+        }
+        if (controller instanceof CalcinationKilnBlockEntity) {
+            return CalcinationKilnBlockEntity.findRecipe(this.level, stack).isPresent();
+        }
+        return this.hasAnyMachineRecipe(stack);
+    }
+
+    public boolean hasAnyMachineRecipe(ItemStack stack) {
+        if (this.level == null || stack.isEmpty()) {
+            return false;
+        }
+        return CalcinationKilnBlockEntity.findRecipe(this.level, stack).isPresent()
+                || DistillationChamberBlockEntity.findRecipe(this.level, stack).isPresent();
+    }
+
+    public ItemStack getIncompatibleItem() {
+        if (this.level == null) {
+            return ItemStack.EMPTY;
+        }
+        ItemStack inputStack = ItemUtil.getStack(this.input, 0);
+        if (!inputStack.isEmpty() && !this.hasMatchingRecipe(inputStack)) {
+            return inputStack;
+        }
+        ItemStack groundStack = ItemUtil.getStack(this.ground, 0);
+        if (!groundStack.isEmpty() && !this.hasMatchingRecipe(groundStack)) {
+            return groundStack;
+        }
+        return ItemStack.EMPTY;
+    }
+
+    public boolean hasIncompatibleItem() {
+        return !this.getIncompatibleItem().isEmpty();
+    }
+
+    public @Nullable Component describeRejection(ItemStack stack) {
+        if (this.level == null || stack.isEmpty() || this.hasMatchingRecipe(stack)) {
+            return null;
+        }
+        ApparatusControllerBlockEntity controller = this.getController();
+        if (controller != null && this.hasAnyMachineRecipe(stack)) {
+            return Component.translatable("theurgy.apparatus.grinder.rejected.linked_machine",
+                    controller.getMachineType().displayName(), stack.getHoverName()).withStyle(ChatFormatting.RED);
+        }
+        return Component.translatable("theurgy.apparatus.grinder.rejected.no_recipe",
+                stack.getHoverName()).withStyle(ChatFormatting.RED);
     }
 
     /**
@@ -114,14 +185,51 @@ public class GrinderBlockEntity extends ApparatusPartBlockEntity implements Moti
         if (this.level == null) {
             return 1;
         }
-        double time = CalcinationKilnBlockEntity.findRecipe(this.level, ItemUtil.getStack(this.input, 0))
-                .map(holder -> holder.value().getTime())
-                .orElse(CalcinationRecipe.DEFAULT_TIME);
+        ItemStack inputStack = ItemUtil.getStack(this.input, 0);
+        ApparatusControllerBlockEntity controller = this.getController();
+        double time;
+        if (controller instanceof DistillationChamberBlockEntity) {
+            time = DistillationChamberBlockEntity.findRecipe(this.level, inputStack)
+                    .map(holder -> holder.value().getTime())
+                    .orElse(DistillationRecipe.DEFAULT_TIME);
+        } else if (controller instanceof CalcinationKilnBlockEntity) {
+            time = CalcinationKilnBlockEntity.findRecipe(this.level, inputStack)
+                    .map(holder -> holder.value().getTime())
+                    .orElse(CalcinationRecipe.DEFAULT_TIME);
+        } else {
+            time = CalcinationKilnBlockEntity.findRecipe(this.level, inputStack)
+                    .map(holder -> holder.value().getTime())
+                    .or(() -> DistillationChamberBlockEntity.findRecipe(this.level, inputStack)
+                            .map(holder -> holder.value().getTime()))
+                    .orElse(CalcinationRecipe.DEFAULT_TIME);
+        }
         return Math.max(1, (int) Math.round(time * GRIND_SHARE));
     }
 
+    private int recipeBatchSize(ItemStack inputStack) {
+        if (this.level == null || inputStack.isEmpty()) {
+            return 1;
+        }
+        ApparatusControllerBlockEntity controller = this.getController();
+        if (controller instanceof DistillationChamberBlockEntity) {
+            return DistillationChamberBlockEntity.findRecipe(this.level, inputStack)
+                    .map(holder -> holder.value().getIngredientCount())
+                    .orElse(1);
+        }
+        if (controller instanceof CalcinationKilnBlockEntity) {
+            return CalcinationKilnBlockEntity.findRecipe(this.level, inputStack)
+                    .map(holder -> holder.value().getIngredientCount())
+                    .orElse(1);
+        }
+        return CalcinationKilnBlockEntity.findRecipe(this.level, inputStack)
+                .map(holder -> holder.value().getIngredientCount())
+                .or(() -> DistillationChamberBlockEntity.findRecipe(this.level, inputStack)
+                        .map(holder -> holder.value().getIngredientCount()))
+                .orElse(1);
+    }
+
     /**
-     * Grinds the item at the given speed, moves it to the ground slot once done.
+     * Grinds the item at the given speed, moving one recipe batch to the ground slot once done.
      * Called by the machine master, only for the grinder that has work.
      *
      * @param speed progress per tick: the speed factor of the grinders times the motion ratio
@@ -133,13 +241,70 @@ public class GrinderBlockEntity extends ApparatusPartBlockEntity implements Moti
         }
         this.progress += speed;
         if (this.progress >= this.groundTicks()) {
-            ItemStack stack = ItemUtil.getStack(this.input, 0);
-            this.ground.set(0, ItemResource.of(stack), stack.getCount());
-            this.input.set(0, ItemResource.of(ItemStack.EMPTY), 0);
+            ItemStack inputStack = ItemUtil.getStack(this.input, 0);
+            ItemStack groundStack = ItemUtil.getStack(this.ground, 0);
+            int batch = Math.min(inputStack.getCount(), Math.max(1, this.recipeBatchSize(inputStack)));
+            if (groundStack.isEmpty()) {
+                int move = Math.min(batch, inputStack.getMaxStackSize());
+                this.ground.set(0, ItemResource.of(inputStack), move);
+                int remaining = inputStack.getCount() - move;
+                if (remaining <= 0) {
+                    this.input.set(0, ItemResource.of(ItemStack.EMPTY), 0);
+                } else {
+                    this.input.set(0, ItemResource.of(inputStack), remaining);
+                }
+            } else if (ItemStack.isSameItemSameComponents(groundStack, inputStack)) {
+                int move = Math.min(batch, groundStack.getMaxStackSize() - groundStack.getCount());
+                this.ground.set(0, ItemResource.of(groundStack), groundStack.getCount() + move);
+                int remaining = inputStack.getCount() - move;
+                if (remaining <= 0) {
+                    this.input.set(0, ItemResource.of(ItemStack.EMPTY), 0);
+                } else {
+                    this.input.set(0, ItemResource.of(inputStack), remaining);
+                }
+            }
             this.progress = 0;
             this.setChanged();
         }
         this.setChanged();
+    }
+
+    /**
+     * @return true if both the input and ground slots are empty
+     */
+    public boolean isEmpty() {
+        return ItemUtil.getStack(this.input, 0).isEmpty() && ItemUtil.getStack(this.ground, 0).isEmpty();
+    }
+
+    /**
+     * Gives all items from both input and ground slots back to the player.
+     */
+    public void giveContentsTo(Player player) {
+        boolean changed = false;
+        ItemStack inputStack = ItemUtil.getStack(this.input, 0);
+        if (!inputStack.isEmpty()) {
+            player.getInventory().placeItemBackInInventory(inputStack.copy());
+            this.input.set(0, ItemResource.of(ItemStack.EMPTY), 0);
+            changed = true;
+        }
+        ItemStack groundStack = ItemUtil.getStack(this.ground, 0);
+        if (!groundStack.isEmpty()) {
+            player.getInventory().placeItemBackInInventory(groundStack.copy());
+            this.ground.set(0, ItemResource.of(ItemStack.EMPTY), 0);
+            changed = true;
+        }
+        if (changed) {
+            this.progress = 0;
+            this.setLoad(0);
+            this.setChanged();
+            this.sendBlockUpdated();
+        }
+    }
+
+    private void sendBlockUpdated() {
+        if (this.level != null && !this.level.isClientSide()) {
+            this.level.sendBlockUpdated(this.getBlockPos(), this.getBlockState(), this.getBlockState(), Block.UPDATE_CLIENTS);
+        }
     }
 
     /**
@@ -275,8 +440,7 @@ public class GrinderBlockEntity extends ApparatusPartBlockEntity implements Moti
 
         @Override
         public boolean isValid(int index, ItemResource resource) {
-            return GrinderBlockEntity.this.level != null
-                    && CalcinationKilnBlockEntity.findRecipe(GrinderBlockEntity.this.level, resource.toStack(1)).isPresent();
+            return GrinderBlockEntity.this.hasMatchingRecipe(resource.toStack(1));
         }
 
         @Override

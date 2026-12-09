@@ -14,6 +14,8 @@ import com.klikli_dev.theurgy.content.apparatus.multiblock.boiler.BoilerGaugeLay
 import com.klikli_dev.theurgy.content.apparatus.multiblock.calcinationkiln.CalcinationKilnBlock;
 import com.klikli_dev.theurgy.content.apparatus.multiblock.calcinationkiln.CalcinationKilnBlockEntity;
 import com.klikli_dev.theurgy.content.apparatus.multiblock.crystallizer.CrystallizerRenderer;
+import com.klikli_dev.theurgy.content.apparatus.multiblock.distillationchamber.DistillationChamberBlock;
+import com.klikli_dev.theurgy.content.apparatus.multiblock.distillationchamber.DistillationChamberBlockEntity;
 import com.klikli_dev.theurgy.content.apparatus.multiblock.heater.HeaterBlockEntity;
 import com.klikli_dev.theurgy.content.apparatus.multiblock.heater.MercurialHeaterBlockEntity;
 import com.klikli_dev.theurgy.content.apparatus.multiblock.hud.ApparatusHud;
@@ -320,6 +322,12 @@ public class Theurgy {
             event.registerBlockEntityRenderer(BlockEntityRegistry.BELLOWS.get(), ctx -> ApparatusGeoBlockRenderer.simple(ctx, "bellows"));
             event.registerBlockEntityRenderer(BlockEntityRegistry.GRINDER.get(), ctx -> ApparatusGeoBlockRenderer.simple(ctx, "grinder"));
             event.registerBlockEntityRenderer(BlockEntityRegistry.PUMP.get(), ctx -> ApparatusGeoBlockRenderer.simple(ctx, "pump"));
+            event.registerBlockEntityRenderer(BlockEntityRegistry.DISTILLATION_CHAMBER.get(), ctx -> new ApparatusGeoBlockRenderer<DistillationChamberBlockEntity>(
+                    ctx, ApparatusGeoModel.litVariant("distillation_chamber", "distillation_chamber_active"),
+                    be -> be.getBlockState().getValue(DistillationChamberBlock.ACTIVE), true, false, false));
+            event.registerBlockEntityRenderer(BlockEntityRegistry.CENTRIFUGE_MOTOR.get(), ctx -> ApparatusGeoBlockRenderer.simple(ctx, "centrifuge_motor"));
+            event.registerBlockEntityRenderer(BlockEntityRegistry.CENTRIFUGE_CHAMBER.get(), ctx -> ApparatusGeoBlockRenderer.simple(ctx, "centrifuge_chamber"));
+            event.registerBlockEntityRenderer(BlockEntityRegistry.CENTRIFUGE_CAP.get(), ctx -> ApparatusGeoBlockRenderer.simple(ctx, "centrifuge_cap"));
             event.registerBlockEntityRenderer(BlockEntityRegistry.BRASS_PIPE.get(), BrassPipeRenderer::new);
         }
 

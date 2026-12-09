@@ -57,7 +57,7 @@ public class CollectorBlockEntity extends ApparatusPartBlockEntity implements Ge
 
     @Override
     public void registerControllers(AnimatableManager.ControllerRegistrar controllerRegistrar) {
-        controllerRegistrar.add(new AnimationController<CollectorBlockEntity>("controller", 0,
+        controllerRegistrar.add(new AnimationController<CollectorBlockEntity>("controller", 6,
                 event -> this.animationDriver.handle(event, !this.isEmpty())));
     }
 

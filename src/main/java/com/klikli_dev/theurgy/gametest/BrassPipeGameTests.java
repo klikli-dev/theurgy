@@ -189,10 +189,22 @@ public class BrassPipeGameTests {
         // Centered ports
         assertPortConnection(helper, BlockRegistry.HEATER.get(), Direction.NORTH, Direction.SOUTH, true);
         assertPortConnection(helper, BlockRegistry.STEAM_ENGINE.get(), Direction.NORTH, Direction.WEST, true);
+        assertPortConnection(helper, BlockRegistry.DISTILLATION_CHAMBER.get(), Direction.NORTH, Direction.EAST, true);
+        assertPortConnection(helper, BlockRegistry.DISTILLATION_CHAMBER.get(), Direction.NORTH, Direction.WEST, true);
+        assertPortConnection(helper, BlockRegistry.DISTILLATION_CHAMBER.get(), Direction.NORTH, Direction.SOUTH, true);
+        assertPortConnection(helper, BlockRegistry.CENTRIFUGE_MOTOR.get(), Direction.NORTH, Direction.EAST, true);
+        assertPortConnection(helper, BlockRegistry.CENTRIFUGE_MOTOR.get(), Direction.NORTH, Direction.WEST, true);
+        assertPortConnection(helper, BlockRegistry.CENTRIFUGE_MOTOR.get(), Direction.NORTH, Direction.SOUTH, true);
 
         // Anchorless faces must not connect
         assertPortConnection(helper, BlockRegistry.HEATER.get(), Direction.NORTH, Direction.NORTH, false);
         assertPortConnection(helper, BlockRegistry.BELLOWS.get(), Direction.NORTH, Direction.EAST, false);
+        assertPortConnection(helper, BlockRegistry.DISTILLATION_CHAMBER.get(), Direction.NORTH, Direction.NORTH, false);
+        assertPortConnection(helper, BlockRegistry.CENTRIFUGE_MOTOR.get(), Direction.NORTH, Direction.NORTH, false);
+        assertPortConnection(helper, BlockRegistry.CENTRIFUGE_CHAMBER.get(), Direction.NORTH, Direction.NORTH, false);
+        assertPortConnection(helper, BlockRegistry.CENTRIFUGE_CHAMBER.get(), Direction.NORTH, Direction.EAST, false);
+        assertPortConnection(helper, BlockRegistry.CENTRIFUGE_CAP.get(), Direction.NORTH, Direction.NORTH, false);
+        assertPortConnection(helper, BlockRegistry.CENTRIFUGE_CAP.get(), Direction.NORTH, Direction.EAST, false);
 
         helper.succeed();
     }

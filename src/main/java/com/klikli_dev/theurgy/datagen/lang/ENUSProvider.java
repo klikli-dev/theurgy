@@ -197,6 +197,22 @@ public class ENUSProvider extends AbstractModonomiconLanguageProvider implements
         this.add("theurgy.apparatus.kiln.stage_grinding", "Grinding: %s ticks per item, %s grinder(s)");
         this.add("theurgy.apparatus.kiln.stage.grinding", "grinding");
         this.add("theurgy.apparatus.role.collector", "Collector");
+        this.add("theurgy.apparatus.role.distillation_chamber", "Distillation Chamber");
+        this.add("theurgy.apparatus.role.centrifuge_motor", "Centrifuge Motor");
+        this.add("theurgy.apparatus.role.centrifuge_chamber", "Centrifuge Chamber");
+        this.add("theurgy.apparatus.role.centrifuge_cap", "Centrifuge Cap");
+        this.add("theurgy.apparatus.machine.distillation_chamber", "Distillation Apparatus");
+        this.add("theurgy.apparatus.distillation.stage_grinding", "Grinding: %s ticks per item, %s grinder(s)");
+        this.add("theurgy.apparatus.distillation.stage_distillation", "Distillation: %s ticks per item, %s tower(s)");
+        this.add("theurgy.apparatus.distillation.stage_separation", "Separation: %s ticks per item, %s centrifuge(s)");
+        this.add("theurgy.apparatus.distillation.bottleneck", "Bottleneck: %s");
+        this.add("theurgy.apparatus.distillation.stage.grinding", "grinding");
+        this.add("theurgy.apparatus.distillation.stage.distillation", "distillation");
+        this.add("theurgy.apparatus.distillation.stage.separation", "separation");
+        this.add("theurgy.apparatus.distillation.blocked.not_running", "Not running: needs a complete network with a heater below a distillation chamber, a grinder, a 3-block centrifuge, and a collector.");
+        this.add("theurgy.apparatus.distillation.blocked.no_motion", "Centrifuge has no motion (needs a Steam or Mercurial Engine).");
+        this.add("theurgy.apparatus.distillation.blocked.collector_full", "Separation is done, but the collectors are full.");
+        this.add("theurgy.apparatus.motion.centrifuge_motor.no_motion", "Centrifuge Motor at (%s) has no motion (needs a Steam or Mercurial Engine).");
         this.add("theurgy.apparatus.machine.calcination_kiln", "Calcination Kiln Apparatus");
         this.add("theurgy.apparatus.kiln.stage_calcination", "Calcination: %s ticks per item, %s tower(s)");
         this.add("theurgy.apparatus.kiln.stage_crystallization", "Crystallization: %s ticks per item, %s crystallizer(s)");
@@ -234,6 +250,11 @@ public class ENUSProvider extends AbstractModonomiconLanguageProvider implements
         this.add("theurgy.apparatus.hud.error.mercurial_engine.no_pedestal", "No pedestal below.");
         this.add("theurgy.apparatus.hud.error.mercurial_engine.no_flux", "No mercury flux.");
         this.add("theurgy.apparatus.hud.error.grinder.no_motion", "No motion (needs a Steam or Mercurial Engine).");
+        this.add("theurgy.apparatus.grinder.rejected.linked_machine", "Grinder is linked to %s \u2014 cannot grind %s.");
+        this.add("theurgy.apparatus.grinder.rejected.no_recipe", "%s cannot be ground.");
+        this.add("theurgy.apparatus.diagnostic.grinder.incompatible_item", "Grinder at %3$s holds %1$s, which cannot be ground for %2$s (right-click with empty hand to remove).");
+        this.add("theurgy.apparatus.hud.error.grinder.incompatible_item", "%s cannot be ground for %s (right-click empty-handed to remove).");
+        this.add("theurgy.apparatus.hud.error.centrifuge_motor.no_motion", "No motion (needs a Steam or Mercurial Engine).");
         this.add("theurgy.apparatus.hud.error.heater.no_fuel", "No fuel.");
         this.add("theurgy.apparatus.hud.error.heater.no_flux", "No mercury flux.");
         this.add("theurgy.subtitle.apparatus.collector_deposit", "Collector stores item");
@@ -606,6 +627,10 @@ public class ENUSProvider extends AbstractModonomiconLanguageProvider implements
         this.addBlock(BlockRegistry.GRINDER, "Grinder");
         this.addBlock(BlockRegistry.PUMP, "Pump");
         this.addBlock(BlockRegistry.COLLECTOR, "Collector");
+        this.addBlock(BlockRegistry.DISTILLATION_CHAMBER, "Distillation Chamber");
+        this.addBlock(BlockRegistry.CENTRIFUGE_MOTOR, "Centrifuge Motor");
+        this.addBlock(BlockRegistry.CENTRIFUGE_CHAMBER, "Centrifuge Chamber");
+        this.addBlock(BlockRegistry.CENTRIFUGE_CAP, "Centrifuge Cap");
 
         this.addBlock(BlockRegistry.LOGISTICS_ITEM_INSERTER, "Mercurial Item Inserter");
         this.addTooltip(BlockRegistry.LOGISTICS_ITEM_INSERTER.get()::asItem,

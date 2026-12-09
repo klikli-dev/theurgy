@@ -79,7 +79,7 @@ public class BoilerBlockEntity extends ApparatusPartBlockEntity implements GeoBl
 
     @Override
     public void registerControllers(AnimatableManager.ControllerRegistrar controllerRegistrar) {
-        controllerRegistrar.add(new AnimationController<BoilerBlockEntity>("controller", 0,
+        controllerRegistrar.add(new AnimationController<BoilerBlockEntity>("controller", 6,
                 event -> this.animationDriver.handle(event, this.getBlockState().getValue(BoilerBlock.ACTIVE))));
     }
 

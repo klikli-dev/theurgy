@@ -84,7 +84,7 @@ public class BellowsBlockEntity extends ApparatusPartBlockEntity implements Moti
 
     @Override
     public void registerControllers(AnimatableManager.ControllerRegistrar controllers) {
-        controllers.add(new AnimationController<BellowsBlockEntity>("controller", 0,
+        controllers.add(new AnimationController<BellowsBlockEntity>("controller", 10,
                 event -> this.animDriver.handle(event, this.load)));
     }
 

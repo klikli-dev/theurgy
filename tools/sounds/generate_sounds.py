@@ -332,6 +332,51 @@ def pump_work(variant: int) -> list[float]:
     return normalize_to_peak(out)
 
 
+def distillation_chamber_work(variant: int) -> list[float]:
+    rng = seeded("distillation_chamber_work", variant)
+    count = round(SAMPLE_RATE * LOOP_SECONDS)
+    t_axis = time_axis(count)
+    vapor = seamless_band_noise(rng, count, 780.0 + variant * 55.0, 1.4)
+    simmer = seamless_noise_bed(rng, count, 150.0)
+    drone_f = whole_cycles(110.0 + variant * 6.0)
+    out = [0.0] * count
+    # Gentle simmering bubbles wrapped seamlessly across the 3.0 s loop
+    bubbles = [
+        (0.18 + variant * 0.05, 520.0, 0.09),
+        (0.74 + variant * 0.04, 640.0, 0.08),
+        (1.32 + variant * 0.06, 580.0, 0.09),
+        (1.96 + variant * 0.03, 700.0, 0.07),
+        (2.48 + variant * 0.05, 550.0, 0.08),
+    ]
+    for n, t in enumerate(t_axis):
+        bubble_sum = 0.0
+        for bt, bf, bw in bubbles:
+            dt = (t - bt) % LOOP_SECONDS
+            if dt < bw:
+                env = math.sin(math.pi * (dt / bw))
+                f = bf + 190.0 * (dt / bw)
+                bubble_sum += 0.35 * env * math.sin(TWO_PI * f * dt)
+        out[n] = 0.45 * vapor[n] + 0.35 * simmer[n] + 0.25 * math.sin(TWO_PI * drone_f * t) + bubble_sum
+    return normalize_to_peak(out)
+
+
+def centrifuge_work(variant: int) -> list[float]:
+    rng = seeded("centrifuge_work", variant)
+    count = round(SAMPLE_RATE * LOOP_SECONDS)
+    t_axis = time_axis(count)
+    whir = seamless_band_noise(rng, count, 480.0 + variant * 40.0, 1.8)
+    hum_f = whole_cycles(96.0 + variant * 4.0)
+    overtone_f = whole_cycles(192.0 + variant * 8.0)
+    cycle = 0.5  # 6 revolutions per 3.0 s loop
+    out = [0.0] * count
+    for n, t in enumerate(t_axis):
+        dt = t % cycle
+        bearing = 0.80 + 0.20 * math.sin(TWO_PI * dt / cycle)
+        hum = 0.50 * math.sin(TWO_PI * hum_f * t) + 0.22 * math.sin(TWO_PI * overtone_f * t)
+        out[n] = (0.55 * whir[n] + 0.45 * hum) * bearing
+    return normalize_to_peak(out)
+
+
 EVENTS = {
     "heater_work": heater_work,
     "mercurial_heater_work": mercurial_heater_work,
@@ -344,6 +389,8 @@ EVENTS = {
     "bellows_work": bellows_work,
     "grinder_work": grinder_work,
     "pump_work": pump_work,
+    "distillation_chamber_work": distillation_chamber_work,
+    "centrifuge_work": centrifuge_work,
 }
 
 

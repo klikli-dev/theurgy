@@ -53,7 +53,7 @@ public class MercurialEngineBlockEntity extends ApparatusPartBlockEntity impleme
 
     @Override
     public void registerControllers(AnimatableManager.ControllerRegistrar controllers) {
-        controllers.add(new AnimationController<MercurialEngineBlockEntity>("controller", 0,
+        controllers.add(new AnimationController<MercurialEngineBlockEntity>("controller", 12,
                 event -> this.animDriver.handle(event, this.load)));
     }
 

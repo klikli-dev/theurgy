@@ -29,6 +29,8 @@ public class SoundRegistry {
     public static final Supplier<SoundEvent> APPARATUS_BELLOWS_WORK = SOUNDS.register("apparatus.bellows_work", () -> loadSoundEvent("apparatus.bellows_work"));
     public static final Supplier<SoundEvent> APPARATUS_GRINDER_WORK = SOUNDS.register("apparatus.grinder_work", () -> loadSoundEvent("apparatus.grinder_work"));
     public static final Supplier<SoundEvent> APPARATUS_PUMP_WORK = SOUNDS.register("apparatus.pump_work", () -> loadSoundEvent("apparatus.pump_work"));
+    public static final Supplier<SoundEvent> APPARATUS_DISTILLATION_CHAMBER_WORK = SOUNDS.register("apparatus.distillation_chamber_work", () -> loadSoundEvent("apparatus.distillation_chamber_work"));
+    public static final Supplier<SoundEvent> APPARATUS_CENTRIFUGE_WORK = SOUNDS.register("apparatus.centrifuge_work", () -> loadSoundEvent("apparatus.centrifuge_work"));
 
 
     /**

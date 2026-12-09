@@ -28,6 +28,10 @@ public record ApparatusRole(Identifier id) {
     public static final ApparatusRole BELLOWS = of("bellows");
     public static final ApparatusRole GRINDER = of("grinder");
     public static final ApparatusRole PUMP = of("pump");
+    public static final ApparatusRole DISTILLATION_CHAMBER = of("distillation_chamber");
+    public static final ApparatusRole CENTRIFUGE_MOTOR = of("centrifuge_motor");
+    public static final ApparatusRole CENTRIFUGE_CHAMBER = of("centrifuge_chamber");
+    public static final ApparatusRole CENTRIFUGE_CAP = of("centrifuge_cap");
 
     public static ApparatusRole of(String path) {
         return new ApparatusRole(Theurgy.loc(path));

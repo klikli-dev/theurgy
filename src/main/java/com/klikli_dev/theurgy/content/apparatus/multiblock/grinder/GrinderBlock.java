@@ -15,10 +15,12 @@ import com.klikli_dev.theurgy.registry.SoundRegistry;
 import net.minecraft.client.multiplayer.ClientLevel;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
+import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
 import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.item.BlockItem;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.context.BlockPlaceContext;
 import net.minecraft.world.level.Level;
@@ -91,13 +93,24 @@ public class GrinderBlock extends Block implements EntityBlock, ApparatusBlock {
                 return InteractionResult.SUCCESS;
             }
         }
+        if (!level.isClientSide() && !player.isShiftKeyDown()) {
+            Component rejection = grinder.describeRejection(stack);
+            if (rejection != null && (grinder.hasAnyMachineRecipe(stack) || !(stack.getItem() instanceof BlockItem))) {
+                player.sendOverlayMessage(rejection);
+                return InteractionResult.CONSUME;
+            }
+        }
         return InteractionResult.PASS;
     }
 
     @Override
     protected InteractionResult useWithoutItem(BlockState state, Level level, BlockPos pos, Player player, BlockHitResult hit) {
         if (!level.isClientSide()) {
-            ApparatusDiagnostics.sendToPlayer(level, pos, player);
+            if (!player.isShiftKeyDown() && level.getBlockEntity(pos) instanceof GrinderBlockEntity grinder && !grinder.isEmpty()) {
+                grinder.giveContentsTo(player);
+            } else {
+                ApparatusDiagnostics.sendToPlayer(level, pos, player);
+            }
         }
         return InteractionResult.SUCCESS;
     }

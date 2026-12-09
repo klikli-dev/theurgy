@@ -1,0 +1,18 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "key": {
+    "B": "#c:ingots/brass",
+    "I": "#c:ingots/iron",
+    "R": "minecraft:redstone",
+    "S": "minecraft:stone"
+  },
+  "pattern": [
+    "IBI",
+    "BRB",
+    "ISI"
+  ],
+  "result": {
+    "id": "theurgy:centrifuge_motor"
+  }
+}

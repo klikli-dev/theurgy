@@ -1,0 +1,163 @@
+{
+	"format_version": "1.8.0",
+	"animations": {
+		"animation.centrifuge_chamber.off": {
+			"loop": "hold_on_last_frame",
+			"animation_length": 0.5,
+			"bones": {
+				"rotor": {
+					"rotation": {
+						"0.0": [
+							"0",
+							"0",
+							"0"
+						]
+					}
+				},
+				"bucket_n": {
+					"rotation": {
+						"0.0": [
+							"0",
+							"0",
+							"0"
+						]
+					}
+				},
+				"bucket_s": {
+					"rotation": {
+						"0.0": [
+							"0",
+							"0",
+							"0"
+						]
+					}
+				},
+				"bucket_w": {
+					"rotation": {
+						"0.0": [
+							"0",
+							"0",
+							"0"
+						]
+					}
+				},
+				"bucket_e": {
+					"rotation": {
+						"0.0": [
+							"0",
+							"0",
+							"0"
+						]
+					}
+				}
+			}
+		},
+		"animation.centrifuge_chamber.on": {
+			"loop": true,
+			"animation_length": 0.5,
+			"bones": {
+				"rotor": {
+					"rotation": {
+						"0.0": [
+							"0",
+							"-90",
+							"0"
+						],
+						"0.5": [
+							"0",
+							"-450",
+							"0"
+						]
+					}
+				},
+				"bucket_n": {
+					"rotation": {
+						"0.0": [
+							"-55",
+							"0",
+							"0"
+						]
+					}
+				},
+				"bucket_s": {
+					"rotation": {
+						"0.0": [
+							"55",
+							"0",
+							"0"
+						]
+					}
+				},
+				"bucket_w": {
+					"rotation": {
+						"0.0": [
+							"0",
+							"0",
+							"-55"
+						]
+					}
+				},
+				"bucket_e": {
+					"rotation": {
+						"0.0": [
+							"0",
+							"0",
+							"55"
+						]
+					}
+				}
+			}
+		},
+		"animation.centrifuge_chamber.stop": {
+			"loop": "hold_on_last_frame",
+			"animation_length": 0.5,
+			"bones": {
+				"rotor": {
+					"rotation": {
+						"0.0": [
+							"0",
+							"0",
+							"0"
+						]
+					}
+				},
+				"bucket_n": {
+					"rotation": {
+						"0.0": [
+							"0",
+							"0",
+							"0"
+						]
+					}
+				},
+				"bucket_s": {
+					"rotation": {
+						"0.0": [
+							"0",
+							"0",
+							"0"
+						]
+					}
+				},
+				"bucket_w": {
+					"rotation": {
+						"0.0": [
+							"0",
+							"0",
+							"0"
+						]
+					}
+				},
+				"bucket_e": {
+					"rotation": {
+						"0.0": [
+							"0",
+							"0",
+							"0"
+						]
+					}
+				}
+			}
+		}
+	}
+}

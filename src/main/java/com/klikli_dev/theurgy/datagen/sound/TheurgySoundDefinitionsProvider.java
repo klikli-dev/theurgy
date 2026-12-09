@@ -34,6 +34,8 @@ public class TheurgySoundDefinitionsProvider extends SoundDefinitionsProvider {
         this.addApparatusLoop(SoundRegistry.APPARATUS_BELLOWS_WORK, "bellows_work", 0.35F);
         this.addApparatusLoop(SoundRegistry.APPARATUS_GRINDER_WORK, "grinder_work", 0.35F);
         this.addApparatusLoop(SoundRegistry.APPARATUS_PUMP_WORK, "pump_work", 0.32F);
+        this.addApparatusLoop(SoundRegistry.APPARATUS_DISTILLATION_CHAMBER_WORK, "distillation_chamber_work", 0.32F);
+        this.addApparatusLoop(SoundRegistry.APPARATUS_CENTRIFUGE_WORK, "centrifuge_work", 0.32F);
 
         this.add(SoundRegistry.APPARATUS_COLLECTOR_DEPOSIT.get(), definition()
                 .subtitle("theurgy.subtitle.apparatus.collector_deposit")

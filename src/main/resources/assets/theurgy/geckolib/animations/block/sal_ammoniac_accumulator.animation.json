@@ -1,0 +1,85 @@
+{
+  "format_version": "1.8.0",
+  "animations": {
+    "animation.sal_ammoniac_accumulator.off": {
+      "loop": true,
+      "animation_length": 1.0,
+      "bones": {
+        "dial_needle": {
+          "rotation": {
+            "0.0": [
+              0,
+              0,
+              0
+            ]
+          }
+        }
+      }
+    },
+    "animation.sal_ammoniac_accumulator.start": {
+      "loop": "hold_on_last_frame",
+      "animation_length": 0.4,
+      "bones": {
+        "dial_needle": {
+          "rotation": {
+            "0.0": [
+              0,
+              0,
+              0
+            ],
+            "0.4": [
+              0,
+              0,
+              -45
+            ]
+          }
+        }
+      }
+    },
+    "animation.sal_ammoniac_accumulator.on": {
+      "loop": true,
+      "animation_length": 2.0,
+      "bones": {
+        "dial_needle": {
+          "rotation": {
+            "0.0": [
+              0,
+              0,
+              -45
+            ],
+            "1.0": [
+              0,
+              0,
+              45
+            ],
+            "2.0": [
+              0,
+              0,
+              -45
+            ]
+          }
+        }
+      }
+    },
+    "animation.sal_ammoniac_accumulator.stop": {
+      "loop": "hold_on_last_frame",
+      "animation_length": 0.4,
+      "bones": {
+        "dial_needle": {
+          "rotation": {
+            "0.0": [
+              0,
+              0,
+              -45
+            ],
+            "0.4": [
+              0,
+              0,
+              0
+            ]
+          }
+        }
+      }
+    }
+  }
+}

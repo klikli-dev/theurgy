@@ -11,7 +11,7 @@ import com.klikli_dev.theurgy.content.apparatus.logisticsitemconnector.Logistics
 import com.klikli_dev.theurgy.content.apparatus.logisticsitemconnector.extractor.LogisticsItemExtractorBlockEntity;
 import com.klikli_dev.theurgy.content.apparatus.logisticsitemconnector.inserter.LogisticsItemInserterBlockEntity;
 import com.klikli_dev.theurgy.content.apparatus.logisticsnexus.LogisticsNexusBlockEntity;
-import com.klikli_dev.theurgy.content.apparatus.salammoniactank.SalAmmoniacTankBlockEntity;
+import com.klikli_dev.theurgy.content.apparatus.multiblock.tank.TankBlockEntity;
 import com.klikli_dev.theurgy.logistics.Logistics;
 import com.klikli_dev.theurgy.registry.BlockRegistry;
 import com.klikli_dev.theurgy.registry.DataComponentRegistry;
@@ -218,7 +218,7 @@ public class LogisticsGameTests {
         helper.setBlock(FLUID_SOURCE_POS, Blocks.WATER);
         helper.setBlock(FLUID_INSERTER_POS, BlockRegistry.LOGISTICS_FLUID_INSERTER.get()
                 .defaultBlockState().setValue(BlockStateProperties.FACING, Direction.WEST));
-        helper.setBlock(FLUID_TANK_POS, BlockRegistry.SAL_AMMONIAC_TANK.get());
+        helper.setBlock(FLUID_TANK_POS, BlockRegistry.TANK.get());
 
         helper.runAfterDelay(1, () -> {
             var level = helper.getLevel();
@@ -240,7 +240,7 @@ public class LogisticsGameTests {
 
             var extractor = helper.getBlockEntity(FLUID_EXTRACTOR_POS, LogisticsFluidExtractorBlockEntity.class);
             var inserter = helper.getBlockEntity(FLUID_INSERTER_POS, LogisticsFluidInserterBlockEntity.class);
-            var tank = helper.getBlockEntity(FLUID_TANK_POS, SalAmmoniacTankBlockEntity.class);
+            var tank = helper.getBlockEntity(FLUID_TANK_POS, TankBlockEntity.class);
 
             extractor.leafNode().rebuildExtractTargets();
             inserter.leafNode().targets().add(tankPos);
@@ -261,7 +261,7 @@ public class LogisticsGameTests {
         helper.succeedWhen(() -> {
             var level = helper.getLevel();
             var sourcePos = helper.absolutePos(FLUID_SOURCE_POS);
-            var tank = helper.getBlockEntity(FLUID_TANK_POS, SalAmmoniacTankBlockEntity.class);
+            var tank = helper.getBlockEntity(FLUID_TANK_POS, TankBlockEntity.class);
 
             helper.assertTrue(tank.tank.getFluidAmount() > 0, "Tank should receive water from the world source");
             helper.assertTrue(tank.tank.getFluid().getFluid() == Blocks.WATER.defaultBlockState().getFluidState().getType(), "Tank should contain water");

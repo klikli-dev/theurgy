@@ -1,0 +1,9 @@
+{
+  "model": {
+    "type": "minecraft:special",
+    "base": "theurgy:item/sal_ammoniac_condenser",
+    "model": {
+      "type": "geckolib:geckolib"
+    }
+  }
+}

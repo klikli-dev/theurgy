@@ -6,11 +6,13 @@ package com.klikli_dev.theurgy.content.apparatus.multiblock;
 
 import net.minecraft.ChatFormatting;
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.Direction;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.MutableComponent;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.entity.BlockEntityType;
 import com.klikli_dev.theurgy.content.apparatus.multiblock.motion.MotionPool;
+import com.klikli_dev.theurgy.content.apparatus.multiblock.pipe.PipeAnchorProvider;
 import net.minecraft.world.level.block.state.BlockState;
 import org.jetbrains.annotations.Nullable;
 
@@ -229,10 +231,18 @@ public abstract class ApparatusControllerBlockEntity extends ApparatusPartBlockE
         for (ApparatusMachineType.AdjacencyRule rule : type.adjacencyRules()) {
             Set<BlockPos> targets = network.getPartsWithRole(rule.target());
             for (BlockPos source : network.getPartsWithRole(rule.source())) {
-                BlockPos neighbour = source.relative(rule.direction());
+                Direction worldDirection = rule.direction();
+                if (rule.facingRelative() && worldDirection.getAxis().isHorizontal()
+                        && this.level != null && this.level.hasChunkAt(source)) {
+                    int turns = PipeAnchorProvider.quarterTurns(this.level.getBlockState(source));
+                    for (int i = 0; i < turns; i++) {
+                        worldDirection = worldDirection.getClockWise();
+                    }
+                }
+                BlockPos neighbour = source.relative(worldDirection);
                 if (!targets.contains(neighbour)) {
                     problems.add(Component.translatable("theurgy.apparatus.diagnostic.adjacency",
-                            rule.source().displayName(), format(source), rule.target().displayName(), rule.direction().getSerializedName())
+                            rule.source().displayName(), format(source), rule.target().displayName(), worldDirection.getSerializedName())
                             .withStyle(ChatFormatting.RED));
                 }
             }

@@ -1,0 +1,18 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "key": {
+    "B": "#c:ingots/brass",
+    "C": "#c:ingots/copper",
+    "G": "#c:glass_blocks",
+    "I": "#c:ingots/iron"
+  },
+  "pattern": [
+    "CBC",
+    "BGB",
+    "ICI"
+  ],
+  "result": {
+    "id": "theurgy:pelican_vessel"
+  }
+}

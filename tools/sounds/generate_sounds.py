@@ -408,6 +408,36 @@ def digestion_vessel_work(variant: int) -> list[float]:
     return normalize_to_peak(out)
 
 
+def pelican_work(variant: int) -> list[float]:
+    rng = seeded("pelican_work", variant)
+    count = round(SAMPLE_RATE * LOOP_SECONDS)
+    t_axis = time_axis(count)
+    circ = seamless_noise_bed(rng, count, 210.0 + variant * 18.0)
+    glass_air = seamless_band_noise(rng, count, 860.0 + variant * 45.0, 1.8)
+    hum_f = whole_cycles(130.81 if variant == 1 else 138.59)
+    droplets = [
+        (0.22 + variant * 0.04, 620.0, 0.08),
+        (0.68 + variant * 0.05, 740.0, 0.07),
+        (1.14 + variant * 0.03, 680.0, 0.08),
+        (1.66 + variant * 0.04, 790.0, 0.07),
+        (2.18 + variant * 0.05, 650.0, 0.09),
+        (2.64 + variant * 0.03, 720.0, 0.08),
+    ]
+    out = [0.0] * count
+    for n, t in enumerate(t_axis):
+        swirl = 0.78 + 0.22 * math.sin(TWO_PI * whole_cycles(0.67) * t)
+        d_sum = 0.0
+        for dt0, df, dw in droplets:
+            ddt = (t - dt0) % LOOP_SECONDS
+            if ddt < dw:
+                env = math.sin(math.pi * (ddt / dw))
+                f = df + 240.0 * (ddt / dw)
+                d_sum += 0.34 * env * math.sin(TWO_PI * f * ddt)
+        hum = 0.22 * math.sin(TWO_PI * hum_f * t) + 0.09 * math.sin(TWO_PI * (hum_f * 2.0) * t)
+        out[n] = (0.42 * circ[n] + 0.30 * glass_air[n] + hum) * swirl + d_sum
+    return normalize_to_peak(out)
+
+
 EVENTS = {
     "heater_work": heater_work,
     "mercurial_heater_work": mercurial_heater_work,
@@ -423,6 +453,7 @@ EVENTS = {
     "distillation_chamber_work": distillation_chamber_work,
     "centrifuge_work": centrifuge_work,
     "digestion_vessel_work": digestion_vessel_work,
+    "pelican_work": pelican_work,
 }
 
 

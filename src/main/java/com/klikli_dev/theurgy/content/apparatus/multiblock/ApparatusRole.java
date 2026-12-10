@@ -33,6 +33,10 @@ public record ApparatusRole(Identifier id) {
     public static final ApparatusRole CENTRIFUGE_CHAMBER = of("centrifuge_chamber");
     public static final ApparatusRole CENTRIFUGE_CAP = of("centrifuge_cap");
     public static final ApparatusRole DIGESTION_VESSEL = of("digestion_vessel");
+    public static final ApparatusRole PELICAN_VESSEL = of("pelican_vessel");
+    public static final ApparatusRole PELICAN_SIPHON = of("pelican_siphon");
+    public static final ApparatusRole SAL_AMMONIAC_ACCUMULATOR = of("sal_ammoniac_accumulator");
+    public static final ApparatusRole SAL_AMMONIAC_CONDENSER = of("sal_ammoniac_condenser");
 
     public static ApparatusRole of(String path) {
         return new ApparatusRole(Theurgy.loc(path));

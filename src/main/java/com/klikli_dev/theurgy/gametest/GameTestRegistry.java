@@ -344,31 +344,6 @@ public class GameTestRegistry {
     public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> DV_BLOCKED_OUTPUT_DOES_NOT_CONSUME_INPUTS =
             TEST_FUNCTIONS.register("digestion_vat_blocked_output_does_not_consume_inputs", () -> DigestionVatGameTests::blockedOutputDoesNotConsumeInputsOrFluid);
 
-    // --- Sal Ammoniac Accumulator ---
-
-    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> SAA_PLACEMENT =
-            TEST_FUNCTIONS.register("sal_ammoniac_accumulator_placement", () -> SalAmmoniacAccumulatorGameTests::placementAndDefaultState);
-
-    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> SAA_INSERT_ITEM =
-            TEST_FUNCTIONS.register("sal_ammoniac_accumulator_insert_item", () -> SalAmmoniacAccumulatorGameTests::insertSalAmmoniacItem);
-
-    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> SAA_INSERT_WATER =
-            TEST_FUNCTIONS.register("sal_ammoniac_accumulator_insert_water", () -> SalAmmoniacAccumulatorGameTests::insertWater);
-
-    // --- Sal Ammoniac Tank ---
-
-    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> SAT_PLACEMENT =
-            TEST_FUNCTIONS.register("sal_ammoniac_tank_placement", () -> SalAmmoniacTankGameTests::placementAndDefaultState);
-
-    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> SAT_INSERT_FLUID =
-            TEST_FUNCTIONS.register("sal_ammoniac_tank_insert_fluid", () -> SalAmmoniacTankGameTests::insertSalAmmoniacFluid);
-
-    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> SAT_EXTRACT_FLUID =
-            TEST_FUNCTIONS.register("sal_ammoniac_tank_extract_fluid", () -> SalAmmoniacTankGameTests::extractSalAmmoniacFluid);
-
-    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> SAT_PERSISTENCE =
-            TEST_FUNCTIONS.register("sal_ammoniac_tank_persistence", () -> SalAmmoniacTankGameTests::fluidPersistence);
-
     // --- Motion ---
 
     public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> MOTION_RATIO_MATH =
@@ -479,6 +454,9 @@ public class GameTestRegistry {
 
     public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> BP_PLACEMENT_CONNECTS_PORTS =
             TEST_FUNCTIONS.register("brass_pipe_placement_connects_ports", () -> BrassPipeGameTests::placementConnectsToAllApparatusPorts);
+
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> BP_FLOWING_WATER_DOES_NOT_BREAK_PIPE =
+            TEST_FUNCTIONS.register("brass_pipe_flowing_water_does_not_break_pipe", () -> BrassPipeGameTests::flowingWaterDoesNotBreakPipe);
 
     // --- Apparatus pipe alignment ---
 
@@ -659,6 +637,68 @@ public class GameTestRegistry {
     public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> LA_GRINDER_INCOMPATIBLE =
             TEST_FUNCTIONS.register("liquefaction_apparatus_grinder_incompatible", () -> LiquefactionApparatusGameTests::grinderAcceptsLiquefactionAndRejectsIncompatibleItems);
 
+    // --- Sal Ammoniac Apparatus ---
+
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> SAA_FULL_VALID =
+            TEST_FUNCTIONS.register("sal_ammoniac_apparatus_full_valid", () -> SalAmmoniacApparatusGameTests::fullMachineIsValid);
+
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> SAA_MISSING_PELICAN_SIPHON =
+            TEST_FUNCTIONS.register("sal_ammoniac_apparatus_missing_pelican_siphon", () -> SalAmmoniacApparatusGameTests::missingPelicanSiphonIsInvalid);
+
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> SAA_MISSING_CONDENSER =
+            TEST_FUNCTIONS.register("sal_ammoniac_apparatus_missing_condenser", () -> SalAmmoniacApparatusGameTests::missingCondenserIsInvalid);
+
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> SAA_INCOMPLETE_CENTRIFUGE =
+            TEST_FUNCTIONS.register("sal_ammoniac_apparatus_incomplete_centrifuge", () -> SalAmmoniacApparatusGameTests::incompleteCentrifugeStackIsInvalid);
+
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> SAA_UNPIPED_PELICAN =
+            TEST_FUNCTIONS.register("sal_ammoniac_apparatus_unpiped_pelican", () -> SalAmmoniacApparatusGameTests::unpipedPelicanReportsNeedsPipe);
+
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> SAA_WATER_ONLY =
+            TEST_FUNCTIONS.register("sal_ammoniac_apparatus_water_only", () -> SalAmmoniacApparatusGameTests::waterOnlyProducesSalAmmoniac);
+
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> SAA_WATER_AND_CRYSTAL =
+            TEST_FUNCTIONS.register("sal_ammoniac_apparatus_water_and_crystal", () -> SalAmmoniacApparatusGameTests::waterAndCrystalProducesFullBucketSalAmmoniac);
+
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> SAA_CRYSTALLIZED_WATER_NO_TANK =
+            TEST_FUNCTIONS.register("sal_ammoniac_apparatus_crystallized_water_no_tank", () -> SalAmmoniacApparatusGameTests::crystallizedWaterWorksWithoutTank);
+
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> SAA_MISSING_WATER =
+            TEST_FUNCTIONS.register("sal_ammoniac_apparatus_missing_water", () -> SalAmmoniacApparatusGameTests::missingWaterStallsSoluteAndReportsDiagnosticsAndHud);
+
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> SAA_NO_MOTION =
+            TEST_FUNCTIONS.register("sal_ammoniac_apparatus_no_motion", () -> SalAmmoniacApparatusGameTests::noMotionStallsCentrifugeSeparation);
+
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> SAA_FULL_TANK =
+            TEST_FUNCTIONS.register("sal_ammoniac_apparatus_full_tank", () -> SalAmmoniacApparatusGameTests::fullAccumulatorStallsSeparation);
+
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> SAA_TWO_PELICANS =
+            TEST_FUNCTIONS.register("sal_ammoniac_apparatus_two_pelicans", () -> SalAmmoniacApparatusGameTests::twoPelicansProcessInParallel);
+
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> SAA_TWO_CENTRIFUGES =
+            TEST_FUNCTIONS.register("sal_ammoniac_apparatus_two_centrifuges", () -> SalAmmoniacApparatusGameTests::secondCentrifugeSpeedsUpSeparation);
+
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> SAA_PUMP_SUPPLIES_WATER =
+            TEST_FUNCTIONS.register("sal_ammoniac_apparatus_pump_supplies_water", () -> SalAmmoniacApparatusGameTests::pumpSuppliesWaterForSalAmmoniac);
+
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> SAA_DROPS_ON_BREAK =
+            TEST_FUNCTIONS.register("sal_ammoniac_apparatus_drops_on_break", () -> SalAmmoniacApparatusGameTests::breakingPelicanDropsInputAndInProgressSolute);
+
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> SAA_REJECT_AND_EXTRACT =
+            TEST_FUNCTIONS.register("sal_ammoniac_apparatus_reject_and_extract", () -> SalAmmoniacApparatusGameTests::pelicanRejectsInvalidItemAndEmptyHandExtracts);
+
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> SAA_PELICAN_PLACEMENT_ROTATES_SIPHON =
+            TEST_FUNCTIONS.register("sal_ammoniac_apparatus_pelican_placement_rotates_siphon", () -> SalAmmoniacApparatusGameTests::pelicanPlacementRotatesLoneSiphon);
+
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> SAA_PELICAN_PLACEMENT_ROTATES_VESSEL =
+            TEST_FUNCTIONS.register("sal_ammoniac_apparatus_pelican_placement_rotates_vessel", () -> SalAmmoniacApparatusGameTests::pelicanPlacementRotatesLoneVessel);
+
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> SAA_PELICAN_PLACEMENT_PAIRED_UNTOUCHED =
+            TEST_FUNCTIONS.register("sal_ammoniac_apparatus_pelican_placement_leaves_paired_partner_alone", () -> SalAmmoniacApparatusGameTests::pelicanPlacementLeavesPairedPartnerAlone);
+
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> SAA_PELICAN_PLACEMENT_MULTIPLE_CANDIDATES =
+            TEST_FUNCTIONS.register("sal_ammoniac_apparatus_pelican_placement_multiple_candidates", () -> SalAmmoniacApparatusGameTests::pelicanPlacementMultipleCandidatesDeterministic);
+
     // --- Caloric Flux Emitter ---
 
     public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> CFE_PLACEMENT =
@@ -814,13 +854,12 @@ public class GameTestRegistry {
         registerIncubatorTests(event);
         registerFermentationVatTests(event);
         registerDigestionVatTests(event);
-        registerSalAmmoniacAccumulatorTests(event);
-        registerSalAmmoniacTankTests(event);
         registerBrassPipeTests(event);
         registerApparatusPipeAlignmentTests(event);
         registerCalcinationKilnTests(event);
         registerDistillationApparatusTests(event);
         registerLiquefactionApparatusTests(event);
+        registerSalAmmoniacApparatusTests(event);
         registerMotionTests(event);
         registerMotionConsumerTests(event);
         registerCaloricFluxEmitterTests(event);
@@ -983,15 +1022,6 @@ public class GameTestRegistry {
         registerTest(event, DV_BLOCKED_OUTPUT_DOES_NOT_CONSUME_INPUTS, environment, structure, 100, 0);
     }
 
-    private static void registerSalAmmoniacAccumulatorTests(RegisterGameTestsEvent event) {
-        var environment = event.registerEnvironment(Theurgy.loc("sal_ammoniac_accumulator"));
-        var structure = Theurgy.loc("sal_ammoniac_accumulator_test");
-
-        registerTest(event, SAA_PLACEMENT, environment, structure, 40, 0);
-        registerTest(event, SAA_INSERT_ITEM, environment, structure, 40, 0);
-        registerTest(event, SAA_INSERT_WATER, environment, structure, 40, 0);
-    }
-
     private static void registerCalcinationKilnTests(RegisterGameTestsEvent event) {
         var environment = event.registerEnvironment(Theurgy.loc("calcination_kiln"));
         var structure = Theurgy.loc("sal_ammoniac_tank_test");
@@ -1062,6 +1092,32 @@ public class GameTestRegistry {
         registerTest(event, LA_GRINDER_INCOMPATIBLE, environment, structure, 40, 0);
     }
 
+    private static void registerSalAmmoniacApparatusTests(RegisterGameTestsEvent event) {
+        var environment = event.registerEnvironment(Theurgy.loc("sal_ammoniac_apparatus"));
+        var structure = Theurgy.loc("sal_ammoniac_tank_test");
+
+        registerTest(event, SAA_FULL_VALID, environment, structure, 40, 0);
+        registerTest(event, SAA_MISSING_PELICAN_SIPHON, environment, structure, 40, 0);
+        registerTest(event, SAA_MISSING_CONDENSER, environment, structure, 40, 0);
+        registerTest(event, SAA_INCOMPLETE_CENTRIFUGE, environment, structure, 40, 0);
+        registerTest(event, SAA_UNPIPED_PELICAN, environment, structure, 40, 0);
+        registerTest(event, SAA_WATER_ONLY, environment, structure, 300, 0);
+        registerTest(event, SAA_WATER_AND_CRYSTAL, environment, structure, 300, 0);
+        registerTest(event, SAA_CRYSTALLIZED_WATER_NO_TANK, environment, structure, 300, 0);
+        registerTest(event, SAA_MISSING_WATER, environment, structure, 60, 0);
+        registerTest(event, SAA_NO_MOTION, environment, structure, 120, 0);
+        registerTest(event, SAA_FULL_TANK, environment, structure, 200, 0);
+        registerTest(event, SAA_TWO_PELICANS, environment, structure, 400, 0);
+        registerTest(event, SAA_TWO_CENTRIFUGES, environment, structure, 300, 0);
+        registerTest(event, SAA_PUMP_SUPPLIES_WATER, environment, structure, 300, 0);
+        registerTest(event, SAA_DROPS_ON_BREAK, environment, structure, 60, 0);
+        registerTest(event, SAA_REJECT_AND_EXTRACT, environment, structure, 40, 0);
+        registerTest(event, SAA_PELICAN_PLACEMENT_ROTATES_SIPHON, environment, structure, 40, 0);
+        registerTest(event, SAA_PELICAN_PLACEMENT_ROTATES_VESSEL, environment, structure, 40, 0);
+        registerTest(event, SAA_PELICAN_PLACEMENT_PAIRED_UNTOUCHED, environment, structure, 40, 0);
+        registerTest(event, SAA_PELICAN_PLACEMENT_MULTIPLE_CANDIDATES, environment, structure, 40, 0);
+    }
+
     private static void registerMotionTests(RegisterGameTestsEvent event) {
         var environment = event.registerEnvironment(Theurgy.loc("motion"));
         var structure = Theurgy.loc("sal_ammoniac_tank_test");
@@ -1113,6 +1169,7 @@ public class GameTestRegistry {
         registerTest(event, BP_BREAK_SPLITS, environment, structure, 40, 0);
         registerTest(event, BP_SCAN_CAP, environment, structure, 40, 0);
         registerTest(event, BP_PLACEMENT_CONNECTS_PORTS, environment, structure, 40, 0);
+        registerTest(event, BP_FLOWING_WATER_DOES_NOT_BREAK_PIPE, environment, structure, 40, 0);
     }
 
     private static void registerApparatusPipeAlignmentTests(RegisterGameTestsEvent event) {
@@ -1124,16 +1181,6 @@ public class GameTestRegistry {
         registerTest(event, AP_BLOCKSTATE_ROTATION, environment, structure, 40, 0);
         registerTest(event, AP_BRASS_MODELS, environment, structure, 40, 0);
         registerTest(event, AP_HUD_AND_TRANSLATION, environment, structure, 40, 0);
-    }
-
-    private static void registerSalAmmoniacTankTests(RegisterGameTestsEvent event) {
-        var environment = event.registerEnvironment(Theurgy.loc("sal_ammoniac_tank"));
-        var structure = Theurgy.loc("sal_ammoniac_tank_test");
-
-        registerTest(event, SAT_PLACEMENT, environment, structure, 40, 0);
-        registerTest(event, SAT_INSERT_FLUID, environment, structure, 40, 0);
-        registerTest(event, SAT_EXTRACT_FLUID, environment, structure, 40, 0);
-        registerTest(event, SAT_PERSISTENCE, environment, structure, 40, 0);
     }
 
     private static void registerCaloricFluxEmitterTests(RegisterGameTestsEvent event) {

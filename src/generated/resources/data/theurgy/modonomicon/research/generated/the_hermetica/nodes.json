@@ -299,15 +299,9 @@
     ]
   },
   {
-    "id": "theurgy:generated/the_hermetica/nodes/entry_viewed_once/apparatus_sal_ammoniac_tank",
-    "required_facts": [
-      "theurgy:generated/the_hermetica/facts/entry_viewed_once/apparatus_spagyrics"
-    ]
-  },
-  {
     "id": "theurgy:generated/the_hermetica/nodes/entry_viewed_once/apparatus_sal_ammoniac_accumulator",
     "required_facts": [
-      "theurgy:generated/the_hermetica/facts/entry_viewed_once/apparatus_sal_ammoniac_tank"
+      "theurgy:generated/the_hermetica/facts/entry_viewed_once/apparatus_spagyrics"
     ]
   },
   {

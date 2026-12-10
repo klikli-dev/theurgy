@@ -70,6 +70,10 @@ public class ApparatusGeoBlockRenderer<T extends BlockEntity & GeoBlockEntity>
         renderState.addGeckolibData(ApparatusGeoModel.ACTIVE, this.activePredicate.test(animatable));
     }
 
+    public static RenderType translucentRenderType(Identifier texture) {
+        return RenderTypes.entityTranslucent(texture);
+    }
+
     @Override
     public @Nullable RenderType getRenderType(RenderState renderState, Identifier texture) {
         return this.translucent ? RenderTypes.entityTranslucent(texture) : super.getRenderType(renderState, texture);

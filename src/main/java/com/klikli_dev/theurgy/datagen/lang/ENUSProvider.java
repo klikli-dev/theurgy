@@ -226,6 +226,22 @@ public class ENUSProvider extends AbstractModonomiconLanguageProvider implements
         this.add("theurgy.apparatus.liquefaction.blocked.no_motion", "Centrifuge has no motion (needs a Steam or Mercurial Engine).");
         this.add("theurgy.apparatus.liquefaction.blocked.collector_full", "Separation is done, but the collectors are full.");
         this.add("theurgy.apparatus.liquefaction.solvent_fallback", "solvent");
+        this.add("theurgy.apparatus.role.pelican_vessel", "Pelican Vessel");
+        this.add("theurgy.apparatus.role.pelican_siphon", "Pelican Siphon");
+        this.add("theurgy.apparatus.role.sal_ammoniac_accumulator", "Sal Ammoniac Accumulator");
+        this.add("theurgy.apparatus.role.sal_ammoniac_condenser", "Sal Ammoniac Condenser");
+        this.add("theurgy.apparatus.machine.sal_ammoniac_accumulator", "Sal Ammoniac Apparatus");
+        this.add("theurgy.apparatus.sal_ammoniac.stage_circulation", "Circulation: %s ticks per item, %s pelican(s)");
+        this.add("theurgy.apparatus.sal_ammoniac.stage_separation", "Separation: %s ticks per item, %s centrifuge(s)");
+        this.add("theurgy.apparatus.sal_ammoniac.bottleneck", "Bottleneck: %s");
+        this.add("theurgy.apparatus.sal_ammoniac.stage.circulation", "circulation");
+        this.add("theurgy.apparatus.sal_ammoniac.stage.separation", "separation");
+        this.add("theurgy.apparatus.sal_ammoniac.blocked.not_running", "Not running: needs a complete network with a side-by-side pelican, a 3-block centrifuge, and a sal ammoniac condenser above a sal ammoniac accumulator.");
+        this.add("theurgy.apparatus.sal_ammoniac.blocked.no_evaporant", "Waiting for %s mB of %s in the tanks.");
+        this.add("theurgy.apparatus.sal_ammoniac.blocked.no_motion", "Centrifuge has no motion (needs a Steam or Mercurial Engine).");
+        this.add("theurgy.apparatus.sal_ammoniac.blocked.tank_full", "Separation is done, but the sal ammoniac accumulators are full.");
+        this.add("theurgy.apparatus.sal_ammoniac.evaporant_fallback", "evaporant");
+        this.add("theurgy.apparatus.pelican.rejected.no_recipe", "%s cannot be circulated in the Pelican.");
         this.add("theurgy.apparatus.motion.centrifuge_motor.no_motion", "Centrifuge Motor at (%s) has no motion (needs a Steam or Mercurial Engine).");
         this.add("theurgy.apparatus.machine.calcination_kiln", "Calcination Kiln Apparatus");
         this.add("theurgy.apparatus.kiln.stage_calcination", "Calcination: %s ticks per item, %s tower(s)");
@@ -493,24 +509,19 @@ public class ENUSProvider extends AbstractModonomiconLanguageProvider implements
 
         this.addBlock(BlockRegistry.SAL_AMMONIAC_ACCUMULATOR, "Sal Ammoniac Accumulator");
         this.addTooltip(BlockRegistry.SAL_AMMONIAC_ACCUMULATOR.get()::asItem,
-                "A simple device to increase the concentration of residual Sal Ammoniac in water by evaporation.",
-                "The resulting concentrated Sal Ammoniac fluid is a solvent that can be used in Liquefaction Cauldrons.",
+                "Controller and 4-ampoule output bank of the Sal Ammoniac apparatus.",
+                "Each glass ampoule holds 1,000 mB (4,000 mB total).",
                 this.f("""
-                                Place this on top of a Sal Ammoniac Tank.
-                                {0} with water buckets to fill the accumulator.
-                                The water will be consumed to fill the Sal Ammoniac Tank below.
-                                You can additionally add Sal Ammoniac Crystals to the Accumulator to speed up the process.
+                                Place a Sal Ammoniac Condenser directly on top and connect Brass Pipes to a Pelican, Centrifuge, and Tank.
+                                {0} with an empty bucket to extract produced Sal Ammoniac.
                                 """,
                         this.green("Right-Click")));
 
-        this.addBlock(BlockRegistry.SAL_AMMONIAC_TANK, "Sal Ammoniac Tank");
-        this.addTooltip(BlockRegistry.SAL_AMMONIAC_TANK.get()::asItem,
-                "A tank to store concentrated Sal Ammoniac fluid.",
-                "Sal Ammoniac is a solvent that can be used in Liquefaction Cauldrons.",
-                """
-                        Place this below a filled Sal Ammoniac Accumulator.
-                        The Tank will slowly be filled with Sal Ammoniac.
-                        """);
+        this.addBlock(BlockRegistry.SAL_AMMONIAC_CONDENSER, "Sal Ammoniac Condenser");
+        this.addTooltip(BlockRegistry.SAL_AMMONIAC_CONDENSER.get()::asItem,
+                "Upper condensing dome of the Sal Ammoniac Accumulator.",
+                null,
+                "Place directly on top of a Sal Ammoniac Accumulator.");
 
         this.addBlock(BlockRegistry.LOGISTICS_NEXUS, "Logistics Nexus");
         this.addTooltip(BlockRegistry.LOGISTICS_NEXUS.get()::asItem,
@@ -643,6 +654,8 @@ public class ENUSProvider extends AbstractModonomiconLanguageProvider implements
         this.addBlock(BlockRegistry.COLLECTOR, "Collector");
         this.addBlock(BlockRegistry.DISTILLATION_CHAMBER, "Distillation Chamber");
         this.addBlock(BlockRegistry.DIGESTION_VESSEL, "Digestion Vessel");
+        this.addBlock(BlockRegistry.PELICAN_VESSEL, "Pelican Vessel");
+        this.addBlock(BlockRegistry.PELICAN_SIPHON, "Pelican Siphon");
         this.addBlock(BlockRegistry.CENTRIFUGE_MOTOR, "Centrifuge Motor");
         this.addBlock(BlockRegistry.CENTRIFUGE_CHAMBER, "Centrifuge Chamber");
         this.addBlock(BlockRegistry.CENTRIFUGE_CAP, "Centrifuge Cap");

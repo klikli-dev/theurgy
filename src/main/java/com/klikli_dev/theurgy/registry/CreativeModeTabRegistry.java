@@ -72,6 +72,10 @@ public class CreativeModeTabRegistry {
                 output.accept(ItemRegistry.CRYSTALLIZER.get());
                 output.accept(ItemRegistry.DISTILLATION_CHAMBER.get());
                 output.accept(ItemRegistry.DIGESTION_VESSEL.get());
+                output.accept(ItemRegistry.PELICAN_VESSEL.get());
+                output.accept(ItemRegistry.PELICAN_SIPHON.get());
+                output.accept(ItemRegistry.SAL_AMMONIAC_ACCUMULATOR.get());
+                output.accept(ItemRegistry.SAL_AMMONIAC_CONDENSER.get());
                 output.accept(ItemRegistry.CENTRIFUGE_MOTOR.get());
                 output.accept(ItemRegistry.CENTRIFUGE_CHAMBER.get());
                 output.accept(ItemRegistry.CENTRIFUGE_CAP.get());
@@ -92,8 +96,6 @@ public class CreativeModeTabRegistry {
                 output.accept(ItemRegistry.INCUBATOR_SALT_VESSEL.get());
                 output.accept(ItemRegistry.INCUBATOR_SULFUR_VESSEL.get());
 
-                output.accept(ItemRegistry.SAL_AMMONIAC_ACCUMULATOR.get());
-                output.accept(ItemRegistry.SAL_AMMONIAC_TANK.get());
                 output.accept(ItemRegistry.LOGISTICS_NEXUS.get());
 
                 output.accept(ItemRegistry.MERCURY_CATALYST.get());

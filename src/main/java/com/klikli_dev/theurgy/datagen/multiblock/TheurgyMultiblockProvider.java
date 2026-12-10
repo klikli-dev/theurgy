@@ -75,8 +75,8 @@ public class TheurgyMultiblockProvider extends MultiblockProvider {
                 new DenseMultiblockBuilder()
                         .layer("0")
                         .layer("b")
-                        .block('b', BlockRegistry.SAL_AMMONIAC_TANK)
-                        .block('0', BlockRegistry.SAL_AMMONIAC_ACCUMULATOR)
+                        .block('b', BlockRegistry.SAL_AMMONIAC_ACCUMULATOR)
+                        .block('0', BlockRegistry.SAL_AMMONIAC_CONDENSER)
                         .build()
         );
 

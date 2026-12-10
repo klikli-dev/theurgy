@@ -46,8 +46,6 @@ public class TheurgyBlockLootSubProvider extends BlockLootSubProvider {
         this.dropSelf(BlockRegistry.INCUBATOR_MERCURY_VESSEL.get());
         this.dropSelf(BlockRegistry.INCUBATOR_SULFUR_VESSEL.get());
         this.dropSelf(BlockRegistry.INCUBATOR_SALT_VESSEL.get());
-        this.dropSelf(BlockRegistry.SAL_AMMONIAC_ACCUMULATOR.get());
-        this.dropSelf(BlockRegistry.SAL_AMMONIAC_TANK.get());
         this.dropSelfWithComponents(BlockRegistry.LOGISTICS_NEXUS.get(), DataComponentRegistry.LOGISTICS_NEXUS_ID.get());
         this.dropSelfWithComponents(BlockRegistry.MERCURY_CATALYST.get(),
                 DataComponentRegistry.MERCURY_FLUX_STORAGE.get(),
@@ -112,6 +110,10 @@ public class TheurgyBlockLootSubProvider extends BlockLootSubProvider {
         this.dropSelf(BlockRegistry.COLLECTOR.get());
         this.dropSelf(BlockRegistry.DISTILLATION_CHAMBER.get());
         this.dropSelf(BlockRegistry.DIGESTION_VESSEL.get());
+        this.dropSelf(BlockRegistry.PELICAN_VESSEL.get());
+        this.dropSelf(BlockRegistry.PELICAN_SIPHON.get());
+        this.dropSelf(BlockRegistry.SAL_AMMONIAC_ACCUMULATOR.get());
+        this.dropSelf(BlockRegistry.SAL_AMMONIAC_CONDENSER.get());
         this.dropSelf(BlockRegistry.CENTRIFUGE_MOTOR.get());
         this.dropSelf(BlockRegistry.CENTRIFUGE_CHAMBER.get());
         this.dropSelf(BlockRegistry.CENTRIFUGE_CAP.get());

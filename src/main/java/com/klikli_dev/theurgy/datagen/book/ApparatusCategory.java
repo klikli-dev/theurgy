@@ -51,13 +51,9 @@ public class ApparatusCategory extends CategoryProvider {
         pyromanticBrazierEntry.addParent(this.parent(spagyricsEntry));
         this.layout().entry(pyromanticBrazierEntry).rightOf(spagyricsEntry, 2).below(2);
 
-        var salAmmoniacTankEntry = this.add(new SalAmmoniacTankEntry(this).generate());
-        salAmmoniacTankEntry.addParent(this.parent(spagyricsEntry));
-        this.layout().entry(salAmmoniacTankEntry).leftOf(spagyricsEntry, 2);
-
         var salAmmoniacAccumulatorEntry = this.add(new SalAmmoniacAccumulatorEntry(this).generate());
-        salAmmoniacAccumulatorEntry.addParent(this.parent(salAmmoniacTankEntry));
-        this.layout().entry(salAmmoniacAccumulatorEntry).above(salAmmoniacTankEntry, 2);
+        salAmmoniacAccumulatorEntry.addParent(this.parent(spagyricsEntry));
+        this.layout().entry(salAmmoniacAccumulatorEntry).leftOf(spagyricsEntry, 2);
 
         var liquefactionCauldronEntry = this.add(new LiquefactionCauldronEntry(this).generate());
         liquefactionCauldronEntry.addParent(this.parent(spagyricsEntry));

@@ -76,8 +76,6 @@ public class TheurgyBlockModelSubProvider {
         this.registerDistiller(blockModels, itemModels);
         this.registerIncubator(blockModels, itemModels);
         this.registerIncubatorVessels(blockModels, itemModels);
-        this.registerSalAmmoniacAccumulator(blockModels, itemModels);
-        this.registerSalAmmoniacTank(blockModels, itemModels);
         this.registerLogisticsNexus(blockModels, itemModels);
         this.registerMercuryCatalyst(blockModels, itemModels);
         this.registerMercuryCapacitor(blockModels, itemModels);
@@ -144,6 +142,10 @@ public class TheurgyBlockModelSubProvider {
         this.registerGeoApparatus(blockModels, itemModels, BlockRegistry.PUMP.get(), brassParticle);
         this.registerGeoApparatus(blockModels, itemModels, BlockRegistry.DISTILLATION_CHAMBER.get(), slateParticle);
         this.registerGeoApparatus(blockModels, itemModels, BlockRegistry.DIGESTION_VESSEL.get(), slateParticle);
+        this.registerGeoApparatus(blockModels, itemModels, BlockRegistry.PELICAN_VESSEL.get(), brassParticle);
+        this.registerGeoApparatus(blockModels, itemModels, BlockRegistry.PELICAN_SIPHON.get(), slateParticle);
+        this.registerGeoApparatus(blockModels, itemModels, BlockRegistry.SAL_AMMONIAC_ACCUMULATOR.get(), slateParticle);
+        this.registerGeoApparatus(blockModels, itemModels, BlockRegistry.SAL_AMMONIAC_CONDENSER.get(), brassParticle);
         this.registerGeoApparatus(blockModels, itemModels, BlockRegistry.CENTRIFUGE_MOTOR.get(), brassParticle);
         this.registerGeoApparatus(blockModels, itemModels, BlockRegistry.CENTRIFUGE_CHAMBER.get(), brassParticle);
         this.registerGeoApparatus(blockModels, itemModels, BlockRegistry.CENTRIFUGE_CAP.get(), brassParticle);
@@ -285,18 +287,6 @@ public class TheurgyBlockModelSubProvider {
         this.registerGeckolibItem(itemModels, BlockRegistry.INCUBATOR_MERCURY_VESSEL.get(), particleTexture);
         this.registerGeckolibItem(itemModels, BlockRegistry.INCUBATOR_SALT_VESSEL.get(), particleTexture);
         this.registerGeckolibItem(itemModels, BlockRegistry.INCUBATOR_SULFUR_VESSEL.get(), particleTexture);
-    }
-
-    private void registerSalAmmoniacAccumulator(BlockModelGenerators blockModels, ItemModelGenerators itemModels) {
-        this.emitParticleModel(blockModels.modelOutput, this.blockModel(BlockRegistry.SAL_AMMONIAC_ACCUMULATOR.get()), Identifier.withDefaultNamespace("block/copper_block"));
-        this.registerSingleStateBlock(blockModels, BlockRegistry.SAL_AMMONIAC_ACCUMULATOR.get(), this.blockModel(BlockRegistry.SAL_AMMONIAC_ACCUMULATOR.get()));
-        this.registerGeckolibItem(itemModels, BlockRegistry.SAL_AMMONIAC_ACCUMULATOR.get(), Identifier.withDefaultNamespace("block/copper_block"));
-    }
-
-    private void registerSalAmmoniacTank(BlockModelGenerators blockModels, ItemModelGenerators itemModels) {
-        this.emitParticleModel(blockModels.modelOutput, this.blockModel(BlockRegistry.SAL_AMMONIAC_TANK.get()), Identifier.withDefaultNamespace("block/copper_block"));
-        this.registerSingleStateBlock(blockModels, BlockRegistry.SAL_AMMONIAC_TANK.get(), this.blockModel(BlockRegistry.SAL_AMMONIAC_TANK.get()));
-        this.registerGeckolibItem(itemModels, BlockRegistry.SAL_AMMONIAC_TANK.get(), Identifier.withDefaultNamespace("block/copper_block"));
     }
 
     private void registerLogisticsNexus(BlockModelGenerators blockModels, ItemModelGenerators itemModels) {

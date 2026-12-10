@@ -144,6 +144,18 @@
       }
     ]
   },
+  "apparatus.pelican_work": {
+    "sounds": [
+      {
+        "name": "theurgy:apparatus/pelican_work1",
+        "volume": 0.3
+      },
+      {
+        "name": "theurgy:apparatus/pelican_work2",
+        "volume": 0.3
+      }
+    ]
+  },
   "apparatus.pump_work": {
     "sounds": [
       {

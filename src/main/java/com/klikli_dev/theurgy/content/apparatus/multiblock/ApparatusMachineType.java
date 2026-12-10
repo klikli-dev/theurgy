@@ -36,9 +36,14 @@ public record ApparatusMachineType(
 
     /**
      * Every part with role {@code source} must have a part with role {@code target} directly at {@code direction}.
-     * E.g. "a heater directly below each kiln" is {@code (KILN, DOWN, HEATER)}.
+     * E.g. "a heater directly below each kiln" is {@code (KILN, DOWN, HEATER, false)}.
+     * When {@code facingRelative} is true, {@code direction} is in the source block's north-facing local frame and
+     * is rotated by the source block's {@code HORIZONTAL_FACING} when evaluated.
      */
-    public record AdjacencyRule(ApparatusRole source, Direction direction, ApparatusRole target) {
+    public record AdjacencyRule(ApparatusRole source, Direction direction, ApparatusRole target, boolean facingRelative) {
+        public AdjacencyRule(ApparatusRole source, Direction direction, ApparatusRole target) {
+            this(source, direction, target, false);
+        }
     }
 
     public Component displayName() {
@@ -70,7 +75,12 @@ public record ApparatusMachineType(
         }
 
         public Builder adjacent(ApparatusRole source, Direction direction, ApparatusRole target) {
-            this.adjacencyRules.add(new AdjacencyRule(source, direction, target));
+            this.adjacencyRules.add(new AdjacencyRule(source, direction, target, false));
+            return this;
+        }
+
+        public Builder adjacentLocal(ApparatusRole source, Direction localDirection, ApparatusRole target) {
+            this.adjacencyRules.add(new AdjacencyRule(source, localDirection, target, true));
             return this;
         }
 

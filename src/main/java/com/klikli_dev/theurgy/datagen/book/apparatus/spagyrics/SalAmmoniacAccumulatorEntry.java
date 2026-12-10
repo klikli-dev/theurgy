@@ -29,12 +29,12 @@ public class SalAmmoniacAccumulatorEntry extends EntryProvider {
                 .withItem(Ingredient.of(ItemRegistry.SAL_AMMONIAC_ACCUMULATOR.get()))
                 .withText(this.context().pageText()));
         this.pageText("""
-                        The first half of the Sal Ammoniac generation process.
+                        The controller and 4-ampoule output bank of the Sal Ammoniac apparatus.
                         \\
                         \\
-                        **Needs** to be placed on top of a {0}.
+                        **Needs** a {0} placed directly on top.
                         """,
-                this.entryLink("Sal Ammoniac Tank", this.parent.categoryId(), SalAmmoniacTankEntry.ENTRY_ID)
+                this.itemLink(ItemRegistry.SAL_AMMONIAC_CONDENSER.get())
         );
 
         this.page("multiblock", () -> BookMultiblockPageModel.create()
@@ -49,16 +49,16 @@ public class SalAmmoniacAccumulatorEntry extends EntryProvider {
         this.pageTitle("Usage");
         this.pageText(
                 """
-                        Place the {0} on top of a {1}, and fill it with water by right-clicking with a water bucket.
+                        Place the {0} directly on top of the {1}, and connect Brass Pipes to a side-by-side Pelican, a 3-block Centrifuge (powered by an Engine), and a Tank holding water.
                         \\
                         \\
-                        Crystallized Water and Crystallized Lava can also be inserted here and will slowly turn into their fluid forms in the tank below. That fluid can then be automated with a {3}.
+                        Crystallized Water and Crystallized Lava can also be inserted into the Pelican and will turn into their fluid forms in the Accumulator. That fluid can then be automated with a {3}.
                         \\
                         \\
-                        Optionally insert a {2} by right-clicking the cauldron with it to speed up the process.
+                        Optionally insert a {2} into the Pelican Vessel to increase yield tenfold.
                         """,
+                this.itemLink(ItemRegistry.SAL_AMMONIAC_CONDENSER.get()),
                 this.itemLink(ItemRegistry.SAL_AMMONIAC_ACCUMULATOR.get()),
-                this.itemLink(ItemRegistry.SAL_AMMONIAC_TANK.get()),
                 this.itemLink(ItemRegistry.SAL_AMMONIAC_CRYSTAL.get()),
                 this.entryLink("Mercurial Fluid Extractor", LogisticsCategory.CATEGORY_ID, FluidExtractorEntry.ENTRY_ID)
         );

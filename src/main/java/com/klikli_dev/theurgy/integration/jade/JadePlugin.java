@@ -19,8 +19,12 @@ import com.klikli_dev.theurgy.content.apparatus.multiblock.heater.HeaterBlock;
 import com.klikli_dev.theurgy.content.apparatus.multiblock.heater.MercurialHeaterBlock;
 import com.klikli_dev.theurgy.content.apparatus.multiblock.mercurialengine.MercurialEngineBlock;
 import com.klikli_dev.theurgy.content.apparatus.multiblock.mercurialengine.MercurialEnginePedestalBlock;
+import com.klikli_dev.theurgy.content.apparatus.multiblock.pelican.PelicanSiphonBlock;
+import com.klikli_dev.theurgy.content.apparatus.multiblock.pelican.PelicanVesselBlock;
 import com.klikli_dev.theurgy.content.apparatus.multiblock.pipe.BrassPipeBlock;
 import com.klikli_dev.theurgy.content.apparatus.multiblock.pump.PumpBlock;
+import com.klikli_dev.theurgy.content.apparatus.multiblock.salammoniacaccumulator.SalAmmoniacAccumulatorBlock;
+import com.klikli_dev.theurgy.content.apparatus.multiblock.salammoniacaccumulator.SalAmmoniacCondenserBlock;
 import com.klikli_dev.theurgy.content.apparatus.multiblock.steamengine.SteamEngineBlock;
 import com.klikli_dev.theurgy.content.apparatus.multiblock.tank.TankBlock;
 import net.minecraft.world.level.block.Block;
@@ -54,7 +58,11 @@ public class JadePlugin implements IWailaPlugin {
             DigestionVesselBlock.class,
             CentrifugeMotorBlock.class,
             CentrifugeChamberBlock.class,
-            CentrifugeCapBlock.class
+            CentrifugeCapBlock.class,
+            PelicanVesselBlock.class,
+            PelicanSiphonBlock.class,
+            SalAmmoniacAccumulatorBlock.class,
+            SalAmmoniacCondenserBlock.class
     );
 
     @Override

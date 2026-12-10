@@ -228,6 +228,36 @@ public class ShapedRecipeProvider extends JsonRecipeProvider {
                 .define('U', Items.CAULDRON)
                 .define('I', Tags.Items.INGOTS_IRON)
         );
+        this.makeRecipe("pelican_vessel", new ShapedRecipeBuilder(
+                ItemRegistry.PELICAN_VESSEL.get(), 1)
+                .pattern("CBC")
+                .pattern("BGB")
+                .pattern("ICI")
+                .define('B', ItemTagRegistry.INGOTS_BRASS)
+                .define('C', Tags.Items.INGOTS_COPPER)
+                .define('G', Tags.Items.GLASS_BLOCKS)
+                .define('I', Tags.Items.INGOTS_IRON)
+        );
+        this.makeRecipe("pelican_siphon", new ShapedRecipeBuilder(
+                ItemRegistry.PELICAN_SIPHON.get(), 1)
+                .pattern(" BG")
+                .pattern("CGC")
+                .pattern("ISI")
+                .define('B', ItemTagRegistry.INGOTS_BRASS)
+                .define('C', Tags.Items.INGOTS_COPPER)
+                .define('G', Tags.Items.GLASS_BLOCKS)
+                .define('I', Tags.Items.INGOTS_IRON)
+                .define('S', Tags.Items.STONES)
+        );
+        this.makeRecipe("sal_ammoniac_condenser", new ShapedRecipeBuilder(
+                ItemRegistry.SAL_AMMONIAC_CONDENSER.get(), 1)
+                .pattern(" B ")
+                .pattern("CGC")
+                .pattern("BGB")
+                .define('B', ItemTagRegistry.INGOTS_BRASS)
+                .define('C', Tags.Items.INGOTS_COPPER)
+                .define('G', Tags.Items.GLASS_BLOCKS)
+        );
         this.makeRecipe("centrifuge_motor", new ShapedRecipeBuilder(
                 ItemRegistry.CENTRIFUGE_MOTOR.get(), 1)
                 .pattern("IBI")
@@ -395,22 +425,14 @@ public class ShapedRecipeProvider extends JsonRecipeProvider {
 
         this.makeRecipe(new ShapedRecipeBuilder(
                 ItemRegistry.SAL_AMMONIAC_ACCUMULATOR.get(), 1)
-                .pattern("SSS")
-                .pattern("III")
-                .pattern("R R")
-                .define('R', Tags.Items.RODS_WOODEN)
+                .pattern("GBG")
+                .pattern("BCB")
+                .pattern("ISI")
+                .define('B', ItemTagRegistry.INGOTS_BRASS)
+                .define('C', Tags.Items.INGOTS_COPPER)
+                .define('G', Tags.Items.GLASS_BLOCKS)
                 .define('I', Tags.Items.INGOTS_IRON)
                 .define('S', Tags.Items.STONES)
-        );
-
-        this.makeRecipe(new ShapedRecipeBuilder(
-                ItemRegistry.SAL_AMMONIAC_TANK.get(), 1)
-                .pattern("ICI")
-                .pattern("ICI")
-                .pattern("RCR")
-                .define('R', Tags.Items.RODS_WOODEN)
-                .define('C', Tags.Items.INGOTS_COPPER)
-                .define('I', Tags.Items.INGOTS_IRON)
         );
 
         this.makeRecipe(new ShapedRecipeBuilder(

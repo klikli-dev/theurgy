@@ -26,10 +26,10 @@
   "name": "book.theurgy.the_hermetica.apparatus.sal_ammoniac_accumulator.name",
   "parents": [
     {
-      "entry": "theurgy:apparatus/sal_ammoniac_tank"
+      "entry": "theurgy:apparatus/spagyrics"
     }
   ],
-  "sort_number": 6,
+  "sort_number": 5,
   "x": -3,
-  "y": -7
+  "y": -5
 }

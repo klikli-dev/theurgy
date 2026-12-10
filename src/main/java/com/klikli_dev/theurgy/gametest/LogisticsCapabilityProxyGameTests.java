@@ -4,7 +4,7 @@
 
 package com.klikli_dev.theurgy.gametest;
 
-import com.klikli_dev.theurgy.content.apparatus.salammoniactank.SalAmmoniacTankBlockEntity;
+import com.klikli_dev.theurgy.content.apparatus.multiblock.tank.TankBlockEntity;
 import com.klikli_dev.theurgy.content.storage.FluidStorageHelper;
 import com.klikli_dev.theurgy.logistics.Logistics;
 import com.klikli_dev.theurgy.registry.BlockRegistry;
@@ -44,12 +44,12 @@ public class LogisticsCapabilityProxyGameTests {
         BlockPos probePos = new BlockPos(1, 2, 2); // Faces WEST, targets EAST (2,2,2)
         BlockPos proxyPos = new BlockPos(3, 2, 2);
 
-        helper.setBlock(tankPos, BlockRegistry.SAL_AMMONIAC_TANK.get().defaultBlockState());
+        helper.setBlock(tankPos, BlockRegistry.TANK.get().defaultBlockState());
         helper.setBlock(probePos, BlockRegistry.LOGISTICS_CAPABILITY_PROBE.get().defaultBlockState().setValue(BlockStateProperties.FACING, Direction.WEST));
         helper.setBlock(proxyPos, BlockRegistry.LOGISTICS_CAPABILITY_PROXY.get().defaultBlockState());
 
         helper.runAfterDelay(1, () -> {
-            var tankBE = helper.getBlockEntity(tankPos, SalAmmoniacTankBlockEntity.class);
+            var tankBE = helper.getBlockEntity(tankPos, TankBlockEntity.class);
 
             // Connect proxy to probe with wires
             var logistics = Logistics.get();
@@ -85,8 +85,8 @@ public class LogisticsCapabilityProxyGameTests {
         BlockPos tank2Pos = new BlockPos(3, 2, 3); // East of probe2
 
         // Setup tanks
-        helper.setBlock(tank1Pos, BlockRegistry.SAL_AMMONIAC_TANK.get().defaultBlockState());
-        helper.setBlock(tank2Pos, BlockRegistry.SAL_AMMONIAC_TANK.get().defaultBlockState());
+        helper.setBlock(tank1Pos, BlockRegistry.TANK.get().defaultBlockState());
+        helper.setBlock(tank2Pos, BlockRegistry.TANK.get().defaultBlockState());
 
         // Setup probes targeting tanks (probe targets the block opposite its facing)
         helper.setBlock(probe1Pos, BlockRegistry.LOGISTICS_CAPABILITY_PROBE.get().defaultBlockState().setValue(BlockStateProperties.FACING, Direction.WEST));
@@ -96,8 +96,8 @@ public class LogisticsCapabilityProxyGameTests {
         helper.setBlock(proxyPos, BlockRegistry.LOGISTICS_CAPABILITY_PROXY.get().defaultBlockState());
 
         helper.runAfterDelay(1, () -> {
-            var tank1BE = helper.getBlockEntity(tank1Pos, SalAmmoniacTankBlockEntity.class);
-            var tank2BE = helper.getBlockEntity(tank2Pos, SalAmmoniacTankBlockEntity.class);
+            var tank1BE = helper.getBlockEntity(tank1Pos, TankBlockEntity.class);
+            var tank2BE = helper.getBlockEntity(tank2Pos, TankBlockEntity.class);
 
             // Connect everything in the network
             var logistics = Logistics.get();

@@ -84,8 +84,6 @@ public class CapabilityRegistry {
         registerMercuryCapacitor(event);
         registerPyromanticBrazier(event);
         registerReformationArray(event);
-        registerSalAmmoniacAccumulator(event);
-        registerSalAmmoniacTank(event);
     }
 
     public static void registerCalcinationOven(RegisterCapabilitiesEvent event) {
@@ -237,6 +235,16 @@ public class CapabilityRegistry {
         event.registerBlockEntity(
                 FLUID_HANDLER,
                 BlockEntityRegistry.PUMP.get(),
+                (blockEntity, side) -> blockEntity.tank);
+
+        event.registerBlockEntity(
+                ITEM_HANDLER,
+                BlockEntityRegistry.PELICAN_VESSEL.get(),
+                (blockEntity, side) -> blockEntity.inputInsertOnly);
+
+        event.registerBlockEntity(
+                FLUID_HANDLER,
+                BlockEntityRegistry.SAL_AMMONIAC_ACCUMULATOR.get(),
                 (blockEntity, side) -> blockEntity.tank);
     }
 
@@ -410,25 +418,6 @@ public class CapabilityRegistry {
                 ITEM_HANDLER,
                 BlockEntityRegistry.REFORMATION_SOURCE_PEDESTAL.get(),
                 (blockEntity, side) -> blockEntity.inputInventory);
-    }
-
-    public static void registerSalAmmoniacAccumulator(RegisterCapabilitiesEvent event) {
-        event.registerBlockEntity(
-                ITEM_HANDLER,
-                BlockEntityRegistry.SAL_AMMONIAC_ACCUMULATOR.get(),
-                (blockEntity, side) -> blockEntity.inventory);
-
-        event.registerBlockEntity(
-                FLUID_HANDLER,
-                BlockEntityRegistry.SAL_AMMONIAC_ACCUMULATOR.get(),
-                (blockEntity, side) -> blockEntity.waterTank);
-    }
-
-    public static void registerSalAmmoniacTank(RegisterCapabilitiesEvent event) {
-        event.registerBlockEntity(
-                FLUID_HANDLER,
-                BlockEntityRegistry.SAL_AMMONIAC_TANK.get(),
-                (blockEntity, side) -> blockEntity.tank);
     }
 
 }

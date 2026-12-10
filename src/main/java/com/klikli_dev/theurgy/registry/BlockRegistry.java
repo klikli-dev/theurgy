@@ -34,6 +34,10 @@ import com.klikli_dev.theurgy.content.apparatus.multiblock.centrifuge.Centrifuge
 import com.klikli_dev.theurgy.content.apparatus.multiblock.centrifuge.CentrifugeMotorBlock;
 import com.klikli_dev.theurgy.content.apparatus.multiblock.digestionvessel.DigestionVesselBlock;
 import com.klikli_dev.theurgy.content.apparatus.multiblock.distillationchamber.DistillationChamberBlock;
+import com.klikli_dev.theurgy.content.apparatus.multiblock.pelican.PelicanSiphonBlock;
+import com.klikli_dev.theurgy.content.apparatus.multiblock.pelican.PelicanVesselBlock;
+import com.klikli_dev.theurgy.content.apparatus.multiblock.salammoniacaccumulator.SalAmmoniacAccumulatorBlock;
+import com.klikli_dev.theurgy.content.apparatus.multiblock.salammoniacaccumulator.SalAmmoniacCondenserBlock;
 import com.klikli_dev.theurgy.content.apparatus.multiblock.grinder.GrinderBlock;
 import com.klikli_dev.theurgy.content.apparatus.multiblock.pump.PumpBlock;
 import com.klikli_dev.theurgy.content.apparatus.multiblock.calcinationkiln.CalcinationKilnBlock;
@@ -51,8 +55,6 @@ import com.klikli_dev.theurgy.content.apparatus.reformationarray.ReformationResu
 import com.klikli_dev.theurgy.content.apparatus.reformationarray.ReformationSourcePedestalBlock;
 import com.klikli_dev.theurgy.content.apparatus.reformationarray.ReformationTargetPedestalBlock;
 import com.klikli_dev.theurgy.content.apparatus.reformationarray.SulfuricFluxEmitterBlock;
-import com.klikli_dev.theurgy.content.apparatus.salammoniacaccumulator.SalAmmoniacAccumulatorBlock;
-import com.klikli_dev.theurgy.content.apparatus.salammoniactank.SalAmmoniacTankBlock;
 import net.minecraft.util.valueproviders.UniformInt;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.DropExperienceBlock;
@@ -123,20 +125,6 @@ public class BlockRegistry {
                     .mapColor(MapColor.METAL)
                     .noOcclusion()
                     .sound(SoundType.WOOD)
-                    .strength(1.0f));
-
-    public static final DeferredBlock<SalAmmoniacAccumulatorBlock> SAL_AMMONIAC_ACCUMULATOR =
-            BLOCKS.registerBlock("sal_ammoniac_accumulator", SalAmmoniacAccumulatorBlock::new, () -> BlockBehaviour.Properties.of()
-                    .mapColor(MapColor.METAL)
-                    .noOcclusion()
-                    .sound(SoundType.COPPER)
-                    .strength(1.0f));
-
-    public static final DeferredBlock<SalAmmoniacTankBlock> SAL_AMMONIAC_TANK =
-            BLOCKS.registerBlock("sal_ammoniac_tank", SalAmmoniacTankBlock::new, () -> BlockBehaviour.Properties.of()
-                    .mapColor(MapColor.METAL)
-                    .noOcclusion()
-                    .sound(SoundType.COPPER)
                     .strength(1.0f));
 
     public static final DeferredBlock<LogisticsNexusBlock> LOGISTICS_NEXUS =
@@ -328,7 +316,7 @@ public class BlockRegistry {
             BLOCKS.registerBlock("brass_pipe", BrassPipeBlock::new, () -> BlockBehaviour.Properties.of()
                     .mapColor(MapColor.GOLD)
                     .noOcclusion()
-                    .forceSolidOff()
+                    .forceSolidOn()
                     .requiresCorrectToolForDrops()
                     .strength(1.0f, 6.0f)
                     .sound(SoundType.COPPER));
@@ -483,4 +471,36 @@ public class BlockRegistry {
                     .requiresCorrectToolForDrops()
                     .strength(1.0f, 6.0f)
                     .sound(SoundType.COPPER));
+
+    public static final DeferredBlock<PelicanVesselBlock> PELICAN_VESSEL =
+            BLOCKS.registerBlock("pelican_vessel", PelicanVesselBlock::new, () -> BlockBehaviour.Properties.of()
+                    .mapColor(MapColor.METAL)
+                    .noOcclusion()
+                    .requiresCorrectToolForDrops()
+                    .strength(1.0f, 6.0f)
+                    .sound(SoundType.COPPER));
+
+    public static final DeferredBlock<PelicanSiphonBlock> PELICAN_SIPHON =
+            BLOCKS.registerBlock("pelican_siphon", PelicanSiphonBlock::new, () -> BlockBehaviour.Properties.of()
+                    .mapColor(MapColor.METAL)
+                    .noOcclusion()
+                    .requiresCorrectToolForDrops()
+                    .strength(1.0f, 6.0f)
+                    .sound(SoundType.COPPER));
+
+    public static final DeferredBlock<SalAmmoniacAccumulatorBlock> SAL_AMMONIAC_ACCUMULATOR =
+            BLOCKS.registerBlock("sal_ammoniac_accumulator", SalAmmoniacAccumulatorBlock::new, () -> BlockBehaviour.Properties.of()
+                    .mapColor(MapColor.METAL)
+                    .noOcclusion()
+                    .requiresCorrectToolForDrops()
+                    .strength(1.0f, 6.0f)
+                    .sound(SoundType.COPPER));
+
+    public static final DeferredBlock<SalAmmoniacCondenserBlock> SAL_AMMONIAC_CONDENSER =
+            BLOCKS.registerBlock("sal_ammoniac_condenser", SalAmmoniacCondenserBlock::new, () -> BlockBehaviour.Properties.of()
+                    .mapColor(MapColor.METAL)
+                    .noOcclusion()
+                    .requiresCorrectToolForDrops()
+                    .strength(1.0f, 6.0f)
+                    .sound(SoundType.GLASS));
 }

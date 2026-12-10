@@ -123,6 +123,9 @@ public class JeiPlugin implements IModPlugin {
         registration.addCraftingStation(JeiRecipeTypes.INCUBATION, new ItemStack(BlockRegistry.INCUBATOR.get()));
 
         registration.addCraftingStation(JeiRecipeTypes.ACCUMULATION, new ItemStack(BlockRegistry.SAL_AMMONIAC_ACCUMULATOR.get()));
+        registration.addCraftingStation(JeiRecipeTypes.ACCUMULATION, new ItemStack(BlockRegistry.SAL_AMMONIAC_CONDENSER.get()));
+        registration.addCraftingStation(JeiRecipeTypes.ACCUMULATION, new ItemStack(BlockRegistry.PELICAN_VESSEL.get()));
+        registration.addCraftingStation(JeiRecipeTypes.ACCUMULATION, new ItemStack(BlockRegistry.PELICAN_SIPHON.get()));
 
         registration.addCraftingStation(JeiRecipeTypes.REFORMATION, new ItemStack(BlockRegistry.SULFURIC_FLUX_EMITTER.get()));
 

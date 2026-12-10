@@ -24,8 +24,6 @@ import com.klikli_dev.theurgy.content.apparatus.multiblock.pump.PumpBlockItem;
 import com.klikli_dev.theurgy.content.apparatus.multiblock.render.ApparatusGeoBlockItem;
 import com.klikli_dev.theurgy.content.apparatus.multiblock.render.ApparatusGeoModel;
 import com.klikli_dev.theurgy.content.apparatus.reformationarray.SulfuricFluxEmitterBlockItem;
-import com.klikli_dev.theurgy.content.apparatus.salammoniacaccumulator.SalAmmoniacAccumulatorBlockItem;
-import com.klikli_dev.theurgy.content.apparatus.salammoniactank.SalAmmoniacTankBlockItem;
 import com.klikli_dev.theurgy.content.item.book.TheHermeticaItem;
 import com.klikli_dev.theurgy.content.item.divinationrod.DivinationRodItem;
 import com.klikli_dev.theurgy.content.item.filter.FilterUiStyles;
@@ -256,6 +254,18 @@ public class ItemRegistry {
             ITEMS.registerItem("centrifuge_cap", p -> ApparatusGeoBlockItem.simple(BlockRegistry.CENTRIFUGE_CAP.get(), p.useBlockDescriptionPrefix(), "centrifuge_cap"));
     public static final DeferredItem<BlockItem> DIGESTION_VESSEL =
             ITEMS.registerItem("digestion_vessel", p -> ApparatusGeoBlockItem.simple(BlockRegistry.DIGESTION_VESSEL.get(), p.useBlockDescriptionPrefix(), "digestion_vessel"));
+    public static final DeferredItem<BlockItem> PELICAN_VESSEL =
+            ITEMS.registerItem("pelican_vessel", p -> ApparatusGeoBlockItem.simple(
+                    BlockRegistry.PELICAN_VESSEL.get(), p.useBlockDescriptionPrefix(), "pelican_vessel"));
+    public static final DeferredItem<BlockItem> PELICAN_SIPHON =
+            ITEMS.registerItem("pelican_siphon", p -> ApparatusGeoBlockItem.simple(
+                    BlockRegistry.PELICAN_SIPHON.get(), p.useBlockDescriptionPrefix(), "pelican_siphon"));
+    public static final DeferredItem<BlockItem> SAL_AMMONIAC_ACCUMULATOR =
+            ITEMS.registerItem("sal_ammoniac_accumulator", p -> ApparatusGeoBlockItem.simple(
+                    BlockRegistry.SAL_AMMONIAC_ACCUMULATOR.get(), p.useBlockDescriptionPrefix(), "sal_ammoniac_accumulator"));
+    public static final DeferredItem<BlockItem> SAL_AMMONIAC_CONDENSER =
+            ITEMS.registerItem("sal_ammoniac_condenser", p -> ApparatusGeoBlockItem.simple(
+                    BlockRegistry.SAL_AMMONIAC_CONDENSER.get(), p.useBlockDescriptionPrefix(), "sal_ammoniac_condenser"));
 
     public static final DeferredItem<BlockItem> SAL_AMMONIAC_ORE =
             ITEMS.registerItem("sal_ammoniac_ore", p -> new BlockItem(BlockRegistry.SAL_AMMONIAC_ORE.get(), p.useBlockDescriptionPrefix()));
@@ -277,10 +287,6 @@ public class ItemRegistry {
             ITEMS.registerItem("incubator_salt_vessel", p -> new IncubatorSaltVesselBlockItem(BlockRegistry.INCUBATOR_SALT_VESSEL.get(), p.useBlockDescriptionPrefix()));
     public static final DeferredItem<BlockItem> INCUBATOR_SULFUR_VESSEL =
             ITEMS.registerItem("incubator_sulfur_vessel", p -> new IncubatorSulfurVesselBlockItem(BlockRegistry.INCUBATOR_SULFUR_VESSEL.get(), p.useBlockDescriptionPrefix()));
-    public static final DeferredItem<BlockItem> SAL_AMMONIAC_ACCUMULATOR =
-            ITEMS.registerItem("sal_ammoniac_accumulator", p -> new SalAmmoniacAccumulatorBlockItem(BlockRegistry.SAL_AMMONIAC_ACCUMULATOR.get(), p.useBlockDescriptionPrefix()));
-    public static final DeferredItem<BlockItem> SAL_AMMONIAC_TANK =
-            ITEMS.registerItem("sal_ammoniac_tank", p -> new SalAmmoniacTankBlockItem(BlockRegistry.SAL_AMMONIAC_TANK.get(), p.useBlockDescriptionPrefix()));
     public static final DeferredItem<BlockItem> LOGISTICS_NEXUS =
             ITEMS.registerItem("logistics_nexus", p -> new LogisticsNexusBlockItem(BlockRegistry.LOGISTICS_NEXUS.get(), p.useBlockDescriptionPrefix()));
     public static final DeferredItem<MercuryCatalystBlockItem> MERCURY_CATALYST =

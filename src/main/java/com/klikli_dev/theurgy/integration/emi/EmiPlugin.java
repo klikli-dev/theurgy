@@ -58,6 +58,10 @@ public class EmiPlugin implements dev.emi.emi.api.EmiPlugin {
         var level = Minecraft.getInstance().level;
         registry.addCategory(ACCUMULATION_CATEGORY);
         registry.addWorkstation(ACCUMULATION_CATEGORY, ACCUMULATION_ICON);
+        registry.addWorkstation(ACCUMULATION_CATEGORY, EmiStack.of(ItemRegistry.SAL_AMMONIAC_ACCUMULATOR.get()));
+        registry.addWorkstation(ACCUMULATION_CATEGORY, EmiStack.of(ItemRegistry.SAL_AMMONIAC_CONDENSER.get()));
+        registry.addWorkstation(ACCUMULATION_CATEGORY, EmiStack.of(ItemRegistry.PELICAN_VESSEL.get()));
+        registry.addWorkstation(ACCUMULATION_CATEGORY, EmiStack.of(ItemRegistry.PELICAN_SIPHON.get()));
         for (var recipe : TheurgyRecipeManager.get().getRecipesByType(RecipeTypeRegistry.ACCUMULATION.get(), level)) {
             registry.addRecipe(new AccumulationEmiRecipe(recipe));
         }

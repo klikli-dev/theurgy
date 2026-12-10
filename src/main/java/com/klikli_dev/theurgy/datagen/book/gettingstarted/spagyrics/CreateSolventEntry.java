@@ -68,10 +68,10 @@ public class CreateSolventEntry extends EntryProvider {
         this.page("step1", () -> BookTextPageModel.create()
                 .withTitle(this.context().pageTitle())
                 .withText(this.context().pageText()));
-        this.pageTitle("Filling the Accumulator");
-        this.pageText("After placing the {0} on a {1}, [#]($INPUT)right-click[#]() the {0} with water buckets (up to 10) to fill it.",
+        this.pageTitle("Supplying Water");
+        this.pageText("Connect a {0} with {1} to a Tank filled with water (via buckets or a Pump) and a powered Centrifuge.",
                 this.itemLink(ItemRegistry.SAL_AMMONIAC_ACCUMULATOR.get()),
-                this.itemLink(ItemRegistry.SAL_AMMONIAC_TANK.get())
+                this.itemLink(ItemRegistry.SAL_AMMONIAC_CONDENSER.get())
         );
 
         this.page("step2", () -> BookTextPageModel.create()
@@ -79,9 +79,9 @@ public class CreateSolventEntry extends EntryProvider {
                 .withText(this.context().pageText()));
         this.pageTitle("Adding Crystals");
         this.pageText("""
-                        Optionally you can now [#]($INPUT)right-click[#]() the {0} with a {1} (obtained by mining). You will get Sal Ammoniac regardless, but the crystal will speed up the process significantly.
+                        Optionally you can now [#]($INPUT)right-click[#]() the {0} with a {1} (obtained by mining). You will get Sal Ammoniac regardless, but the crystal yields 10x as much per bucket.
                         """,
-                this.itemLink(ItemRegistry.SAL_AMMONIAC_ACCUMULATOR.get()),
+                this.itemLink(ItemRegistry.PELICAN_VESSEL.get()),
                 this.itemLink(ItemRegistry.SAL_AMMONIAC_CRYSTAL.get())
         );
 
@@ -90,7 +90,7 @@ public class CreateSolventEntry extends EntryProvider {
                 .withText(this.context().pageText()));
         this.pageTitle("Taking the Sal Ammoniac");
         this.pageText("Once the {0} has filled up sufficiently, you can [#]($INPUT)right-click[#]() it with an empty bucket to obtain a {1}. If you want to move the fluid automatically instead, attach a {2}.",
-                this.itemLink(ItemRegistry.SAL_AMMONIAC_TANK.get()),
+                this.itemLink(ItemRegistry.SAL_AMMONIAC_ACCUMULATOR.get()),
                 this.itemLink(ItemRegistry.SAL_AMMONIAC_BUCKET.get()),
                 this.entryLink("Mercurial Fluid Extractor", LogisticsCategory.CATEGORY_ID, FluidExtractorEntry.ENTRY_ID)
         );

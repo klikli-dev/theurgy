@@ -1,0 +1,265 @@
+{
+  "format_version": "1.8.0",
+  "animations": {
+    "animation.pelican_siphon.off": {
+      "loop": true,
+      "animation_length": 1.0,
+      "bones": {
+        "dipping_retort": {
+          "rotation": {
+            "0.0": [
+              0,
+              0,
+              0
+            ]
+          }
+        },
+        "condensate_core": {
+          "scale": {
+            "0.0": [
+              0.6,
+              0.6,
+              0.6
+            ]
+          }
+        },
+        "return_drop": {
+          "scale": {
+            "0.0": [
+              0,
+              0,
+              0
+            ]
+          }
+        }
+      }
+    },
+    "animation.pelican_siphon.start": {
+      "loop": "hold_on_last_frame",
+      "animation_length": 0.4,
+      "bones": {
+        "dipping_retort": {
+          "rotation": {
+            "0.0": [
+              0,
+              0,
+              0
+            ],
+            "0.4": [
+              0,
+              0,
+              10
+            ]
+          }
+        },
+        "condensate_core": {
+          "scale": {
+            "0.0": [
+              0.6,
+              0.6,
+              0.6
+            ],
+            "0.4": [
+              0.75,
+              0.75,
+              0.75
+            ]
+          }
+        },
+        "return_drop": {
+          "scale": {
+            "0.0": [
+              0,
+              0,
+              0
+            ]
+          }
+        }
+      }
+    },
+    "animation.pelican_siphon.on": {
+      "loop": true,
+      "animation_length": 4.0,
+      "bones": {
+        "dipping_retort": {
+          "rotation": {
+            "0.0": {
+              "post": [
+                0,
+                0,
+                10
+              ],
+              "lerp_mode": "catmullrom"
+            },
+            "1.7": {
+              "post": [
+                0,
+                0,
+                4
+              ],
+              "lerp_mode": "catmullrom"
+            },
+            "2.3": {
+              "post": [
+                0,
+                0,
+                -28
+              ],
+              "lerp_mode": "catmullrom"
+            },
+            "2.8": {
+              "post": [
+                0,
+                0,
+                -24
+              ],
+              "lerp_mode": "catmullrom"
+            },
+            "3.3": {
+              "post": [
+                0,
+                0,
+                14
+              ],
+              "lerp_mode": "catmullrom"
+            },
+            "3.7": {
+              "post": [
+                0,
+                0,
+                7
+              ],
+              "lerp_mode": "catmullrom"
+            },
+            "4.0": {
+              "post": [
+                0,
+                0,
+                10
+              ],
+              "lerp_mode": "catmullrom"
+            }
+          }
+        },
+        "condensate_core": {
+          "scale": {
+            "0.0": [
+              0.75,
+              0.75,
+              0.75
+            ],
+            "1.7": [
+              1.08,
+              1.08,
+              1.08
+            ],
+            "2.6": [
+              0.65,
+              0.65,
+              0.65
+            ],
+            "4.0": [
+              0.75,
+              0.75,
+              0.75
+            ]
+          }
+        },
+        "return_drop": {
+          "scale": {
+            "0.0": [
+              0,
+              0,
+              0
+            ],
+            "2.0": [
+              0,
+              0,
+              0
+            ],
+            "2.15": [
+              1,
+              1,
+              1
+            ],
+            "2.75": [
+              1,
+              1,
+              1
+            ],
+            "2.95": [
+              0,
+              0,
+              0
+            ],
+            "4.0": [
+              0,
+              0,
+              0
+            ]
+          },
+          "position": {
+            "2.0": [
+              0,
+              1.6,
+              0
+            ],
+            "2.35": [
+              0.4,
+              0.0,
+              0
+            ],
+            "2.85": [
+              2.2,
+              -0.3,
+              0
+            ]
+          }
+        }
+      }
+    },
+    "animation.pelican_siphon.stop": {
+      "loop": "hold_on_last_frame",
+      "animation_length": 0.4,
+      "bones": {
+        "dipping_retort": {
+          "rotation": {
+            "0.0": [
+              0,
+              0,
+              10
+            ],
+            "0.4": [
+              0,
+              0,
+              0
+            ]
+          }
+        },
+        "condensate_core": {
+          "scale": {
+            "0.0": [
+              0.75,
+              0.75,
+              0.75
+            ],
+            "0.4": [
+              0.6,
+              0.6,
+              0.6
+            ]
+          }
+        },
+        "return_drop": {
+          "scale": {
+            "0.0": [
+              0,
+              0,
+              0
+            ]
+          }
+        }
+      }
+    }
+  }
+}

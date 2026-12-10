@@ -60,16 +60,16 @@ public class NeededApparatusEntry extends EntryProvider {
                 .withText(this.context().pageText()));
         this.pageText(
                 """
-                        The Sal Ammoniac Accumulator will fill the Sal Ammoniac Tank with solvent.
+                        The Sal Ammoniac Accumulator collects and stores Sal Ammoniac solvent produced by the Pelican and Centrifuge.
                         """
         );
 
-        this.page("sal_ammoniac_tank", () -> BookSpotlightPageModel.create()
-                .withItem(Ingredient.of(ItemRegistry.SAL_AMMONIAC_TANK.get()))
+        this.page("sal_ammoniac_condenser", () -> BookSpotlightPageModel.create()
+                .withItem(Ingredient.of(ItemRegistry.SAL_AMMONIAC_CONDENSER.get()))
                 .withText(this.context().pageText()));
         this.pageText(
                 """
-                        The Sal Ammoniac Tank stores the solvent - Sal Ammoniac - for use in the Liquefaction Cauldron.
+                        The Sal Ammoniac Condenser sits atop the Accumulator to condense the solvent into its glass ampoules.
                         """
         );
 
@@ -120,8 +120,8 @@ public class NeededApparatusEntry extends EntryProvider {
                         \\
                         The {0} needs to be placed on top of a {1}.
                         """,
-                this.itemLink(ItemRegistry.SAL_AMMONIAC_ACCUMULATOR.get()),
-                this.itemLink(ItemRegistry.SAL_AMMONIAC_TANK.get())
+                this.itemLink(ItemRegistry.SAL_AMMONIAC_CONDENSER.get()),
+                this.itemLink(ItemRegistry.SAL_AMMONIAC_ACCUMULATOR.get())
 
         );
         this.page("next_steps2", () -> BookTextPageModel.create()

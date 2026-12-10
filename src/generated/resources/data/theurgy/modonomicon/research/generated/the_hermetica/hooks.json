@@ -240,12 +240,6 @@
     "trigger_type": "modonomicon:entry_viewed_once"
   },
   {
-    "fact_id": "theurgy:generated/the_hermetica/facts/entry_viewed_once/apparatus_sal_ammoniac_tank",
-    "id": "theurgy:generated/the_hermetica/facts/entry_viewed_once/apparatus_sal_ammoniac_tank_hook",
-    "trigger_target": "theurgy:apparatus/sal_ammoniac_tank",
-    "trigger_type": "modonomicon:entry_viewed_once"
-  },
-  {
     "fact_id": "theurgy:generated/the_hermetica/facts/entry_viewed_once/apparatus_mercury_flux",
     "id": "theurgy:generated/the_hermetica/facts/entry_viewed_once/apparatus_mercury_flux_hook",
     "trigger_target": "theurgy:apparatus/mercury_flux",

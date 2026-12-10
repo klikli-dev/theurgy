@@ -198,6 +198,11 @@ public class BrassPipeGameTests {
         assertPortConnection(helper, BlockRegistry.CENTRIFUGE_MOTOR.get(), Direction.NORTH, Direction.EAST, true);
         assertPortConnection(helper, BlockRegistry.CENTRIFUGE_MOTOR.get(), Direction.NORTH, Direction.WEST, true);
         assertPortConnection(helper, BlockRegistry.CENTRIFUGE_MOTOR.get(), Direction.NORTH, Direction.SOUTH, true);
+        assertPortConnection(helper, BlockRegistry.PELICAN_VESSEL.get(), Direction.NORTH, Direction.WEST, true);
+        assertPortConnection(helper, BlockRegistry.PELICAN_VESSEL.get(), Direction.NORTH, Direction.SOUTH, true);
+        assertPortConnection(helper, BlockRegistry.SAL_AMMONIAC_ACCUMULATOR.get(), Direction.NORTH, Direction.EAST, true);
+        assertPortConnection(helper, BlockRegistry.SAL_AMMONIAC_ACCUMULATOR.get(), Direction.NORTH, Direction.WEST, true);
+        assertPortConnection(helper, BlockRegistry.SAL_AMMONIAC_ACCUMULATOR.get(), Direction.NORTH, Direction.SOUTH, true);
 
         // Anchorless faces must not connect
         assertPortConnection(helper, BlockRegistry.HEATER.get(), Direction.NORTH, Direction.NORTH, false);
@@ -209,8 +214,26 @@ public class BrassPipeGameTests {
         assertPortConnection(helper, BlockRegistry.CENTRIFUGE_CHAMBER.get(), Direction.NORTH, Direction.EAST, false);
         assertPortConnection(helper, BlockRegistry.CENTRIFUGE_CAP.get(), Direction.NORTH, Direction.NORTH, false);
         assertPortConnection(helper, BlockRegistry.CENTRIFUGE_CAP.get(), Direction.NORTH, Direction.EAST, false);
+        assertPortConnection(helper, BlockRegistry.PELICAN_VESSEL.get(), Direction.NORTH, Direction.NORTH, false);
+        assertPortConnection(helper, BlockRegistry.PELICAN_VESSEL.get(), Direction.NORTH, Direction.EAST, false);
+        assertPortConnection(helper, BlockRegistry.PELICAN_SIPHON.get(), Direction.NORTH, Direction.NORTH, false);
+        assertPortConnection(helper, BlockRegistry.PELICAN_SIPHON.get(), Direction.NORTH, Direction.EAST, false);
+        assertPortConnection(helper, BlockRegistry.SAL_AMMONIAC_ACCUMULATOR.get(), Direction.NORTH, Direction.NORTH, false);
+        assertPortConnection(helper, BlockRegistry.SAL_AMMONIAC_CONDENSER.get(), Direction.NORTH, Direction.NORTH, false);
+        assertPortConnection(helper, BlockRegistry.SAL_AMMONIAC_CONDENSER.get(), Direction.NORTH, Direction.EAST, false);
 
         helper.succeed();
+    }
+
+    public static void flowingWaterDoesNotBreakPipe(GameTestHelper helper) {
+        helper.setBlock(B, centerPipe());
+        helper.setBlock(A, Blocks.WATER);
+        helper.setBlock(B.above(), Blocks.WATER);
+
+        helper.runAfterDelay(20, () -> {
+            helper.assertBlockPresent(BlockRegistry.BRASS_PIPE.get(), B);
+            helper.succeed();
+        });
     }
 
     private static void assertPortConnection(GameTestHelper helper, Block block, Direction facing,

@@ -21,6 +21,10 @@
     "theurgy:pump",
     "theurgy:distillation_chamber",
     "theurgy:digestion_vessel",
+    "theurgy:pelican_vessel",
+    "theurgy:pelican_siphon",
+    "theurgy:sal_ammoniac_accumulator",
+    "theurgy:sal_ammoniac_condenser",
     "theurgy:centrifuge_motor",
     "theurgy:centrifuge_chamber",
     "theurgy:centrifuge_cap"

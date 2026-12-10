@@ -11,11 +11,11 @@
     },
     "0": {
       "type": "modonomicon:block",
-      "block": "theurgy:sal_ammoniac_accumulator"
+      "block": "theurgy:sal_ammoniac_condenser"
     },
     "b": {
       "type": "modonomicon:block",
-      "block": "theurgy:sal_ammoniac_tank"
+      "block": "theurgy:sal_ammoniac_accumulator"
     }
   },
   "pattern": [

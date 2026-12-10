@@ -21,9 +21,16 @@ import com.klikli_dev.theurgy.content.apparatus.multiblock.distillationchamber.D
 import com.klikli_dev.theurgy.content.apparatus.multiblock.heater.HeaterBlockEntity;
 import com.klikli_dev.theurgy.content.apparatus.multiblock.heater.MercurialHeaterBlockEntity;
 import com.klikli_dev.theurgy.content.apparatus.multiblock.hud.ApparatusHud;
+import com.klikli_dev.theurgy.content.apparatus.multiblock.pelican.PelicanSiphonBlock;
+import com.klikli_dev.theurgy.content.apparatus.multiblock.pelican.PelicanSiphonBlockEntity;
+import com.klikli_dev.theurgy.content.apparatus.multiblock.pelican.PelicanVesselBlock;
+import com.klikli_dev.theurgy.content.apparatus.multiblock.pelican.PelicanVesselBlockEntity;
 import com.klikli_dev.theurgy.content.apparatus.multiblock.pipe.render.BrassPipeRenderer;
 import com.klikli_dev.theurgy.content.apparatus.multiblock.render.ApparatusGeoBlockRenderer;
 import com.klikli_dev.theurgy.content.apparatus.multiblock.render.ApparatusGeoModel;
+import com.klikli_dev.theurgy.content.apparatus.multiblock.salammoniacaccumulator.SalAmmoniacAccumulatorRenderer;
+import com.klikli_dev.theurgy.content.apparatus.multiblock.salammoniacaccumulator.SalAmmoniacCondenserBlock;
+import com.klikli_dev.theurgy.content.apparatus.multiblock.salammoniacaccumulator.SalAmmoniacCondenserBlockEntity;
 import com.klikli_dev.theurgy.content.apparatus.multiblock.tank.TankRenderer;
 import net.minecraft.world.level.block.state.properties.BlockStateProperties;
 import com.klikli_dev.theurgy.content.apparatus.digestionvat.DigestionVatRenderer;
@@ -37,8 +44,6 @@ import com.klikli_dev.theurgy.content.apparatus.mercurycapacitor.MercuryCapacito
 import com.klikli_dev.theurgy.content.apparatus.mercurycapacitor.render.MercuryCapacitorRenderer;
 import com.klikli_dev.theurgy.content.apparatus.mercurycatalyst.MercuryCatalystBlock;
 import com.klikli_dev.theurgy.content.apparatus.pyromanticbrazier.PyromanticBrazierBlock;
-import com.klikli_dev.theurgy.content.apparatus.salammoniacaccumulator.render.SalAmmoniacAccumulatorRenderer;
-import com.klikli_dev.theurgy.content.apparatus.salammoniactank.render.SalAmmoniacTankRenderer;
 import com.klikli_dev.theurgy.content.item.HandlesOnLeftClick;
 import com.klikli_dev.theurgy.content.item.HandlesOnScroll;
 import com.klikli_dev.theurgy.content.item.derivative.AlchemicalDerivativeItem;
@@ -312,7 +317,6 @@ public class Theurgy {
             event.registerBlockEntityRenderer(BlockEntityRegistry.INCUBATOR_MERCURY_VESSEL.get(), IncubatorMercuryVesselRenderer::new);
             event.registerBlockEntityRenderer(BlockEntityRegistry.INCUBATOR_SULFUR_VESSEL.get(), IncubatorSulfurVesselRenderer::new);
             event.registerBlockEntityRenderer(BlockEntityRegistry.INCUBATOR_SALT_VESSEL.get(), IncubatorSaltVesselRenderer::new);
-            event.registerBlockEntityRenderer(BlockEntityRegistry.SAL_AMMONIAC_TANK.get(), SalAmmoniacTankRenderer::new);
             event.registerBlockEntityRenderer(BlockEntityRegistry.LOGISTICS_NEXUS.get(), LogisticsNexusRenderer::new);
             event.registerBlockEntityRenderer(BlockEntityRegistry.DIGESTION_VAT.get(), DigestionVatRenderer::new);
             event.registerBlockEntityRenderer(BlockEntityRegistry.MERCURY_CAPACITOR.get(), MercuryCapacitorRenderer::new);
@@ -330,6 +334,15 @@ public class Theurgy {
             event.registerBlockEntityRenderer(BlockEntityRegistry.DIGESTION_VESSEL.get(), ctx -> new ApparatusGeoBlockRenderer<DigestionVesselBlockEntity>(
                     ctx, ApparatusGeoModel.litVariant("digestion_vessel", "digestion_vessel_active"),
                     be -> be.getBlockState().getValue(DigestionVesselBlock.ACTIVE), true, false, false));
+            event.registerBlockEntityRenderer(BlockEntityRegistry.PELICAN_VESSEL.get(), ctx -> new ApparatusGeoBlockRenderer<PelicanVesselBlockEntity>(
+                    ctx, ApparatusGeoModel.litVariant("pelican_vessel", "pelican_vessel_active"),
+                    be -> be.getBlockState().getValue(PelicanVesselBlock.ACTIVE), true, false, false));
+            event.registerBlockEntityRenderer(BlockEntityRegistry.PELICAN_SIPHON.get(), ctx -> new ApparatusGeoBlockRenderer<PelicanSiphonBlockEntity>(
+                    ctx, ApparatusGeoModel.litVariant("pelican_siphon", "pelican_siphon_active"),
+                    be -> be.getBlockState().getValue(PelicanSiphonBlock.ACTIVE), true, false, false));
+            event.registerBlockEntityRenderer(BlockEntityRegistry.SAL_AMMONIAC_CONDENSER.get(), ctx -> new ApparatusGeoBlockRenderer<SalAmmoniacCondenserBlockEntity>(
+                    ctx, ApparatusGeoModel.litVariant("sal_ammoniac_condenser", "sal_ammoniac_condenser_active"),
+                    be -> be.getBlockState().getValue(SalAmmoniacCondenserBlock.ACTIVE), true, false, false));
             event.registerBlockEntityRenderer(BlockEntityRegistry.CENTRIFUGE_MOTOR.get(), ctx -> ApparatusGeoBlockRenderer.simple(ctx, "centrifuge_motor"));
             event.registerBlockEntityRenderer(BlockEntityRegistry.CENTRIFUGE_CHAMBER.get(), ctx -> ApparatusGeoBlockRenderer.simple(ctx, "centrifuge_chamber"));
             event.registerBlockEntityRenderer(BlockEntityRegistry.CENTRIFUGE_CAP.get(), ctx -> ApparatusGeoBlockRenderer.simple(ctx, "centrifuge_cap"));

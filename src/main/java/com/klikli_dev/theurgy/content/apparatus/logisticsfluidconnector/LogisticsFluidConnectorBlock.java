@@ -82,7 +82,7 @@ public abstract class LogisticsFluidConnectorBlock extends DirectionalBlock impl
     public BlockState getStateForPlacement(BlockPlaceContext pContext) {
         Direction direction = pContext.getClickedFace();
         BlockState blockstate = pContext.getLevel().getBlockState(pContext.getClickedPos().relative(direction.getOpposite()));
-        boolean waterlogged = pContext.getLevel().getFluidState(pContext.getClickedPos()).getType() == Fluids.WATER;
+        boolean waterlogged = pContext.getLevel().getFluidState(pContext.getClickedPos()).isSourceOfType(Fluids.WATER);
         return (blockstate.is(this) && blockstate.getValue(FACING) == direction
                 ? this.defaultBlockState().setValue(FACING, direction.getOpposite())
                 : this.defaultBlockState().setValue(FACING, direction))

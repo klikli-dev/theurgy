@@ -4,6 +4,11 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [release/v26.4-1.122.0] - 2026-12-14
+### :wrench: Chores
+- [`266b44e`](https://github.com/klikli-dev/theurgy/commit/266b44e0413e52ec158922201d09e334247032d2) - update to Minecraft 26.4 *(PR [#409](https://github.com/klikli-dev/theurgy/pull/409) by [@klikli-dev](https://github.com/klikli-dev))*
+
+
 ## [release/v26.3-1.122.0] - 2026-11-16
 ### :sparkles: New Features
 - [`41fc1bb`](https://github.com/klikli-dev/theurgy/commit/41fc1bb3aebfa14ee421dbd4e7681e41e5a2a09d) - sneak-right-click inserts a single fuel item into the pyromantic brazier *(commit by [@klikli-dev](https://github.com/klikli-dev))*
@@ -1823,3 +1828,4 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 [release/v26.3-1.121.1]: https://github.com/klikli-dev/theurgy/compare/release/v26.3-1.121.0...release/v26.3-1.121.1
 [release/v26.3-1.121.2]: https://github.com/klikli-dev/theurgy/compare/release/v26.3-1.121.1...release/v26.3-1.121.2
 [release/v26.3-1.122.0]: https://github.com/klikli-dev/theurgy/compare/release/v26.3-1.121.2...release/v26.3-1.122.0
+[release/v26.4-1.122.0]: https://github.com/klikli-dev/theurgy/compare/release/v26.4-0.0.0...release/v26.4-1.122.0

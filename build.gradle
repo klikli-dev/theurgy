@@ -28,8 +28,6 @@ sourceSets.main.resources {
 sourceSets {
     main {
         java {
-            // Temporarily disable occultism integration implementation until 1.21.3 artifact is available
-//            exclude '**/integration/occultism/impl/**'
             exclude '**/AlmostUnifiedIntegrationImpl.java'
             exclude '**/emi/**/*.java'
         }
@@ -156,10 +154,12 @@ dependencies {
         }
     }
 
-    //TODO: enable once 26.4 artifact is available
     //occultism
-//    compileOnly ("com.klikli_dev:occultism-${minecraft_version}-neoforge:${occultism_version}") {transitive=false}
-//    localRuntime ("com.klikli_dev:occultism-${minecraft_version}-neoforge:${occultism_version}")
+    compileOnly ("com.klikli_dev:occultism-${minecraft_version}-neoforge:${occultism_version}") {transitive=false}
+    localRuntime ("com.klikli_dev:occultism-${minecraft_version}-neoforge:${occultism_version}")
+
+    //curios (required by occultism at runtime, needed for dev runtimes via localRuntime above)
+    localRuntime ("top.theillusivec4.curios:curios-neoforge:${curios_version}+${minecraft_major_version}") {transitive=false}
 
     //Jade (Hwyla/Waila)
     //26.4.1 is incompatible with NeoForge >=26.4.0.6-beta at runtime; keep compile-only until a newer Jade exists
@@ -185,6 +185,13 @@ repositories {
         url = 'https://dl.cloudsmith.io/public/geckolib3/geckolib/maven/'
         content {
             includeGroup "com.geckolib"
+        }
+    }
+    maven {
+        name = "Curios Maven"
+        url = "https://maven.theillusivec4.top/"
+        content {
+            includeGroup "top.theillusivec4.curios"
         }
     }
     maven {
@@ -229,6 +236,7 @@ var generateModMetadata = tasks.register("generateModMetadata", ProcessResources
             jei_version            : jei_version,
             jade_version           : jade_version,
             emi_version            : emi_version,
+            occultism_version      : occultism_version,
     ]
     inputs.properties replaceProperties
     expand replaceProperties

@@ -24,7 +24,6 @@ sourceSets.main.resources {
     exclude("src/generated/**/.cache") // datagen cache files
 }
 
-//TODO: re enable source sets once mods are updated
 //Exclude sources of integrations of mods that are not available at the current version.
 sourceSets {
     main {
@@ -32,7 +31,6 @@ sourceSets {
             // Temporarily disable occultism integration implementation until 1.21.3 artifact is available
 //            exclude '**/integration/occultism/impl/**'
             exclude '**/AlmostUnifiedIntegrationImpl.java'
-//            exclude '**/jade/**/*.java'
             exclude '**/emi/**/*.java'
         }
     }
@@ -158,7 +156,7 @@ dependencies {
         }
     }
 
-    //TODO: enable once 26.2 artifact is available
+    //TODO: enable once 26.4 artifact is available
     //occultism
 //    compileOnly ("com.klikli_dev:occultism-${minecraft_version}-neoforge:${occultism_version}") {transitive=false}
 //    localRuntime ("com.klikli_dev:occultism-${minecraft_version}-neoforge:${occultism_version}")

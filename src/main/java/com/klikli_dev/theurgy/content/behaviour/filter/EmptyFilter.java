@@ -4,7 +4,7 @@
 
 package com.klikli_dev.theurgy.content.behaviour.filter;
 
-import net.minecraft.core.HolderLookup;
+import net.minecraft.core.HolderGetter;
 import net.minecraft.core.RegistryAccess;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.Level;
@@ -16,7 +16,7 @@ public class EmptyFilter extends Filter {
     }
 
     @Override
-    protected void initFromFilterItemStack(HolderLookup.Provider provider, ItemStack filterItemStack) {
+    protected void initFromFilterItemStack(HolderGetter.Provider provider, ItemStack filterItemStack) {
 
     }
 

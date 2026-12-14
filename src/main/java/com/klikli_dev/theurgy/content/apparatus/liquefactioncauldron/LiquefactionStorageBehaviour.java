@@ -15,7 +15,7 @@ import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.storage.ValueInput;
 import net.minecraft.world.level.storage.ValueOutput;
 import net.neoforged.neoforge.fluids.FluidStack;
-import net.neoforged.neoforge.fluids.FluidType;
+import net.neoforged.neoforge.fluids.FluidInstance;
 import net.neoforged.neoforge.transfer.item.ItemResource;
 
 import java.util.function.Predicate;
@@ -48,7 +48,7 @@ public class LiquefactionStorageBehaviour extends StorageBehaviour<LiquefactionS
         this.outputInventory = new OutputInventory();
         this.outputInventoryTakeOnlyWrapper = new PreventInsertWrapper(this.outputInventory);
         this.inventory = new CombinedItemStorage(this.inputInventory, this.outputInventoryTakeOnlyWrapper);
-        this.solventTank = new SolventTank(FluidType.BUCKET_VOLUME * 2, fluidStack -> fluidStack.typeHolder().is(FluidTagRegistry.SOLVENT));
+        this.solventTank = new SolventTank(FluidInstance.BUCKET_VOLUME * 2, fluidStack -> fluidStack.typeHolder().is(FluidTagRegistry.SOLVENT));
     }
 
     @Override

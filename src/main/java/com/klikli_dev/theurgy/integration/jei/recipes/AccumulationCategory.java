@@ -24,6 +24,7 @@ import net.minecraft.ChatFormatting;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.Font;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
+import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.network.chat.Component;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.crafting.RecipeHolder;
@@ -146,7 +147,7 @@ public class AccumulationCategory implements IRecipeCategory<RecipeHolder<Accumu
                 .add(recipe.value().result().fluid().value(), recipe.value().result().amount());
 
         //now add the bucket to the recipe lookup for the output fluid
-        builder.addInvisibleIngredients(OUTPUT).add(new ItemStack(recipe.value().result().fluid().value().getBucket()));
+        builder.addInvisibleIngredients(OUTPUT).add(new ItemStack(BuiltInRegistries.ITEM.getValue(recipe.value().result().fluid().value().getBucket())));
     }
 
     @Override

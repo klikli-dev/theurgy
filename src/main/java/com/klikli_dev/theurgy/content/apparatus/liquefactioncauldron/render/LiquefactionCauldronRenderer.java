@@ -117,12 +117,11 @@ public class LiquefactionCauldronRenderer implements BlockEntityRenderer<Liquefa
 
         var fluidStack = blockEntity.storageBehaviour.solventTank.getFluid();
         var fluid = fluidStack.getFluid();
-        var fluidType = fluid.getFluidType();
         var fillRatio = fluidStack.getAmount() / (float) blockEntity.storageBehaviour.solventTank.getCapacity();
         var sprite = FluidRenderer.getFluidTexture(fluidStack, FluidRenderer.FluidTextureType.STILL);
 
         int blockLightIn = (state.lightCoords >> 4) & 0xF;
-        int luminosity = Math.max(blockLightIn, fluidType.getLightLevel(fluidStack));
+        int luminosity = Math.max(blockLightIn, fluid.getLightEmission());
 
         state.color = blockEntity.getLevel() instanceof ClientLevel clientLevel
                 ? FluidRenderer.getFluidColor(fluidStack, clientLevel, blockEntity.getBlockPos())

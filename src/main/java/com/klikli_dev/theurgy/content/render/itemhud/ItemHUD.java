@@ -8,7 +8,6 @@
 package com.klikli_dev.theurgy.content.render.itemhud;
 
 import com.klikli_dev.theurgy.config.ClientConfig;
-import net.minecraft.client.DeltaTracker;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.Font;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
@@ -30,7 +29,7 @@ public class ItemHUD implements GuiLayer {
     }
 
     @Override
-    public void render(GuiGraphicsExtractor guiGraphics, DeltaTracker deltaTracker) {
+    public void render(GuiGraphicsExtractor guiGraphics) {
         var minecraft = Minecraft.getInstance();
         if (minecraft.player == null || minecraft.player.isSpectator() || !ClientConfig.get().rendering.enableItemHUD.get() || minecraft.gui.hud.isHidden())
             return;

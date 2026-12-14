@@ -7,7 +7,6 @@
 package com.klikli_dev.theurgy.content.render;
 
 import com.google.common.hash.Hashing;
-import net.minecraft.util.Mth;
 import net.minecraft.world.phys.Vec3;
 import org.joml.Vector3f;
 
@@ -39,10 +38,10 @@ public class Color {
 
     public Color(float r, float g, float b, float a) {
         this(
-                (int) (0.5 + 0xff * Mth.clamp(r, 0, 1)),
-                (int) (0.5 + 0xff * Mth.clamp(g, 0, 1)),
-                (int) (0.5 + 0xff * Mth.clamp(b, 0, 1)),
-                (int) (0.5 + 0xff * Mth.clamp(a, 0, 1))
+                (int) (0.5 + 0xff * Math.clamp(r, 0, 1)),
+                (int) (0.5 + 0xff * Math.clamp(g, 0, 1)),
+                (int) (0.5 + 0xff * Math.clamp(b, 0, 1)),
+                (int) (0.5 + 0xff * Math.clamp(a, 0, 1))
         );
     }
 
@@ -144,7 +143,7 @@ public class Color {
     }
 
     public Color setRed(float r) {
-        return this.ensureMutable().setRedUnchecked((int) (0xff * Mth.clamp(r, 0, 1)));
+        return this.ensureMutable().setRedUnchecked((int) (0xff * Math.clamp(r, 0, 1)));
     }
 
     /**
@@ -160,7 +159,7 @@ public class Color {
     }
 
     public Color setGreen(float g) {
-        return this.ensureMutable().setGreenUnchecked((int) (0xff * Mth.clamp(g, 0, 1)));
+        return this.ensureMutable().setGreenUnchecked((int) (0xff * Math.clamp(g, 0, 1)));
     }
 
     /**
@@ -176,7 +175,7 @@ public class Color {
     }
 
     public Color setBlue(float b) {
-        return this.ensureMutable().setBlueUnchecked((int) (0xff * Mth.clamp(b, 0, 1)));
+        return this.ensureMutable().setBlueUnchecked((int) (0xff * Math.clamp(b, 0, 1)));
     }
 
     /**
@@ -192,7 +191,7 @@ public class Color {
     }
 
     public Color setAlpha(float a) {
-        return this.ensureMutable().setAlphaUnchecked((int) (0xff * Mth.clamp(a, 0, 1)));
+        return this.ensureMutable().setAlphaUnchecked((int) (0xff * Math.clamp(a, 0, 1)));
     }
 
     /**
@@ -242,7 +241,7 @@ public class Color {
     }
 
     public Color scaleAlpha(float factor) {
-        return this.ensureMutable().setAlphaUnchecked((int) (this.getAlpha() * Mth.clamp(factor, 0, 1)));
+        return this.ensureMutable().setAlphaUnchecked((int) (this.getAlpha() * Math.clamp(factor, 0, 1)));
     }
 
     // ********* //

@@ -9,7 +9,7 @@ import com.klikli_dev.codedefinedgui.premade.filter.list.ListFilterDefinition;
 import com.klikli_dev.codedefinedgui.premade.filter.list.ListFilterMode;
 import com.klikli_dev.codedefinedgui.premade.filter.list.ListFilterState;
 import com.klikli_dev.codedefinedgui.premade.filter.list.ListFilterStateAccessor;
-import net.minecraft.core.HolderLookup;
+import net.minecraft.core.HolderGetter;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.component.ItemContainerContents;
 import net.minecraft.world.level.Level;
@@ -29,7 +29,7 @@ public class ListFilter extends Filter {
     protected boolean shouldRespectDataComponents;
     protected boolean isDenyList;
 
-    protected ListFilter(HolderLookup.Provider provider, ItemStack filter) {
+    protected ListFilter(HolderGetter.Provider provider, ItemStack filter) {
         super(provider, filter);
     }
 
@@ -50,7 +50,7 @@ public class ListFilter extends Filter {
     }
 
     @Override
-    protected void initFromFilterItemStack(HolderLookup.Provider provider, ItemStack filterItemStack) {
+    protected void initFromFilterItemStack(HolderGetter.Provider provider, ItemStack filterItemStack) {
         this.state = ListFilterStateAccessor.INSTANCE.read(filterItemStack);
         this.filterItems = this.getFilterItems(this.state.entries());
         this.shouldRespectDataComponents = this.state.respectDataComponents();

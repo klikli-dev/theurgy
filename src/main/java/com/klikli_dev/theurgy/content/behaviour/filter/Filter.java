@@ -5,7 +5,7 @@
 package com.klikli_dev.theurgy.content.behaviour.filter;
 
 import com.klikli_dev.theurgy.registry.ItemRegistry;
-import net.minecraft.core.HolderLookup;
+import net.minecraft.core.HolderGetter;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.nbt.NbtOps;
 import net.minecraft.world.item.ItemStack;
@@ -15,12 +15,12 @@ import net.neoforged.neoforge.fluids.FluidStack;
 public abstract class Filter {
     protected ItemStack filterItemStack;
 
-    protected Filter(HolderLookup.Provider provider, ItemStack filter) {
+    protected Filter(HolderGetter.Provider provider, ItemStack filter) {
         this.filterItemStack = filter;
         this.initFromFilterItemStack(provider, filter);
     }
 
-    public static Filter of(HolderLookup.Provider provider, ItemStack filter) {
+    public static Filter of(HolderGetter.Provider provider, ItemStack filter) {
         if (ItemRegistry.LIST_FILTER.get() == filter.getItem())
             return new ListFilter(provider, filter);
 
@@ -30,7 +30,7 @@ public abstract class Filter {
         return empty();
     }
 
-    public static Filter of(HolderLookup.Provider provider, CompoundTag nbt) {
+    public static Filter of(HolderGetter.Provider provider, CompoundTag nbt) {
         return of(provider, ItemStack.OPTIONAL_CODEC.decode(provider.createSerializationContext(NbtOps.INSTANCE), nbt).getOrThrow().getFirst());
     }
 
@@ -42,7 +42,7 @@ public abstract class Filter {
         return this.filterItemStack;
     }
 
-    protected abstract void initFromFilterItemStack(HolderLookup.Provider provider, ItemStack filterItemStack);
+    protected abstract void initFromFilterItemStack(HolderGetter.Provider provider, ItemStack filterItemStack);
 
     public boolean test(Level level, ItemStack stack) {
         return this.test(level, stack, false);

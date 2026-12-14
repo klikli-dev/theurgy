@@ -99,7 +99,7 @@ public class MercurialWandItem extends Item implements ItemHUDProvider, ModeItem
     public static class DistHelper {
 
         public static boolean isRightPressed() {
-            return Minecraft.getInstance().mouseHandler.isRightPressed();
+            return Minecraft.getInstance().options.keyUse.isDown();
         }
     }
 }

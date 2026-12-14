@@ -10,7 +10,6 @@ package com.klikli_dev.theurgy.util;
 import net.minecraft.SharedConstants;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.multiplayer.ClientLevel;
-import net.minecraft.util.Mth;
 
 
 /**
@@ -36,7 +35,7 @@ public class ScrollHelper {
         int shift = (int) scrollDelta;
         scrollDelta %= 1;
 
-        shift = Mth.clamp(shift, -1, 1);
+        shift = Math.clamp(shift, -1, 1);
 
         return shift;
     }

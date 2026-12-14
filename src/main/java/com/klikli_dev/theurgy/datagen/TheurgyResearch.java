@@ -42,23 +42,23 @@ public class TheurgyResearch extends SingleResearchSubProvider {
 
     @Override
     protected void generateResearch() {
-        this.node(GETTING_STARTED_INCUBATION, this.ingress()
+        this.node(GETTING_STARTED_INCUBATION, this.hook()
                 .onEntryViewedOnce(this.modLoc(GettingStartedCategoryProvider.CATEGORY_ID + "/" + com.klikli_dev.theurgy.datagen.book.gettingstarted.spagyrics.IncubationEntry.ENTRY_ID))
                 .declareFact("theurgy/research/entry_viewed/getting_started/incubation"));
-        this.node(GETTING_STARTED_INCUBATION_AFTER_REFORMATION, this.ingress()
+        this.node(GETTING_STARTED_INCUBATION_AFTER_REFORMATION, this.hook()
                 .onEntryViewedOnce(this.modLoc(GettingStartedCategoryProvider.CATEGORY_ID + "/" + com.klikli_dev.theurgy.datagen.book.gettingstarted.reformation.IncubationEntry.ENTRY_ID))
                 .declareFact("theurgy/research/entry_viewed/getting_started/incubation_after_reformation"));
-        this.node(GETTING_STARTED_INCUBATION_AFTER_TRANSMUTATION, this.ingress()
+        this.node(GETTING_STARTED_INCUBATION_AFTER_TRANSMUTATION, this.hook()
                 .onEntryViewedOnce(this.modLoc(GettingStartedCategoryProvider.CATEGORY_ID + "/" + com.klikli_dev.theurgy.datagen.book.gettingstarted.transmutation.IncubationEntry.ENTRY_ID))
                 .declareFact("theurgy/research/entry_viewed/getting_started/incubation_after_transmutation"));
-        this.node(GETTING_STARTED_INCUBATION_AFTER_EXALTATION, this.ingress()
+        this.node(GETTING_STARTED_INCUBATION_AFTER_EXALTATION, this.hook()
                 .onEntryViewedOnce(this.modLoc(GettingStartedCategoryProvider.CATEGORY_ID + "/" + IncubationEntry.ENTRY_ID))
                 .declareFact("theurgy/research/entry_viewed/getting_started/incubation_after_exaltation"));
 
-        this.node(APPARATUS_DIGESTION_VAT, this.ingress()
+        this.node(APPARATUS_DIGESTION_VAT, this.hook()
                 .onEntryViewedOnce(this.modLoc(ApparatusCategory.CATEGORY_ID + "/" + DigestionVatEntry.ENTRY_ID))
                 .declareFact("theurgy/research/entry_viewed/apparatus/digestion_vat"));
-        this.node(APPARATUS_FERMENTATION_VAT, this.ingress()
+        this.node(APPARATUS_FERMENTATION_VAT, this.hook()
                 .onEntryViewedOnce(this.modLoc(ApparatusCategory.CATEGORY_ID + "/" + FermentationVatEntry.ENTRY_ID))
                 .declareFact("theurgy/research/entry_viewed/apparatus/fermentation_vat"));
 

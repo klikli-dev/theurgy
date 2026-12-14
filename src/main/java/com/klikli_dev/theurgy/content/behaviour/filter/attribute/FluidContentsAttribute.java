@@ -14,6 +14,7 @@ import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.material.Fluid;
 import net.minecraft.world.level.material.Fluids;
 import net.neoforged.neoforge.capabilities.Capabilities;
+import net.neoforged.neoforge.fluids.FluidStack;
 import net.neoforged.neoforge.transfer.access.ItemAccess;
 import net.neoforged.neoforge.transfer.fluid.FluidUtil;
 
@@ -50,7 +51,7 @@ public class FluidContentsAttribute implements ItemAttribute {
     public Object[] getTranslationParameters() {
         String parameter = "";
         if (this.fluid != null)
-            parameter = this.fluid.getFluidType().getDescription().getString();
+            parameter = new FluidStack(this.fluid, 1).getHoverName().getString();
         return new Object[]{parameter};
     }
 

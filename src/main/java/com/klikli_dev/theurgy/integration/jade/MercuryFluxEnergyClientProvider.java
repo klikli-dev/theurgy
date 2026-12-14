@@ -5,7 +5,7 @@
 package com.klikli_dev.theurgy.integration.jade;
 
 import net.minecraft.ChatFormatting;
-import net.minecraft.client.renderer.RenderPipelines;
+import net.minecraft.client.gui.GuiPipeline;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.Identifier;
 import net.minecraft.world.level.block.Block;
@@ -23,7 +23,7 @@ import java.util.Objects;
 
 public class MercuryFluxEnergyClientProvider<T extends Accessor<?>> extends MercuryFluxEnergyProvider<T> implements IComponentProvider<T> {
     public static final MercuryFluxEnergyClientProvider<BlockAccessor> BLOCK = new MercuryFluxEnergyClientProvider<>();
-    private static final Element PROGRESS_OVERLAY = JadeUI.horizontalTiledSprite(RenderPipelines.GUI_TEXTURED, JadeIds.JADE("energy_progress"), 16, 16);
+    private static final Element PROGRESS_OVERLAY = JadeUI.horizontalTiledSprite(GuiPipeline.TEXTURED, JadeIds.JADE("energy_progress"), 16, 16);
 
     public static void register(IWailaClientRegistration registration) {
         registration.registerBlockComponent(BLOCK, Block.class);

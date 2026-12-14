@@ -24,7 +24,6 @@ sourceSets.main.resources {
     exclude("src/generated/**/.cache") // datagen cache files
 }
 
-//TODO: re enable source sets once mods are updated
 //Exclude sources of integrations of mods that are not available at the current version.
 sourceSets {
     main {
@@ -32,8 +31,6 @@ sourceSets {
             // Temporarily disable occultism integration implementation until 1.21.3 artifact is available
 //            exclude '**/integration/occultism/impl/**'
             exclude '**/AlmostUnifiedIntegrationImpl.java'
-            exclude '**/jade/**/*.java'
-            exclude '**/jei/**/*.java'
             exclude '**/emi/**/*.java'
         }
     }
@@ -128,18 +125,18 @@ configurations {
 }
 
 dependencies {
-    //Jei (TODO: enable once 26.4 artifact is available)
-//    compileOnly "mezz.jei:jei-${minecraft_version}-common-api:${jei_version}"
+    //Jei
+    compileOnly "mezz.jei:jei-${minecraft_version}-common-api:${jei_version}"
     //we're using the vanilla recipe category rendering constants
-//    compileOnly "mezz.jei:jei-${minecraft_version}-neoforge-api:${jei_version}"
-//    localRuntime "mezz.jei:jei-${minecraft_version}-neoforge:${jei_version}"
+    compileOnly "mezz.jei:jei-${minecraft_version}-neoforge-api:${jei_version}"
+    localRuntime "mezz.jei:jei-${minecraft_version}-neoforge:${jei_version}"
 
     //TODO: enable once available
     //almostunified
 //    implementation "com.almostreliable.mods:almostunified-forge:${minecraft_version}-${almost_unified_version}"
 
-    //Geckolib (TODO: switch back to implementation with minecraft_major_version once GeckoLib 26.4 is released)
-    compileOnly ("com.geckolib:geckolib-neoforge-26.3:${geckolib_version}") {transitive=false}
+    //Geckolib
+    implementation ("com.geckolib:geckolib-neoforge-${minecraft_major_version}:${geckolib_version}") {transitive=false}
 
     //modonomicon
     implementation ("com.klikli_dev:modonomicon-${minecraft_version}-neoforge:${modonomicon_version}") {transitive=false}
@@ -159,13 +156,13 @@ dependencies {
         }
     }
 
-    //TODO: enable once 26.2 artifact is available
+    //TODO: enable once 26.4 artifact is available
     //occultism
 //    compileOnly ("com.klikli_dev:occultism-${minecraft_version}-neoforge:${occultism_version}") {transitive=false}
 //    localRuntime ("com.klikli_dev:occultism-${minecraft_version}-neoforge:${occultism_version}")
 
-    //Jade (Hwyla/Waila) (TODO: enable once 26.4 artifact is available)
-//    compileOnly ("maven.modrinth:jade:${jade_version}+neoforge") {transitive=false}
+    //Jade (Hwyla/Waila)
+    compileOnly ("maven.modrinth:jade:${jade_version}+neoforge") {transitive=false}
 //    localRuntime ("maven.modrinth:jade:${jade_version}+neoforge") {transitive=false}
 
     //EMI

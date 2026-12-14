@@ -56,13 +56,13 @@ public class DataComponentRegistry {
 
     public static final DeferredHolder<DataComponentType<?>, DataComponentType<TagKey<Block>>> DIVINATION_SETTINGS_ALLOWED_BLOCKS_TAG = DATA_COMPONENTS.registerComponentType("divination_settings_allowed_blocks_tag", builder -> builder
             .persistent(TagKey.codec(Registries.BLOCK))
-            .networkSynchronized(ByteBufCodecs.fromCodec(TagKey.codec(Registries.BLOCK), NbtAccounter::unlimitedHeap))
+            .networkSynchronized(ByteBufCodecs.fromCodec(TagKey.codec(Registries.BLOCK), NbtAccounter::defaultQuota))
             .cacheEncoding()
     );
 
     public static final DeferredHolder<DataComponentType<?>, DataComponentType<TagKey<Block>>> DIVINATION_SETTINGS_DISALLOWED_BLOCKS_TAG = DATA_COMPONENTS.registerComponentType("divination_settings_disallowed_blocks_tag", builder -> builder
             .persistent(TagKey.codec(Registries.BLOCK))
-            .networkSynchronized(ByteBufCodecs.fromCodec(TagKey.codec(Registries.BLOCK), NbtAccounter::unlimitedHeap))
+            .networkSynchronized(ByteBufCodecs.fromCodec(TagKey.codec(Registries.BLOCK), NbtAccounter::defaultQuota))
             .cacheEncoding()
     );
 
@@ -116,7 +116,7 @@ public class DataComponentRegistry {
 
     public static final DeferredHolder<DataComponentType<?>, DataComponentType<TagKey<Block>>> DIVINATION_LINKED_TAG = DATA_COMPONENTS.registerComponentType("divination_linked_tag", builder -> builder
             .persistent(TagKey.codec(Registries.BLOCK))
-            .networkSynchronized(ByteBufCodecs.fromCodec(TagKey.codec(Registries.BLOCK), NbtAccounter::unlimitedHeap))
+            .networkSynchronized(ByteBufCodecs.fromCodec(TagKey.codec(Registries.BLOCK), NbtAccounter::defaultQuota))
             .cacheEncoding()
     );
 
@@ -140,7 +140,7 @@ public class DataComponentRegistry {
 
     public static final DeferredHolder<DataComponentType<?>, DataComponentType<TagKey<Item>>> SOURCE_TAG = DATA_COMPONENTS.registerComponentType("source_tag", builder -> builder
             .persistent(TagKey.codec(Registries.ITEM))
-            .networkSynchronized(ByteBufCodecs.fromCodec(TagKey.codec(Registries.ITEM), NbtAccounter::unlimitedHeap))
+            .networkSynchronized(ByteBufCodecs.fromCodec(TagKey.codec(Registries.ITEM), NbtAccounter::defaultQuota))
             .cacheEncoding()
     );
 

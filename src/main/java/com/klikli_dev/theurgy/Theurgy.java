@@ -80,7 +80,7 @@ import net.neoforged.neoforge.client.fluid.FluidTintSources;
 import net.neoforged.neoforge.client.gui.ConfigurationScreen;
 import net.neoforged.neoforge.client.gui.IConfigScreenFactory;
 import net.neoforged.neoforge.client.gui.VanillaGuiLayers;
-import net.neoforged.neoforge.client.registries.DeferredClientRegister;
+import net.neoforged.neoforge.client.registries.DependentDeferredRegister;
 import net.neoforged.neoforge.common.NeoForge;
 import net.neoforged.neoforge.event.entity.player.PlayerEvent;
 import net.neoforged.neoforge.event.entity.player.PlayerInteractEvent;
@@ -274,8 +274,8 @@ public class Theurgy {
             event.registerLayerDefinition(TheurgyModelLayers.DIGESTION_VAT_SIDES, DigestionVatRenderer::createSidesLayer);
         }
 
-        public static final DeferredClientRegister.BlockEntityRenderers BLOCK_ENTITY_RENDERERS =
-                new DeferredClientRegister.BlockEntityRenderers(Theurgy.MODID);
+        public static final DependentDeferredRegister.BlockEntityRenderers BLOCK_ENTITY_RENDERERS =
+                DependentDeferredRegister.createBlockEntityRenderers(Theurgy.MODID);
         public static final DeferredRegister<MapCodec<? extends RangeSelectItemModelProperty>> RANGE_SELECT_PROPERTIES =
                 DeferredRegister.create(ClientRegistries.RANGE_SELECT_ITEM_MODEL_PROPERTY_TYPE, Theurgy.MODID);
         public static final DeferredRegister<MapCodec<? extends ItemTintSource>> ITEM_TINT_SOURCES =

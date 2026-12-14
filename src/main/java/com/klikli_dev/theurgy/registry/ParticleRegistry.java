@@ -12,7 +12,7 @@ import com.klikli_dev.theurgy.content.particle.coloredbubble.ColoredBubblePartic
 import com.klikli_dev.magicparticleslib.premade.particle.glow.GlowParticleOptions;
 import net.minecraft.core.particles.ParticleType;
 import net.minecraft.core.registries.BuiltInRegistries;
-import net.neoforged.neoforge.client.registries.DeferredClientRegister;
+import net.neoforged.neoforge.client.registries.DependentDeferredRegister;
 import net.neoforged.neoforge.registries.DeferredHolder;
 import net.neoforged.neoforge.registries.DeferredRegister;
 
@@ -22,9 +22,9 @@ public class ParticleRegistry {
 
     public static final DeferredHolder<ParticleType<?>, ParticleType<ColoredBubbleParticleOptions>> COLORED_BUBBLE_TYPE = PARTICLES.register("colored_bubble", ColoredBubbleParticleType::new);
 
-    public static final DeferredClientRegister.ParticleProviders PARTICLE_PROVIDERS = new DeferredClientRegister.ParticleProviders(Theurgy.MODID);
+    public static final DependentDeferredRegister.ParticleProviders PARTICLE_PROVIDERS = DependentDeferredRegister.createParticleProviders(Theurgy.MODID);
 
     static {
-        PARTICLE_PROVIDERS.registerSpriteRegistration(COLORED_BUBBLE_TYPE, () -> ColoredBubbleParticleProvider::new);
+        PARTICLE_PROVIDERS.registerSpriteRegistration(COLORED_BUBBLE_TYPE, ColoredBubbleParticleProvider::new);
     }
 }

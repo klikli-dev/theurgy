@@ -29,6 +29,7 @@ import com.klikli_dev.theurgy.content.item.renderer.DivinationDistanceProperty;
 import com.klikli_dev.theurgy.content.item.salt.AlchemicalSaltItem;
 import com.klikli_dev.theurgy.content.item.wire.WireItem;
 import com.klikli_dev.theurgy.content.particle.ParticleRenderTypes;
+import com.klikli_dev.theurgy.content.particle.coloredbubble.ColoredBubbleParticleProvider;
 import com.klikli_dev.theurgy.content.render.*;
 import com.klikli_dev.theurgy.content.render.inworldhud.ClientItemStacksTooltip;
 import com.klikli_dev.theurgy.content.render.inworldhud.InWorldHUD;
@@ -144,7 +145,7 @@ public class Theurgy {
         NeoForge.EVENT_BUS.addListener(PyromanticBrazierBlock::onRightClickBlock);
 
         if (FMLEnvironment.getDist() == Dist.CLIENT) {
-            ParticleRegistry.PARTICLE_PROVIDERS.register(modEventBus);
+            Client.PARTICLE_PROVIDERS.register(modEventBus);
             TheurgySpecialModelRenderers.SPECIAL_MODEL_RENDERERS.register(modEventBus);
             Client.BLOCK_ENTITY_RENDERERS.register(modEventBus);
             Client.RANGE_SELECT_PROPERTIES.register(modEventBus);
@@ -276,12 +277,16 @@ public class Theurgy {
 
         public static final DependentDeferredRegister.BlockEntityRenderers BLOCK_ENTITY_RENDERERS =
                 DependentDeferredRegister.createBlockEntityRenderers(Theurgy.MODID);
+        public static final DependentDeferredRegister.ParticleProviders PARTICLE_PROVIDERS =
+                DependentDeferredRegister.createParticleProviders(Theurgy.MODID);
         public static final DeferredRegister<MapCodec<? extends RangeSelectItemModelProperty>> RANGE_SELECT_PROPERTIES =
                 DeferredRegister.create(ClientRegistries.RANGE_SELECT_ITEM_MODEL_PROPERTY_TYPE, Theurgy.MODID);
         public static final DeferredRegister<MapCodec<? extends ItemTintSource>> ITEM_TINT_SOURCES =
                 DeferredRegister.create(ClientRegistries.ITEM_TINT_SOURCE_TYPE, Theurgy.MODID);
 
         static {
+            PARTICLE_PROVIDERS.registerSpriteRegistration(ParticleRegistry.COLORED_BUBBLE_TYPE, ColoredBubbleParticleProvider::new);
+
             BLOCK_ENTITY_RENDERERS.registerRenderer(BlockEntityRegistry.LIQUEFACTION_CAULDRON, LiquefactionCauldronRenderer::new);
             BLOCK_ENTITY_RENDERERS.registerRenderer(BlockEntityRegistry.DISTILLER, DistillerRenderer::new);
             BLOCK_ENTITY_RENDERERS.registerRenderer(BlockEntityRegistry.CALCINATION_OVEN, CalcinationOvenRenderer::new);

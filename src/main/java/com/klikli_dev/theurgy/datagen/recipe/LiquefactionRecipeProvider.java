@@ -247,21 +247,21 @@ public class LiquefactionRecipeProvider extends JsonRecipeProvider {
         this.makeRecipe(SulfurRegistry.MUD.get(), Items.MUD, salAmmoniac, 10);
         this.makeRecipe(SulfurRegistry.MUDDY_MANGROVE_ROOTS.get(), Items.MUDDY_MANGROVE_ROOTS, salAmmoniac, 10);
 
-        this.makeRecipe(SulfurRegistry.SAND.get(), Tags.Items.SANDS_COLORLESS, salAmmoniac, 10);
-        this.makeRecipe(SulfurRegistry.RED_SAND.get(), Tags.Items.SANDS_RED, salAmmoniac, 10);
+        this.makeRecipe(SulfurRegistry.SAND.get(), Tags.BlockItems.SANDS_COLORLESS.item(), salAmmoniac, 10);
+        this.makeRecipe(SulfurRegistry.RED_SAND.get(), Tags.BlockItems.SANDS_RED.item(), salAmmoniac, 10);
         this.makeRecipe(SulfurRegistry.GRAVEL.get(), Items.GRAVEL, salAmmoniac, 10);
-        this.makeRecipe(SulfurRegistry.NETHERRACK.get(), Tags.Items.NETHERRACKS, salAmmoniac, 10);
+        this.makeRecipe(SulfurRegistry.NETHERRACK.get(), Tags.BlockItems.NETHERRACKS.item(), salAmmoniac, 10);
         this.makeRecipe(SulfurRegistry.SOUL_SAND.get(), Items.SOUL_SAND, salAmmoniac, 10);
         this.makeRecipe(SulfurRegistry.SOUL_SOIL.get(), Items.SOUL_SOIL, salAmmoniac, 10);
 
         this.makeRecipe(SulfurRegistry.STONE.get(), Items.STONE, salAmmoniac, 10);
         this.makeRecipe(SulfurRegistry.INFESTED_STONE.get(), Items.INFESTED_STONE, salAmmoniac, 10);
-        this.makeRecipe(SulfurRegistry.COBBLESTONE.get(), Tags.Items.COBBLESTONES_NORMAL, salAmmoniac, 10);
-        this.makeRecipe(SulfurRegistry.COBBLESTONE_MOSSY.get(), Tags.Items.COBBLESTONES_INFESTED, salAmmoniac, 10);
-        this.makeRecipe(SulfurRegistry.COBBLESTONES_INFESTED.get(), Tags.Items.COBBLESTONES_MOSSY, salAmmoniac, 10);
+        this.makeRecipe(SulfurRegistry.COBBLESTONE.get(), Tags.BlockItems.COBBLESTONES_NORMAL.item(), salAmmoniac, 10);
+        this.makeRecipe(SulfurRegistry.COBBLESTONE_MOSSY.get(), Tags.BlockItems.COBBLESTONES_INFESTED.item(), salAmmoniac, 10);
+        this.makeRecipe(SulfurRegistry.COBBLESTONES_INFESTED.get(), Tags.BlockItems.COBBLESTONES_MOSSY.item(), salAmmoniac, 10);
 
         this.makeRecipe(SulfurRegistry.DEEPSLATE.get(), Items.DEEPSLATE, salAmmoniac, 10);
-        this.makeRecipe(SulfurRegistry.COBBLESTONE_DEEPSLATE.get(), Tags.Items.COBBLESTONES_DEEPSLATE, salAmmoniac, 10);
+        this.makeRecipe(SulfurRegistry.COBBLESTONE_DEEPSLATE.get(), Tags.BlockItems.COBBLESTONES_DEEPSLATE.item(), salAmmoniac, 10);
 
         this.makeRecipe(SulfurRegistry.GRANITE.get(), Items.GRANITE, salAmmoniac, 10);
         this.makeRecipe(SulfurRegistry.DIORITE.get(), Items.DIORITE, salAmmoniac, 10);
@@ -276,7 +276,7 @@ public class LiquefactionRecipeProvider extends JsonRecipeProvider {
         this.makeRecipe(SulfurRegistry.TERRACOTTA.get(), ItemTags.TERRACOTTA, salAmmoniac, 10);
         this.makeRecipe(SulfurRegistry.CRIMSON_NYLIUM.get(), Items.CRIMSON_NYLIUM, salAmmoniac, 10);
         this.makeRecipe(SulfurRegistry.WARPED_NYLIUM.get(), Items.WARPED_NYLIUM, salAmmoniac, 10);
-        this.makeRecipe(SulfurRegistry.END_STONE.get(), Tags.Items.END_STONES, salAmmoniac, 10);
+        this.makeRecipe(SulfurRegistry.END_STONE.get(), Tags.BlockItems.END_STONES.item(), salAmmoniac, 10);
         this.makeRecipe(SulfurRegistry.PURPUR_BLOCK.get(), Items.PURPUR_BLOCK, salAmmoniac, 10);
         this.makeRecipe(SulfurRegistry.MYCELIUM.get(), Items.MYCELIUM, salAmmoniac, 10);
         this.makeRecipe(SulfurRegistry.OBSIDIAN.get(), Items.OBSIDIAN, salAmmoniac, 10);
@@ -290,11 +290,11 @@ public class LiquefactionRecipeProvider extends JsonRecipeProvider {
         this.makeRecipe(SulfurRegistry.LAVA.get(), 1, ItemRegistry.CRYSTALLIZED_LAVA.get(), salAmmoniac, 10);
 
         //Common Metals Ore Sulfurs
-        this.makeRecipe(SulfurRegistry.IRON.get(), 5, Tags.Items.ORES_IRON, salAmmoniac, 10);
-        this.makeRecipe(SulfurRegistry.COPPER.get(), 5, Tags.Items.ORES_COPPER, salAmmoniac, 10);
-        this.makeRecipe(SulfurRegistry.GOLD.get(), 5, Tags.Items.ORES_GOLD, salAmmoniac, 15);
+        this.makeRecipe(SulfurRegistry.IRON.get(), 5, Tags.BlockItems.ORES_IRON.item(), salAmmoniac, 10);
+        this.makeRecipe(SulfurRegistry.COPPER.get(), 5, Tags.BlockItems.ORES_COPPER.item(), salAmmoniac, 10);
+        this.makeRecipe(SulfurRegistry.GOLD.get(), 5, Tags.BlockItems.ORES_GOLD.item(), salAmmoniac, 15);
         //netherite has a custom recipe in vanilla, 4 scraps per ingot, so we only do 1 sulfur here to avoid insane duplication rates
-        this.makeRecipe(SulfurRegistry.NETHERITE.get(), 1, Tags.Items.ORES_NETHERITE_SCRAP, salAmmoniac, 100);
+        this.makeRecipe(SulfurRegistry.NETHERITE.get(), 1, Tags.BlockItems.ORES_NETHERITE_SCRAP.item(), salAmmoniac, 100);
         this.makeRecipe(SulfurRegistry.URANIUM.get(), 5, ItemTagRegistry.ORES_URANIUM, salAmmoniac, 10);
         this.makeRecipe(SulfurRegistry.URANINITE.get(), 5, ItemTagRegistry.ORES_URANINITE_POOR, salAmmoniac, 10);
         this.makeRecipe(SulfurRegistry.URANINITE.get(), 7, ItemTagRegistry.ORES_URANINITE_REGULAR, salAmmoniac, 15);
@@ -322,10 +322,10 @@ public class LiquefactionRecipeProvider extends JsonRecipeProvider {
         this.makeRecipe(SulfurRegistry.STELLARITE.get(), 5, ItemTagRegistry.ORES_STELLARITE, salAmmoniac, 100);
 
         //Common Gems Ore Sulfurs
-        this.makeRecipe(SulfurRegistry.DIAMOND.get(), 4, Tags.Items.ORES_DIAMOND, salAmmoniac, 100);
-        this.makeRecipe(SulfurRegistry.EMERALD.get(), 4, Tags.Items.ORES_EMERALD, salAmmoniac, 100);
-        this.makeRecipe(SulfurRegistry.LAPIS.get(), 12, Tags.Items.ORES_LAPIS, salAmmoniac, 10);
-        this.makeRecipe(SulfurRegistry.QUARTZ.get(), 10, Tags.Items.ORES_QUARTZ, salAmmoniac, 10);
+        this.makeRecipe(SulfurRegistry.DIAMOND.get(), 4, Tags.BlockItems.ORES_DIAMOND.item(), salAmmoniac, 100);
+        this.makeRecipe(SulfurRegistry.EMERALD.get(), 4, Tags.BlockItems.ORES_EMERALD.item(), salAmmoniac, 100);
+        this.makeRecipe(SulfurRegistry.LAPIS.get(), 12, Tags.BlockItems.ORES_LAPIS.item(), salAmmoniac, 10);
+        this.makeRecipe(SulfurRegistry.QUARTZ.get(), 10, Tags.BlockItems.ORES_QUARTZ.item(), salAmmoniac, 10);
         this.makeRecipe(SulfurRegistry.RUBY.get(), 8, ItemTagRegistry.ORES_RUBY, salAmmoniac, 15);
         this.makeRecipe(SulfurRegistry.APATITE.get(), 9, ItemTagRegistry.ORES_APATITE, salAmmoniac, 10);
         this.makeRecipe(SulfurRegistry.PERIDOT.get(), 8, ItemTagRegistry.ORES_PERIDOT, salAmmoniac, 15);
@@ -337,7 +337,7 @@ public class LiquefactionRecipeProvider extends JsonRecipeProvider {
         this.makeRecipe(SulfurRegistry.NITER.get(), 6, ItemTagRegistry.ORES_NITER, salAmmoniac, 15);
 
         //Other Common Mineral Ores
-        this.makeRecipe(SulfurRegistry.REDSTONE.get(), 9, Tags.Items.ORES_REDSTONE, salAmmoniac, 10);
+        this.makeRecipe(SulfurRegistry.REDSTONE.get(), 9, Tags.BlockItems.ORES_REDSTONE.item(), salAmmoniac, 10);
         this.makeRecipe(SulfurRegistry.COAL.get(), 4, Items.COAL_ORE, salAmmoniac, 10);
         this.makeRecipe(SulfurRegistry.COAL.get(), 4, Items.DEEPSLATE_COAL_ORE, salAmmoniac, 10);
         this.makeRecipe(SulfurRegistry.SULFUR.get(), 6, ItemTagRegistry.ORES_SULFUR, salAmmoniac, 10);

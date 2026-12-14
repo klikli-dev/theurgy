@@ -162,6 +162,7 @@ dependencies {
 //    localRuntime ("com.klikli_dev:occultism-${minecraft_version}-neoforge:${occultism_version}")
 
     //Jade (Hwyla/Waila)
+    //26.4.1 is incompatible with NeoForge >=26.4.0.6-beta at runtime; keep compile-only until a newer Jade exists
     compileOnly ("maven.modrinth:jade:${jade_version}+neoforge") {transitive=false}
 //    localRuntime ("maven.modrinth:jade:${jade_version}+neoforge") {transitive=false}
 

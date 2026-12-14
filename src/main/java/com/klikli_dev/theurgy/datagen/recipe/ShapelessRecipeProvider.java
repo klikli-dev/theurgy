@@ -37,7 +37,7 @@ public class ShapelessRecipeProvider extends JsonRecipeProvider {
         this.makeRecipe("the_hermetica",
                 new ShapelessRecipeBuilder(ItemRegistry.THE_HERMETICA.get(), 1)
                         .requires(Items.BOOK)
-                        .requires(Tags.Items.SANDS, 2)
+                        .requires(Tags.BlockItems.SANDS.item(), 2)
         );
 
         this.makeRecipe("sal_ammoniac_crystal_from_sal_ammoniac_bucket",

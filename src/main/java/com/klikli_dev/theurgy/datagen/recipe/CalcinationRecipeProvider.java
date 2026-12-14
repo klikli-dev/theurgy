@@ -35,20 +35,20 @@ public class CalcinationRecipeProvider extends JsonRecipeProvider {
 
     @Override
     public void buildRecipes(BiConsumer<Identifier, JsonObject> recipeConsumer) {
-        this.makeRecipe("_from_stone", new Builder(SaltRegistry.STRATA).sizedIngredient(Tags.Items.STONES));
-        this.makeRecipe("_from_sandstone", new Builder(SaltRegistry.STRATA).sizedIngredient(Tags.Items.SANDSTONE_BLOCKS));
-        this.makeRecipe("_from_cobblestone", new Builder(SaltRegistry.STRATA).sizedIngredient(Tags.Items.COBBLESTONES));
+        this.makeRecipe("_from_stone", new Builder(SaltRegistry.STRATA).sizedIngredient(Tags.BlockItems.STONES.item()));
+        this.makeRecipe("_from_sandstone", new Builder(SaltRegistry.STRATA).sizedIngredient(Tags.BlockItems.SANDSTONE_BLOCKS.item()));
+        this.makeRecipe("_from_cobblestone", new Builder(SaltRegistry.STRATA).sizedIngredient(Tags.BlockItems.COBBLESTONES.item()));
         this.makeRecipe("_from_dirt", new Builder(SaltRegistry.STRATA).sizedIngredient(ItemTags.DIRT));
         this.makeRecipe("_from_sand", new Builder(SaltRegistry.STRATA).sizedIngredient(ItemTags.SAND));
         this.makeRecipe("_from_gravel", new Builder(SaltRegistry.STRATA).sizedIngredient(Items.GRAVEL));
         this.makeRecipe("_from_clay", new Builder(SaltRegistry.STRATA, 4).sizedIngredient(Items.CLAY));
         this.makeRecipe("_from_clay_ball", new Builder(SaltRegistry.STRATA).sizedIngredient(Items.CLAY_BALL));
-        this.makeRecipe("_from_netherrack", new Builder(SaltRegistry.STRATA).sizedIngredient(Tags.Items.NETHERRACKS));
+        this.makeRecipe("_from_netherrack", new Builder(SaltRegistry.STRATA).sizedIngredient(Tags.BlockItems.NETHERRACKS.item()));
         this.makeRecipe("_from_soul_sand", new Builder(SaltRegistry.STRATA).sizedIngredient(Items.SOUL_SAND));
         this.makeRecipe("_from_soul_soil", new Builder(SaltRegistry.STRATA).sizedIngredient(Items.SOUL_SOIL));
         this.makeRecipe("_from_blackstone", new Builder(SaltRegistry.STRATA).sizedIngredient(Items.BLACKSTONE));
         this.makeRecipe("_from_terracotta", new Builder(SaltRegistry.STRATA, 2).sizedIngredient(Items.TERRACOTTA));
-        this.makeRecipe("_from_concrete", new Builder(SaltRegistry.STRATA, 2).sizedIngredient(Tags.Items.CONCRETES));
+        this.makeRecipe("_from_concrete", new Builder(SaltRegistry.STRATA, 2).sizedIngredient(Tags.BlockItems.CONCRETES.item()));
         this.makeRecipe("_from_crimson_nylium", new Builder(SaltRegistry.STRATA, 2).sizedIngredient(Items.CRIMSON_NYLIUM));
         this.makeRecipe("_from_warped_nylium", new Builder(SaltRegistry.STRATA, 2).sizedIngredient(Items.WARPED_NYLIUM));
         this.makeRecipe("_from_end_stone", new Builder(SaltRegistry.STRATA, 2).sizedIngredient(Items.END_STONE));
@@ -64,7 +64,7 @@ public class CalcinationRecipeProvider extends JsonRecipeProvider {
         this.makeRecipe("_from_crystallized_water", new Builder(SaltRegistry.STRATA, 4).sizedIngredient(ItemRegistry.CRYSTALLIZED_WATER));
         this.makeRecipe("_from_crystallized_lava", new Builder(SaltRegistry.STRATA, 8).sizedIngredient(ItemRegistry.CRYSTALLIZED_LAVA));
 
-        this.makeRecipe("_from_ores", new Builder(SaltRegistry.MINERAL, 3).sizedIngredient(Tags.Items.ORES));
+        this.makeRecipe("_from_ores", new Builder(SaltRegistry.MINERAL, 3).sizedIngredient(Tags.BlockItems.ORES.item()));
         this.makeRecipe("_from_raw_materials", new Builder(SaltRegistry.MINERAL).sizedIngredient(Tags.Items.RAW_MATERIALS));
         this.makeRecipe("_from_ingots", new Builder(SaltRegistry.MINERAL, 2).sizedIngredient(Tags.Items.INGOTS));
         this.makeRecipe("_from_gems", new Builder(SaltRegistry.MINERAL, 2).sizedIngredient(Tags.Items.GEMS));

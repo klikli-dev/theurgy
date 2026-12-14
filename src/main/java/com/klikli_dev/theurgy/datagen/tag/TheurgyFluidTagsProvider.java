@@ -4,7 +4,6 @@
 
 package com.klikli_dev.theurgy.datagen.tag;
 
-import com.klikli_dev.theurgy.Theurgy;
 import com.klikli_dev.theurgy.registry.FluidRegistry;
 import com.klikli_dev.theurgy.registry.FluidTagRegistry;
 import net.minecraft.core.HolderLookup;
@@ -19,7 +18,7 @@ import java.util.concurrent.CompletableFuture;
 public class TheurgyFluidTagsProvider extends FluidTagsProvider {
 
     public TheurgyFluidTagsProvider(PackOutput output, CompletableFuture<HolderLookup.Provider> lookupProvider) {
-        super(output, lookupProvider, Theurgy.MODID);
+        super(output, lookupProvider);
     }
 
     private ResourceKey<Fluid> key(Fluid fluid) {

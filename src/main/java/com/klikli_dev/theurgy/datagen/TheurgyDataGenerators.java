@@ -24,7 +24,6 @@ import com.klikli_dev.theurgy.datagen.worldgen.ConfiguredFeatures;
 import com.klikli_dev.theurgy.datagen.worldgen.PlacedFeatures;
 import com.klikli_dev.theurgy.datagen.worldgen.TheurgyRegistries;
 import net.minecraft.core.registries.Registries;
-import net.minecraft.data.DataGenerator;
 import net.minecraft.data.loot.LootTableProvider;
 import net.minecraft.world.level.storage.loot.parameters.LootContextParamSets;
 import net.neoforged.neoforge.data.event.GatherDataEvent;
@@ -52,42 +51,40 @@ public class TheurgyDataGenerators {
     }
 
     public static void onGatherData(GatherDataEvent.Client event) {
-        DataGenerator generator = event.getGenerator();
+        var lookup = event.registries();
 
-        var blockTagsProvider = new TheurgyBlockTagsProvider(generator.getPackOutput(), event.getReloadableLookupProvider());
+        event.addProvider(output -> new TheurgyBlockTagsProvider(output, lookup));
+        event.addProvider(output -> new TheurgyFluidTagsProvider(output, lookup));
+        event.addProvider(output -> new TheurgyItemTagsProvider(output, lookup));
 
-        generator.addProvider(true, blockTagsProvider);
-        generator.addProvider(true, new TheurgyFluidTagsProvider(generator.getPackOutput(), event.getReloadableLookupProvider()));
-        generator.addProvider(true, new TheurgyItemTagsProvider(generator.getPackOutput(), event.getReloadableLookupProvider()));
+        event.addProvider(TheurgyModelProvider::new);
+        event.addProvider(output -> new ShapedRecipeProvider(output, lookup));
+        event.addProvider(output -> new ShapelessRecipeProvider(output, lookup));
+        event.addProvider(output -> new SmeltingRecipeProvider(output, lookup));
+        event.addProvider(output -> new CalcinationRecipeProvider(output, lookup));
+        event.addProvider(output -> new LiquefactionRecipeProvider(output, lookup));
+        event.addProvider(output -> new DistillationRecipeProvider(output, lookup));
+        event.addProvider(output -> new IncubationRecipeProvider(output, lookup));
+        event.addProvider(output -> new AccumulationRecipeProvider(output, lookup));
+        event.addProvider(output -> new CatalysationRecipeProvider(output, lookup));
+        event.addProvider(output -> new ReformationRecipeProvider(output, lookup));
+        event.addProvider(output -> new FermentationRecipeProvider(output, lookup));
+        event.addProvider(output -> new DigestionRecipeProvider(output, lookup));
 
-        generator.addProvider(true, new TheurgyModelProvider(generator.getPackOutput()));
-        generator.addProvider(true, new ShapedRecipeProvider(generator.getPackOutput(), event.getReloadableLookupProvider()));
-        generator.addProvider(true, new ShapelessRecipeProvider(generator.getPackOutput(), event.getReloadableLookupProvider()));
-        generator.addProvider(true, new SmeltingRecipeProvider(generator.getPackOutput(), event.getReloadableLookupProvider()));
-        generator.addProvider(true, new CalcinationRecipeProvider(generator.getPackOutput(), event.getReloadableLookupProvider()));
-        generator.addProvider(true, new LiquefactionRecipeProvider(generator.getPackOutput(), event.getReloadableLookupProvider()));
-        generator.addProvider(true, new DistillationRecipeProvider(generator.getPackOutput(), event.getReloadableLookupProvider()));
-        generator.addProvider(true, new IncubationRecipeProvider(generator.getPackOutput(), event.getReloadableLookupProvider()));
-        generator.addProvider(true, new AccumulationRecipeProvider(generator.getPackOutput(), event.getReloadableLookupProvider()));
-        generator.addProvider(true, new CatalysationRecipeProvider(generator.getPackOutput(), event.getReloadableLookupProvider()));
-        generator.addProvider(true, new ReformationRecipeProvider(generator.getPackOutput(), event.getReloadableLookupProvider()));
-        generator.addProvider(true, new FermentationRecipeProvider(generator.getPackOutput(), event.getReloadableLookupProvider()));
-        generator.addProvider(true, new DigestionRecipeProvider(generator.getPackOutput(), event.getReloadableLookupProvider()));
-
-        generator.addProvider(true, new TheurgyMultiblockProvider(generator.getPackOutput()));
+        event.addProvider(TheurgyMultiblockProvider::new);
 
         var langCache = new LanguageProviderCache("en_us");
         var researchCache = new ResearchCache();
 
-        generator.addProvider(true, NeoBookProvider.of(event, langCache, researchCache,
+        event.addProvider(NeoBookProvider.of(event, langCache, researchCache,
                 new TheurgyBookProvider()
         ));
-        generator.addProvider(true, NeoResearchProvider.of(event, langCache, researchCache,
+        event.addProvider(NeoResearchProvider.of(event, langCache, researchCache,
                 new TheurgyResearch()
         ));
 
         //Important: Lang provider (in this case enus) needs to be added after the book provider to process the texts added by the book provider
-        generator.addProvider(true, new ENUSProvider(generator.getPackOutput(), langCache));
+        event.addProvider(output -> new ENUSProvider(output, langCache));
 
     }
 }

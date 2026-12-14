@@ -67,16 +67,16 @@ public abstract class JsonRecipeProvider implements DataProvider {
             Tags.Items.GEMS_QUARTZ,
             Tags.Items.GEMS_AMETHYST,
             Tags.Items.GEMS_PRISMARINE,
-            Tags.Items.ORES,
-            Tags.Items.ORES_IRON,
-            Tags.Items.ORES_COPPER,
-            Tags.Items.ORES_GOLD,
-            Tags.Items.ORES_NETHERITE_SCRAP,
-            Tags.Items.ORES_DIAMOND,
-            Tags.Items.ORES_EMERALD,
-            Tags.Items.ORES_LAPIS,
-            Tags.Items.ORES_QUARTZ,
-            Tags.Items.ORES_REDSTONE,
+            Tags.BlockItems.ORES.item(),
+            Tags.BlockItems.ORES_IRON.item(),
+            Tags.BlockItems.ORES_COPPER.item(),
+            Tags.BlockItems.ORES_GOLD.item(),
+            Tags.BlockItems.ORES_NETHERITE_SCRAP.item(),
+            Tags.BlockItems.ORES_DIAMOND.item(),
+            Tags.BlockItems.ORES_EMERALD.item(),
+            Tags.BlockItems.ORES_LAPIS.item(),
+            Tags.BlockItems.ORES_QUARTZ.item(),
+            Tags.BlockItems.ORES_REDSTONE.item(),
             Tags.Items.RAW_MATERIALS,
             Tags.Items.RAW_MATERIALS_IRON,
             Tags.Items.RAW_MATERIALS_COPPER,
@@ -84,7 +84,7 @@ public abstract class JsonRecipeProvider implements DataProvider {
             Tags.Items.NUGGETS_GOLD,
             Tags.Items.DUSTS_REDSTONE,
             Tags.Items.DUSTS_GLOWSTONE,
-            Tags.Items.STORAGE_BLOCKS_COPPER
+            Tags.BlockItems.STORAGE_BLOCKS_COPPER.item()
     );
 
     protected final CompletableFuture<HolderLookup.Provider> lookupProvider;

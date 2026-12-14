@@ -49,7 +49,7 @@ public class ShapedRecipeProvider extends JsonRecipeProvider {
                 .pattern(" GR")
                 .pattern(" RG")
                 .pattern("R  ")
-                .define('G', Tags.Items.GLASS_BLOCKS)
+                .define('G', Tags.BlockItems.GLASS_BLOCKS.item())
                 .define('R', Tags.Items.RODS_WOODEN)
         );
 
@@ -62,7 +62,7 @@ public class ShapedRecipeProvider extends JsonRecipeProvider {
                 .pattern(" RG")
                 .pattern("R  ")
                 .define('P', Tags.Items.DYES_PURPLE)
-                .define('G', Tags.Items.GLASS_BLOCKS)
+                .define('G', Tags.BlockItems.GLASS_BLOCKS.item())
                 .define('R', Tags.Items.RODS_WOODEN)
         );
 
@@ -71,7 +71,7 @@ public class ShapedRecipeProvider extends JsonRecipeProvider {
                 .pattern(" GS")
                 .pattern(" RG")
                 .pattern("R  ")
-                .define('G', Tags.Items.GLASS_BLOCKS)
+                .define('G', Tags.BlockItems.GLASS_BLOCKS.item())
                 .define('R', Tags.Items.RODS_WOODEN)
                 .define('S', ItemTagRegistry.ALCHEMICAL_SULFURS_ABUNDANT)
         );
@@ -80,7 +80,7 @@ public class ShapedRecipeProvider extends JsonRecipeProvider {
                 .pattern(" GS")
                 .pattern(" RG")
                 .pattern("R  ")
-                .define('G', Tags.Items.GLASS_BLOCKS)
+                .define('G', Tags.BlockItems.GLASS_BLOCKS.item())
                 .define('R', Tags.Items.RODS_WOODEN)
                 .define('S', ItemTagRegistry.ALCHEMICAL_SULFURS_COMMON)
         );
@@ -90,7 +90,7 @@ public class ShapedRecipeProvider extends JsonRecipeProvider {
                 .pattern(" GM")
                 .pattern(" AG")
                 .pattern("R  ")
-                .define('G', Tags.Items.GLASS_BLOCKS)
+                .define('G', Tags.BlockItems.GLASS_BLOCKS.item())
                 .define('R', Tags.Items.RODS_WOODEN)
                 .define('A', Tags.Items.GEMS_AMETHYST)
                 .define('M', Tags.Items.NUGGETS_GOLD)
@@ -100,7 +100,7 @@ public class ShapedRecipeProvider extends JsonRecipeProvider {
                 .pattern(" GS")
                 .pattern(" AG")
                 .pattern("R  ")
-                .define('G', Tags.Items.GLASS_BLOCKS)
+                .define('G', Tags.BlockItems.GLASS_BLOCKS.item())
                 .define('R', Tags.Items.RODS_WOODEN)
                 .define('A', Tags.Items.GEMS_AMETHYST)
                 .define('S', ItemTagRegistry.ALCHEMICAL_SULFURS_RARE)
@@ -111,7 +111,7 @@ public class ShapedRecipeProvider extends JsonRecipeProvider {
                 .pattern(" GD")
                 .pattern(" QG")
                 .pattern("A  ")
-                .define('G', Tags.Items.GLASS_BLOCKS)
+                .define('G', Tags.BlockItems.GLASS_BLOCKS.item())
                 .define('Q', Tags.Items.GEMS_QUARTZ)
                 .define('D', Tags.Items.GEMS_DIAMOND)
                 .define('A', Tags.Items.GEMS_AMETHYST)
@@ -121,7 +121,7 @@ public class ShapedRecipeProvider extends JsonRecipeProvider {
                 .pattern(" GS")
                 .pattern(" DG")
                 .pattern("A  ")
-                .define('G', Tags.Items.GLASS_BLOCKS)
+                .define('G', Tags.BlockItems.GLASS_BLOCKS.item())
                 .define('D', Tags.Items.GEMS_DIAMOND)
                 .define('A', Tags.Items.GEMS_AMETHYST)
                 .define('S', ItemTagRegistry.ALCHEMICAL_SULFURS_PRECIOUS)
@@ -132,9 +132,9 @@ public class ShapedRecipeProvider extends JsonRecipeProvider {
                 .pattern(" GM")
                 .pattern(" RG")
                 .pattern("A  ")
-                .define('G', Tags.Items.GLASS_BLOCKS)
+                .define('G', Tags.BlockItems.GLASS_BLOCKS.item())
                 .define('R', Tags.Items.RODS_BLAZE)
-                .define('M', Tags.Items.ORES_NETHERITE_SCRAP)
+                .define('M', Tags.BlockItems.ORES_NETHERITE_SCRAP.item())
                 .define('A', Tags.Items.GEMS_AMETHYST)
         );
 
@@ -144,7 +144,7 @@ public class ShapedRecipeProvider extends JsonRecipeProvider {
                 .pattern("CSC")
                 .pattern("SSS")
                 .define('C', Tags.Items.INGOTS_COPPER)
-                .define('S', Tags.Items.STONES)
+                .define('S', Tags.BlockItems.STONES.item())
         );
 
 
@@ -153,7 +153,7 @@ public class ShapedRecipeProvider extends JsonRecipeProvider {
                 .pattern(" I ")
                 .pattern("ICI")
                 .pattern(" I ")
-                .define('C', Tags.Items.STORAGE_BLOCKS_COPPER)
+                .define('C', Tags.BlockItems.STORAGE_BLOCKS_COPPER.item())
                 .define('I', Tags.Items.INGOTS_IRON)
         );
 
@@ -163,9 +163,9 @@ public class ShapedRecipeProvider extends JsonRecipeProvider {
                 .pattern(" I ")
                 .pattern("ICI")
                 .pattern("SSS")
-                .define('C', Tags.Items.STORAGE_BLOCKS_COPPER)
+                .define('C', Tags.BlockItems.STORAGE_BLOCKS_COPPER.item())
                 .define('I', Tags.Items.INGOTS_IRON)
-                .define('S', Tags.Items.STONES)
+                .define('S', Tags.BlockItems.STONES.item())
         );
 
         this.makeRecipe(new ShapedRecipeBuilder(
@@ -175,7 +175,7 @@ public class ShapedRecipeProvider extends JsonRecipeProvider {
                 .pattern("SSS")
                 .define('C', Tags.Items.INGOTS_COPPER)
                 .define('B', Items.CAULDRON)
-                .define('S', Tags.Items.STONES)
+                .define('S', Tags.BlockItems.STONES.item())
         );
 
         this.makeRecipe(new ShapedRecipeBuilder(
@@ -185,7 +185,7 @@ public class ShapedRecipeProvider extends JsonRecipeProvider {
                 .pattern("R R")
                 .define('R', Tags.Items.RODS_WOODEN)
                 .define('I', Tags.Items.INGOTS_IRON)
-                .define('S', Tags.Items.STONES)
+                .define('S', Tags.BlockItems.STONES.item())
         );
 
         this.makeRecipe(new ShapedRecipeBuilder(
@@ -206,7 +206,7 @@ public class ShapedRecipeProvider extends JsonRecipeProvider {
                 .define('P', ItemTags.PLANKS)
                 .define('C', Tags.Items.INGOTS_COPPER)
                 .define('G', Tags.Items.INGOTS_GOLD)
-                .define('S', Tags.Items.STONES)
+                .define('S', Tags.BlockItems.STONES.item())
         );
 
         this.makeRecipe(new ShapedRecipeBuilder(
@@ -216,7 +216,7 @@ public class ShapedRecipeProvider extends JsonRecipeProvider {
                 .pattern("SSS")
                 .define('c', Tags.Items.INGOTS_COPPER)
                 .define('M', ItemTagRegistry.ALCHEMICAL_MERCURIES)
-                .define('S', Tags.Items.STONES)
+                .define('S', Tags.BlockItems.STONES.item())
         );
 
         this.makeRecipe(new ShapedRecipeBuilder(
@@ -226,7 +226,7 @@ public class ShapedRecipeProvider extends JsonRecipeProvider {
                 .pattern("SSS")
                 .define('c', Tags.Items.INGOTS_COPPER)
                 .define('s', ItemTagRegistry.ALCHEMICAL_SALTS)
-                .define('S', Tags.Items.STONES)
+                .define('S', Tags.BlockItems.STONES.item())
         );
 
         this.makeRecipe(new ShapedRecipeBuilder(
@@ -236,7 +236,7 @@ public class ShapedRecipeProvider extends JsonRecipeProvider {
                 .pattern("SSS")
                 .define('c', Tags.Items.INGOTS_COPPER)
                 .define('s', ItemTagRegistry.ALCHEMICAL_SULFURS)
-                .define('S', Tags.Items.STONES)
+                .define('S', Tags.BlockItems.STONES.item())
         );
 
 
@@ -269,7 +269,7 @@ public class ShapedRecipeProvider extends JsonRecipeProvider {
                 .pattern("sss")
                 .define('h', Items.CAMPFIRE)
                 .define('g', Tags.Items.INGOTS_GOLD)
-                .define('s', Tags.Items.STONES)
+                .define('s', Tags.BlockItems.STONES.item())
                 .define('m', ItemTagRegistry.ALCHEMICAL_MERCURIES)
         );
 
@@ -280,7 +280,7 @@ public class ShapedRecipeProvider extends JsonRecipeProvider {
                 .pattern("sss")
                 .define('h', Items.LAVA_BUCKET)
                 .define('g', Tags.Items.INGOTS_GOLD)
-                .define('s', Tags.Items.STONES)
+                .define('s', Tags.BlockItems.STONES.item())
                 .define('m', ItemTagRegistry.ALCHEMICAL_MERCURIES)
         );
 
@@ -290,7 +290,7 @@ public class ShapedRecipeProvider extends JsonRecipeProvider {
                 .pattern("gmg")
                 .pattern("sss")
                 .define('g', Tags.Items.INGOTS_GOLD)
-                .define('s', Tags.Items.STONES)
+                .define('s', Tags.BlockItems.STONES.item())
                 .define('m', ItemTagRegistry.ALCHEMICAL_MERCURIES)
         );
 
@@ -301,7 +301,7 @@ public class ShapedRecipeProvider extends JsonRecipeProvider {
                 .pattern("sss")
                 .define('a', ItemTagRegistry.GEMS_SAL_AMMONIAC)
                 .define('g', Tags.Items.INGOTS_GOLD)
-                .define('s', Tags.Items.STONES)
+                .define('s', Tags.BlockItems.STONES.item())
                 .define('S', ItemTagRegistry.ALCHEMICAL_SULFURS)
         );
 
@@ -342,8 +342,8 @@ public class ShapedRecipeProvider extends JsonRecipeProvider {
                 .pattern("cbc")
                 .pattern("cCc")
                 .define('s', ItemTagRegistry.ALCHEMICAL_SULFURS)
-                .define('b', Tags.Items.BARRELS_WOODEN)
-                .define('C', Tags.Items.STORAGE_BLOCKS_COPPER)
+                .define('b', Tags.BlockItems.BARRELS_WOODEN.item())
+                .define('C', Tags.BlockItems.STORAGE_BLOCKS_COPPER.item())
                 .define('c', Tags.Items.INGOTS_COPPER)
         );
 
@@ -355,7 +355,7 @@ public class ShapedRecipeProvider extends JsonRecipeProvider {
                 .define('s', ItemTagRegistry.GEMS_SAL_AMMONIAC)
                 .define('p', Items.DECORATED_POT)
                 .define('g', Tags.Items.INGOTS_GOLD)
-                .define('S', Tags.Items.SANDSTONE_BLOCKS)
+                .define('S', Tags.BlockItems.SANDSTONE_BLOCKS.item())
         );
 
 

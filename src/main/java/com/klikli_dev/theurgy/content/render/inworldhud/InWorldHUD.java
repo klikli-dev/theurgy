@@ -18,13 +18,13 @@ import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.HitResult;
 import net.neoforged.neoforge.client.ClientHooks;
-import net.neoforged.neoforge.client.gui.GuiLayer;
+import net.neoforged.neoforge.client.gui.HudLayer;
 import org.jetbrains.annotations.Nullable;
 
 import java.util.ArrayList;
 import java.util.List;
 
-public class InWorldHUD implements GuiLayer {
+public class InWorldHUD implements HudLayer {
 
     private static final InWorldHUD INSTANCE = new InWorldHUD();
     private static final int REQUEST_INTERVAL_TICKS = 5;

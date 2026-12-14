@@ -17,7 +17,7 @@ public class ItemTagRegistry {
     // Tag for berries (food items) - used in fermentation starter recipes
     public static final TagKey<Item> FOODS_BERRY = cTag("foods/berry");
 
-    //complementary tag to Tags.Items.ORES, Tags.Items.RAW_MATERIALS, Tags.Items.INGOTS and Tags.Items.GEMS
+    //complementary tag to Tags.BlockItems.ORES.item(), Tags.Items.RAW_MATERIALS, Tags.Items.INGOTS and Tags.Items.GEMS
     public static final TagKey<Item> OTHER_MINERALS = tag("other_minerals");
 
     //Creature items that can be calcinated into creature salt

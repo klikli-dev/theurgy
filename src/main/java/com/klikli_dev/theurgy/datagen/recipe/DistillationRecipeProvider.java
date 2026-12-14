@@ -35,14 +35,14 @@ public class DistillationRecipeProvider extends JsonRecipeProvider {
 
     @Override
     public void buildRecipes(BiConsumer<Identifier, JsonObject> recipeConsumer) {
-        this.makeMercuryShardRecipe(1, Tags.Items.STONES, 10);
-        this.makeMercuryShardRecipe(1, Tags.Items.SANDSTONE_BLOCKS, 10);
+        this.makeMercuryShardRecipe(1, Tags.BlockItems.STONES.item(), 10);
+        this.makeMercuryShardRecipe(1, Tags.BlockItems.SANDSTONE_BLOCKS.item(), 10);
         this.makeMercuryShardRecipe(1, ItemTags.STONE_BRICKS, 10);
-        this.makeMercuryShardRecipe(1, Tags.Items.COBBLESTONES, 10);
-        this.makeMercuryShardRecipe(1, Tags.Items.GRAVELS, 15);
+        this.makeMercuryShardRecipe(1, Tags.BlockItems.COBBLESTONES.item(), 10);
+        this.makeMercuryShardRecipe(1, Tags.BlockItems.GRAVELS.item(), 15);
         this.makeMercuryShardRecipe(1, ItemTags.DIRT, 25);
-        this.makeMercuryShardRecipe(1, Tags.Items.SANDS, 15);
-        this.makeMercuryShardRecipe(1, Tags.Items.GLASS_BLOCKS, 10);
+        this.makeMercuryShardRecipe(1, Tags.BlockItems.SANDS.item(), 15);
+        this.makeMercuryShardRecipe(1, Tags.BlockItems.GLASS_BLOCKS.item(), 10);
 
         this.makeMercuryShardRecipe(5, ItemTagRegistry.LOW_MERCURY_ORES, 1);
         this.makeMercuryShardRecipe(25, ItemTagRegistry.MEDIUM_MERCURY_ORES, 1);

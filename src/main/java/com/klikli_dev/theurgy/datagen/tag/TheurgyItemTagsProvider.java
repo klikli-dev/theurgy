@@ -48,12 +48,12 @@ public class TheurgyItemTagsProvider extends TagsProvider<Item> {
         this.tag(ItemTagRegistry.ORES_SAL_AMMONIAC)
                 .add(this.key(BlockRegistry.SAL_AMMONIAC_ORE.get()))
                 .add(this.key(BlockRegistry.DEEPSLATE_SAL_AMMONIAC_ORE.get()));
-        this.tag(Tags.Items.ORES_IN_GROUND_STONE)
+        this.tag(Tags.BlockItems.ORES_IN_GROUND_STONE.item())
                 .add(this.key(BlockRegistry.SAL_AMMONIAC_ORE.get()));
-        this.tag(Tags.Items.ORES_IN_GROUND_DEEPSLATE)
+        this.tag(Tags.BlockItems.ORES_IN_GROUND_DEEPSLATE.item())
                 .add(this.key(BlockRegistry.DEEPSLATE_SAL_AMMONIAC_ORE.get()));
 
-        this.tag(Tags.Items.ORES).addTag(ItemTagRegistry.ORES_SAL_AMMONIAC);
+        this.tag(Tags.BlockItems.ORES.item()).addTag(ItemTagRegistry.ORES_SAL_AMMONIAC);
 
         this.tag(ItemTagRegistry.GEMS_SAL_AMMONIAC)
                 .add(this.key(ItemRegistry.SAL_AMMONIAC_CRYSTAL.get()));
@@ -322,12 +322,12 @@ public class TheurgyItemTagsProvider extends TagsProvider<Item> {
         ;
 
         this.tag(ItemTagRegistry.LOW_MERCURY_ORES)
-                .addTag(Tags.Items.ORES_IRON)
-                .addTag(Tags.Items.ORES_COPPER)
-                .addTag(Tags.Items.ORES_LAPIS)
-                .addTag(Tags.Items.ORES_QUARTZ)
-                .addTag(Tags.Items.ORES_REDSTONE)
-                .addTag(Tags.Items.ORES_COAL)
+                .addTag(Tags.BlockItems.ORES_IRON.item())
+                .addTag(Tags.BlockItems.ORES_COPPER.item())
+                .addTag(Tags.BlockItems.ORES_LAPIS.item())
+                .addTag(Tags.BlockItems.ORES_QUARTZ.item())
+                .addTag(Tags.BlockItems.ORES_REDSTONE.item())
+                .addTag(Tags.BlockItems.ORES_COAL.item())
                 .addOptionalTag(ItemTagRegistry.ORES_ZINC)
                 .addOptionalTag(ItemTagRegistry.ORES_OSMIUM)
                 .addOptionalTag(ItemTagRegistry.ORES_NICKEL)
@@ -341,7 +341,7 @@ public class TheurgyItemTagsProvider extends TagsProvider<Item> {
         ;
 
         this.tag(ItemTagRegistry.MEDIUM_MERCURY_ORES)
-                .addTag(Tags.Items.ORES_GOLD)
+                .addTag(Tags.BlockItems.ORES_GOLD.item())
                 .addOptionalTag(ItemTagRegistry.ORES_AZURE_SILVER)
                 .addOptionalTag(ItemTagRegistry.ORES_SILVER)
                 .addOptionalTag(ItemTagRegistry.ORES_URANIUM)
@@ -362,9 +362,9 @@ public class TheurgyItemTagsProvider extends TagsProvider<Item> {
         ;
 
         this.tag(ItemTagRegistry.HIGH_MERCURY_ORES)
-                .addTag(Tags.Items.ORES_DIAMOND)
-                .addTag(Tags.Items.ORES_EMERALD)
-                .addTag(Tags.Items.ORES_NETHERITE_SCRAP)
+                .addTag(Tags.BlockItems.ORES_DIAMOND.item())
+                .addTag(Tags.BlockItems.ORES_EMERALD.item())
+                .addTag(Tags.BlockItems.ORES_NETHERITE_SCRAP.item())
                 .addOptionalTag(ItemTagRegistry.ORES_URANINITE_DENSE)
                 .addOptionalTag(ItemTagRegistry.ORES_ALLTHEMODIUM)
                 .addOptionalTag(ItemTagRegistry.ORES_UNOBTAINIUM)

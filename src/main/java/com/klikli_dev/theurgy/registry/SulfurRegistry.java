@@ -242,8 +242,8 @@ public class SulfurRegistry {
     public static final DeferredItem<AlchemicalSulfurItem> MUD = registerForSourceItem(Items.MUD, AlchemicalDerivativeTier.ABUNDANT, AlchemicalSulfurType.EARTHEN_MATTERS);
     public static final DeferredItem<AlchemicalSulfurItem> MUDDY_MANGROVE_ROOTS = registerForSourceItem(Items.MUDDY_MANGROVE_ROOTS, AlchemicalDerivativeTier.ABUNDANT, AlchemicalSulfurType.EARTHEN_MATTERS);
 
-    public static final DeferredItem<AlchemicalSulfurItem> SAND = registerForSourceTag(Tags.Items.SANDS_COLORLESS, AlchemicalDerivativeTier.ABUNDANT, AlchemicalSulfurType.EARTHEN_MATTERS);
-    public static final DeferredItem<AlchemicalSulfurItem> RED_SAND = registerForSourceTag(Tags.Items.SANDS_RED, AlchemicalDerivativeTier.ABUNDANT, AlchemicalSulfurType.EARTHEN_MATTERS);
+    public static final DeferredItem<AlchemicalSulfurItem> SAND = registerForSourceTag(Tags.BlockItems.SANDS_COLORLESS.item(), AlchemicalDerivativeTier.ABUNDANT, AlchemicalSulfurType.EARTHEN_MATTERS);
+    public static final DeferredItem<AlchemicalSulfurItem> RED_SAND = registerForSourceTag(Tags.BlockItems.SANDS_RED.item(), AlchemicalDerivativeTier.ABUNDANT, AlchemicalSulfurType.EARTHEN_MATTERS);
     public static final DeferredItem<AlchemicalSulfurItem> GRAVEL = registerForSourceItem(Items.GRAVEL, AlchemicalDerivativeTier.ABUNDANT, AlchemicalSulfurType.EARTHEN_MATTERS);
     public static final DeferredItem<AlchemicalSulfurItem> NETHERRACK = registerForSourceItem(Items.NETHERRACK, AlchemicalDerivativeTier.ABUNDANT, AlchemicalSulfurType.EARTHEN_MATTERS);
     public static final DeferredItem<AlchemicalSulfurItem> SOUL_SAND = registerForSourceItem(Items.SOUL_SAND, AlchemicalDerivativeTier.ABUNDANT, AlchemicalSulfurType.EARTHEN_MATTERS);
@@ -251,9 +251,9 @@ public class SulfurRegistry {
 
     public static final DeferredItem<AlchemicalSulfurItem> STONE = registerForSourceItem(Items.STONE, AlchemicalDerivativeTier.ABUNDANT, AlchemicalSulfurType.EARTHEN_MATTERS);
     public static final DeferredItem<AlchemicalSulfurItem> INFESTED_STONE = registerForSourceItem(Items.INFESTED_STONE, AlchemicalDerivativeTier.ABUNDANT, AlchemicalSulfurType.EARTHEN_MATTERS);
-    public static final DeferredItem<AlchemicalSulfurItem> COBBLESTONE = registerForSourceTag(Tags.Items.COBBLESTONES_NORMAL, AlchemicalDerivativeTier.ABUNDANT, AlchemicalSulfurType.EARTHEN_MATTERS);
-    public static final DeferredItem<AlchemicalSulfurItem> COBBLESTONE_MOSSY = registerForSourceTag(Tags.Items.COBBLESTONES_INFESTED, AlchemicalDerivativeTier.ABUNDANT, AlchemicalSulfurType.EARTHEN_MATTERS);
-    public static final DeferredItem<AlchemicalSulfurItem> COBBLESTONES_INFESTED = registerForSourceTag(Tags.Items.COBBLESTONES_MOSSY, AlchemicalDerivativeTier.ABUNDANT, AlchemicalSulfurType.EARTHEN_MATTERS);
+    public static final DeferredItem<AlchemicalSulfurItem> COBBLESTONE = registerForSourceTag(Tags.BlockItems.COBBLESTONES_NORMAL.item(), AlchemicalDerivativeTier.ABUNDANT, AlchemicalSulfurType.EARTHEN_MATTERS);
+    public static final DeferredItem<AlchemicalSulfurItem> COBBLESTONE_MOSSY = registerForSourceTag(Tags.BlockItems.COBBLESTONES_INFESTED.item(), AlchemicalDerivativeTier.ABUNDANT, AlchemicalSulfurType.EARTHEN_MATTERS);
+    public static final DeferredItem<AlchemicalSulfurItem> COBBLESTONES_INFESTED = registerForSourceTag(Tags.BlockItems.COBBLESTONES_MOSSY.item(), AlchemicalDerivativeTier.ABUNDANT, AlchemicalSulfurType.EARTHEN_MATTERS);
 
     public static final DeferredItem<AlchemicalSulfurItem> DEEPSLATE = registerForSourceItem(Items.DEEPSLATE, AlchemicalDerivativeTier.ABUNDANT, AlchemicalSulfurType.EARTHEN_MATTERS);
     public static final DeferredItem<AlchemicalSulfurItem> COBBLESTONE_DEEPSLATE = registerForSourceItem(Items.COBBLED_DEEPSLATE, AlchemicalDerivativeTier.ABUNDANT, AlchemicalSulfurType.EARTHEN_MATTERS);

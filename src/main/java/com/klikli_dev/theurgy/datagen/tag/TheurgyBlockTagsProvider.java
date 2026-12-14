@@ -4,7 +4,6 @@
 
 package com.klikli_dev.theurgy.datagen.tag;
 
-import com.klikli_dev.theurgy.Theurgy;
 import com.klikli_dev.theurgy.registry.BlockRegistry;
 import com.klikli_dev.theurgy.registry.BlockTagRegistry;
 import net.minecraft.core.HolderLookup;
@@ -21,7 +20,7 @@ import java.util.concurrent.CompletableFuture;
 
 public class TheurgyBlockTagsProvider extends BlockTagsProvider {
     public TheurgyBlockTagsProvider(PackOutput output, CompletableFuture<HolderLookup.Provider> lookupProvider) {
-        super(output, lookupProvider, Theurgy.MODID);
+        super(output, lookupProvider);
     }
 
     private ResourceKey<Block> key(Block block) {
@@ -32,15 +31,15 @@ public class TheurgyBlockTagsProvider extends BlockTagsProvider {
     protected void addTags(HolderLookup.Provider pProvider) {
         this.tag(BlockTagRegistry.DIVINATION_ROD_T1_ALLOWED_BLOCKS)
                 .add(this.key(Blocks.SUGAR_CANE))
-                .addTag(Tags.Blocks.ORES)
-                .addTag(Tags.Blocks.SANDSTONE_BLOCKS)
-                .addTag(Tags.Blocks.STONES)
+                .addTag(Tags.BlockItems.ORES.block())
+                .addTag(Tags.BlockItems.SANDSTONE_BLOCKS.block())
+                .addTag(Tags.BlockItems.STONES.block())
                 .addTag(BlockTags.LOGS);
         this.tag(BlockTagRegistry.DIVINATION_ROD_T1_DISALLOWED_BLOCKS);
 
         this.tag(BlockTagRegistry.DIVINATION_ROD_T2_ALLOWED_BLOCKS)
                 .addTag(BlockTagRegistry.DIVINATION_ROD_T1_ALLOWED_BLOCKS)
-                .addTag(Tags.Blocks.OBSIDIANS);
+                .addTag(Tags.BlockItems.OBSIDIANS.block());
         this.tag(BlockTagRegistry.DIVINATION_ROD_T2_DISALLOWED_BLOCKS);
 
         this.tag(BlockTagRegistry.DIVINATION_ROD_T3_ALLOWED_BLOCKS)
@@ -75,10 +74,10 @@ public class TheurgyBlockTagsProvider extends BlockTagsProvider {
                 .add(this.key(BlockRegistry.SAL_AMMONIAC_ORE.get()))
                 .add(this.key(BlockRegistry.DEEPSLATE_SAL_AMMONIAC_ORE.get()));
 
-        this.tag(Tags.Blocks.ORES).addTag(BlockTagRegistry.SAL_AMMONIAC_ORES);
+        this.tag(Tags.BlockItems.ORES.block()).addTag(BlockTagRegistry.SAL_AMMONIAC_ORES);
 
-        this.tag(Tags.Blocks.ORES_IN_GROUND_STONE).add(this.key(BlockRegistry.SAL_AMMONIAC_ORE.get()));
-        this.tag(Tags.Blocks.ORES_IN_GROUND_DEEPSLATE).add(this.key(BlockRegistry.DEEPSLATE_SAL_AMMONIAC_ORE.get()));
+        this.tag(Tags.BlockItems.ORES_IN_GROUND_STONE.block()).add(this.key(BlockRegistry.SAL_AMMONIAC_ORE.get()));
+        this.tag(Tags.BlockItems.ORES_IN_GROUND_DEEPSLATE.block()).add(this.key(BlockRegistry.DEEPSLATE_SAL_AMMONIAC_ORE.get()));
         this.tag(BlockTags.MINEABLE_WITH_PICKAXE)
                 .addTag(BlockTagRegistry.SAL_AMMONIAC_ORES)
                 //apparatus blocks

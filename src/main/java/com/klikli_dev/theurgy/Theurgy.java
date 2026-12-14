@@ -80,7 +80,7 @@ import net.neoforged.neoforge.client.event.*;
 import net.neoforged.neoforge.client.fluid.FluidTintSources;
 import net.neoforged.neoforge.client.gui.ConfigurationScreen;
 import net.neoforged.neoforge.client.gui.IConfigScreenFactory;
-import net.neoforged.neoforge.client.gui.VanillaGuiLayers;
+import net.neoforged.neoforge.client.gui.VanillaHudLayers;
 import net.neoforged.neoforge.client.registries.DependentDeferredRegister;
 import net.neoforged.neoforge.common.NeoForge;
 import net.neoforged.neoforge.event.entity.player.PlayerEvent;
@@ -154,7 +154,7 @@ public class Theurgy {
             modEventBus.addListener(Client::onRegisterEntityRendererLayerDefinitions);
             modEventBus.addListener(Client::onRegisterFluidModels);
             modEventBus.addListener(Client::onRegisterBlockColors);
-            modEventBus.addListener(Client::onRegisterGuiOverlays);
+            modEventBus.addListener(Client::onRegisterHudLayers);
             modEventBus.addListener(Client::onRegisterRenderPipelines);
             modEventBus.addListener(Client::onRegisterClientTooltipComponentFactories);
             modEventBus.addListener(BlockOverlays::onTextureAtlasStitched);
@@ -319,9 +319,9 @@ public class Theurgy {
             event.register(List.of(new MercuryCapacitorBlock.BlockTintSource()), BlockRegistry.MERCURY_CAPACITOR.get());
         }
 
-        public static void onRegisterGuiOverlays(RegisterGuiLayersEvent event) {
-            event.registerAbove(VanillaGuiLayers.HOTBAR, Theurgy.loc("in_world_hud"), InWorldHUD.get());
-            event.registerAbove(VanillaGuiLayers.HOTBAR, Theurgy.loc("item_hud"), ItemHUD.get());
+        public static void onRegisterHudLayers(RegisterHudLayersEvent event) {
+            event.registerAbove(VanillaHudLayers.HOTBAR, Theurgy.loc("in_world_hud"), InWorldHUD.get());
+            event.registerAbove(VanillaHudLayers.HOTBAR, Theurgy.loc("item_hud"), ItemHUD.get());
         }
 
         public static void onRegisterRenderPipelines(RegisterRenderPipelinesEvent event) {

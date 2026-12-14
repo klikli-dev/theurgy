@@ -25,6 +25,7 @@ import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.Font;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.core.RegistryAccess;
+import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.network.chat.Component;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.crafting.RecipeHolder;
@@ -149,7 +150,7 @@ public class LiquefactionCategory implements IRecipeCategory<RecipeHolder<Liquef
                 .add(recipe.value().getResultItem(RegistryAccess.EMPTY));
 
         //now add the bucket to the recipe lookup for the output fluid
-        builder.addInvisibleIngredients(INPUT).addItemStacks(recipe.value().getSolvent().ingredient().fluids().stream().map(f -> new ItemStack(f.value().getBucket())).toList());
+        builder.addInvisibleIngredients(INPUT).addItemStacks(recipe.value().getSolvent().ingredient().fluids().stream().map(f -> new ItemStack(BuiltInRegistries.ITEM.getValue(f.value().getBucket()))).toList());
     }
 
     public List<FluidStack> getFluids(RecipeHolder<LiquefactionRecipe> recipe) {

@@ -27,6 +27,7 @@ import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.Font;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.core.RegistryAccess;
+import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.network.chat.Component;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.crafting.RecipeHolder;
@@ -161,7 +162,7 @@ public class DigestionCategory implements IRecipeCategory<RecipeHolder<Digestion
                 .setFluidRenderer(1000, false, 16, 16);
 
         //now add the bucket to the bucket to the recipe lookup for the input fluid
-        builder.addInvisibleIngredients(INPUT).addItemStacks(recipe.value().getFluid().ingredient().fluids().stream().map(f -> new ItemStack(f.value().getBucket())).toList());
+        builder.addInvisibleIngredients(INPUT).addItemStacks(recipe.value().getFluid().ingredient().fluids().stream().map(f -> new ItemStack(BuiltInRegistries.ITEM.getValue(f.value().getBucket()))).toList());
     }
 
     public List<FluidStack> getFluids(RecipeHolder<DigestionRecipe> recipe) {

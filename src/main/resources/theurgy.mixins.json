@@ -1,0 +1,12 @@
+{
+  "required": true,
+  "minVersion": "0.8",
+  "package": "com.klikli_dev.theurgy.mixin",
+  "compatibilityLevel": "JAVA_25",
+  "mixins": [
+    "ConditionContextMixin"
+  ],
+  "injectors": {
+    "defaultRequire": 1
+  }
+}

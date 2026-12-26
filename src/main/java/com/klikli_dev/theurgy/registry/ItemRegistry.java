@@ -252,8 +252,8 @@ public class ItemRegistry {
             ITEMS.registerItem("centrifuge_chamber", p -> ApparatusGeoBlockItem.simple(BlockRegistry.CENTRIFUGE_CHAMBER.get(), p.useBlockDescriptionPrefix(), "centrifuge_chamber"));
     public static final DeferredItem<BlockItem> CENTRIFUGE_CAP =
             ITEMS.registerItem("centrifuge_cap", p -> ApparatusGeoBlockItem.simple(BlockRegistry.CENTRIFUGE_CAP.get(), p.useBlockDescriptionPrefix(), "centrifuge_cap"));
-    public static final DeferredItem<BlockItem> DIGESTION_VESSEL =
-            ITEMS.registerItem("digestion_vessel", p -> ApparatusGeoBlockItem.simple(BlockRegistry.DIGESTION_VESSEL.get(), p.useBlockDescriptionPrefix(), "digestion_vessel"));
+    public static final DeferredItem<BlockItem> MACERATION_VESSEL =
+            ITEMS.registerItem("maceration_vessel", p -> ApparatusGeoBlockItem.simple(BlockRegistry.MACERATION_VESSEL.get(), p.useBlockDescriptionPrefix(), "maceration_vessel"));
     public static final DeferredItem<BlockItem> PELICAN_VESSEL =
             ITEMS.registerItem("pelican_vessel", p -> ApparatusGeoBlockItem.simple(
                     BlockRegistry.PELICAN_VESSEL.get(), p.useBlockDescriptionPrefix(), "pelican_vessel"));

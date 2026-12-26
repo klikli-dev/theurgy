@@ -1,7 +1,7 @@
 {
   "model": {
     "type": "minecraft:special",
-    "base": "theurgy:item/digestion_vessel",
+    "base": "theurgy:item/maceration_vessel",
     "model": {
       "type": "geckolib:geckolib"
     }

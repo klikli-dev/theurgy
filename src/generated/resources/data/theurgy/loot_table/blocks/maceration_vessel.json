@@ -11,11 +11,11 @@
       "entries": [
         {
           "type": "minecraft:item",
-          "name": "theurgy:digestion_vessel"
+          "name": "theurgy:maceration_vessel"
         }
       ],
       "rolls": 1.0
     }
   ],
-  "random_sequence": "theurgy:blocks/digestion_vessel"
+  "random_sequence": "theurgy:blocks/maceration_vessel"
 }

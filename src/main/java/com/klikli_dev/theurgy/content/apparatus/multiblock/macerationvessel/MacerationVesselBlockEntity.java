@@ -2,7 +2,7 @@
 //
 // SPDX-License-Identifier: MIT
 
-package com.klikli_dev.theurgy.content.apparatus.multiblock.digestionvessel;
+package com.klikli_dev.theurgy.content.apparatus.multiblock.macerationvessel;
 
 import com.geckolib.animatable.GeoBlockEntity;
 import com.geckolib.animatable.instance.AnimatableInstanceCache;
@@ -63,7 +63,7 @@ import java.util.Optional;
  * The machine runs in three stages as a pipeline:
  * <ul>
  *     <li><b>Grinding (required)</b>: raw ingredients enter a {@link GrinderBlockEntity} and are ground to powder.</li>
- *     <li><b>Digestion</b>: one slot per valid tower (a {@link DigestionVesselBlock} on a heater). Each tower pulls a
+ *     <li><b>Maceration</b>: one slot per valid tower (a {@link MacerationVesselBlock} on a heater). Each tower pulls a
  *     ground ingredient and drains the recipe's solvent fluid from network {@link TankBlockEntity}s, then progresses
  *     while its heater provides heat (boosted by adjacent bellows).</li>
  *     <li><b>Separation</b>: a single slot, sped up by the number of complete 3-block centrifuge stacks
@@ -71,10 +71,10 @@ import java.util.Optional;
  * </ul>
  * Finished items are inserted into collectors.
  */
-public class DigestionVesselBlockEntity extends ApparatusControllerBlockEntity implements GeoBlockEntity, CentrifugeController {
+public class MacerationVesselBlockEntity extends ApparatusControllerBlockEntity implements GeoBlockEntity, CentrifugeController {
 
-    public static final ApparatusMachineType MACHINE_TYPE = ApparatusMachineType.builder(Theurgy.loc("digestion_vessel"))
-            .require(ApparatusRole.DIGESTION_VESSEL, 1)
+    public static final ApparatusMachineType MACHINE_TYPE = ApparatusMachineType.builder(Theurgy.loc("maceration_vessel"))
+            .require(ApparatusRole.MACERATION_VESSEL, 1)
             .require(ApparatusRole.HEATER, 1)
             .require(ApparatusRole.GRINDER, 1)
             .require(ApparatusRole.TANK, 1)
@@ -82,7 +82,7 @@ public class DigestionVesselBlockEntity extends ApparatusControllerBlockEntity i
             .require(ApparatusRole.CENTRIFUGE_CHAMBER, 1)
             .require(ApparatusRole.CENTRIFUGE_CAP, 1)
             .require(ApparatusRole.COLLECTOR, 1)
-            .adjacent(ApparatusRole.DIGESTION_VESSEL, Direction.DOWN, ApparatusRole.HEATER)
+            .adjacent(ApparatusRole.MACERATION_VESSEL, Direction.DOWN, ApparatusRole.HEATER)
             .adjacent(ApparatusRole.CENTRIFUGE_MOTOR, Direction.UP, ApparatusRole.CENTRIFUGE_CHAMBER)
             .adjacent(ApparatusRole.CENTRIFUGE_CHAMBER, Direction.DOWN, ApparatusRole.CENTRIFUGE_MOTOR)
             .adjacent(ApparatusRole.CENTRIFUGE_CHAMBER, Direction.UP, ApparatusRole.CENTRIFUGE_CAP)
@@ -92,19 +92,19 @@ public class DigestionVesselBlockEntity extends ApparatusControllerBlockEntity i
             .build();
 
     /**
-     * Share of the recipe time spent in the digestion stage. The rest is spent in centrifuge separation.
+     * Share of the recipe time spent in the maceration stage. The rest is spent in centrifuge separation.
      */
-    public static final double DIGESTION_SHARE = 0.6;
+    public static final double MACERATION_SHARE = 0.6;
 
     private final AnimatableInstanceCache cache = GeckoLibUtil.createInstanceCache(this);
-    private final ApparatusAnimationHelper.StateDriver<DigestionVesselBlockEntity> animationDriver =
-            new ApparatusAnimationHelper.StateDriver<>("digestion_vessel", true);
+    private final ApparatusAnimationHelper.StateDriver<MacerationVesselBlockEntity> animationDriver =
+            new ApparatusAnimationHelper.StateDriver<>("maceration_vessel", true);
 
     /**
-     * The item this vessel's tower is digesting, if any. Stored per tower for parallel batches.
+     * The item this vessel's tower is macerating, if any. Stored per tower for parallel batches.
      */
     @Nullable
-    private Job digestion;
+    private Job maceration;
 
     /**
      * The item in the centrifuge separation stage. Only held by the master.
@@ -112,13 +112,13 @@ public class DigestionVesselBlockEntity extends ApparatusControllerBlockEntity i
     @Nullable
     private Job separation;
 
-    public DigestionVesselBlockEntity(BlockPos pos, BlockState state) {
-        super(BlockEntityRegistry.DIGESTION_VESSEL.get(), pos, state);
+    public MacerationVesselBlockEntity(BlockPos pos, BlockState state) {
+        super(BlockEntityRegistry.MACERATION_VESSEL.get(), pos, state);
     }
 
     @Override
     public ApparatusRole getApparatusRole() {
-        return ApparatusRole.DIGESTION_VESSEL;
+        return ApparatusRole.MACERATION_VESSEL;
     }
 
     @Override
@@ -128,8 +128,8 @@ public class DigestionVesselBlockEntity extends ApparatusControllerBlockEntity i
 
     @Override
     public void registerControllers(AnimatableManager.ControllerRegistrar controllerRegistrar) {
-        controllerRegistrar.add(new AnimationController<DigestionVesselBlockEntity>("controller", 6,
-                event -> this.animationDriver.handle(event, this.getBlockState().getValue(DigestionVesselBlock.ACTIVE))));
+        controllerRegistrar.add(new AnimationController<MacerationVesselBlockEntity>("controller", 6,
+                event -> this.animationDriver.handle(event, this.getBlockState().getValue(MacerationVesselBlock.ACTIVE))));
     }
 
     @Override
@@ -137,22 +137,22 @@ public class DigestionVesselBlockEntity extends ApparatusControllerBlockEntity i
         return this.cache;
     }
 
-    public @Nullable DigestionVesselBlockEntity getMasterVessel() {
-        return this.getMaster() instanceof DigestionVesselBlockEntity vessel ? vessel : null;
+    public @Nullable MacerationVesselBlockEntity getMasterVessel() {
+        return this.getMaster() instanceof MacerationVesselBlockEntity vessel ? vessel : null;
     }
 
-    public boolean hasDigestingItem() {
-        return this.digestion != null;
+    public boolean hasMaceratingItem() {
+        return this.maceration != null;
     }
 
     public boolean hasSeparatingItem() {
-        DigestionVesselBlockEntity master = this.getMasterVessel();
+        MacerationVesselBlockEntity master = this.getMasterVessel();
         return master != null && master.separation != null;
     }
 
     @Override
     public boolean hasSeparationWork() {
-        DigestionVesselBlockEntity master = this.getMasterVessel();
+        MacerationVesselBlockEntity master = this.getMasterVessel();
         return master != null && master.separation != null && !master.separation.separated;
     }
 
@@ -177,7 +177,7 @@ public class DigestionVesselBlockEntity extends ApparatusControllerBlockEntity i
     public void tickServer() {
         this.serverTick();
 
-        DigestionVesselBlockEntity master = this.getMasterVessel();
+        MacerationVesselBlockEntity master = this.getMasterVessel();
         if (master == null || master != this) {
             this.handOverToMaster(master);
             return;
@@ -190,7 +190,7 @@ public class DigestionVesselBlockEntity extends ApparatusControllerBlockEntity i
             return;
         }
 
-        List<DigestionVesselBlockEntity> towers = this.validTowers(scan);
+        List<MacerationVesselBlockEntity> towers = this.validTowers(scan);
         List<CentrifugeMotorBlockEntity> centrifuges = this.validCentrifuges(scan);
 
         //Stage 0: Grinding (required entry stage)
@@ -199,22 +199,22 @@ public class DigestionVesselBlockEntity extends ApparatusControllerBlockEntity i
             grinder.grind(StageSpeed.speedFactor(scan.getPartsWithRole(ApparatusRole.GRINDER).size()) * grinder.getMotionRatio());
         }
 
-        //Stage 1: Digestion (parallel across valid Heater + Digestion Vessel towers)
-        for (DigestionVesselBlockEntity tower : towers) {
-            if (tower.digestion == null) {
-                this.startDigestion(tower, scan);
+        //Stage 1: Maceration (parallel across valid Heater + Maceration Vessel towers)
+        for (MacerationVesselBlockEntity tower : towers) {
+            if (tower.maceration == null) {
+                this.startMaceration(tower, scan);
             }
-            boolean progressed = tower.progressDigestion();
+            boolean progressed = tower.progressMaceration();
             tower.setVesselActive(progressed);
         }
 
         //Stage 2: Centrifuge separation (single shared pipeline slot scaled by complete centrifuge stacks & motion)
         if (this.separation == null) {
-            for (DigestionVesselBlockEntity tower : towers) {
-                if (tower.digestion != null && tower.digestion.digested) {
-                    this.separation = tower.digestion;
+            for (MacerationVesselBlockEntity tower : towers) {
+                if (tower.maceration != null && tower.maceration.macerated) {
+                    this.separation = tower.maceration;
                     this.separation.progress = 0;
-                    tower.digestion = null;
+                    tower.maceration = null;
                     tower.setChanged();
                     this.setChanged();
                     break;
@@ -242,7 +242,7 @@ public class DigestionVesselBlockEntity extends ApparatusControllerBlockEntity i
         }
     }
 
-    private void handOverToMaster(@Nullable DigestionVesselBlockEntity master) {
+    private void handOverToMaster(@Nullable MacerationVesselBlockEntity master) {
         this.setVesselActive(false);
         if (master == null || this.level == null) {
             return;
@@ -267,15 +267,15 @@ public class DigestionVesselBlockEntity extends ApparatusControllerBlockEntity i
         return !this.validTowers(scan).isEmpty() && !this.validCentrifuges(scan).isEmpty();
     }
 
-    private List<DigestionVesselBlockEntity> validTowers(ApparatusNetwork scan) {
-        List<DigestionVesselBlockEntity> towers = new ArrayList<>();
+    private List<MacerationVesselBlockEntity> validTowers(ApparatusNetwork scan) {
+        List<MacerationVesselBlockEntity> towers = new ArrayList<>();
         if (this.level == null) {
             return towers;
         }
         List<BlockPos> positions = new ArrayList<>(scan.getControllers().getOrDefault(MACHINE_TYPE.id(), List.of()));
         positions.sort(Comparator.naturalOrder());
         for (BlockPos pos : positions) {
-            if (this.level.getBlockEntity(pos) instanceof DigestionVesselBlockEntity vessel
+            if (this.level.getBlockEntity(pos) instanceof MacerationVesselBlockEntity vessel
                     && scan.getPartsWithRole(ApparatusRole.HEATER).contains(pos.below())) {
                 towers.add(vessel);
             }
@@ -303,12 +303,12 @@ public class DigestionVesselBlockEntity extends ApparatusControllerBlockEntity i
         return centrifuges;
     }
 
-    private @Nullable AbstractHeaterBlockEntity heaterOf(DigestionVesselBlockEntity tower) {
+    private @Nullable AbstractHeaterBlockEntity heaterOf(MacerationVesselBlockEntity tower) {
         return tower.level != null && tower.level.getBlockEntity(tower.getBlockPos().below()) instanceof AbstractHeaterBlockEntity heater
                 ? heater : null;
     }
 
-    private void startDigestion(DigestionVesselBlockEntity tower, ApparatusNetwork scan) {
+    private void startMaceration(MacerationVesselBlockEntity tower, ApparatusNetwork scan) {
         if (this.level == null) {
             return;
         }
@@ -318,7 +318,7 @@ public class DigestionVesselBlockEntity extends ApparatusControllerBlockEntity i
                 for (RecipeHolder<LiquefactionRecipe> holder : findMatchingRecipes(this.level, ground)) {
                     LiquefactionRecipe recipe = holder.value();
                     if (this.drainSolvent(scan, recipe.getSolvent())) {
-                        tower.digestion = this.createJob(ground, recipe);
+                        tower.maceration = this.createJob(ground, recipe);
                         grinder.takeGround(1);
                         tower.setChanged();
                         this.setChanged();
@@ -330,15 +330,15 @@ public class DigestionVesselBlockEntity extends ApparatusControllerBlockEntity i
     }
 
     private Job createJob(ItemStack inputStack, LiquefactionRecipe recipe) {
-        int digestionTicks = Math.max(1, (int) Math.round(recipe.getTime() * DIGESTION_SHARE));
-        int separationTicks = Math.max(1, recipe.getTime() - digestionTicks);
+        int macerationTicks = Math.max(1, (int) Math.round(recipe.getTime() * MACERATION_SHARE));
+        int separationTicks = Math.max(1, recipe.getTime() - macerationTicks);
         ItemStack result = recipe.getResultItem(this.level.registryAccess()).copy();
-        return new Job(inputStack.copyWithCount(1), result, digestionTicks, separationTicks);
+        return new Job(inputStack.copyWithCount(1), result, macerationTicks, separationTicks);
     }
 
-    private boolean progressDigestion() {
-        Job job = this.digestion;
-        if (job == null || job.digested) {
+    private boolean progressMaceration() {
+        Job job = this.maceration;
+        if (job == null || job.macerated) {
             return false;
         }
         AbstractHeaterBlockEntity heater = this.heaterOf(this);
@@ -351,8 +351,8 @@ public class DigestionVesselBlockEntity extends ApparatusControllerBlockEntity i
         }
 
         job.progress += StageSpeed.speedFactor(1 + power);
-        if (job.progress >= job.digestionTicks) {
-            job.digested = true;
+        if (job.progress >= job.macerationTicks) {
+            job.macerated = true;
         }
         this.setChanged();
         return true;
@@ -467,8 +467,8 @@ public class DigestionVesselBlockEntity extends ApparatusControllerBlockEntity i
 
     private void setVesselActive(boolean active) {
         BlockState state = this.getBlockState();
-        if (this.level != null && state.getValue(DigestionVesselBlock.ACTIVE) != active) {
-            this.level.setBlock(this.getBlockPos(), state.setValue(DigestionVesselBlock.ACTIVE, active), Block.UPDATE_CLIENTS);
+        if (this.level != null && state.getValue(MacerationVesselBlock.ACTIVE) != active) {
+            this.level.setBlock(this.getBlockPos(), state.setValue(MacerationVesselBlock.ACTIVE, active), Block.UPDATE_CLIENTS);
         }
     }
 
@@ -477,7 +477,7 @@ public class DigestionVesselBlockEntity extends ApparatusControllerBlockEntity i
             return;
         }
         for (BlockPos pos : scan.getControllers().getOrDefault(MACHINE_TYPE.id(), List.of())) {
-            if (this.level.getBlockEntity(pos) instanceof DigestionVesselBlockEntity vessel) {
+            if (this.level.getBlockEntity(pos) instanceof MacerationVesselBlockEntity vessel) {
                 vessel.setVesselActive(active);
             }
         }
@@ -497,7 +497,7 @@ public class DigestionVesselBlockEntity extends ApparatusControllerBlockEntity i
     @Override
     protected List<Component> describeRuntime(ApparatusNetwork network) {
         List<Component> lines = new ArrayList<>();
-        DigestionVesselBlockEntity master = this.getMasterVessel();
+        MacerationVesselBlockEntity master = this.getMasterVessel();
         if (master == null) {
             master = this;
         }
@@ -505,7 +505,7 @@ public class DigestionVesselBlockEntity extends ApparatusControllerBlockEntity i
             return lines;
         }
 
-        List<DigestionVesselBlockEntity> towers = this.validTowers(network);
+        List<MacerationVesselBlockEntity> towers = this.validTowers(network);
         List<CentrifugeMotorBlockEntity> centrifuges = this.validCentrifuges(network);
         int grinders = network.getPartsWithRole(ApparatusRole.GRINDER).size();
 
@@ -521,22 +521,22 @@ public class DigestionVesselBlockEntity extends ApparatusControllerBlockEntity i
         }
 
         int grindingBase = Math.max(1, (int) Math.round(recipeTime * GrinderBlockEntity.GRIND_SHARE));
-        int digestionBase = Math.max(1, (int) Math.round(recipeTime * DIGESTION_SHARE));
-        int separationBase = Math.max(1, recipeTime - digestionBase);
+        int macerationBase = Math.max(1, (int) Math.round(recipeTime * MACERATION_SHARE));
+        int separationBase = Math.max(1, recipeTime - macerationBase);
 
         int grindingPerItem = StageSpeed.effectiveTicks(grindingBase, grinders);
-        int digestionPerItem = towers.isEmpty() ? StageSpeed.NEVER : (int) Math.ceil(digestionBase / (double) towers.size());
+        int macerationPerItem = towers.isEmpty() ? StageSpeed.NEVER : (int) Math.ceil(macerationBase / (double) towers.size());
         int separationPerItem = StageSpeed.effectiveTicks(separationBase, centrifuges.size());
 
         lines.add(Component.translatable("theurgy.apparatus.liquefaction.stage_grinding", grindingPerItem, grinders).withStyle(ChatFormatting.GRAY));
-        lines.add(Component.translatable("theurgy.apparatus.liquefaction.stage_digestion", digestionPerItem, towers.size()).withStyle(ChatFormatting.GRAY));
+        lines.add(Component.translatable("theurgy.apparatus.liquefaction.stage_maceration", macerationPerItem, towers.size()).withStyle(ChatFormatting.GRAY));
         lines.add(Component.translatable("theurgy.apparatus.liquefaction.stage_separation", separationPerItem, centrifuges.size()).withStyle(ChatFormatting.GRAY));
 
         String bottleneck = "theurgy.apparatus.liquefaction.stage.grinding";
         int slowest = grindingPerItem;
-        if (digestionPerItem > slowest) {
-            bottleneck = "theurgy.apparatus.liquefaction.stage.digestion";
-            slowest = digestionPerItem;
+        if (macerationPerItem > slowest) {
+            bottleneck = "theurgy.apparatus.liquefaction.stage.maceration";
+            slowest = macerationPerItem;
         }
         if (separationPerItem > slowest) {
             bottleneck = "theurgy.apparatus.liquefaction.stage.separation";
@@ -547,14 +547,14 @@ public class DigestionVesselBlockEntity extends ApparatusControllerBlockEntity i
             lines.add(Component.translatable("theurgy.apparatus.liquefaction.blocked.not_running").withStyle(ChatFormatting.YELLOW));
             return lines;
         }
-        for (DigestionVesselBlockEntity tower : towers) {
-            Job job = tower.digestion;
+        for (MacerationVesselBlockEntity tower : towers) {
+            Job job = tower.maceration;
             AbstractHeaterBlockEntity heater = this.heaterOf(tower);
-            if (job != null && !job.digested && heater != null && !heater.hasHeatSource()) {
+            if (job != null && !job.macerated && heater != null && !heater.hasHeatSource()) {
                 lines.add(Component.translatable(heater.noHeatDiagnosticKey(), heater.getBlockPos().toShortString()).withStyle(ChatFormatting.YELLOW));
             }
         }
-        if (towers.stream().anyMatch(tower -> tower.digestion == null)) {
+        if (towers.stream().anyMatch(tower -> tower.maceration == null)) {
             Optional<SizedFluidIngredient> missingSolvent = master.missingWaitingSolvent(network);
             if (missingSolvent.isPresent()) {
                 SizedFluidIngredient solvent = missingSolvent.get();
@@ -575,7 +575,7 @@ public class DigestionVesselBlockEntity extends ApparatusControllerBlockEntity i
 
     @Override
     public float getOverallCraftingProgress(ApparatusNetwork network) {
-        DigestionVesselBlockEntity master = this.getMasterVessel();
+        MacerationVesselBlockEntity master = this.getMasterVessel();
         if (master == null) {
             master = this;
         }
@@ -584,14 +584,14 @@ public class DigestionVesselBlockEntity extends ApparatusControllerBlockEntity i
         }
         if (master.separation != null) {
             Job s = master.separation;
-            double total = s.digestionTicks + s.separationTicks;
-            return total > 0 ? Mth.clamp((float) ((s.digestionTicks + s.progress) / total), 0.0F, 1.0F) : 1.0F;
+            double total = s.macerationTicks + s.separationTicks;
+            return total > 0 ? Mth.clamp((float) ((s.macerationTicks + s.progress) / total), 0.0F, 1.0F) : 1.0F;
         }
         float best = -1.0F;
-        for (DigestionVesselBlockEntity tower : master.validTowers(network)) {
-            Job j = tower.digestion;
+        for (MacerationVesselBlockEntity tower : master.validTowers(network)) {
+            Job j = tower.maceration;
             if (j != null) {
-                double total = j.digestionTicks + j.separationTicks;
+                double total = j.macerationTicks + j.separationTicks;
                 float frac = total > 0 ? Mth.clamp((float) (j.progress / total), 0.0F, 1.0F) : 0.0F;
                 if (frac > best) {
                     best = frac;
@@ -606,7 +606,7 @@ public class DigestionVesselBlockEntity extends ApparatusControllerBlockEntity i
 
     @Override
     public Optional<Component> getHudBlocker(ApparatusNetwork network, BlockPos lookedAtPos) {
-        DigestionVesselBlockEntity master = this.getMasterVessel();
+        MacerationVesselBlockEntity master = this.getMasterVessel();
         if (master == null) {
             master = this;
         }
@@ -614,11 +614,11 @@ public class DigestionVesselBlockEntity extends ApparatusControllerBlockEntity i
             return Optional.empty();
         }
         BlockEntity lookedAtBe = this.level.getBlockEntity(lookedAtPos);
-        List<DigestionVesselBlockEntity> towers = master.validTowers(network);
+        List<MacerationVesselBlockEntity> towers = master.validTowers(network);
         if (lookedAtBe instanceof AbstractHeaterBlockEntity heater) {
-            for (DigestionVesselBlockEntity tower : towers) {
-                Job job = tower.digestion;
-                if (master.heaterOf(tower) == heater && job != null && !job.digested && !heater.hasHeatSource()) {
+            for (MacerationVesselBlockEntity tower : towers) {
+                Job job = tower.maceration;
+                if (master.heaterOf(tower) == heater && job != null && !job.macerated && !heater.hasHeatSource()) {
                     return Optional.of(Component.translatable(heater instanceof MercurialHeaterBlockEntity
                             ? "theurgy.apparatus.hud.error.heater.no_flux"
                             : "theurgy.apparatus.hud.error.heater.no_fuel"));
@@ -626,8 +626,8 @@ public class DigestionVesselBlockEntity extends ApparatusControllerBlockEntity i
             }
             return Optional.empty();
         }
-        if (lookedAtBe instanceof TankBlockEntity || lookedAtBe instanceof DigestionVesselBlockEntity) {
-            if (towers.stream().anyMatch(tower -> tower.digestion == null)) {
+        if (lookedAtBe instanceof TankBlockEntity || lookedAtBe instanceof MacerationVesselBlockEntity) {
+            if (towers.stream().anyMatch(tower -> tower.maceration == null)) {
                 Optional<SizedFluidIngredient> missingSolvent = master.missingWaitingSolvent(network);
                 if (missingSolvent.isPresent()) {
                     SizedFluidIngredient solvent = missingSolvent.get();
@@ -680,8 +680,8 @@ public class DigestionVesselBlockEntity extends ApparatusControllerBlockEntity i
         if (this.level == null) {
             return;
         }
-        if (this.digestion != null) {
-            Containers.dropItemStack(this.level, pos.getX(), pos.getY(), pos.getZ(), this.digestion.ingredient);
+        if (this.maceration != null) {
+            Containers.dropItemStack(this.level, pos.getX(), pos.getY(), pos.getZ(), this.maceration.ingredient);
         }
         if (this.separation != null) {
             Containers.dropItemStack(this.level, pos.getX(), pos.getY(), pos.getZ(), this.separation.ingredient);
@@ -691,14 +691,14 @@ public class DigestionVesselBlockEntity extends ApparatusControllerBlockEntity i
     @Override
     protected void saveAdditional(@NotNull ValueOutput output) {
         super.saveAdditional(output);
-        saveJob(output, "digestion", this.digestion);
+        saveJob(output, "maceration", this.maceration);
         saveJob(output, "separation", this.separation);
     }
 
     @Override
     public void loadAdditional(@NotNull ValueInput input) {
         super.loadAdditional(input);
-        this.digestion = loadJob(input, "digestion");
+        this.maceration = loadJob(input, "maceration");
         this.separation = loadJob(input, "separation");
     }
 
@@ -710,10 +710,10 @@ public class DigestionVesselBlockEntity extends ApparatusControllerBlockEntity i
         ValueOutput jobOutput = output.child(key);
         jobOutput.store("ingredient", ItemStack.CODEC, job.ingredient);
         jobOutput.store("result", ItemStack.CODEC, job.result);
-        jobOutput.putInt("digestionTicks", job.digestionTicks);
+        jobOutput.putInt("macerationTicks", job.macerationTicks);
         jobOutput.putInt("separationTicks", job.separationTicks);
         jobOutput.putDouble("progress", job.progress);
-        jobOutput.putBoolean("digested", job.digested);
+        jobOutput.putBoolean("macerated", job.macerated);
         jobOutput.putBoolean("separated", job.separated);
     }
 
@@ -725,9 +725,9 @@ public class DigestionVesselBlockEntity extends ApparatusControllerBlockEntity i
                 return Optional.empty();
             }
             Job job = new Job(ingredient.get(), result.get(),
-                    jobInput.getIntOr("digestionTicks", 1), jobInput.getIntOr("separationTicks", 1));
+                    jobInput.getIntOr("macerationTicks", 1), jobInput.getIntOr("separationTicks", 1));
             job.progress = jobInput.getDoubleOr("progress", 0);
-            job.digested = jobInput.getBooleanOr("digested", false);
+            job.macerated = jobInput.getBooleanOr("macerated", false);
             job.separated = jobInput.getBooleanOr("separated", false);
             return Optional.of(job);
         }).orElse(null);
@@ -736,16 +736,16 @@ public class DigestionVesselBlockEntity extends ApparatusControllerBlockEntity i
     public static class Job {
         final ItemStack ingredient;
         final ItemStack result;
-        final int digestionTicks;
+        final int macerationTicks;
         final int separationTicks;
         double progress = 0;
-        boolean digested = false;
+        boolean macerated = false;
         boolean separated = false;
 
-        Job(ItemStack ingredient, ItemStack result, int digestionTicks, int separationTicks) {
+        Job(ItemStack ingredient, ItemStack result, int macerationTicks, int separationTicks) {
             this.ingredient = ingredient;
             this.result = result;
-            this.digestionTicks = digestionTicks;
+            this.macerationTicks = macerationTicks;
             this.separationTicks = separationTicks;
         }
     }

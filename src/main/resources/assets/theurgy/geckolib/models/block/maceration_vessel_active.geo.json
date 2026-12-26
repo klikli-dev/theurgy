@@ -3,7 +3,7 @@
 	"minecraft:geometry": [
 		{
 			"description": {
-				"identifier": "geometry.digestion_vessel",
+				"identifier": "geometry.maceration_vessel",
 				"texture_width": 128,
 				"texture_height": 128,
 				"visible_bounds_width": 2,
@@ -16,7 +16,7 @@
 			},
 			"bones": [
 				{
-					"name": "digestion_vessel",
+					"name": "maceration_vessel",
 					"pivot": [
 						0,
 						0,
@@ -25,7 +25,7 @@
 				},
 				{
 					"name": "base_and_buttresses",
-					"parent": "digestion_vessel",
+					"parent": "maceration_vessel",
 					"pivot": [
 						0,
 						0,
@@ -520,7 +520,7 @@
 				},
 				{
 					"name": "corner_frame",
-					"parent": "digestion_vessel",
+					"parent": "maceration_vessel",
 					"pivot": [
 						0,
 						0,
@@ -1419,7 +1419,7 @@
 				},
 				{
 					"name": "chamber",
-					"parent": "digestion_vessel",
+					"parent": "maceration_vessel",
 					"pivot": [
 						0,
 						0,
@@ -1800,7 +1800,7 @@
 				},
 				{
 					"name": "sight_glass",
-					"parent": "digestion_vessel",
+					"parent": "maceration_vessel",
 					"pivot": [
 						0,
 						0,
@@ -2255,7 +2255,7 @@
 				},
 				{
 					"name": "collar_and_clamps",
-					"parent": "digestion_vessel",
+					"parent": "maceration_vessel",
 					"pivot": [
 						0,
 						0,
@@ -3308,7 +3308,7 @@
 				},
 				{
 					"name": "ports",
-					"parent": "digestion_vessel",
+					"parent": "maceration_vessel",
 					"pivot": [
 						0,
 						0,
@@ -3763,7 +3763,7 @@
 				},
 				{
 					"name": "agitator_cap",
-					"parent": "digestion_vessel",
+					"parent": "maceration_vessel",
 					"pivot": [
 						0,
 						14,

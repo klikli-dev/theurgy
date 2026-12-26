@@ -20,7 +20,7 @@ import com.klikli_dev.theurgy.content.apparatus.multiblock.boiler.BoilerBlockEnt
 import com.klikli_dev.theurgy.content.apparatus.multiblock.centrifuge.CentrifugeCapBlockEntity;
 import com.klikli_dev.theurgy.content.apparatus.multiblock.centrifuge.CentrifugeChamberBlockEntity;
 import com.klikli_dev.theurgy.content.apparatus.multiblock.centrifuge.CentrifugeMotorBlockEntity;
-import com.klikli_dev.theurgy.content.apparatus.multiblock.digestionvessel.DigestionVesselBlockEntity;
+import com.klikli_dev.theurgy.content.apparatus.multiblock.macerationvessel.MacerationVesselBlockEntity;
 import com.klikli_dev.theurgy.content.apparatus.multiblock.distillationchamber.DistillationChamberBlockEntity;
 import com.klikli_dev.theurgy.content.apparatus.multiblock.pelican.PelicanSiphonBlockEntity;
 import com.klikli_dev.theurgy.content.apparatus.multiblock.pelican.PelicanVesselBlockEntity;
@@ -231,9 +231,9 @@ public class BlockEntityRegistry {
             BLOCKS.register("centrifuge_cap", () ->
                     new BlockEntityType<>(CentrifugeCapBlockEntity::new, Set.of(BlockRegistry.CENTRIFUGE_CAP.get())));
 
-    public static final Supplier<BlockEntityType<DigestionVesselBlockEntity>> DIGESTION_VESSEL =
-            BLOCKS.register("digestion_vessel", () ->
-                    new BlockEntityType<>(DigestionVesselBlockEntity::new, Set.of(BlockRegistry.DIGESTION_VESSEL.get())));
+    public static final Supplier<BlockEntityType<MacerationVesselBlockEntity>> MACERATION_VESSEL =
+            BLOCKS.register("maceration_vessel", () ->
+                    new BlockEntityType<>(MacerationVesselBlockEntity::new, Set.of(BlockRegistry.MACERATION_VESSEL.get())));
 
     public static final Supplier<BlockEntityType<PelicanVesselBlockEntity>> PELICAN_VESSEL =
             BLOCKS.register("pelican_vessel", () ->

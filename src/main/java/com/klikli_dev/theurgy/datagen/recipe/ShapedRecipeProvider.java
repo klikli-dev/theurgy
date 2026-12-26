@@ -217,8 +217,8 @@ public class ShapedRecipeProvider extends JsonRecipeProvider {
                 .define('G', Tags.Items.GLASS_BLOCKS)
                 .define('I', Tags.Items.INGOTS_IRON)
         );
-        this.makeRecipe("digestion_vessel", new ShapedRecipeBuilder(
-                ItemRegistry.DIGESTION_VESSEL.get(), 1)
+        this.makeRecipe("maceration_vessel", new ShapedRecipeBuilder(
+                ItemRegistry.MACERATION_VESSEL.get(), 1)
                 .pattern("BGB")
                 .pattern("CUC")
                 .pattern("IBI")

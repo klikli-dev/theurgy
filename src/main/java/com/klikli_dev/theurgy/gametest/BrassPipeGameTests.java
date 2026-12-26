@@ -192,9 +192,9 @@ public class BrassPipeGameTests {
         assertPortConnection(helper, BlockRegistry.DISTILLATION_CHAMBER.get(), Direction.NORTH, Direction.EAST, true);
         assertPortConnection(helper, BlockRegistry.DISTILLATION_CHAMBER.get(), Direction.NORTH, Direction.WEST, true);
         assertPortConnection(helper, BlockRegistry.DISTILLATION_CHAMBER.get(), Direction.NORTH, Direction.SOUTH, true);
-        assertPortConnection(helper, BlockRegistry.DIGESTION_VESSEL.get(), Direction.NORTH, Direction.EAST, true);
-        assertPortConnection(helper, BlockRegistry.DIGESTION_VESSEL.get(), Direction.NORTH, Direction.WEST, true);
-        assertPortConnection(helper, BlockRegistry.DIGESTION_VESSEL.get(), Direction.NORTH, Direction.SOUTH, true);
+        assertPortConnection(helper, BlockRegistry.MACERATION_VESSEL.get(), Direction.NORTH, Direction.EAST, true);
+        assertPortConnection(helper, BlockRegistry.MACERATION_VESSEL.get(), Direction.NORTH, Direction.WEST, true);
+        assertPortConnection(helper, BlockRegistry.MACERATION_VESSEL.get(), Direction.NORTH, Direction.SOUTH, true);
         assertPortConnection(helper, BlockRegistry.CENTRIFUGE_MOTOR.get(), Direction.NORTH, Direction.EAST, true);
         assertPortConnection(helper, BlockRegistry.CENTRIFUGE_MOTOR.get(), Direction.NORTH, Direction.WEST, true);
         assertPortConnection(helper, BlockRegistry.CENTRIFUGE_MOTOR.get(), Direction.NORTH, Direction.SOUTH, true);
@@ -208,7 +208,7 @@ public class BrassPipeGameTests {
         assertPortConnection(helper, BlockRegistry.HEATER.get(), Direction.NORTH, Direction.NORTH, false);
         assertPortConnection(helper, BlockRegistry.BELLOWS.get(), Direction.NORTH, Direction.EAST, false);
         assertPortConnection(helper, BlockRegistry.DISTILLATION_CHAMBER.get(), Direction.NORTH, Direction.NORTH, false);
-        assertPortConnection(helper, BlockRegistry.DIGESTION_VESSEL.get(), Direction.NORTH, Direction.NORTH, false);
+        assertPortConnection(helper, BlockRegistry.MACERATION_VESSEL.get(), Direction.NORTH, Direction.NORTH, false);
         assertPortConnection(helper, BlockRegistry.CENTRIFUGE_MOTOR.get(), Direction.NORTH, Direction.NORTH, false);
         assertPortConnection(helper, BlockRegistry.CENTRIFUGE_CHAMBER.get(), Direction.NORTH, Direction.NORTH, false);
         assertPortConnection(helper, BlockRegistry.CENTRIFUGE_CHAMBER.get(), Direction.NORTH, Direction.EAST, false);

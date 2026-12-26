@@ -2,7 +2,7 @@
 //
 // SPDX-License-Identifier: MIT
 
-package com.klikli_dev.theurgy.content.apparatus.multiblock.digestionvessel;
+package com.klikli_dev.theurgy.content.apparatus.multiblock.macerationvessel;
 
 import com.klikli_dev.theurgy.content.apparatus.multiblock.ApparatusBlock;
 import com.klikli_dev.theurgy.content.apparatus.multiblock.ApparatusDiagnostics;
@@ -39,17 +39,17 @@ import org.jetbrains.annotations.Nullable;
 import java.util.Set;
 
 /**
- * Digestion vessel: the controller of the liquefaction apparatus. Place it on top of a heater.
+ * Maceration vessel: the controller of the liquefaction apparatus. Place it on top of a heater.
  * <p>
  * Ground ingredients from a {@link GrinderBlock} steep in solvent fluid from network tanks while heated,
  * separate in a 3-block centrifuge, and collect in a collector.
  */
-public class DigestionVesselBlock extends Block implements EntityBlock, ApparatusBlock {
+public class MacerationVesselBlock extends Block implements EntityBlock, ApparatusBlock {
 
     public static final EnumProperty<Direction> FACING = BlockStateProperties.HORIZONTAL_FACING;
     public static final BooleanProperty ACTIVE = BooleanProperty.create("active");
 
-    public DigestionVesselBlock(Properties properties) {
+    public MacerationVesselBlock(Properties properties) {
         super(properties);
         this.registerDefaultState(this.stateDefinition.any()
                 .setValue(FACING, Direction.NORTH)
@@ -114,7 +114,7 @@ public class DigestionVesselBlock extends Block implements EntityBlock, Apparatu
 
     @Override
     public @Nullable BlockEntity newBlockEntity(BlockPos pos, BlockState state) {
-        return BlockEntityRegistry.DIGESTION_VESSEL.get().create(pos, state);
+        return BlockEntityRegistry.MACERATION_VESSEL.get().create(pos, state);
     }
 
     @Override
@@ -126,7 +126,7 @@ public class DigestionVesselBlock extends Block implements EntityBlock, Apparatu
                         ApparatusWorkingSound.ensurePlaying(
                                 clientLevel,
                                 pos,
-                                SoundRegistry.APPARATUS_DIGESTION_VESSEL_WORK.get(),
+                                SoundRegistry.APPARATUS_MACERATION_VESSEL_WORK.get(),
                                 () -> clientLevel.getBlockState(pos).is(this) && clientLevel.getBlockState(pos).getValue(ACTIVE)
                         );
                     }
@@ -144,7 +144,7 @@ public class DigestionVesselBlock extends Block implements EntityBlock, Apparatu
             };
         }
         return (lvl, pos, blockState, be) -> {
-            if (be instanceof DigestionVesselBlockEntity vessel) {
+            if (be instanceof MacerationVesselBlockEntity vessel) {
                 vessel.tickServer();
             }
         };

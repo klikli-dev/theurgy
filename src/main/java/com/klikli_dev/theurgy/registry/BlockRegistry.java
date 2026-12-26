@@ -32,7 +32,7 @@ import com.klikli_dev.theurgy.content.apparatus.multiblock.boiler.BoilerBlock;
 import com.klikli_dev.theurgy.content.apparatus.multiblock.centrifuge.CentrifugeCapBlock;
 import com.klikli_dev.theurgy.content.apparatus.multiblock.centrifuge.CentrifugeChamberBlock;
 import com.klikli_dev.theurgy.content.apparatus.multiblock.centrifuge.CentrifugeMotorBlock;
-import com.klikli_dev.theurgy.content.apparatus.multiblock.digestionvessel.DigestionVesselBlock;
+import com.klikli_dev.theurgy.content.apparatus.multiblock.macerationvessel.MacerationVesselBlock;
 import com.klikli_dev.theurgy.content.apparatus.multiblock.distillationchamber.DistillationChamberBlock;
 import com.klikli_dev.theurgy.content.apparatus.multiblock.pelican.PelicanSiphonBlock;
 import com.klikli_dev.theurgy.content.apparatus.multiblock.pelican.PelicanVesselBlock;
@@ -464,8 +464,8 @@ public class BlockRegistry {
                     .strength(1.0f, 6.0f)
                     .sound(SoundType.COPPER));
 
-    public static final DeferredBlock<DigestionVesselBlock> DIGESTION_VESSEL =
-            BLOCKS.registerBlock("digestion_vessel", DigestionVesselBlock::new, () -> BlockBehaviour.Properties.of()
+    public static final DeferredBlock<MacerationVesselBlock> MACERATION_VESSEL =
+            BLOCKS.registerBlock("maceration_vessel", MacerationVesselBlock::new, () -> BlockBehaviour.Properties.of()
                     .mapColor(MapColor.METAL)
                     .noOcclusion()
                     .requiresCorrectToolForDrops()

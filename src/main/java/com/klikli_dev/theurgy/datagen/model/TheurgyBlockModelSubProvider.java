@@ -141,7 +141,7 @@ public class TheurgyBlockModelSubProvider {
         this.registerGeoApparatus(blockModels, itemModels, BlockRegistry.GRINDER.get(), stoneParticle);
         this.registerGeoApparatus(blockModels, itemModels, BlockRegistry.PUMP.get(), brassParticle);
         this.registerGeoApparatus(blockModels, itemModels, BlockRegistry.DISTILLATION_CHAMBER.get(), slateParticle);
-        this.registerGeoApparatus(blockModels, itemModels, BlockRegistry.DIGESTION_VESSEL.get(), slateParticle);
+        this.registerGeoApparatus(blockModels, itemModels, BlockRegistry.MACERATION_VESSEL.get(), slateParticle);
         this.registerGeoApparatus(blockModels, itemModels, BlockRegistry.PELICAN_VESSEL.get(), brassParticle);
         this.registerGeoApparatus(blockModels, itemModels, BlockRegistry.PELICAN_SIPHON.get(), slateParticle);
         this.registerGeoApparatus(blockModels, itemModels, BlockRegistry.SAL_AMMONIAC_ACCUMULATOR.get(), slateParticle);

@@ -12,7 +12,7 @@ import com.klikli_dev.theurgy.content.apparatus.multiblock.centrifuge.Centrifuge
 import com.klikli_dev.theurgy.content.apparatus.multiblock.centrifuge.CentrifugeMotorBlock;
 import com.klikli_dev.theurgy.content.apparatus.multiblock.collector.CollectorBlock;
 import com.klikli_dev.theurgy.content.apparatus.multiblock.crystallizer.CrystallizerBlock;
-import com.klikli_dev.theurgy.content.apparatus.multiblock.digestionvessel.DigestionVesselBlock;
+import com.klikli_dev.theurgy.content.apparatus.multiblock.macerationvessel.MacerationVesselBlock;
 import com.klikli_dev.theurgy.content.apparatus.multiblock.distillationchamber.DistillationChamberBlock;
 import com.klikli_dev.theurgy.content.apparatus.multiblock.grinder.GrinderBlock;
 import com.klikli_dev.theurgy.content.apparatus.multiblock.heater.HeaterBlock;
@@ -55,7 +55,7 @@ public class JadePlugin implements IWailaPlugin {
             GrinderBlock.class,
             PumpBlock.class,
             DistillationChamberBlock.class,
-            DigestionVesselBlock.class,
+            MacerationVesselBlock.class,
             CentrifugeMotorBlock.class,
             CentrifugeChamberBlock.class,
             CentrifugeCapBlock.class,

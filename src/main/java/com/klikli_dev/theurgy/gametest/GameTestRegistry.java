@@ -608,10 +608,10 @@ public class GameTestRegistry {
             TEST_FUNCTIONS.register("liquefaction_apparatus_produces_sulfur", () -> LiquefactionApparatusGameTests::liquefactionProducesSulfurAndConsumesSolvent);
 
     public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> LA_MISSING_SOLVENT =
-            TEST_FUNCTIONS.register("liquefaction_apparatus_missing_solvent", () -> LiquefactionApparatusGameTests::missingSolventStallsDigestionAndReportsDiagnosticsAndHud);
+            TEST_FUNCTIONS.register("liquefaction_apparatus_missing_solvent", () -> LiquefactionApparatusGameTests::missingSolventStallsMacerationAndReportsDiagnosticsAndHud);
 
     public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> LA_WRONG_FLUID =
-            TEST_FUNCTIONS.register("liquefaction_apparatus_wrong_fluid", () -> LiquefactionApparatusGameTests::wrongFluidInTankStallsDigestion);
+            TEST_FUNCTIONS.register("liquefaction_apparatus_wrong_fluid", () -> LiquefactionApparatusGameTests::wrongFluidInTankStallsMaceration);
 
     public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> LA_SPLIT_SOLVENT =
             TEST_FUNCTIONS.register("liquefaction_apparatus_split_solvent", () -> LiquefactionApparatusGameTests::solventSplitAcrossTwoTanksIsDrainedCleanly);
@@ -629,7 +629,7 @@ public class GameTestRegistry {
             TEST_FUNCTIONS.register("liquefaction_apparatus_two_centrifuges", () -> LiquefactionApparatusGameTests::secondCentrifugeSpeedsUpSeparation);
 
     public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> LA_BELLOWS =
-            TEST_FUNCTIONS.register("liquefaction_apparatus_bellows", () -> LiquefactionApparatusGameTests::bellowsSpeedsUpDigestion);
+            TEST_FUNCTIONS.register("liquefaction_apparatus_bellows", () -> LiquefactionApparatusGameTests::bellowsSpeedsUpMaceration);
 
     public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> LA_DROPS_ON_BREAK =
             TEST_FUNCTIONS.register("liquefaction_apparatus_drops_on_break", () -> LiquefactionApparatusGameTests::breakingVesselDropsInProgressIngredients);

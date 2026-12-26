@@ -9,7 +9,7 @@ import com.klikli_dev.theurgy.content.apparatus.multiblock.ApparatusNetwork;
 import com.klikli_dev.theurgy.content.apparatus.multiblock.ApparatusRole;
 import com.klikli_dev.theurgy.content.apparatus.multiblock.bellows.BellowsBlock;
 import com.klikli_dev.theurgy.content.apparatus.multiblock.collector.CollectorBlockEntity;
-import com.klikli_dev.theurgy.content.apparatus.multiblock.digestionvessel.DigestionVesselBlockEntity;
+import com.klikli_dev.theurgy.content.apparatus.multiblock.macerationvessel.MacerationVesselBlockEntity;
 import com.klikli_dev.theurgy.content.apparatus.multiblock.grinder.GrinderBlockEntity;
 import com.klikli_dev.theurgy.content.apparatus.multiblock.heater.HeaterBlockEntity;
 import com.klikli_dev.theurgy.content.apparatus.multiblock.hud.ApparatusHudSnapshot;
@@ -35,13 +35,13 @@ import net.neoforged.neoforge.transfer.item.ItemUtil;
 import java.util.List;
 
 /**
- * Gametests for the liquefaction apparatus multiblock: Digestion Vessel, Grinder (required), Heater,
+ * Gametests for the liquefaction apparatus multiblock: Maceration Vessel, Grinder (required), Heater,
  * Tank (required for solvent), 3-block Centrifuge (Motor -> Chamber -> Cap), Collector, and Bellows/parallel scaling.
  * <p>
  * Layout in the 5x5x5 structure:
  * <pre>
  *   y=3: centrifuge_cap (3,3,1), mercurial_engine (2,3,4)
- *   y=2: digestion_vessel (0,2,1), pipe (1,2,1), pipe (2,2,1), centrifuge_chamber (3,2,1),
+ *   y=2: maceration_vessel (0,2,1), pipe (1,2,1), pipe (2,2,1), centrifuge_chamber (3,2,1),
  *        grinder (1,2,2), pipe (2,2,2), collector (3,2,2), tank (1,2,3), pipe (2,2,3), pedestal SOUTH (2,2,4)
  *   y=1: heater (0,1,1), pipe (2,1,1), centrifuge_motor (3,1,1)
  * </pre>
@@ -82,7 +82,7 @@ public class LiquefactionApparatusGameTests {
 
     private static void buildFullMachine(GameTestHelper helper, boolean withEngine) {
         helper.setBlock(HEATER_POS, BlockRegistry.HEATER.get());
-        helper.setBlock(VESSEL_POS, BlockRegistry.DIGESTION_VESSEL.get());
+        helper.setBlock(VESSEL_POS, BlockRegistry.MACERATION_VESSEL.get());
         helper.setBlock(VESSEL_PIPE_POS, BlockRegistry.BRASS_PIPE.get());
         helper.setBlock(HUB_PIPE_POS, BlockRegistry.BRASS_PIPE.get());
         helper.setBlock(MOTOR_PIPE_POS, BlockRegistry.BRASS_PIPE.get());
@@ -137,7 +137,7 @@ public class LiquefactionApparatusGameTests {
     public static void fullMachineIsValid(GameTestHelper helper) {
         buildFullMachine(helper, true);
         helper.runAfterDelay(2, () -> {
-            DigestionVesselBlockEntity vessel = helper.getBlockEntity(VESSEL_POS, DigestionVesselBlockEntity.class);
+            MacerationVesselBlockEntity vessel = helper.getBlockEntity(VESSEL_POS, MacerationVesselBlockEntity.class);
             ApparatusNetwork scan = vessel.getLastScan();
             helper.assertTrue(scan != null && scan.isComplete(), "Network scan should be complete");
             var status = vessel.evaluate(scan);
@@ -150,7 +150,7 @@ public class LiquefactionApparatusGameTests {
         buildFullMachine(helper, true);
         helper.setBlock(GRINDER_POS, Blocks.AIR);
         helper.runAfterDelay(2, () -> {
-            DigestionVesselBlockEntity vessel = helper.getBlockEntity(VESSEL_POS, DigestionVesselBlockEntity.class);
+            MacerationVesselBlockEntity vessel = helper.getBlockEntity(VESSEL_POS, MacerationVesselBlockEntity.class);
             var status = vessel.evaluate(vessel.getLastScan());
             helper.assertTrue(!status.valid(), "Liquefaction machine without grinder must be invalid");
             helper.assertTrue(hasLine(status.problems(), "theurgy.apparatus.diagnostic.missing_role"),
@@ -163,9 +163,9 @@ public class LiquefactionApparatusGameTests {
         buildFullMachine(helper, true);
         helper.setBlock(HEATER_POS, Blocks.AIR);
         helper.runAfterDelay(2, () -> {
-            DigestionVesselBlockEntity vessel = helper.getBlockEntity(VESSEL_POS, DigestionVesselBlockEntity.class);
+            MacerationVesselBlockEntity vessel = helper.getBlockEntity(VESSEL_POS, MacerationVesselBlockEntity.class);
             var status = vessel.evaluate(vessel.getLastScan());
-            helper.assertTrue(!status.valid(), "Digestion vessel without heater below must be invalid");
+            helper.assertTrue(!status.valid(), "Maceration vessel without heater below must be invalid");
             helper.assertTrue(hasLine(status.problems(), "theurgy.apparatus.diagnostic.adjacency"),
                     "Should report missing heater adjacency");
             helper.succeed();
@@ -176,7 +176,7 @@ public class LiquefactionApparatusGameTests {
         buildFullMachine(helper, true);
         helper.setBlock(TANK_POS, Blocks.AIR);
         helper.runAfterDelay(2, () -> {
-            DigestionVesselBlockEntity vessel = helper.getBlockEntity(VESSEL_POS, DigestionVesselBlockEntity.class);
+            MacerationVesselBlockEntity vessel = helper.getBlockEntity(VESSEL_POS, MacerationVesselBlockEntity.class);
             var status = vessel.evaluate(vessel.getLastScan());
             helper.assertTrue(!status.valid(), "Liquefaction machine without tank must be invalid");
             helper.assertTrue(hasLine(status.problems(), "theurgy.apparatus.diagnostic.missing_role"),
@@ -189,7 +189,7 @@ public class LiquefactionApparatusGameTests {
         buildFullMachine(helper, true);
         helper.setBlock(CENTRIFUGE_CAP_POS, Blocks.AIR);
         helper.runAfterDelay(2, () -> {
-            DigestionVesselBlockEntity vessel = helper.getBlockEntity(VESSEL_POS, DigestionVesselBlockEntity.class);
+            MacerationVesselBlockEntity vessel = helper.getBlockEntity(VESSEL_POS, MacerationVesselBlockEntity.class);
             var status = vessel.evaluate(vessel.getLastScan());
             helper.assertTrue(!status.valid(), "Centrifuge missing cap must be invalid");
             helper.assertTrue(hasLine(status.problems(), "theurgy.apparatus.diagnostic.missing_role"),
@@ -208,7 +208,7 @@ public class LiquefactionApparatusGameTests {
             helper.assertTrue(snapshot.blocker().isPresent()
                             && snapshot.blocker().get().getContents() instanceof TranslatableContents tc
                             && tc.getKey().equals("theurgy.apparatus.hud.error.needs_pipe"),
-                    "Unpiped digestion vessel should report needs_pipe on HUD");
+                    "Unpiped maceration vessel should report needs_pipe on HUD");
             helper.succeed();
         });
     }
@@ -232,7 +232,7 @@ public class LiquefactionApparatusGameTests {
         });
     }
 
-    public static void missingSolventStallsDigestionAndReportsDiagnosticsAndHud(GameTestHelper helper) {
+    public static void missingSolventStallsMacerationAndReportsDiagnosticsAndHud(GameTestHelper helper) {
         buildFullMachine(helper, true);
         helper.runAfterDelay(1, () -> {
             fuelHeater(helper, HEATER_POS, 4);
@@ -240,11 +240,11 @@ public class LiquefactionApparatusGameTests {
             insertIntoGrinder(helper, new ItemStack(Items.IRON_INGOT, 1));
         });
         helper.runAfterDelay(40, () -> {
-            DigestionVesselBlockEntity vessel = helper.getBlockEntity(VESSEL_POS, DigestionVesselBlockEntity.class);
+            MacerationVesselBlockEntity vessel = helper.getBlockEntity(VESSEL_POS, MacerationVesselBlockEntity.class);
             HeaterBlockEntity heater = helper.getBlockEntity(HEATER_POS, HeaterBlockEntity.class);
             GrinderBlockEntity grinder = helper.getBlockEntity(GRINDER_POS, GrinderBlockEntity.class);
             helper.assertTrue(!grinder.getGround().isEmpty(), "Grinder should have ground the iron ingot");
-            helper.assertTrue(!vessel.hasDigestingItem(), "Vessel must not start digesting without solvent");
+            helper.assertTrue(!vessel.hasMaceratingItem(), "Vessel must not start macerating without solvent");
             helper.assertTrue(ItemUtil.getStack(heater.fuel, 0).getCount() == 4,
                     "Heater must not burn fuel while waiting for solvent");
 
@@ -267,7 +267,7 @@ public class LiquefactionApparatusGameTests {
         });
     }
 
-    public static void wrongFluidInTankStallsDigestion(GameTestHelper helper) {
+    public static void wrongFluidInTankStallsMaceration(GameTestHelper helper) {
         buildFullMachine(helper, true);
         helper.runAfterDelay(1, () -> {
             fuelHeater(helper, HEATER_POS, 4);
@@ -276,9 +276,9 @@ public class LiquefactionApparatusGameTests {
             insertIntoGrinder(helper, new ItemStack(Items.IRON_INGOT, 1));
         });
         helper.runAfterDelay(40, () -> {
-            DigestionVesselBlockEntity vessel = helper.getBlockEntity(VESSEL_POS, DigestionVesselBlockEntity.class);
+            MacerationVesselBlockEntity vessel = helper.getBlockEntity(VESSEL_POS, MacerationVesselBlockEntity.class);
             TankBlockEntity tank = helper.getBlockEntity(TANK_POS, TankBlockEntity.class);
-            helper.assertTrue(!vessel.hasDigestingItem(), "Vessel must not digest with water instead of sal ammoniac");
+            helper.assertTrue(!vessel.hasMaceratingItem(), "Vessel must not macerate with water instead of sal ammoniac");
             helper.assertTrue(tank.tank.getFluidAmount() == 1000, "Water in tank must remain untouched");
             helper.assertTrue(collectedCount(helper) == 0, "Nothing should be produced with wrong solvent");
             helper.succeed();
@@ -336,7 +336,7 @@ public class LiquefactionApparatusGameTests {
             insertIntoGrinder(helper, new ItemStack(Items.IRON_INGOT, 1));
         });
         helper.runAfterDelay(180, () -> {
-            DigestionVesselBlockEntity vessel = helper.getBlockEntity(VESSEL_POS, DigestionVesselBlockEntity.class);
+            MacerationVesselBlockEntity vessel = helper.getBlockEntity(VESSEL_POS, MacerationVesselBlockEntity.class);
             helper.assertTrue(vessel.hasSeparatingItem(),
                     "Completed separation should stay buffered in vessel while collector is full");
             List<Component> diag = ApparatusDiagnostics.describe(helper.getLevel(), helper.absolutePos(VESSEL_POS));
@@ -349,7 +349,7 @@ public class LiquefactionApparatusGameTests {
     public static void twoTowersFinishFasterThanOne(GameTestHelper helper) {
         buildFullMachine(helper, true);
         helper.setBlock(SECOND_HEATER_POS, BlockRegistry.HEATER.get());
-        helper.setBlock(SECOND_VESSEL_POS, BlockRegistry.DIGESTION_VESSEL.get());
+        helper.setBlock(SECOND_VESSEL_POS, BlockRegistry.MACERATION_VESSEL.get());
         helper.setBlock(SECOND_VESSEL_PIPE_POS, BlockRegistry.BRASS_PIPE.get());
 
         helper.runAfterDelay(1, () -> {
@@ -361,7 +361,7 @@ public class LiquefactionApparatusGameTests {
         });
         helper.succeedWhen(() -> {
             helper.assertTrue(collectedCount(helper) >= 2,
-                    "Two digestion vessel towers should process 2 iron ingots");
+                    "Two maceration vessel towers should process 2 iron ingots");
         });
     }
 
@@ -374,7 +374,7 @@ public class LiquefactionApparatusGameTests {
         helper.setBlock(SECOND_CENTRIFUGE_CAP_POS, BlockRegistry.CENTRIFUGE_CAP.get());
 
         helper.runAfterDelay(2, () -> {
-            DigestionVesselBlockEntity vessel = helper.getBlockEntity(VESSEL_POS, DigestionVesselBlockEntity.class);
+            MacerationVesselBlockEntity vessel = helper.getBlockEntity(VESSEL_POS, MacerationVesselBlockEntity.class);
             ApparatusNetwork scan = vessel.getLastScan();
             helper.assertTrue(vessel.evaluate(scan).valid(), "Two-centrifuge liquefaction machine should be valid");
             helper.assertTrue(scan.getPartsWithRole(ApparatusRole.CENTRIFUGE_MOTOR).size() == 2,
@@ -390,13 +390,13 @@ public class LiquefactionApparatusGameTests {
         });
     }
 
-    public static void bellowsSpeedsUpDigestion(GameTestHelper helper) {
+    public static void bellowsSpeedsUpMaceration(GameTestHelper helper) {
         buildFullMachine(helper, true);
         helper.setBlock(BELLOWS_POS, BlockRegistry.BELLOWS.get().defaultBlockState()
                 .setValue(BellowsBlock.FACING, Direction.WEST));
 
         helper.runAfterDelay(2, () -> {
-            DigestionVesselBlockEntity vessel = helper.getBlockEntity(VESSEL_POS, DigestionVesselBlockEntity.class);
+            MacerationVesselBlockEntity vessel = helper.getBlockEntity(VESSEL_POS, MacerationVesselBlockEntity.class);
             helper.assertTrue(vessel.evaluate(vessel.getLastScan()).valid(),
                     "Liquefaction machine with bellows should be valid");
             fuelHeater(helper, HEATER_POS, 4);
@@ -406,7 +406,7 @@ public class LiquefactionApparatusGameTests {
         });
         helper.succeedWhen(() -> {
             helper.assertTrue(collectedCount(helper) >= 1,
-                    "Bellows-boosted heater should complete digestion");
+                    "Bellows-boosted heater should complete maceration");
         });
     }
 
@@ -419,8 +419,8 @@ public class LiquefactionApparatusGameTests {
             insertIntoGrinder(helper, new ItemStack(Items.IRON_INGOT, 1));
         });
         helper.runAfterDelay(35, () -> {
-            DigestionVesselBlockEntity vessel = helper.getBlockEntity(VESSEL_POS, DigestionVesselBlockEntity.class);
-            helper.assertTrue(vessel.hasDigestingItem(), "Vessel should be digesting iron ingot");
+            MacerationVesselBlockEntity vessel = helper.getBlockEntity(VESSEL_POS, MacerationVesselBlockEntity.class);
+            helper.assertTrue(vessel.hasMaceratingItem(), "Vessel should be macerating iron ingot");
             helper.destroyBlock(VESSEL_POS);
         });
         helper.succeedWhen(() -> {

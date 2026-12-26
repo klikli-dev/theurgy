@@ -14,8 +14,8 @@ import com.klikli_dev.theurgy.content.apparatus.multiblock.boiler.BoilerGaugeLay
 import com.klikli_dev.theurgy.content.apparatus.multiblock.calcinationkiln.CalcinationKilnBlock;
 import com.klikli_dev.theurgy.content.apparatus.multiblock.calcinationkiln.CalcinationKilnBlockEntity;
 import com.klikli_dev.theurgy.content.apparatus.multiblock.crystallizer.CrystallizerRenderer;
-import com.klikli_dev.theurgy.content.apparatus.multiblock.digestionvessel.DigestionVesselBlock;
-import com.klikli_dev.theurgy.content.apparatus.multiblock.digestionvessel.DigestionVesselBlockEntity;
+import com.klikli_dev.theurgy.content.apparatus.multiblock.macerationvessel.MacerationVesselBlock;
+import com.klikli_dev.theurgy.content.apparatus.multiblock.macerationvessel.MacerationVesselBlockEntity;
 import com.klikli_dev.theurgy.content.apparatus.multiblock.distillationchamber.DistillationChamberBlock;
 import com.klikli_dev.theurgy.content.apparatus.multiblock.distillationchamber.DistillationChamberBlockEntity;
 import com.klikli_dev.theurgy.content.apparatus.multiblock.heater.HeaterBlockEntity;
@@ -331,9 +331,9 @@ public class Theurgy {
             event.registerBlockEntityRenderer(BlockEntityRegistry.DISTILLATION_CHAMBER.get(), ctx -> new ApparatusGeoBlockRenderer<DistillationChamberBlockEntity>(
                     ctx, ApparatusGeoModel.litVariant("distillation_chamber", "distillation_chamber_active"),
                     be -> be.getBlockState().getValue(DistillationChamberBlock.ACTIVE), true, false, false));
-            event.registerBlockEntityRenderer(BlockEntityRegistry.DIGESTION_VESSEL.get(), ctx -> new ApparatusGeoBlockRenderer<DigestionVesselBlockEntity>(
-                    ctx, ApparatusGeoModel.litVariant("digestion_vessel", "digestion_vessel_active"),
-                    be -> be.getBlockState().getValue(DigestionVesselBlock.ACTIVE), true, false, false));
+            event.registerBlockEntityRenderer(BlockEntityRegistry.MACERATION_VESSEL.get(), ctx -> new ApparatusGeoBlockRenderer<MacerationVesselBlockEntity>(
+                    ctx, ApparatusGeoModel.litVariant("maceration_vessel", "maceration_vessel_active"),
+                    be -> be.getBlockState().getValue(MacerationVesselBlock.ACTIVE), true, false, false));
             event.registerBlockEntityRenderer(BlockEntityRegistry.PELICAN_VESSEL.get(), ctx -> new ApparatusGeoBlockRenderer<PelicanVesselBlockEntity>(
                     ctx, ApparatusGeoModel.litVariant("pelican_vessel", "pelican_vessel_active"),
                     be -> be.getBlockState().getValue(PelicanVesselBlock.ACTIVE), true, false, false));

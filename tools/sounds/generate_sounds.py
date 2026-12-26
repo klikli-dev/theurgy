@@ -377,7 +377,8 @@ def centrifuge_work(variant: int) -> list[float]:
     return normalize_to_peak(out)
 
 
-def digestion_vessel_work(variant: int) -> list[float]:
+def maceration_vessel_work(variant: int) -> list[float]:
+    # The seed keeps the original event name so the generated waveform stays byte-identical after the rename.
     rng = seeded("digestion_vessel_work", variant)
     count = round(SAMPLE_RATE * LOOP_SECONDS)
     t_axis = time_axis(count)
@@ -452,7 +453,7 @@ EVENTS = {
     "pump_work": pump_work,
     "distillation_chamber_work": distillation_chamber_work,
     "centrifuge_work": centrifuge_work,
-    "digestion_vessel_work": digestion_vessel_work,
+    "maceration_vessel_work": maceration_vessel_work,
     "pelican_work": pelican_work,
 }
 

@@ -74,7 +74,8 @@ public record ApparatusHudSnapshot(
         return this.title.getString().isEmpty();
     }
 
-    public static ApparatusHudSnapshot gather(LevelReader level, BlockPos pos) {
+    public static ApparatusHudSnapshot gather(LevelReader level, BlockPos lookedAt) {
+        BlockPos pos = ApparatusNetwork.resolveNodePos(level, lookedAt);
         Component blockName = level.getBlockState(pos).getBlock().getName();
         BlockContents contents = gatherBlockContents(level, pos);
         ApparatusNetwork network = ApparatusNetwork.scan(level, pos);

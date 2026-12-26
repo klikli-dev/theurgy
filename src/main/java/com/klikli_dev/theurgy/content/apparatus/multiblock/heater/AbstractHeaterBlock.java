@@ -4,6 +4,7 @@
 
 package com.klikli_dev.theurgy.content.apparatus.multiblock.heater;
 
+import com.klikli_dev.theurgy.content.apparatus.incubator.IncubatorBlock;
 import com.klikli_dev.theurgy.content.apparatus.multiblock.ApparatusBlock;
 import com.klikli_dev.theurgy.content.apparatus.multiblock.ApparatusDiagnostics;
 import com.klikli_dev.theurgy.content.apparatus.multiblock.ApparatusNetwork;
@@ -67,7 +68,8 @@ public abstract class AbstractHeaterBlock extends Block implements EntityBlock, 
             return neighbourState.getBlock() instanceof CalcinationKilnBlock
                     || neighbourState.getBlock() instanceof BoilerBlock
                     || neighbourState.getBlock() instanceof DistillationChamberBlock
-                    || neighbourState.getBlock() instanceof MacerationVesselBlock;
+                    || neighbourState.getBlock() instanceof MacerationVesselBlock
+                    || neighbourState.getBlock() instanceof IncubatorBlock;
         }
         return direction.getAxis().isHorizontal()
                 && neighbourState.getBlock() instanceof BellowsBlock

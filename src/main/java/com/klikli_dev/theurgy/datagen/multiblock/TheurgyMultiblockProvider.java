@@ -54,20 +54,22 @@ public class TheurgyMultiblockProvider extends MultiblockProvider {
         this.add(this.modLoc("placement/incubator"),
                 new DenseMultiblockBuilder()
                         .layer(
-                                " M ", // West
-                                "S0s", //South INCUBATOR North
-                                "   "  //East
+                                "SpM", // salt vessel, pipe to the incubator, mercury vessel
+                                " 0 ", // incubator
+                                "spC"  // sulfur vessel, pipe to the incubator, collector
                         )
                         .layer(
                                 "   ",
-                                " b ",
+                                " h ", // heater below the incubator
                                 "   "
                         )
-                        .block('b', BlockRegistry.PYROMANTIC_BRAZIER)
-                        .block('0', BlockRegistry.INCUBATOR, BlockRegistry.INCUBATOR, "[north=true,east=false,south=true,west=true]")
+                        .block('0', BlockRegistry.INCUBATOR)
+                        .block('p', BlockRegistry.BRASS_PIPE)
+                        .block('h', BlockRegistry.HEATER)
                         .block('M', BlockRegistry.INCUBATOR_MERCURY_VESSEL)
                         .block('S', BlockRegistry.INCUBATOR_SALT_VESSEL)
                         .block('s', BlockRegistry.INCUBATOR_SULFUR_VESSEL)
+                        .block('C', BlockRegistry.COLLECTOR)
                         .build()
         );
 

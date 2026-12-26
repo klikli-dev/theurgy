@@ -29,7 +29,7 @@ public class IncubatorEntry extends EntryProvider {
                 .withText(this.context().pageText()));
         this.pageText("""
                 Incubation is the process of *recombination* of the Principles of Matter into actual objects.\\
-                The Incubator has one vessel for each of the Principles, and a central chamber where the recombination takes place.
+                The Incubator takes one Salt, one Mercury and one Sulfur from its vessels, and recombines them while it is heated.
                 """
         );
 
@@ -43,13 +43,13 @@ public class IncubatorEntry extends EntryProvider {
         this.pageTitle("Usage");
         this.pageText(
                 """
-                        Place the {0} on top of a {1} and one of each of the three vessels next to it. Insert the items to process by right-clicking the vessels with them.
+                        Place the {0} on top of a {1}. Connect a Salt, a Mercury and a Sulfur Vessel, and a Collector to it with brass pipes. Insert the items to process by right-clicking the vessels with them.
                         \\
                         \\
-                        Alternatively a hopper can be used to insert items to process.
+                        Each heated Incubator is a tower that works on one recombination at a time. Several vessels of one kind can be connected, and a tower takes one of each ingredient for every job. Alternatively a hopper can be used to insert items to process.
                         """,
                 this.itemLink(ItemRegistry.INCUBATOR.get()),
-                this.itemLink(ItemRegistry.PYROMANTIC_BRAZIER.get())
+                this.itemLink(ItemRegistry.HEATER.get())
         );
 
         this.page("recipe_incubator", () -> BookCraftingRecipePageModel.create()

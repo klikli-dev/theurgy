@@ -51,7 +51,7 @@ public final class ApparatusDiagnostics {
      * @return the status lines: machine, validity, problems, then the part count per role
      */
     public static List<Component> describe(LevelReader level, BlockPos pos) {
-        ApparatusNetwork network = ApparatusNetwork.scan(level, pos);
+        ApparatusNetwork network = ApparatusNetwork.scan(level, ApparatusNetwork.resolveNodePos(level, pos));
         List<Component> lines = new ArrayList<>();
 
         ControllerChoice choice = chooseController(level, network);

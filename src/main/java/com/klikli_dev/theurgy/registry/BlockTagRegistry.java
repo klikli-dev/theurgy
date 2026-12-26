@@ -23,7 +23,6 @@ public class BlockTagRegistry {
     public static final TagKey<Block> DIVINATION_ROD_T4_DISALLOWED_BLOCKS = tag("divination_rod_t4_disallowed_blocks");
 
 
-    public static final TagKey<Block> INCUBATOR_VESSELS = tag("incubator_vessels");
 
     public static final TagKey<Block> REFORMATION_SOURCE_PEDESTALS = tag("reformation_source_pedestals");
     public static final TagKey<Block> REFORMATION_TARGET_PEDESTALS = tag("reformation_target_pedestals");

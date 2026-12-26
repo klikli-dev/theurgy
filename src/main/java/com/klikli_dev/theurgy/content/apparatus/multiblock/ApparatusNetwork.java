@@ -111,7 +111,7 @@ public final class ApparatusNetwork {
 
             BlockState state = level.getBlockState(pos);
             boolean isPipe = state.getBlock() instanceof BrassPipeBlock;
-            boolean isApparatus = !isPipe && state.getBlock() instanceof ApparatusBlock;
+            boolean isApparatus = !isPipe && state.getBlock() instanceof ApparatusBlock node && node.isNetworkNode(state);
             if (!isPipe && !isApparatus) {
                 continue;
             }
@@ -177,6 +177,9 @@ public final class ApparatusNetwork {
 
         BlockState neighbour = level.getBlockState(neighbourPos);
         if (neighbour.getBlock() instanceof ApparatusBlock neighbourApparatus) {
+            if (!neighbourApparatus.isNetworkNode(neighbour)) {
+                return false;
+            }
             if (fromPipe) {
                 //pipe already checked its own connection bit above
                 return true;
@@ -260,6 +263,18 @@ public final class ApparatusNetwork {
      */
     public boolean isMasterController(Identifier machineId, BlockPos pos) {
         return !this.hasMixedMachines() && this.getMasterController(machineId).filter(pos::equals).isPresent();
+    }
+
+    /**
+     * Resolves the position a player, the HUD or Jade interacts with to the network node that represents it, e.g. the
+     * lower half of a two-block apparatus. Returns {@code pos} itself for everything else.
+     */
+    public static BlockPos resolveNodePos(LevelReader level, BlockPos pos) {
+        if (!level.hasChunkAt(pos)) {
+            return pos;
+        }
+        BlockState state = level.getBlockState(pos);
+        return state.getBlock() instanceof ApparatusBlock apparatus ? apparatus.interactionPos(state, pos) : pos;
     }
 
     /**

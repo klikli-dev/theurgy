@@ -5,6 +5,7 @@
 package com.klikli_dev.theurgy.content.apparatus.multiblock;
 
 import com.klikli_dev.theurgy.content.apparatus.multiblock.pipe.PipeAnchorProvider;
+import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.world.level.block.state.BlockState;
 
@@ -20,6 +21,22 @@ public interface ApparatusBlock extends PipeAnchorProvider {
      */
     default boolean connectsDirectlyTo(BlockState state, Direction direction, BlockState neighbourState) {
         return false;
+    }
+
+    /**
+     * @return false if this block state is not a node of the network, e.g. the upper half of a two-block apparatus.
+     * Such states are neither visited by a network scan nor linked to.
+     */
+    default boolean isNetworkNode(BlockState state) {
+        return true;
+    }
+
+    /**
+     * @return the position that interactions, the HUD and Jade on {@code pos} resolve to, e.g. the lower half of a
+     * two-block apparatus. Defaults to {@code pos}.
+     */
+    default BlockPos interactionPos(BlockState state, BlockPos pos) {
+        return pos;
     }
 
     /**

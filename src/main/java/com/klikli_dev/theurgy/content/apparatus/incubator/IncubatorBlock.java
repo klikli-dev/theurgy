@@ -4,16 +4,17 @@
 
 package com.klikli_dev.theurgy.content.apparatus.incubator;
 
-import com.klikli_dev.theurgy.content.behaviour.itemhandler.ItemHandlerBehaviour;
-import com.klikli_dev.theurgy.content.behaviour.itemhandler.OneSlotItemHandlerBehaviour;
+import com.klikli_dev.theurgy.content.apparatus.multiblock.ApparatusBlock;
+import com.klikli_dev.theurgy.content.apparatus.multiblock.ApparatusDiagnostics;
+import com.klikli_dev.theurgy.content.apparatus.multiblock.ApparatusNetwork;
+import com.klikli_dev.theurgy.content.apparatus.multiblock.heater.AbstractHeaterBlock;
+import com.klikli_dev.theurgy.content.apparatus.multiblock.pipe.PipeLane;
 import com.klikli_dev.theurgy.registry.BlockEntityRegistry;
-import com.klikli_dev.theurgy.registry.BlockTagRegistry;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
+import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.util.RandomSource;
-import net.minecraft.util.Util;
-import net.minecraft.world.Containers;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
 import net.minecraft.world.entity.LivingEntity;
@@ -24,7 +25,10 @@ import net.minecraft.world.level.BlockGetter;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.LevelReader;
 import net.minecraft.world.level.ScheduledTickAccess;
-import net.minecraft.world.level.block.*;
+import net.minecraft.world.level.block.Block;
+import net.minecraft.world.level.block.Blocks;
+import net.minecraft.world.level.block.DoublePlantBlock;
+import net.minecraft.world.level.block.EntityBlock;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.entity.BlockEntityTicker;
 import net.minecraft.world.level.block.entity.BlockEntityType;
@@ -40,15 +44,21 @@ import net.minecraft.world.phys.shapes.Shapes;
 import net.minecraft.world.phys.shapes.VoxelShape;
 import org.jetbrains.annotations.Nullable;
 
-import java.util.Map;
+import java.util.Set;
 
-public class IncubatorBlock extends Block implements EntityBlock {
-    public static final BooleanProperty NORTH = PipeBlock.NORTH;
-    public static final BooleanProperty EAST = PipeBlock.EAST;
-    public static final BooleanProperty SOUTH = PipeBlock.SOUTH;
-    public static final BooleanProperty WEST = PipeBlock.WEST;
+/**
+ * Incubator: the controller of the incubator apparatus. Place it on top of a heater.
+ * <p>
+ * The incubator is two blocks tall. Only the lower half is a block entity and a network node; the upper half is plain
+ * decoration. Interactions on the upper half resolve to the lower half.
+ */
+public class IncubatorBlock extends Block implements EntityBlock, ApparatusBlock {
+
     public static final EnumProperty<DoubleBlockHalf> HALF = BlockStateProperties.DOUBLE_BLOCK_HALF;
-    protected static final Map<Direction, BooleanProperty> PROPERTY_BY_DIRECTION = PipeBlock.PROPERTY_BY_DIRECTION.entrySet().stream().filter((entry) -> entry.getKey().getAxis().isHorizontal()).collect(Util.toMap());
+    /**
+     * True while a tower of the machine is incubating. Selects the smoke particles.
+     */
+    public static final BooleanProperty ACTIVE = BooleanProperty.create("active");
 
     //-16 because we exported it from a two block high blockbench model and this is the upper half
     protected static final VoxelShape TOP = Shapes.or(
@@ -62,17 +72,16 @@ public class IncubatorBlock extends Block implements EntityBlock {
             Block.box(1, 10, 1, 15, 16, 15)
     );
 
-    protected ItemHandlerBehaviour itemHandlerBehaviour;
-
     public IncubatorBlock(Properties pProperties) {
         super(pProperties);
-        this.itemHandlerBehaviour = new OneSlotItemHandlerBehaviour();
         this.registerDefaultState(this.stateDefinition.any()
                 .setValue(HALF, DoubleBlockHalf.LOWER)
-                .setValue(NORTH, false)
-                .setValue(EAST, false)
-                .setValue(SOUTH, false)
-                .setValue(WEST, false));
+                .setValue(ACTIVE, false));
+    }
+
+    @Override
+    protected void createBlockStateDefinition(StateDefinition.Builder<Block, BlockState> pBuilder) {
+        pBuilder.add(HALF, ACTIVE);
     }
 
     @Override
@@ -84,26 +93,18 @@ public class IncubatorBlock extends Block implements EntityBlock {
     @Override
     @SuppressWarnings("deprecation")
     public BlockState updateShape(BlockState pState, LevelReader pLevel, ScheduledTickAccess pTickAccess, BlockPos pCurrentPos, Direction pFacing, BlockPos pFacingPos, BlockState pFacingState, RandomSource pRandom) {
-
-        if (pLevel.getBlockEntity(pCurrentPos) instanceof IncubatorBlockEntity incubatorBlockEntity) {
-            incubatorBlockEntity.validateMultiblock();
-        }
-
         //destroy both blocks if one is mined
         var half = pState.getValue(HALF);
         if (pFacing.getAxis() == Direction.Axis.Y && half == DoubleBlockHalf.LOWER == (pFacing == Direction.UP)) {
             return pFacingState.is(this)
                     && pFacingState.getValue(HALF) != half ?
                     pState : Blocks.AIR.defaultBlockState();
-        } else if (pFacing.getAxis().getPlane() == Direction.Plane.HORIZONTAL) {
-            return pState.setValue(PROPERTY_BY_DIRECTION.get(pFacing), this.isVessel(pFacingState));
-        } else {
-            return half == DoubleBlockHalf.LOWER
-                    && pFacing == Direction.DOWN
-                    && !pState.canSurvive(pLevel, pCurrentPos) ?
-                    Blocks.AIR.defaultBlockState() :
-                    super.updateShape(pState, pLevel, pTickAccess, pCurrentPos, pFacing, pFacingPos, pFacingState, pRandom);
         }
+        return half == DoubleBlockHalf.LOWER
+                && pFacing == Direction.DOWN
+                && !pState.canSurvive(pLevel, pCurrentPos) ?
+                Blocks.AIR.defaultBlockState() :
+                super.updateShape(pState, pLevel, pTickAccess, pCurrentPos, pFacing, pFacingPos, pFacingState, pRandom);
     }
 
     @Override
@@ -131,20 +132,9 @@ public class IncubatorBlock extends Block implements EntityBlock {
         BlockPos blockpos = pContext.getClickedPos();
         Level level = pContext.getLevel();
         if (level.isInWorldBounds(blockpos.above()) && level.getBlockState(blockpos.above()).canBeReplaced(pContext)) {
-
-            BlockState north = level.getBlockState(blockpos.north());
-            BlockState east = level.getBlockState(blockpos.east());
-            BlockState south = level.getBlockState(blockpos.south());
-            BlockState west = level.getBlockState(blockpos.west());
-            return super.getStateForPlacement(pContext)
-                    .setValue(NORTH, this.isVessel(north))
-                    .setValue(EAST, this.isVessel(east))
-                    .setValue(SOUTH, this.isVessel(south))
-                    .setValue(WEST, this.isVessel(west))
-                    .setValue(HALF, DoubleBlockHalf.LOWER);
-        } else {
-            return null;
+            return this.defaultBlockState();
         }
+        return null;
     }
 
     @Override
@@ -160,31 +150,65 @@ public class IncubatorBlock extends Block implements EntityBlock {
         return pState.getValue(HALF) == DoubleBlockHalf.LOWER || belowState.is(this);
     }
 
-
     @Override
     protected InteractionResult useItemOn(ItemStack pStack, BlockState pState, Level pLevel, BlockPos pPos, Player pPlayer, InteractionHand pHand, BlockHitResult pHitResult) {
-        //We do not check for client side because
-        // a) returning success causes https://github.com/klikli-dev/theurgy/issues/158
-        // b) client side BEs are separate objects even in SP, so modification in our behaviours is safe
+        //held items are not used on the incubator, empty hand shows the diagnostics. Other items may still be placed.
+        return pStack.isEmpty() ? InteractionResult.TRY_WITH_EMPTY_HAND : InteractionResult.PASS;
+    }
 
-        //handle top block
-        pPos = pState.getValue(HALF) == DoubleBlockHalf.UPPER ? pPos.below() : pPos;
-
-        if (this.itemHandlerBehaviour.useItemOn(pStack, pState, pLevel, pPos, pPlayer, pHand, pHitResult) == InteractionResult.SUCCESS) {
-            return InteractionResult.SUCCESS;
+    @Override
+    protected InteractionResult useWithoutItem(BlockState pState, Level pLevel, BlockPos pPos, Player pPlayer, BlockHitResult pHit) {
+        if (!pLevel.isClientSide()) {
+            ApparatusDiagnostics.sendToPlayer(pLevel, this.interactionPos(pState, pPos), pPlayer);
         }
+        return InteractionResult.SUCCESS;
+    }
 
-        return InteractionResult.PASS;
+    @Override
+    protected void onPlace(BlockState state, Level level, BlockPos pos, BlockState oldState, boolean movedByPiston) {
+        super.onPlace(state, level, pos, oldState, movedByPiston);
+        if (!oldState.is(this)) {
+            ApparatusNetwork.onChanged(level, pos);
+        }
     }
 
     @Override
     protected void affectNeighborsAfterRemoval(BlockState pState, ServerLevel pLevel, BlockPos pPos, boolean pMovedByPiston) {
-        Containers.updateNeighboursAfterDestroy(pState, pLevel, pPos);
+        ApparatusNetwork.onChanged(pLevel, pPos);
     }
 
     @Override
-    protected void createBlockStateDefinition(StateDefinition.Builder<Block, BlockState> pBuilder) {
-        pBuilder.add(HALF, NORTH, EAST, WEST, SOUTH);
+    public boolean connectsDirectlyTo(BlockState state, Direction direction, BlockState neighbourState) {
+        return direction == Direction.DOWN && neighbourState.getBlock() instanceof AbstractHeaterBlock;
+    }
+
+    @Override
+    public boolean requiresPipeConnection() {
+        return true;
+    }
+
+    @Override
+    public boolean isNetworkNode(BlockState state) {
+        return state.getValue(HALF) == DoubleBlockHalf.LOWER;
+    }
+
+    @Override
+    public BlockPos interactionPos(BlockState state, BlockPos pos) {
+        return state.getValue(HALF) == DoubleBlockHalf.UPPER ? pos.below() : pos;
+    }
+
+    @Override
+    public Set<PipeLane> getLocalPipeAnchors(Direction localFace) {
+        return switch (localFace) {
+            case NORTH, EAST, SOUTH, WEST -> Set.of(PipeLane.onFace(localFace, 0, 0));
+            default -> Set.of();
+        };
+    }
+
+    @Override
+    public Set<PipeLane> getPipeAnchors(BlockState state, Direction face) {
+        //the upper half has no pipe anchors
+        return state.getValue(HALF) == DoubleBlockHalf.UPPER ? Set.of() : ApparatusBlock.super.getPipeAnchors(state, face);
     }
 
     @Nullable
@@ -201,20 +225,30 @@ public class IncubatorBlock extends Block implements EntityBlock {
         }
         if (pLevel.isClientSide()) {
             return (lvl, pos, blockState, t) -> {
-                if (t instanceof IncubatorBlockEntity blockEntity) {
-                    blockEntity.tickClient();
+                if (blockState.getValue(ACTIVE)) {
+                    spawnSmoke(lvl, pos);
                 }
             };
         }
 
         return (lvl, pos, blockState, t) -> {
-            if (t instanceof IncubatorBlockEntity blockEntity) {
-                blockEntity.tickServer();
+            if (t instanceof IncubatorBlockEntity incubator) {
+                incubator.tickServer();
             }
         };
     }
 
-    public boolean isVessel(BlockState pState) {
-        return pState.is(BlockTagRegistry.INCUBATOR_VESSELS);
+    private static void spawnSmoke(Level level, BlockPos pos) {
+        RandomSource random = level.getRandom();
+        if (random.nextFloat() < 0.11F) {
+            for (int i = 0; i < random.nextInt(2) + 2; ++i) {
+                level.addParticle(ParticleTypes.CAMPFIRE_COSY_SMOKE,
+                        pos.getX() + 0.5 + random.nextFloat() / 3.0 * (random.nextBoolean() ? 1 : -1),
+                        pos.getY() + 2 + random.nextFloat(),
+                        pos.getZ() + 0.5 + random.nextFloat() / 3.0 * (random.nextBoolean() ? 1 : -1),
+                        0, 0.07, 0
+                );
+            }
+        }
     }
 }

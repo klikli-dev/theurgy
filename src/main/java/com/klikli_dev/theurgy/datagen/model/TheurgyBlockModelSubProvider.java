@@ -38,7 +38,6 @@ import net.minecraft.core.Direction;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.resources.Identifier;
 import net.minecraft.world.level.block.Block;
-import net.minecraft.world.level.block.PipeBlock;
 import net.minecraft.world.level.block.state.properties.BlockStateProperties;
 import net.minecraft.world.level.block.state.properties.DoubleBlockHalf;
 import net.minecraft.world.level.block.state.properties.EnumProperty;
@@ -237,11 +236,8 @@ public class TheurgyBlockModelSubProvider {
                 "particle", Identifier.withDefaultNamespace("block/copper_block")
         ));
         this.emitParticleModel(blockModels.modelOutput, Theurgy.loc("block/incubator_upper"), Identifier.withDefaultNamespace("block/copper_block"));
-        this.emitParentModel(blockModels.modelOutput, Theurgy.loc("block/incubator_pipe"), Theurgy.loc("block/incubator_pipe_template"), Map.of(
-                "texture", Theurgy.loc("block/incubator_pipe"),
-                "particle", Identifier.withDefaultNamespace("block/copper_block")
-        ));
 
+        //the pipes are drawn by the brass pipe renderer, the incubator has no pipe models of its own
         MultiPartGenerator generator = MultiPartGenerator.multiPart(BlockRegistry.INCUBATOR.get());
         generator = generator.with(
                 BlockModelGenerators.condition().term(IncubatorBlock.HALF, DoubleBlockHalf.LOWER),
@@ -252,10 +248,6 @@ public class TheurgyBlockModelSubProvider {
                 BlockModelGenerators.variant(new Variant(Theurgy.loc("block/incubator_upper")))
         );
 
-        generator = this.addIncubatorPipe(generator, Direction.NORTH, 0);
-        generator = this.addIncubatorPipe(generator, Direction.EAST, 0);
-        generator = this.addIncubatorPipe(generator, Direction.SOUTH, 180);
-        generator = this.addIncubatorPipe(generator, Direction.WEST, 270);
         blockModels.blockStateOutput.accept(generator);
 
         this.registerScaledParentedItemModel(itemModels, BlockRegistry.INCUBATOR.get(), this.blockModel(BlockRegistry.INCUBATOR.get()),
@@ -265,15 +257,6 @@ public class TheurgyBlockModelSubProvider {
                         new Vector3f(0.625f, 0.625f, 0.625f), // scale down to 62.5% (model extends to Y=30, nearly 2 blocks tall)
                         null
                 ));
-    }
-
-    private MultiPartGenerator addIncubatorPipe(MultiPartGenerator generator, Direction direction, int yRotation) {
-        return generator.with(
-                BlockModelGenerators.condition()
-                        .term(PipeBlock.PROPERTY_BY_DIRECTION.get(direction), true)
-                        .term(IncubatorBlock.HALF, DoubleBlockHalf.LOWER),
-                BlockModelGenerators.variant(this.variant(Theurgy.loc("block/incubator_pipe"), 0, yRotation, true))
-        );
     }
 
     private void registerIncubatorVessels(BlockModelGenerators blockModels, ItemModelGenerators itemModels) {

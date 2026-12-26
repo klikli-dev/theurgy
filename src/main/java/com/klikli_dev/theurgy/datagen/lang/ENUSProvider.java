@@ -197,6 +197,15 @@ public class ENUSProvider extends AbstractModonomiconLanguageProvider implements
         this.add("theurgy.apparatus.kiln.stage_grinding", "Grinding: %s ticks per item, %s grinder(s)");
         this.add("theurgy.apparatus.kiln.stage.grinding", "grinding");
         this.add("theurgy.apparatus.role.collector", "Collector");
+        this.add("theurgy.apparatus.role.incubator", "Incubator");
+        this.add("theurgy.apparatus.role.incubator_salt_vessel", "Salt Vessel");
+        this.add("theurgy.apparatus.role.incubator_mercury_vessel", "Mercury Vessel");
+        this.add("theurgy.apparatus.role.incubator_sulfur_vessel", "Sulfur Vessel");
+        this.add("theurgy.apparatus.incubator.towers", "Towers: %s");
+        this.add("theurgy.apparatus.incubator.blocked.not_running", "Not running: needs all parts, and a heater directly below an incubator.");
+        this.add("theurgy.apparatus.incubator.blocked.vessel_empty", "No matching item in any %s.");
+        this.add("theurgy.apparatus.incubator.blocked.no_recipe", "No recipe matches the items in the vessels.");
+        this.add("theurgy.apparatus.incubator.blocked.collector_full", "Finished items wait, because the collectors are full.");
         this.add("theurgy.apparatus.role.distillation_chamber", "Distillation Chamber");
         this.add("theurgy.apparatus.role.centrifuge_motor", "Centrifuge Motor");
         this.add("theurgy.apparatus.role.centrifuge_chamber", "Centrifuge Chamber");
@@ -244,6 +253,7 @@ public class ENUSProvider extends AbstractModonomiconLanguageProvider implements
         this.add("theurgy.apparatus.pelican.rejected.no_recipe", "%s cannot be circulated in the Pelican.");
         this.add("theurgy.apparatus.motion.centrifuge_motor.no_motion", "Centrifuge Motor at (%s) has no motion (needs a Steam or Mercurial Engine).");
         this.add("theurgy.apparatus.machine.calcination_kiln", "Calcination Kiln Apparatus");
+        this.add("theurgy.apparatus.machine.incubator", "Incubator Apparatus");
         this.add("theurgy.apparatus.kiln.stage_calcination", "Calcination: %s ticks per item, %s tower(s)");
         this.add("theurgy.apparatus.kiln.stage_crystallization", "Crystallization: %s ticks per item, %s crystallizer(s)");
         this.add("theurgy.apparatus.kiln.bottleneck", "Bottleneck: %s");
@@ -475,8 +485,8 @@ public class ENUSProvider extends AbstractModonomiconLanguageProvider implements
                 "A device to recombine Alchemical Sulfur, Salt and Mercury into items.",
                 null,
                 """
-                        Place this on top of a heating device such as a Pyromantic Brazier.
-                        Needs Incubator Vessels for all three ingredient types adjacent horizontally to the incubator.
+                        Place this on top of a heater.
+                        Needs a Salt, a Mercury and a Sulfur Vessel, and a Collector, all connected through brass pipes.
                         """);
 
         this.addBlock(BlockRegistry.INCUBATOR_MERCURY_VESSEL, "Incubator Mercury Vessel");
@@ -484,7 +494,7 @@ public class ENUSProvider extends AbstractModonomiconLanguageProvider implements
                 "A vessel to hold Mercury for the Incubator.",
                 null,
                 this.f("""
-                                Place horizontally next to the incubator.
+                                Connect it to the incubator with a brass pipe.
                                 {0} with Alchemical Mercury to fill the vessel to allow the Incubator to process it.
                                 """,
                         this.green("Right-Click")));
@@ -493,7 +503,7 @@ public class ENUSProvider extends AbstractModonomiconLanguageProvider implements
                 "A vessel to hold Salt for the Incubator.",
                 null,
                 this.f("""
-                                Place horizontally next to the incubator.
+                                Connect it to the incubator with a brass pipe.
                                 {0} with Alchemical Salt to fill the vessel to allow the Incubator to process it.
                                 """,
                         this.green("Right-Click")));
@@ -502,7 +512,7 @@ public class ENUSProvider extends AbstractModonomiconLanguageProvider implements
                 "A vessel to hold Sulfur for the Incubator.",
                 null,
                 this.f("""
-                                Place horizontally next to the incubator.
+                                Connect it to the incubator with a brass pipe.
                                 {0} with Alchemical Sulfur to fill the vessel to allow the Incubator to process it.
                                 """,
                         this.green("Right-Click")));

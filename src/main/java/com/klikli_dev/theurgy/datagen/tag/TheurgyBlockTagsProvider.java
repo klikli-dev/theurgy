@@ -44,11 +44,6 @@ public class TheurgyBlockTagsProvider extends BlockTagsProvider {
                 .addTag(BlockTagRegistry.DIVINATION_ROD_T3_ALLOWED_BLOCKS);
         this.tag(BlockTagRegistry.DIVINATION_ROD_T4_DISALLOWED_BLOCKS);
 
-        this.tag(BlockTagRegistry.INCUBATOR_VESSELS)
-                .add(BlockRegistry.INCUBATOR_MERCURY_VESSEL.get())
-                .add(BlockRegistry.INCUBATOR_SALT_VESSEL.get())
-                .add(BlockRegistry.INCUBATOR_SULFUR_VESSEL.get());
-
         this.tag(BlockTagRegistry.REFORMATION_SOURCE_PEDESTALS)
                 .add(BlockRegistry.REFORMATION_SOURCE_PEDESTAL.get());
 

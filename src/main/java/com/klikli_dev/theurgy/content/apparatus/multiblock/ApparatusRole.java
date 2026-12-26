@@ -37,6 +37,10 @@ public record ApparatusRole(Identifier id) {
     public static final ApparatusRole PELICAN_SIPHON = of("pelican_siphon");
     public static final ApparatusRole SAL_AMMONIAC_ACCUMULATOR = of("sal_ammoniac_accumulator");
     public static final ApparatusRole SAL_AMMONIAC_CONDENSER = of("sal_ammoniac_condenser");
+    public static final ApparatusRole INCUBATOR = of("incubator");
+    public static final ApparatusRole INCUBATOR_SALT_VESSEL = of("incubator_salt_vessel");
+    public static final ApparatusRole INCUBATOR_MERCURY_VESSEL = of("incubator_mercury_vessel");
+    public static final ApparatusRole INCUBATOR_SULFUR_VESSEL = of("incubator_sulfur_vessel");
 
     public static ApparatusRole of(String path) {
         return new ApparatusRole(Theurgy.loc(path));

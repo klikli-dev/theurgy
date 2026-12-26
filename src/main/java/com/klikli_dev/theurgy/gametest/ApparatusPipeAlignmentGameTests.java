@@ -9,6 +9,7 @@ import com.google.gson.JsonElement;
 import com.google.gson.JsonObject;
 import com.google.gson.JsonParser;
 import com.klikli_dev.theurgy.Theurgy;
+import com.klikli_dev.theurgy.content.apparatus.incubator.IncubatorVesselBlock;
 import com.klikli_dev.theurgy.content.apparatus.multiblock.ApparatusBlock;
 import com.klikli_dev.theurgy.content.apparatus.multiblock.ApparatusControllerBlockEntity;
 import com.klikli_dev.theurgy.content.apparatus.multiblock.hud.ApparatusHudSnapshot;
@@ -78,12 +79,12 @@ public class ApparatusPipeAlignmentGameTests {
                 continue;
             }
             checked++;
-            JsonObject geoModel = readGeoModel(name);
+            JsonObject geoModel = readGeoModel(geoModelName(block, name));
             Map<Direction, Set<PipeLane>> flanges;
             if (geoModel != null) {
                 flanges = geoFlanges(geoModel, name, failures);
             } else {
-                JsonObject model = readJson(MODEL_DIR + name + ".json");
+                JsonObject model = readModel(name);
                 if (model == null) {
                     failures.add(name + ": static block model missing");
                     continue;
@@ -154,7 +155,7 @@ public class ApparatusPipeAlignmentGameTests {
             if (name == null) {
                 continue;
             }
-            JsonObject geoModel = readGeoModel(name);
+            JsonObject geoModel = readGeoModel(geoModelName(block, name));
             JsonObject blockstate = readJson(BLOCKSTATE_DIR + name + ".json");
             if (blockstate == null) {
                 failures.add(name + ": blockstate missing");
@@ -170,7 +171,7 @@ public class ApparatusPipeAlignmentGameTests {
                     continue;
                 }
             } else {
-                JsonObject model = readJson(MODEL_DIR + name + ".json");
+                JsonObject model = readModel(name);
                 if (model == null) {
                     failures.add(name + ": model missing");
                     continue;
@@ -398,11 +399,22 @@ public class ApparatusPipeAlignmentGameTests {
     }
 
     /**
+     * @return the geo model a block renders with. The incubator vessels share one geo model, the others use their own name.
+     */
+    private static String geoModelName(Block block, String name) {
+        return block instanceof IncubatorVesselBlock ? "incubator_vessel" : name;
+    }
+
+    /**
      * Collects the flush 6x6x1 flanges of a model as in-plane lanes of the north-facing frame, keyed by face.
      */
     private static Map<Direction, Set<PipeLane>> flanges(JsonObject model, String name, List<String> failures) {
         Map<Direction, Set<PipeLane>> result = new EnumMap<>(Direction.class);
         JsonArray elements = model.getAsJsonArray("elements");
+        if (elements == null) {
+            failures.add(name + ": model has no elements");
+            return result;
+        }
         for (JsonElement element : elements) {
             JsonObject json = element.getAsJsonObject();
             double[] from = vec(json.getAsJsonArray("from"));
@@ -611,6 +623,22 @@ public class ApparatusPipeAlignmentGameTests {
 
     private static double[] vec(JsonArray array) {
         return new double[]{array.get(0).getAsDouble(), array.get(1).getAsDouble(), array.get(2).getAsDouble()};
+    }
+
+    /**
+     * Reads a block model and follows its theurgy parents until the model with the elements, as the game does.
+     * Static models like {@code incubator} are children of a template that holds the geometry.
+     */
+    private static JsonObject readModel(String name) {
+        JsonObject model = readJson(MODEL_DIR + name + ".json");
+        for (int depth = 0; model != null && !model.has("elements") && model.has("parent") && depth < 8; depth++) {
+            String parent = model.get("parent").getAsString();
+            if (!parent.startsWith("theurgy:block/")) {
+                break;
+            }
+            model = readJson("/assets/theurgy/models/block/" + parent.substring("theurgy:block/".length()) + ".json");
+        }
+        return model;
     }
 
     private static JsonObject readJson(String path) {

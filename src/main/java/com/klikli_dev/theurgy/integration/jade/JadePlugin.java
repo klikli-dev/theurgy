@@ -4,6 +4,10 @@
 
 package com.klikli_dev.theurgy.integration.jade;
 
+import com.klikli_dev.theurgy.content.apparatus.incubator.IncubatorBlock;
+import com.klikli_dev.theurgy.content.apparatus.incubator.IncubatorMercuryVesselBlock;
+import com.klikli_dev.theurgy.content.apparatus.incubator.IncubatorSaltVesselBlock;
+import com.klikli_dev.theurgy.content.apparatus.incubator.IncubatorSulfurVesselBlock;
 import com.klikli_dev.theurgy.content.apparatus.multiblock.bellows.BellowsBlock;
 import com.klikli_dev.theurgy.content.apparatus.multiblock.boiler.BoilerBlock;
 import com.klikli_dev.theurgy.content.apparatus.multiblock.calcinationkiln.CalcinationKilnBlock;
@@ -62,7 +66,11 @@ public class JadePlugin implements IWailaPlugin {
             PelicanVesselBlock.class,
             PelicanSiphonBlock.class,
             SalAmmoniacAccumulatorBlock.class,
-            SalAmmoniacCondenserBlock.class
+            SalAmmoniacCondenserBlock.class,
+            IncubatorBlock.class,
+            IncubatorSaltVesselBlock.class,
+            IncubatorMercuryVesselBlock.class,
+            IncubatorSulfurVesselBlock.class
     );
 
     @Override

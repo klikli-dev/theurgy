@@ -10,6 +10,7 @@ import com.klikli_dev.theurgy.content.apparatus.multiblock.ApparatusRole;
 import com.klikli_dev.theurgy.content.apparatus.multiblock.calcinationkiln.CalcinationKilnBlockEntity;
 import com.klikli_dev.theurgy.content.apparatus.multiblock.collector.CollectorBlockEntity;
 import com.klikli_dev.theurgy.content.apparatus.multiblock.crystallizer.CrystallizerBlock;
+import com.klikli_dev.theurgy.content.apparatus.multiblock.grinder.GrinderBlockEntity;
 import com.klikli_dev.theurgy.content.apparatus.multiblock.heater.HeaterBlock;
 import com.klikli_dev.theurgy.content.apparatus.multiblock.heater.HeaterBlockEntity;
 import com.klikli_dev.theurgy.content.apparatus.multiblock.heater.MercurialHeaterBlock;
@@ -20,6 +21,7 @@ import com.klikli_dev.theurgy.content.apparatus.multiblock.pipe.PipeLane;
 import com.klikli_dev.theurgy.content.apparatus.multiblock.tank.TankBlockEntity;
 import com.klikli_dev.theurgy.content.recipe.CalcinationRecipe;
 import com.klikli_dev.theurgy.registry.BlockRegistry;
+import com.klikli_dev.theurgy.registry.FluidRegistry;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.gametest.framework.GameTestHelper;
@@ -35,6 +37,7 @@ import net.neoforged.neoforge.transfer.item.ItemUtil;
 import net.neoforged.neoforge.transfer.transaction.Transaction;
 
 import java.util.List;
+import java.util.Optional;
 
 /**
  * Tests for the calcination kiln apparatus, its heater, and the pipe anchors of the apparatus parts.
@@ -63,6 +66,19 @@ public class CalcinationKilnGameTests {
     private static final BlockPos SECOND_HEATER_POS = new BlockPos(0, 1, 2);
     private static final BlockPos SECOND_KILN_POS = new BlockPos(0, 2, 2);
     private static final BlockPos SECOND_PIPE_POS = new BlockPos(1, 2, 2);
+
+    /**
+     * An optional grinder beside the kiln, powered by a steam engine on the steam tank (same layout as in the motion tests).
+     */
+    private static final BlockPos GRINDER_PIPE_POS = new BlockPos(1, 2, 2);
+    private static final BlockPos GRINDER_POS = new BlockPos(2, 2, 2);
+    private static final BlockPos ENGINE_PIPE_POS = new BlockPos(1, 2, 3);
+    private static final BlockPos ENGINE_POS = new BlockPos(2, 2, 3);
+    private static final BlockPos STEAM_TANK_POS = new BlockPos(1, 2, 4);
+
+    private static final String NO_FUEL = "theurgy.apparatus.kiln.blocked.no_fuel";
+    private static final String NO_FLUX = "theurgy.apparatus.kiln.blocked.no_flux";
+    private static final String NO_FUEL_HUD = "theurgy.apparatus.hud.error.heater.no_fuel";
 
     private static void buildFullMachine(GameTestHelper helper) {
         helper.setBlock(HEATER_POS, BlockRegistry.HEATER.get());
@@ -366,6 +382,138 @@ public class CalcinationKilnGameTests {
                     "Diagnostics should report the heater without fuel");
             helper.assertTrue(hasLine(lines, "theurgy.apparatus.kiln.bottleneck"),
                     "Diagnostics should name the bottleneck");
+            helper.succeed();
+        });
+    }
+
+    // --- Heat gate: a cold tower takes nothing ---
+
+    public static void coldKilnLeavesItemInInput(GameTestHelper helper) {
+        buildFullMachine(helper);
+        fillTank(helper, 1000);
+        helper.runAfterDelay(3, () -> {
+            CalcinationKilnBlockEntity kiln = helper.getBlockEntity(KILN_POS, CalcinationKilnBlockEntity.class);
+            kiln.rescan();
+            insertStone(kiln, 1);
+        });
+        helper.runAfterDelay(recipeTime(helper) * 3, () -> {
+            CalcinationKilnBlockEntity kiln = helper.getBlockEntity(KILN_POS, CalcinationKilnBlockEntity.class);
+            helper.assertTrue(ItemUtil.getStack(kiln.input, 0).getCount() == 1,
+                    "A cold kiln must leave the item in its input slot, got " + ItemUtil.getStack(kiln.input, 0).getCount());
+            helper.assertTrue(!kiln.hasCalcinatingItem(), "A cold kiln must not start a calcination job");
+            helper.assertTrue(!kiln.hasCrystallizingItem(), "A cold kiln must not start crystallization");
+            helper.assertTrue(collectedCount(helper) == 0, "A cold kiln must not produce anything");
+            helper.succeed();
+        });
+    }
+
+    public static void coldTowerLeavesGroundItemInGrinder(GameTestHelper helper) {
+        buildFullMachine(helper);
+        helper.setBlock(GRINDER_PIPE_POS, BlockRegistry.BRASS_PIPE.get());
+        helper.setBlock(GRINDER_POS, BlockRegistry.GRINDER.get());
+        helper.setBlock(ENGINE_PIPE_POS, BlockRegistry.BRASS_PIPE.get());
+        helper.setBlock(ENGINE_POS, BlockRegistry.STEAM_ENGINE.get());
+        helper.setBlock(STEAM_TANK_POS, BlockRegistry.TANK.get());
+        fillTank(helper, 1000);
+        helper.getBlockEntity(STEAM_TANK_POS, TankBlockEntity.class).tank.setFluid(new FluidStack(FluidRegistry.STEAM.get(), 1000));
+        helper.runAfterDelay(3, () -> {
+            GrinderBlockEntity grinder = helper.getBlockEntity(GRINDER_POS, GrinderBlockEntity.class);
+            grinder.input.set(0, ItemResource.of(new ItemStack(Items.COBBLESTONE, 1)), 1);
+        });
+        helper.runAfterDelay(300, () -> {
+            CalcinationKilnBlockEntity kiln = helper.getBlockEntity(KILN_POS, CalcinationKilnBlockEntity.class);
+            GrinderBlockEntity grinder = helper.getBlockEntity(GRINDER_POS, GrinderBlockEntity.class);
+            helper.assertTrue(!grinder.getGround().isEmpty(), "The grinder should have ground its item while the kiln is cold");
+            helper.assertTrue(!kiln.hasCalcinatingItem(), "A cold tower must not claim the ground item");
+            helper.assertTrue(collectedCount(helper) == 0, "A cold tower must not produce anything from the ground item");
+            helper.succeed();
+        });
+    }
+
+    public static void coldTowerDoesNotBlockHotTowerWithSingleItem(GameTestHelper helper) {
+        buildTwoTowers(helper);
+        //the first kiln (the master) has a cold heater, the second one is heated
+        fuelHeater(helper, SECOND_HEATER_POS, 8);
+        fillTank(helper, 1000);
+        helper.runAfterDelay(3, () -> {
+            CalcinationKilnBlockEntity kiln = helper.getBlockEntity(KILN_POS, CalcinationKilnBlockEntity.class);
+            helper.getBlockEntity(SECOND_KILN_POS, CalcinationKilnBlockEntity.class).rescan();
+            kiln.rescan();
+            insertStone(kiln, 1);
+        });
+        helper.runAfterDelay(recipeTime(helper) * 3, () -> {
+            CalcinationKilnBlockEntity kiln = helper.getBlockEntity(KILN_POS, CalcinationKilnBlockEntity.class);
+            helper.assertTrue(!kiln.hasCalcinatingItem(), "The cold tower must not hold a job");
+            helper.assertTrue(ItemUtil.getStack(kiln.input, 0).isEmpty(), "The hot tower should have taken the single item");
+            helper.assertTrue(collectedCount(helper) == resultCount(helper),
+                    "One item should make exactly one result, got " + collectedCount(helper));
+            helper.succeed();
+        });
+    }
+
+    // --- Missing heat is reported while an item waits ---
+
+    public static void missingHeatIsReportedOnlyWhileItemWaits(GameTestHelper helper) {
+        buildFullMachine(helper);
+        fillTank(helper, 1000);
+        helper.runAfterDelay(3, () -> {
+            CalcinationKilnBlockEntity kiln = helper.getBlockEntity(KILN_POS, CalcinationKilnBlockEntity.class);
+            kiln.rescan();
+            List<Component> lines = ApparatusDiagnostics.describe(helper.getLevel(), helper.absolutePos(KILN_POS));
+            helper.assertTrue(!hasLine(lines, NO_FUEL), "A cold kiln with nothing to calcine must not report missing fuel");
+            helper.assertTrue(gatherHeaterBlocker(helper).isEmpty(), "A cold heater with nothing to calcine must not show a HUD blocker");
+            insertStone(kiln, 1);
+        });
+        helper.runAfterDelay(10, () -> {
+            List<Component> lines = ApparatusDiagnostics.describe(helper.getLevel(), helper.absolutePos(KILN_POS));
+            long reports = lines.stream().filter(line -> line.getContents() instanceof TranslatableContents contents
+                    && contents.getKey().equals(NO_FUEL)).count();
+            helper.assertTrue(reports == 1, "Missing fuel should be reported exactly once, got " + reports);
+            helper.assertTrue(gatherHeaterBlocker(helper).isPresent()
+                    && gatherHeaterBlocker(helper).get().getContents() instanceof TranslatableContents tc
+                    && tc.getKey().equals(NO_FUEL_HUD),
+                    "Heater HUD should report missing fuel while the item waits");
+            helper.succeed();
+        });
+    }
+
+    private static Optional<Component> gatherHeaterBlocker(GameTestHelper helper) {
+        return ApparatusHudSnapshot.gather(helper.getLevel(), helper.absolutePos(HEATER_POS)).blocker();
+    }
+
+    // --- Pausing ---
+
+    public static void calcinationPausesWithoutHeatAndResumes(GameTestHelper helper) {
+        buildFullMachine(helper);
+        helper.setBlock(HEATER_POS, BlockRegistry.MERCURIAL_HEATER.get());
+        fillTank(helper, 1000);
+        float[] pausedAt = new float[1];
+        helper.runAfterDelay(3, () -> {
+            helper.getBlockEntity(HEATER_POS, MercurialHeaterBlockEntity.class).mercuryFlux.set(1000);
+            CalcinationKilnBlockEntity kiln = helper.getBlockEntity(KILN_POS, CalcinationKilnBlockEntity.class);
+            kiln.rescan();
+            insertStone(kiln, 1);
+        });
+        //the heat runs out mid-calcination: the job stops where it is
+        helper.runAfterDelay(10, () -> {
+            CalcinationKilnBlockEntity kiln = helper.getBlockEntity(KILN_POS, CalcinationKilnBlockEntity.class);
+            helper.assertTrue(kiln.hasCalcinatingItem(), "The item should be calcining before the heat runs out");
+            pausedAt[0] = ApparatusHudSnapshot.gather(helper.getLevel(), helper.absolutePos(KILN_POS)).progress();
+            helper.assertTrue(pausedAt[0] > 0, "The job should have progressed before the heat runs out");
+            helper.getBlockEntity(HEATER_POS, MercurialHeaterBlockEntity.class).mercuryFlux.set(0);
+        });
+        helper.runAfterDelay(30, () -> {
+            CalcinationKilnBlockEntity kiln = helper.getBlockEntity(KILN_POS, CalcinationKilnBlockEntity.class);
+            float progress = ApparatusHudSnapshot.gather(helper.getLevel(), helper.absolutePos(KILN_POS)).progress();
+            helper.assertTrue(kiln.hasCalcinatingItem(), "The paused job should stay in the tower");
+            helper.assertTrue(progress == pausedAt[0], "The job must not progress without heat, was " + pausedAt[0] + ", now " + progress);
+            helper.assertTrue(hasLine(ApparatusDiagnostics.describe(helper.getLevel(), helper.absolutePos(KILN_POS)), NO_FLUX),
+                    "The paused job should report the missing heat");
+            helper.getBlockEntity(HEATER_POS, MercurialHeaterBlockEntity.class).mercuryFlux.set(1000);
+        });
+        helper.runAfterDelay(50, () -> {
+            float progress = ApparatusHudSnapshot.gather(helper.getLevel(), helper.absolutePos(KILN_POS)).progress();
+            helper.assertTrue(progress > pausedAt[0], "The job should resume once heat is back, was " + pausedAt[0] + ", now " + progress);
             helper.succeed();
         });
     }

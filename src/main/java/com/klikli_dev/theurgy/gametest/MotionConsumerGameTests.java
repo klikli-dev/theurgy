@@ -9,6 +9,7 @@ import com.klikli_dev.theurgy.content.apparatus.multiblock.bellows.BellowsBlock;
 import com.klikli_dev.theurgy.content.apparatus.multiblock.bellows.BellowsBlockEntity;
 import com.klikli_dev.theurgy.content.apparatus.multiblock.boiler.BoilerBlock;
 import com.klikli_dev.theurgy.content.apparatus.multiblock.calcinationkiln.CalcinationKilnBlockEntity;
+import com.klikli_dev.theurgy.content.apparatus.multiblock.collector.CollectorBlockEntity;
 import com.klikli_dev.theurgy.content.apparatus.multiblock.grinder.GrinderBlockEntity;
 import com.klikli_dev.theurgy.content.apparatus.multiblock.heater.HeaterBlockEntity;
 import com.klikli_dev.theurgy.content.apparatus.multiblock.hud.ApparatusHudSnapshot;
@@ -178,19 +179,30 @@ public class MotionConsumerGameTests {
 
     public static void grinderFeedsCalcination(GameTestHelper helper) {
         buildKilnWithGrinder(helper, true);
+        //the tower must be heated to take the ground item
+        fuel(helper, HEATER_POS, 8);
         helper.runAfterDelay(2, () -> {
             fillSteam(helper, STEAM_TANK_POS);
             helper.getBlockEntity(TANK_POS, TankBlockEntity.class).tank.setFluid(new FluidStack(Fluids.WATER, 1000));
             GrinderBlockEntity grinder = helper.getBlockEntity(GRINDER_POS, GrinderBlockEntity.class);
-            CalcinationKilnBlockEntity kiln = helper.getBlockEntity(KILN_POS, CalcinationKilnBlockEntity.class);
             grinder.input.set(0, ItemResource.of(new ItemStack(Items.COBBLESTONE, 1)), 1);
             helper.runAfterDelay(300, () -> {
                 helper.assertTrue(ItemUtil.getStack(grinder.input, 0).isEmpty(), "The grinder should have ground its item");
                 helper.assertTrue(grinder.getGround().isEmpty(), "The ground item should have moved on to a calcination tower");
-                helper.assertTrue(kiln.hasCalcinatingItem(), "The ground item should be calcining in a tower");
+                //the tower calcined and crystallized it, so it reached the collector
+                helper.assertTrue(collectedCount(helper) >= 1, "The ground item should be calcined and crystallized into the collector, got " + collectedCount(helper));
                 helper.succeed();
             });
         });
+    }
+
+    private static int collectedCount(GameTestHelper helper) {
+        CollectorBlockEntity collector = helper.getBlockEntity(COLLECTOR_POS, CollectorBlockEntity.class);
+        int total = 0;
+        for (int i = 0; i < collector.output.size(); i++) {
+            total += ItemUtil.getStack(collector.output, i).getCount();
+        }
+        return total;
     }
 
     /**
@@ -205,16 +217,18 @@ public class MotionConsumerGameTests {
         helper.setBlock(STEAM_TANK_POS, BlockRegistry.BOILER.get().defaultBlockState().setValue(BoilerBlock.FACING, Direction.SOUTH));
         helper.setBlock(new BlockPos(2, 2, 4), BlockRegistry.BRASS_PIPE.get());
         helper.setBlock(new BlockPos(3, 2, 4), BlockRegistry.TANK.get());
+        //the kiln's own tower must be heated to take the ground item
+        fuel(helper, HEATER_POS, 8);
         helper.runAfterDelay(2, () -> {
             helper.getBlockEntity(new BlockPos(1, 1, 4), HeaterBlockEntity.class).fuel.set(0, ItemResource.of(new ItemStack(Items.COAL, 8)), 8);
             helper.getBlockEntity(new BlockPos(3, 2, 4), TankBlockEntity.class).tank.setFluid(new FluidStack(Fluids.WATER, 1000));
             helper.getBlockEntity(TANK_POS, TankBlockEntity.class).tank.setFluid(new FluidStack(Fluids.WATER, 1000));
             GrinderBlockEntity grinder = helper.getBlockEntity(GRINDER_POS, GrinderBlockEntity.class);
-            CalcinationKilnBlockEntity kiln = helper.getBlockEntity(KILN_POS, CalcinationKilnBlockEntity.class);
             grinder.input.set(0, ItemResource.of(new ItemStack(Items.COBBLESTONE, 1)), 1);
             helper.runAfterDelay(300, () -> {
                 helper.assertTrue(ItemUtil.getStack(grinder.input, 0).isEmpty(), "The boiler-powered grinder should have ground its item");
-                helper.assertTrue(kiln.hasCalcinatingItem(), "The ground item should be calcining");
+                //the heated tower calcined and crystallized the ground item, so it reached the collector
+                helper.assertTrue(collectedCount(helper) >= 1, "The ground item should be calcined into the collector, got " + collectedCount(helper));
                 helper.succeed();
             });
         });

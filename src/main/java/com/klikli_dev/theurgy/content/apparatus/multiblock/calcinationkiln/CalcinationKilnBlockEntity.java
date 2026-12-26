@@ -345,10 +345,23 @@ public class CalcinationKilnBlockEntity extends ApparatusControllerBlockEntity i
     }
 
     /**
+     * @return true if the tower needs heat now: it progresses a job, or it would start one from the waiting items
+     */
+    private static boolean wantsHeat(CalcinationKilnBlockEntity tower, boolean itemWaiting) {
+        return tower.calcination != null ? !tower.calcination.calcined : itemWaiting;
+    }
+
+    /**
      * Takes the ingredient of a matching recipe from the input slot and starts calcining it on the given tower.
-     * Does not start a new craft if the network lacks enough water for crystallization.
+     * A cold tower takes nothing, the items wait for a heated tower. Does not start a new craft if the network lacks
+     * enough water for crystallization.
      */
     private void startCalcination(CalcinationKilnBlockEntity tower, ApparatusNetwork scan) {
+        //a cold tower must not claim items: it starts once its heater has heat (fuel or flux still burning counts)
+        AbstractHeaterBlockEntity heater = this.heaterOf(tower);
+        if (heater == null || !heater.hasHeatSource()) {
+            return;
+        }
         if (!this.hasWater(scan, WATER_PER_CRYSTALLIZATION)) {
             return;
         }
@@ -593,10 +606,10 @@ public class CalcinationKilnBlockEntity extends ApparatusControllerBlockEntity i
             lines.add(Component.translatable("theurgy.apparatus.kiln.blocked.not_running").withStyle(ChatFormatting.YELLOW));
             return lines;
         }
+        boolean itemWaiting = master.hasCraftableWaitingInput(network);
         for (CalcinationKilnBlockEntity tower : towers) {
-            Job job = tower.calcination;
             AbstractHeaterBlockEntity heater = this.heaterOf(tower);
-            if (job != null && !job.calcined && heater != null && !heater.hasHeatSource()) {
+            if (heater != null && wantsHeat(tower, itemWaiting) && !heater.hasHeatSource()) {
                 lines.add(Component.translatable(heater.noHeatDiagnosticKey(), heater.getBlockPos().toShortString()).withStyle(ChatFormatting.YELLOW));
             }
         }
@@ -656,9 +669,9 @@ public class CalcinationKilnBlockEntity extends ApparatusControllerBlockEntity i
         BlockEntity lookedAtBe = this.level.getBlockEntity(lookedAtPos);
         List<CalcinationKilnBlockEntity> towers = master.validTowers(network);
         if (lookedAtBe instanceof AbstractHeaterBlockEntity heater) {
+            boolean itemWaiting = master.hasCraftableWaitingInput(network);
             for (CalcinationKilnBlockEntity tower : towers) {
-                Job job = tower.calcination;
-                if (master.heaterOf(tower) == heater && job != null && !job.calcined && !heater.hasHeatSource()) {
+                if (master.heaterOf(tower) == heater && wantsHeat(tower, itemWaiting) && !heater.hasHeatSource()) {
                     return Optional.of(Component.translatable(heater instanceof MercurialHeaterBlockEntity
                             ? "theurgy.apparatus.hud.error.heater.no_flux"
                             : "theurgy.apparatus.hud.error.heater.no_fuel"));

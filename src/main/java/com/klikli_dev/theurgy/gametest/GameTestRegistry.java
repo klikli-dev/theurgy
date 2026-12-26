@@ -562,6 +562,21 @@ public class GameTestRegistry {
     public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> HEATER_NO_HEAT =
             TEST_FUNCTIONS.register("heater_no_heat_without_fuel_or_flux", () -> CalcinationKilnGameTests::heaterWithoutFuelOrFluxProvidesNoHeat);
 
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> CK_COLD_LEAVES_ITEM =
+            TEST_FUNCTIONS.register("calcination_kiln_cold_leaves_item", () -> CalcinationKilnGameTests::coldKilnLeavesItemInInput);
+
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> CK_COLD_LEAVES_GROUND =
+            TEST_FUNCTIONS.register("calcination_kiln_cold_leaves_ground_item", () -> CalcinationKilnGameTests::coldTowerLeavesGroundItemInGrinder);
+
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> CK_COLD_AND_HOT =
+            TEST_FUNCTIONS.register("calcination_kiln_cold_and_hot_one_result", () -> CalcinationKilnGameTests::coldTowerDoesNotBlockHotTowerWithSingleItem);
+
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> CK_MISSING_HEAT_WAITING =
+            TEST_FUNCTIONS.register("calcination_kiln_missing_heat_while_item_waits", () -> CalcinationKilnGameTests::missingHeatIsReportedOnlyWhileItemWaits);
+
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> CK_PAUSE_RESUME =
+            TEST_FUNCTIONS.register("calcination_kiln_pauses_without_heat_and_resumes", () -> CalcinationKilnGameTests::calcinationPausesWithoutHeatAndResumes);
+
     // --- Distillation Apparatus ---
 
     public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> DA_FULL_VALID =
@@ -1091,6 +1106,11 @@ public class GameTestRegistry {
         registerTest(event, HEATER_FLUX_WITHOUT_FUEL, environment, structure, 40, 0);
         registerTest(event, MERCURIAL_HEATER_POWERS_KILN, environment, structure, 500, 0);
         registerTest(event, HEATER_NO_HEAT, environment, structure, 40, 0);
+        registerTest(event, CK_COLD_LEAVES_ITEM, environment, structure, 500, 0);
+        registerTest(event, CK_COLD_LEAVES_GROUND, environment, structure, 400, 0);
+        registerTest(event, CK_COLD_AND_HOT, environment, structure, 500, 0);
+        registerTest(event, CK_MISSING_HEAT_WAITING, environment, structure, 40, 0);
+        registerTest(event, CK_PAUSE_RESUME, environment, structure, 100, 0);
     }
 
     private static void registerDistillationApparatusTests(RegisterGameTestsEvent event) {

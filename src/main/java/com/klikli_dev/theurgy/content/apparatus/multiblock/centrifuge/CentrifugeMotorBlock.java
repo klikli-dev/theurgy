@@ -5,6 +5,7 @@
 package com.klikli_dev.theurgy.content.apparatus.multiblock.centrifuge;
 
 import com.klikli_dev.theurgy.content.apparatus.multiblock.ApparatusBlock;
+import com.klikli_dev.theurgy.content.apparatus.multiblock.pulley.PulleyHost;
 import com.klikli_dev.theurgy.content.apparatus.multiblock.ApparatusDiagnostics;
 import com.klikli_dev.theurgy.content.apparatus.multiblock.ApparatusNetwork;
 import com.klikli_dev.theurgy.content.apparatus.multiblock.client.ApparatusWorkingSound;
@@ -39,13 +40,22 @@ import java.util.Set;
  * Bottom block of the 3-block centrifuge assembly. Consumes motion from the network and drives the
  * {@link CentrifugeChamberBlock} above it. Requires a direct brass pipe connection.
  */
-public class CentrifugeMotorBlock extends Block implements EntityBlock, ApparatusBlock {
+public class CentrifugeMotorBlock extends Block implements EntityBlock, ApparatusBlock, PulleyHost {
 
     public static final EnumProperty<Direction> FACING = BlockStateProperties.HORIZONTAL_FACING;
 
     public CentrifugeMotorBlock(Properties properties) {
         super(properties);
         this.registerDefaultState(this.stateDefinition.any().setValue(FACING, Direction.NORTH));
+    }
+
+    /**
+     * The north face (the world face of the model's front) and the bottom. The top holds the chamber, and the east, west
+     * and south faces carry the pipe ports.
+     */
+    @Override
+    public boolean allowsPulleyOn(BlockState state, Direction side) {
+        return side == PulleyHost.worldFace(state, Direction.NORTH);
     }
 
     @Override

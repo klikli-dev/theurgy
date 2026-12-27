@@ -8,6 +8,7 @@
 package com.klikli_dev.theurgy.content.render;
 
 import com.klikli_dev.theurgy.content.fluid.SolventFluidType;
+import com.mojang.blaze3d.platform.NativeImage;
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.blaze3d.vertex.VertexConsumer;
 import net.minecraft.client.Minecraft;
@@ -18,6 +19,7 @@ import net.minecraft.client.renderer.texture.TextureAtlasSprite;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.Vec3i;
+import net.minecraft.resources.Identifier;
 import net.minecraft.util.Mth;
 import net.minecraft.world.level.material.Fluid;
 import net.minecraft.world.level.material.FluidState;
@@ -27,6 +29,11 @@ import net.neoforged.neoforge.fluids.FluidStack;
 import net.neoforged.neoforge.fluids.FluidType;
 import org.jetbrains.annotations.NotNull;
 import org.jspecify.annotations.Nullable;
+
+import java.io.IOException;
+import java.io.InputStream;
+import java.util.HashMap;
+import java.util.Map;
 
 /**
  * See com.simibubi.create.foundation.fluid.FluidRenderer
@@ -63,6 +70,67 @@ public class FluidRenderer {
         }
 
         return 0xFFFFFFFF;
+    }
+
+    private static final Map<Identifier, Integer> TEXTURE_AVERAGES = new HashMap<>();
+
+    /**
+     * A representative colour for a fluid, as it actually looks: the average colour of the still
+     * texture multiplied by the fluid's tint. Neither half is enough on its own: water and sal
+     * ammoniac have grey textures whose colour comes from their tint (water's is biome-dependent,
+     * sal ammoniac's is a constant), while lava has no tint at all and its colour is in the texture.
+     * Falls back to the tint alone if the texture cannot be read.
+     */
+    public static int getRepresentativeColor(@NotNull FluidStack fluidStack, @Nullable BlockAndTintGetter level, @Nullable BlockPos pos) {
+        int tint = getFluidColor(fluidStack, level, pos);
+        var model = Minecraft.getInstance().getModelManager().getFluidStateModelSet()
+                .get(fluidStack.getFluid().defaultFluidState());
+        Integer average = TEXTURE_AVERAGES.computeIfAbsent(model.stillMaterial().sprite().contents().name(), FluidRenderer::averageStillTexture);
+        if (average == null) {
+            return tint;
+        }
+        int r = Math.round(((tint >> 16 & 0xFF) / 255.0F) * (average >> 16 & 0xFF));
+        int g = Math.round(((tint >> 8 & 0xFF) / 255.0F) * (average >> 8 & 0xFF));
+        int b = Math.round(((tint & 0xFF) / 255.0F) * (average & 0xFF));
+        return 0xFF000000 | r << 16 | g << 8 | b;
+    }
+
+    private static @Nullable Integer averageStillTexture(Identifier texture) {
+        var resource = Minecraft.getInstance().getResourceManager().getResource(texture).orElse(null);
+        if (resource == null) {
+            return null;
+        }
+        try (InputStream stream = resource.open()) {
+            NativeImage image = NativeImage.read(stream);
+            try {
+                int width = image.getWidth();
+                int height = image.getHeight();
+                long r = 0, g = 0, b = 0;
+                int count = 0;
+                for (int y = 0; y < height; y++) {
+                    for (int x = 0; x < width; x++) {
+                        int pixel = image.getPixel(x, y);
+                        int alpha = pixel >>> 24 & 0xFF;
+                        if (alpha == 0) {
+                            continue;
+                        }
+                        // NativeImage pixels are ABGR
+                        r += pixel & 0xFF;
+                        g += pixel >> 8 & 0xFF;
+                        b += pixel >> 16 & 0xFF;
+                        count++;
+                    }
+                }
+                if (count == 0) {
+                    return null;
+                }
+                return (int) (r / count) << 16 | (int) (g / count) << 8 | (int) (b / count);
+            } finally {
+                image.close();
+            }
+        } catch (IOException | RuntimeException e) {
+            return null;
+        }
     }
 
     public static VertexConsumer getFluidBuilder(MultiBufferSource buffer) {

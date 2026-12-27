@@ -56,11 +56,16 @@ public class SalAmmoniacAccumulatorEntry extends EntryProvider {
                         \\
                         \\
                         Optionally insert a {2} into the Pelican Vessel to increase yield tenfold.
+                        \\
+                        \\
+                        The Engine is a power plant of its own: it turns the Centrifuge through a {4} that runs from a {5} on the Pedestal below the Engine to a {5} on the Centrifuge Motor. The Pedestal needs no Brass Pipe connection.
                         """,
                 this.itemLink(ItemRegistry.SAL_AMMONIAC_CONDENSER.get()),
                 this.itemLink(ItemRegistry.SAL_AMMONIAC_ACCUMULATOR.get()),
                 this.itemLink(ItemRegistry.SAL_AMMONIAC_CRYSTAL.get()),
-                this.entryLink("Mercurial Fluid Extractor", LogisticsCategory.CATEGORY_ID, FluidExtractorEntry.ENTRY_ID)
+                this.entryLink("Mercurial Fluid Extractor", LogisticsCategory.CATEGORY_ID, FluidExtractorEntry.ENTRY_ID),
+                this.itemLink(ItemRegistry.DRIVE_BELT.get()),
+                this.itemLink(ItemRegistry.PULLEY.get())
         );
 
         this.page("recipe1", () -> BookCraftingRecipePageModel.create()

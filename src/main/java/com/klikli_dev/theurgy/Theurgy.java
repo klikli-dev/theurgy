@@ -21,16 +21,14 @@ import com.klikli_dev.theurgy.content.apparatus.multiblock.distillationchamber.D
 import com.klikli_dev.theurgy.content.apparatus.multiblock.heater.HeaterBlockEntity;
 import com.klikli_dev.theurgy.content.apparatus.multiblock.heater.MercurialHeaterBlockEntity;
 import com.klikli_dev.theurgy.content.apparatus.multiblock.hud.ApparatusHud;
-import com.klikli_dev.theurgy.content.apparatus.multiblock.pelican.PelicanSiphonBlock;
-import com.klikli_dev.theurgy.content.apparatus.multiblock.pelican.PelicanSiphonBlockEntity;
-import com.klikli_dev.theurgy.content.apparatus.multiblock.pelican.PelicanVesselBlock;
-import com.klikli_dev.theurgy.content.apparatus.multiblock.pelican.PelicanVesselBlockEntity;
+import com.klikli_dev.theurgy.content.apparatus.multiblock.pelican.PelicanSiphonRenderer;
+import com.klikli_dev.theurgy.content.apparatus.multiblock.pelican.PelicanVesselRenderer;
 import com.klikli_dev.theurgy.content.apparatus.multiblock.pipe.render.BrassPipeRenderer;
+import com.klikli_dev.theurgy.content.apparatus.multiblock.pulley.PulleyRenderer;
 import com.klikli_dev.theurgy.content.apparatus.multiblock.render.ApparatusGeoBlockRenderer;
 import com.klikli_dev.theurgy.content.apparatus.multiblock.render.ApparatusGeoModel;
 import com.klikli_dev.theurgy.content.apparatus.multiblock.salammoniacaccumulator.SalAmmoniacAccumulatorRenderer;
-import com.klikli_dev.theurgy.content.apparatus.multiblock.salammoniacaccumulator.SalAmmoniacCondenserBlock;
-import com.klikli_dev.theurgy.content.apparatus.multiblock.salammoniacaccumulator.SalAmmoniacCondenserBlockEntity;
+import com.klikli_dev.theurgy.content.apparatus.multiblock.salammoniacaccumulator.SalAmmoniacCondenserRenderer;
 import com.klikli_dev.theurgy.content.apparatus.multiblock.tank.TankRenderer;
 import net.minecraft.world.level.block.state.properties.BlockStateProperties;
 import com.klikli_dev.theurgy.content.apparatus.digestionvat.DigestionVatRenderer;
@@ -63,6 +61,11 @@ import com.klikli_dev.theurgy.gametest.GameTestRegistry;
 import com.klikli_dev.theurgy.integration.modonomicon.PageRenderers;
 import com.klikli_dev.theurgy.integration.modonomicon.TheurgyModonomiconPageTypeRegistry;
 import com.klikli_dev.theurgy.logistics.Logistics;
+import com.klikli_dev.theurgy.content.apparatus.multiblock.motion.MotionGroups;
+import com.klikli_dev.theurgy.content.apparatus.multiblock.motion.belt.BeltRules;
+import com.klikli_dev.theurgy.content.apparatus.multiblock.motion.belt.BeltClientCache;
+import com.klikli_dev.theurgy.content.apparatus.multiblock.motion.belt.BeltSync;
+import net.neoforged.neoforge.client.event.ClientPlayerNetworkEvent;
 import com.klikli_dev.theurgy.logistics.WireRenderer;
 import com.klikli_dev.theurgy.logistics.WireSync;
 import com.klikli_dev.theurgy.logistics.Wires;
@@ -83,6 +86,7 @@ import net.minecraft.world.InteractionResult;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.phys.Vec3;
 import net.neoforged.api.distmarker.Dist;
+import net.neoforged.bus.api.EventPriority;
 import net.neoforged.bus.api.IEventBus;
 import net.neoforged.fml.ModContainer;
 import net.neoforged.fml.common.Mod;
@@ -98,6 +102,7 @@ import net.neoforged.neoforge.client.gui.IConfigScreenFactory;
 import net.neoforged.neoforge.client.gui.VanillaGuiLayers;
 import net.neoforged.neoforge.common.NeoForge;
 import net.neoforged.neoforge.event.entity.player.PlayerEvent;
+import net.neoforged.neoforge.event.level.BlockEvent;
 import net.neoforged.neoforge.event.entity.player.PlayerInteractEvent;
 import net.neoforged.neoforge.event.tick.ServerTickEvent;
 import net.neoforged.neoforge.registries.DeferredHolder;
@@ -154,6 +159,12 @@ public class Theurgy {
         NeoForge.EVENT_BUS.addListener(WireSync.get()::onChunkUnWatch);
         NeoForge.EVENT_BUS.addListener(WireSync.get()::onServerTick);
         NeoForge.EVENT_BUS.addListener(WireSync.get()::onPlayerLoggedOut);
+        NeoForge.EVENT_BUS.addListener(BeltSync.get()::onChunkWatch);
+        NeoForge.EVENT_BUS.addListener(BeltSync.get()::onChunkUnWatch);
+        NeoForge.EVENT_BUS.addListener(BeltSync.get()::onPlayerLoggedOut);
+        NeoForge.EVENT_BUS.addListener(MotionGroups::onServerTick);
+        NeoForge.EVENT_BUS.addListener(BeltRules::onServerTick);
+        NeoForge.EVENT_BUS.addListener(EventPriority.NORMAL, true, BlockEvent.NeighborNotifyEvent.class, BeltRules::onNeighborNotify);
         NeoForge.EVENT_BUS.addListener(TheurgyRecipeManager.get()::onDatapackSync);
         NeoForge.EVENT_BUS.addListener(PyromanticBrazierBlock::onRightClickBlock);
 
@@ -184,6 +195,8 @@ public class Theurgy {
             NeoForge.EVENT_BUS.addListener(KeyMappingsRegistry::onMouseInput);
             NeoForge.EVENT_BUS.addListener(TheurgyRecipeManagerClient::onRecipesReceived);
             NeoForge.EVENT_BUS.addListener(TheurgyRecipeManagerClient::onClientLogout);
+            //belts only exist while the client is in a level, so the cache is dropped on logout
+            NeoForge.EVENT_BUS.addListener((ClientPlayerNetworkEvent.LoggingOut event) -> BeltClientCache.clear());
 
             Client.registerConfigScreen(modContainer);
         }
@@ -334,19 +347,15 @@ public class Theurgy {
             event.registerBlockEntityRenderer(BlockEntityRegistry.MACERATION_VESSEL.get(), ctx -> new ApparatusGeoBlockRenderer<MacerationVesselBlockEntity>(
                     ctx, ApparatusGeoModel.litVariant("maceration_vessel", "maceration_vessel_active"),
                     be -> be.getBlockState().getValue(MacerationVesselBlock.ACTIVE), true, false, false));
-            event.registerBlockEntityRenderer(BlockEntityRegistry.PELICAN_VESSEL.get(), ctx -> new ApparatusGeoBlockRenderer<PelicanVesselBlockEntity>(
-                    ctx, ApparatusGeoModel.litVariant("pelican_vessel", "pelican_vessel_active"),
-                    be -> be.getBlockState().getValue(PelicanVesselBlock.ACTIVE), true, false, false));
-            event.registerBlockEntityRenderer(BlockEntityRegistry.PELICAN_SIPHON.get(), ctx -> new ApparatusGeoBlockRenderer<PelicanSiphonBlockEntity>(
-                    ctx, ApparatusGeoModel.litVariant("pelican_siphon", "pelican_siphon_active"),
-                    be -> be.getBlockState().getValue(PelicanSiphonBlock.ACTIVE), true, false, false));
-            event.registerBlockEntityRenderer(BlockEntityRegistry.SAL_AMMONIAC_CONDENSER.get(), ctx -> new ApparatusGeoBlockRenderer<SalAmmoniacCondenserBlockEntity>(
-                    ctx, ApparatusGeoModel.litVariant("sal_ammoniac_condenser", "sal_ammoniac_condenser_active"),
-                    be -> be.getBlockState().getValue(SalAmmoniacCondenserBlock.ACTIVE), true, false, false));
+            event.registerBlockEntityRenderer(BlockEntityRegistry.PELICAN_VESSEL.get(), PelicanVesselRenderer::new);
+            event.registerBlockEntityRenderer(BlockEntityRegistry.PELICAN_SIPHON.get(), PelicanSiphonRenderer::new);
+            event.registerBlockEntityRenderer(BlockEntityRegistry.SAL_AMMONIAC_CONDENSER.get(), SalAmmoniacCondenserRenderer::new);
             event.registerBlockEntityRenderer(BlockEntityRegistry.CENTRIFUGE_MOTOR.get(), ctx -> ApparatusGeoBlockRenderer.simple(ctx, "centrifuge_motor"));
             event.registerBlockEntityRenderer(BlockEntityRegistry.CENTRIFUGE_CHAMBER.get(), ctx -> ApparatusGeoBlockRenderer.simple(ctx, "centrifuge_chamber"));
             event.registerBlockEntityRenderer(BlockEntityRegistry.CENTRIFUGE_CAP.get(), ctx -> ApparatusGeoBlockRenderer.simple(ctx, "centrifuge_cap"));
-            event.registerBlockEntityRenderer(BlockEntityRegistry.BRASS_PIPE.get(), BrassPipeRenderer::new);
+            event.registerBlockEntityRenderer(BlockEntityRegistry.PULLEY.get(), ctx -> new PulleyRenderer<>(ctx, "pulley", true));
+        event.registerBlockEntityRenderer(BlockEntityRegistry.GEARBOX.get(), ctx -> ApparatusGeoBlockRenderer.simple(ctx, "gearbox_axles"));
+                event.registerBlockEntityRenderer(BlockEntityRegistry.BRASS_PIPE.get(), BrassPipeRenderer::new);
         }
 
         public static void onRegisterItemProperties(RegisterRangeSelectItemModelPropertyEvent event) {
@@ -391,6 +400,7 @@ public class Theurgy {
 
         public static void onRegisterRenderPipelines(RegisterRenderPipelinesEvent event) {
             event.registerPipeline(RenderTypes.DISTANCE_LINES_PIPELINE);
+            event.registerPipeline(RenderTypes.APPARATUS_GLASS_PIPELINE);
         }
 
         public static void onRegisterClientTooltipComponentFactories(RegisterClientTooltipComponentFactoriesEvent event) {

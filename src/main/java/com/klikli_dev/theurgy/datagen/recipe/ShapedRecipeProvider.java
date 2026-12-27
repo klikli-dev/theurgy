@@ -188,6 +188,20 @@ public class ShapedRecipeProvider extends JsonRecipeProvider {
                 .define('I', Tags.Items.INGOTS_IRON)
                 .define('P', Items.PISTON)
         );
+        this.makeRecipe("pulley", new ShapedRecipeBuilder(
+                ItemRegistry.PULLEY.get(), 1)
+                .pattern(" I ")
+                .pattern("IPI")
+                .pattern(" I ")
+                .define('I', Tags.Items.INGOTS_IRON)
+                .define('P', ItemTags.PLANKS)
+        );
+        this.makeRecipe("gearbox", new ShapedRecipeBuilder(
+                ItemRegistry.GEARBOX.get(), 1)
+                .pattern("SIS")
+                .define('S', Items.STONE)
+                .define('I', Tags.Items.INGOTS_IRON)
+        );
         this.makeRecipe("pump", new ShapedRecipeBuilder(
                 ItemRegistry.PUMP.get(), 1)
                 .pattern("BUB")

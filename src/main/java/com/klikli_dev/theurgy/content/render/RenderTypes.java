@@ -5,7 +5,9 @@
 package com.klikli_dev.theurgy.content.render;
 
 import com.klikli_dev.theurgy.Theurgy;
+import com.mojang.blaze3d.pipeline.DepthStencilState;
 import com.mojang.blaze3d.pipeline.RenderPipeline;
+import com.mojang.blaze3d.platform.CompareOp;
 import net.minecraft.client.renderer.RenderPipelines;
 import net.minecraft.client.renderer.rendertype.LayeringTransform;
 import net.minecraft.client.renderer.rendertype.OutputTarget;
@@ -29,6 +31,26 @@ public class RenderTypes {
             .withVertexShader(Theurgy.loc("rendertype_distance_lines"))
             .withFragmentShader(Theurgy.loc("rendertype_distance_lines"))
             .build();
+    /**
+     * Translucent glass overlay pipeline derived from {@link RenderPipelines#ENTITY_TRANSLUCENT}
+     * (keeps {@code PER_FACE_LIGHTING}, {@code ALPHA_CUTOUT} 0.1F, and no culling so a single
+     * quad is lit properly from both sides), with depth testing {@code LESS_THAN_OR_EQUAL} and
+     * depth writes disabled so front pane, fluid contents, and back pane never hide each other.
+     */
+    public static final RenderPipeline APPARATUS_GLASS_PIPELINE = RenderPipelines.ENTITY_TRANSLUCENT.toBuilder()
+            .withLocation(Theurgy.loc("pipeline/apparatus_glass"))
+            .withDepthStencilState(new DepthStencilState(CompareOp.LESS_THAN_OR_EQUAL, false))
+            .build();
+    private static final Function<Identifier, RenderType> APPARATUS_GLASS = Util.memoize((Identifier texture) ->
+            RenderType.create(
+                    "theurgy_apparatus_glass",
+                    RenderSetup.builder(APPARATUS_GLASS_PIPELINE)
+                            .withTexture("Sampler0", texture)
+                            .setOutputTarget(OutputTarget.ITEM_ENTITY_TARGET)
+                            .useLightmap()
+                            .useOverlay()
+                            .sortOnUpload()
+                            .createRenderSetup()));
     protected static final Function<Identifier, RenderType> ENTITY_TRANSLUCENT_CULL_NO_DEPTH = Util.memoize((Identifier texture) -> net.minecraft.client.renderer.rendertype.RenderTypes.entityTranslucent(texture));
     protected static final Function<Identifier, RenderType> PARTICLE_TRANSLUCENT = Util.memoize((Identifier texture) -> net.minecraft.client.renderer.rendertype.RenderTypes.entityTranslucent(texture, true));
     protected static final RenderType TRANSLUCENT_CULL_NO_DEPTH_BLOCK_SHEET = entityTranslucentCullNoDepth(TextureAtlas.LOCATION_BLOCKS);
@@ -76,5 +98,9 @@ public class RenderTypes {
 
     public static RenderType distanceLines() {
         return DISTANCE_LINES;
+    }
+
+    public static RenderType apparatusGlass(Identifier texture) {
+        return APPARATUS_GLASS.apply(texture);
     }
 }

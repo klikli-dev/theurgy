@@ -180,30 +180,49 @@ public class PelicanVesselBlock extends Block implements EntityBlock, ApparatusB
 
     @Override
     public <T extends BlockEntity> @Nullable BlockEntityTicker<T> getTicker(Level level, BlockState state, BlockEntityType<T> type) {
-        if (!level.isClientSide()) {
-            return null;
+        if (level.isClientSide()) {
+            return (lvl, pos, blockState, be) -> {
+                if (be instanceof PelicanVesselBlockEntity pelican && blockState.getValue(ACTIVE)) {
+                    clientTick(lvl, pos, pelican);
+                }
+            };
         }
         return (lvl, pos, blockState, be) -> {
-            if (blockState.getValue(ACTIVE)) {
-                if (lvl instanceof ClientLevel clientLevel) {
-                    ApparatusWorkingSound.ensurePlaying(
-                            clientLevel,
-                            pos,
-                            SoundRegistry.APPARATUS_PELICAN_WORK.get(),
-                            () -> clientLevel.getBlockState(pos).is(this) && clientLevel.getBlockState(pos).getValue(ACTIVE)
-                    );
-                }
-                if (lvl.getGameTime() % 8 == 0) {
-                    var random = lvl.getRandom();
-                    double x = pos.getX() + 0.5 + (random.nextDouble() - 0.5) * 0.25;
-                    double y = pos.getY() + 0.92;
-                    double z = pos.getZ() + 0.5 + (random.nextDouble() - 0.5) * 0.25;
-                    lvl.addParticle(ParticleTypes.BUBBLE_POP, x, y, z, 0.0, 0.02, 0.0);
-                    if (random.nextInt(3) == 0) {
-                        lvl.addParticle(ParticleTypes.SPLASH, x, y, z, 0.0, 0.015, 0.0);
-                    }
-                }
+            if (!(be instanceof PelicanVesselBlockEntity pelican)) {
+                return;
+            }
+            // The master can only freeze vessels still in its scan; when a pipe break drops the
+            // vessel out of the network entirely, rescan unlinks it and the ticker freezes it here.
+            if (pelican.getControllerPos() == null) {
+                pelican.freeze();
+            }
+            if (pelican.isDraining()
+                    && pelican.getDrainStartTickForTicker() >= 0
+                    && lvl.getGameTime() - pelican.getDrainStartTickForTicker() >= PelicanVisual.DRAIN_TICKS) {
+                pelican.clearDrainAfterExpiry();
             }
         };
     }
+
+    private void clientTick(Level lvl, BlockPos pos, PelicanVesselBlockEntity pelican) {
+        if (lvl instanceof ClientLevel clientLevel) {
+            ApparatusWorkingSound.ensurePlaying(
+                    clientLevel,
+                    pos,
+                    SoundRegistry.APPARATUS_PELICAN_WORK.get(),
+                    () -> clientLevel.getBlockState(pos).is(this) && clientLevel.getBlockState(pos).getValue(ACTIVE)
+            );
+        }
+        if (lvl.getGameTime() % 8 == 0) {
+            var random = lvl.getRandom();
+            double x = pos.getX() + 0.5 + (random.nextDouble() - 0.5) * 0.25;
+            double y = pos.getY() + 0.92;
+            double z = pos.getZ() + 0.5 + (random.nextDouble() - 0.5) * 0.25;
+            lvl.addParticle(ParticleTypes.BUBBLE_POP, x, y, z, 0.0, 0.02, 0.0);
+            if (random.nextInt(3) == 0) {
+                lvl.addParticle(ParticleTypes.SPLASH, x, y, z, 0.0, 0.015, 0.0);
+            }
+        }
+    }
+
 }

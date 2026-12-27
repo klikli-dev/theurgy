@@ -20,6 +20,7 @@ import com.klikli_dev.theurgy.content.apparatus.mercurycapacitor.MercuryCapacito
 import com.klikli_dev.theurgy.content.apparatus.mercurycatalyst.MercuryCatalystBlockItem;
 import com.klikli_dev.theurgy.content.apparatus.mercuryfluxemitter.MercuryFluxEmitterBlockItem;
 import com.klikli_dev.theurgy.content.apparatus.multiblock.boiler.BoilerGaugeLayer;
+import com.klikli_dev.theurgy.content.apparatus.multiblock.pulley.PulleyBlockItem;
 import com.klikli_dev.theurgy.content.apparatus.multiblock.pump.PumpBlockItem;
 import com.klikli_dev.theurgy.content.apparatus.multiblock.render.ApparatusGeoBlockItem;
 import com.klikli_dev.theurgy.content.apparatus.multiblock.render.ApparatusGeoModel;
@@ -29,6 +30,7 @@ import com.klikli_dev.theurgy.content.item.divinationrod.DivinationRodItem;
 import com.klikli_dev.theurgy.content.item.filter.FilterUiStyles;
 import com.klikli_dev.theurgy.content.item.mercurialwand.MercurialWandItem;
 import com.klikli_dev.theurgy.content.item.mercurialwand.mode.MercurialWandItemMode;
+import com.klikli_dev.theurgy.content.item.belt.DriveBeltItem;
 import com.klikli_dev.theurgy.content.item.wire.WireItem;
 import net.minecraft.world.item.*;
 import net.neoforged.neoforge.registries.DeferredItem;
@@ -140,6 +142,15 @@ public class ItemRegistry {
     public static final DeferredItem<TheHermeticaItem> THE_HERMETICA =
             ITEMS.registerItem("the_hermetica", TheHermeticaItem::new);
 
+    public static final DeferredItem<BlockItem> PULLEY =
+            ITEMS.registerItem("pulley", p -> new PulleyBlockItem(BlockRegistry.PULLEY.get(), p.useBlockDescriptionPrefix()));
+
+    public static final DeferredItem<BlockItem> GEARBOX =
+            ITEMS.registerItem("gearbox", p -> new BlockItem(BlockRegistry.GEARBOX.get(), p.useBlockDescriptionPrefix()));
+
+    public static final DeferredItem<Item> DRIVE_BELT =
+            ITEMS.registerItem("drive_belt", DriveBeltItem::new);
+
     public static final DeferredItem<Item> COPPER_WIRE =
             ITEMS.registerItem("copper_wire", p -> new WireItem(p, 32));
 
@@ -207,7 +218,7 @@ public class ItemRegistry {
     public static final DeferredItem<BlockItem> CALCINATION_KILN =
             ITEMS.registerItem("calcination_kiln", p -> ApparatusGeoBlockItem.simple(BlockRegistry.CALCINATION_KILN.get(), p.useBlockDescriptionPrefix(), "calcination_kiln"));
     public static final DeferredItem<BlockItem> TANK =
-            ITEMS.registerItem("tank", p -> ApparatusGeoBlockItem.simple(BlockRegistry.TANK.get(), p.useBlockDescriptionPrefix(), "tank"));
+            ITEMS.registerItem("tank", p -> ApparatusGeoBlockItem.withGlass(BlockRegistry.TANK.get(), p.useBlockDescriptionPrefix(), "tank"));
     public static final DeferredItem<BlockItem> COLLECTOR =
             ITEMS.registerItem("collector", p -> ApparatusGeoBlockItem.simple(BlockRegistry.COLLECTOR.get(), p.useBlockDescriptionPrefix(), "collector"));
     public static final DeferredItem<BlockItem> CRYSTALLIZER =
@@ -255,16 +266,16 @@ public class ItemRegistry {
     public static final DeferredItem<BlockItem> MACERATION_VESSEL =
             ITEMS.registerItem("maceration_vessel", p -> ApparatusGeoBlockItem.simple(BlockRegistry.MACERATION_VESSEL.get(), p.useBlockDescriptionPrefix(), "maceration_vessel"));
     public static final DeferredItem<BlockItem> PELICAN_VESSEL =
-            ITEMS.registerItem("pelican_vessel", p -> ApparatusGeoBlockItem.simple(
+            ITEMS.registerItem("pelican_vessel", p -> ApparatusGeoBlockItem.withGlass(
                     BlockRegistry.PELICAN_VESSEL.get(), p.useBlockDescriptionPrefix(), "pelican_vessel"));
     public static final DeferredItem<BlockItem> PELICAN_SIPHON =
-            ITEMS.registerItem("pelican_siphon", p -> ApparatusGeoBlockItem.simple(
+            ITEMS.registerItem("pelican_siphon", p -> ApparatusGeoBlockItem.withGlass(
                     BlockRegistry.PELICAN_SIPHON.get(), p.useBlockDescriptionPrefix(), "pelican_siphon"));
     public static final DeferredItem<BlockItem> SAL_AMMONIAC_ACCUMULATOR =
-            ITEMS.registerItem("sal_ammoniac_accumulator", p -> ApparatusGeoBlockItem.simple(
+            ITEMS.registerItem("sal_ammoniac_accumulator", p -> ApparatusGeoBlockItem.withGlass(
                     BlockRegistry.SAL_AMMONIAC_ACCUMULATOR.get(), p.useBlockDescriptionPrefix(), "sal_ammoniac_accumulator"));
     public static final DeferredItem<BlockItem> SAL_AMMONIAC_CONDENSER =
-            ITEMS.registerItem("sal_ammoniac_condenser", p -> ApparatusGeoBlockItem.simple(
+            ITEMS.registerItem("sal_ammoniac_condenser", p -> ApparatusGeoBlockItem.withGlass(
                     BlockRegistry.SAL_AMMONIAC_CONDENSER.get(), p.useBlockDescriptionPrefix(), "sal_ammoniac_condenser"));
 
     public static final DeferredItem<BlockItem> SAL_AMMONIAC_ORE =

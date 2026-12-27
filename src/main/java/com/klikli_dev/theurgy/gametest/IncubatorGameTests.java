@@ -46,6 +46,9 @@ import net.neoforged.neoforge.transfer.transaction.Transaction;
 import java.util.List;
 import java.util.Optional;
 
+import static com.klikli_dev.theurgy.gametest.MotionTestSupport.ensureBelt;
+import static com.klikli_dev.theurgy.gametest.MotionTestSupport.pulley;
+
 /**
  * Tests for the incubator apparatus, its vessels and the heater below its towers.
  * <p>
@@ -84,11 +87,13 @@ public class IncubatorGameTests {
     private static final BlockPos BELLOWS_POS = new BlockPos(1, 1, 2);
 
     /**
-     * Engine branch: a pipe joins the mercury vessel, the pedestal (facing south, pipe on its back) and the engine above it.
+     * The engine is a power plant of its own, away from the machine: its pedestal, the engine above it and a pulley on top.
+     * It belts to the bellows' pulley on the bellows' underside.
      */
-    private static final BlockPos ENGINE_PIPE_POS = new BlockPos(3, 2, 2);
-    private static final BlockPos PEDESTAL_POS = new BlockPos(3, 2, 3);
-    private static final BlockPos ENGINE_POS = new BlockPos(3, 3, 3);
+    private static final BlockPos PEDESTAL_POS = new BlockPos(7, 0, 1);
+    private static final BlockPos ENGINE_POS = new BlockPos(7, 1, 1);
+    private static final BlockPos ENGINE_PULLEY_POS = new BlockPos(6, 0, 1);
+    private static final BlockPos BELLOWS_PULLEY_POS = new BlockPos(1, 1, 1);
 
     private static final String MISSING_ROLE = "theurgy.apparatus.diagnostic.missing_role";
     private static final String NO_FUEL_HUD = "theurgy.apparatus.hud.error.heater.no_fuel";
@@ -128,14 +133,20 @@ public class IncubatorGameTests {
     }
 
     private static void buildEngine(GameTestHelper helper) {
-        helper.setBlock(ENGINE_PIPE_POS, BlockRegistry.BRASS_PIPE.get());
         helper.setBlock(PEDESTAL_POS, BlockRegistry.MERCURIAL_ENGINE_PEDESTAL.get().defaultBlockState()
                 .setValue(MercurialEnginePedestalBlock.FACING, Direction.SOUTH));
         helper.setBlock(ENGINE_POS, BlockRegistry.MERCURIAL_ENGINE.get());
+        pulley(helper, ENGINE_POS, Direction.WEST);
     }
 
+    /**
+     * Sets the engine's flux and belts it to the bellows, if the bellows are placed. Belts are only added once.
+     */
     private static void fillEngineFlux(GameTestHelper helper, int flux) {
         helper.getBlockEntity(PEDESTAL_POS, MercurialEnginePedestalBlockEntity.class).mercuryFlux.set(flux);
+        if (helper.getBlockState(BELLOWS_POS).is(BlockRegistry.BELLOWS.get())) {
+            ensureBelt(helper, ENGINE_PULLEY_POS, BELLOWS_PULLEY_POS);
+        }
     }
 
     private static void fuelHeater(GameTestHelper helper, BlockPos pos, int coal) {
@@ -598,6 +609,7 @@ public class IncubatorGameTests {
         buildMachine(helper, false);
         helper.setBlock(BELLOWS_POS, BlockRegistry.BELLOWS.get().defaultBlockState()
                 .setValue(BellowsBlock.FACING, Direction.WEST));
+        pulley(helper, BELLOWS_POS, Direction.NORTH);
         buildEngine(helper);
         fuelHeater(helper, HEATER_POS, 8);
         int time = recipeTime(helper);

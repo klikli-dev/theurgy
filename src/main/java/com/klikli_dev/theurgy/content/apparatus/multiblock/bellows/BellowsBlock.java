@@ -5,6 +5,7 @@
 package com.klikli_dev.theurgy.content.apparatus.multiblock.bellows;
 
 import com.klikli_dev.theurgy.content.apparatus.multiblock.ApparatusBlock;
+import com.klikli_dev.theurgy.content.apparatus.multiblock.pulley.PulleyHost;
 import com.klikli_dev.theurgy.content.apparatus.multiblock.ApparatusDiagnostics;
 import com.klikli_dev.theurgy.content.apparatus.multiblock.ApparatusNetwork;
 import com.klikli_dev.theurgy.content.apparatus.multiblock.client.ApparatusWorkingSound;
@@ -39,7 +40,7 @@ import java.util.Set;
  * Bellows: place it so its nozzle points at a heater. Blows air into the heater while the heater burns, which speeds up
  * the heated machines and burns more fuel. Has no pipe connections, it joins the network through the heater.
  */
-public class BellowsBlock extends Block implements EntityBlock, ApparatusBlock {
+public class BellowsBlock extends Block implements EntityBlock, ApparatusBlock, PulleyHost {
 
     /**
      * Direction the nozzle points to. The heater is at the block in this direction.
@@ -93,6 +94,14 @@ public class BellowsBlock extends Block implements EntityBlock, ApparatusBlock {
     @Override
     protected void affectNeighborsAfterRemoval(BlockState state, ServerLevel level, BlockPos pos, boolean movedByPiston) {
         ApparatusNetwork.onChanged(level, pos);
+    }
+
+    /**
+     * Every side except the nozzle, which points at the heater.
+     */
+    @Override
+    public boolean allowsPulleyOn(BlockState state, Direction side) {
+        return side == PulleyHost.worldFace(state, Direction.EAST);
     }
 
     @Override

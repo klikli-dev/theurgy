@@ -16,6 +16,7 @@ import com.klikli_dev.theurgy.content.apparatus.multiblock.motion.MotionConstant
 import com.klikli_dev.theurgy.content.apparatus.multiblock.motion.MotionConsumer;
 import com.klikli_dev.theurgy.content.apparatus.multiblock.motion.MotionContext;
 import com.klikli_dev.theurgy.content.apparatus.multiblock.motion.MotionEngine;
+import com.klikli_dev.theurgy.content.apparatus.multiblock.motion.MotionGroups;
 import com.klikli_dev.theurgy.content.apparatus.multiblock.render.ApparatusAnimationHelper;
 import com.klikli_dev.theurgy.registry.BlockEntityRegistry;
 import net.minecraft.core.BlockPos;
@@ -126,12 +127,15 @@ public class CentrifugeMotorBlockEntity extends ApparatusPartBlockEntity impleme
         return false;
     }
 
-    public Status getStatus(List<MotionEngine> engines) {
+    /**
+     * @return the status of the motor. Without a connection to an engine (its belt does not reach one) it has no motion.
+     */
+    public Status getStatus() {
         if (!this.isStackComplete()) {
             return Status.INCOMPLETE_STACK;
         }
         boolean separating = this.isControllerSeparating();
-        if (engines.isEmpty() || (separating && this.motionRatio <= 0)) {
+        if (!MotionGroups.isConnected(this.level, this.getBlockPos()) || (separating && this.motionRatio <= 0)) {
             return Status.NO_MOTION;
         }
         return separating ? Status.RUNNING : Status.IDLE;

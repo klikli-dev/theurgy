@@ -9,6 +9,8 @@ import com.klikli_dev.theurgy.content.apparatus.incubator.IncubatorMercuryVessel
 import com.klikli_dev.theurgy.content.apparatus.incubator.IncubatorSaltVesselBlock;
 import com.klikli_dev.theurgy.content.apparatus.incubator.IncubatorSulfurVesselBlock;
 import com.klikli_dev.theurgy.content.apparatus.multiblock.bellows.BellowsBlock;
+import com.klikli_dev.theurgy.content.apparatus.multiblock.gearbox.GearboxBlock;
+import com.klikli_dev.theurgy.content.apparatus.multiblock.pulley.PulleyBlock;
 import com.klikli_dev.theurgy.content.apparatus.multiblock.boiler.BoilerBlock;
 import com.klikli_dev.theurgy.content.apparatus.multiblock.calcinationkiln.CalcinationKilnBlock;
 import com.klikli_dev.theurgy.content.apparatus.multiblock.centrifuge.CentrifugeCapBlock;
@@ -56,6 +58,7 @@ public class JadePlugin implements IWailaPlugin {
             MercurialEngineBlock.class,
             MercurialEnginePedestalBlock.class,
             BellowsBlock.class,
+            PulleyBlock.class,
             GrinderBlock.class,
             PumpBlock.class,
             DistillationChamberBlock.class,
@@ -89,6 +92,8 @@ public class JadePlugin implements IWailaPlugin {
         for (Class<? extends Block> blockClass : APPARATUS_BLOCKS) {
             registration.registerBlockComponent(ApparatusJadeProvider.INSTANCE, blockClass);
         }
+        //a gearbox has no fluid or item storage, but its relay status is shown like a pulley's
+        registration.registerBlockComponent(ApparatusJadeProvider.INSTANCE, GearboxBlock.class);
         registration.registerFluidStorageClient(HiddenApparatusFluidStorage.INSTANCE);
         registration.registerItemStorageClient(HiddenApparatusItemStorage.INSTANCE);
     }

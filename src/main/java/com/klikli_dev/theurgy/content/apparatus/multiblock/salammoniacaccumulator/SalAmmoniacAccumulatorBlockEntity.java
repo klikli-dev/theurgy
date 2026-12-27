@@ -10,6 +10,7 @@ import com.geckolib.animatable.manager.AnimatableManager;
 import com.geckolib.animation.AnimationController;
 import com.geckolib.util.GeckoLibUtil;
 import com.klikli_dev.theurgy.Theurgy;
+import com.klikli_dev.theurgy.content.apparatus.multiblock.motion.MotionWork;
 import com.klikli_dev.theurgy.content.apparatus.multiblock.ApparatusControllerBlockEntity;
 import com.klikli_dev.theurgy.content.apparatus.multiblock.ApparatusMachineType;
 import com.klikli_dev.theurgy.content.apparatus.multiblock.ApparatusNetwork;
@@ -21,6 +22,7 @@ import com.klikli_dev.theurgy.content.apparatus.multiblock.centrifuge.Centrifuge
 import com.klikli_dev.theurgy.content.apparatus.multiblock.centrifuge.CentrifugeMotorBlockEntity;
 import com.klikli_dev.theurgy.content.apparatus.multiblock.pelican.PelicanSiphonBlockEntity;
 import com.klikli_dev.theurgy.content.apparatus.multiblock.pelican.PelicanVesselBlockEntity;
+import com.klikli_dev.theurgy.content.apparatus.multiblock.pelican.PelicanVisual;
 import com.klikli_dev.theurgy.content.apparatus.multiblock.render.ApparatusAnimationHelper;
 import com.klikli_dev.theurgy.content.apparatus.multiblock.tank.TankBlockEntity;
 import com.klikli_dev.theurgy.content.recipe.AccumulationRecipe;
@@ -30,6 +32,7 @@ import com.klikli_dev.theurgy.registry.BlockEntityRegistry;
 import com.klikli_dev.theurgy.registry.RecipeTypeRegistry;
 import net.minecraft.ChatFormatting;
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.core.Direction;
 import net.minecraft.network.chat.Component;
 import net.minecraft.sounds.SoundEvents;
@@ -52,7 +55,9 @@ import org.jetbrains.annotations.Nullable;
 
 import java.util.ArrayList;
 import java.util.Comparator;
+import java.util.HashMap;
 import java.util.List;
+import java.util.Map;
 import java.util.Optional;
 import java.util.function.Predicate;
 
@@ -104,6 +109,15 @@ public class SalAmmoniacAccumulatorBlockEntity extends ApparatusControllerBlockE
     @Nullable
     private SeparationJob separation;
 
+    /** Ticks since the condensers were last synced with the current separation job, for coarse corrections. */
+    private int ticksSinceCondenserSync = 0;
+    @Nullable
+    private String lastCondenserSyncSignature;
+
+    /** Last pelican circulation snapshot signature and game tick it was sent, per vessel, for coarse corrections. */
+    private final Map<BlockPos, String> lastPelicanSyncSignature = new HashMap<>();
+    private final Map<BlockPos, Long> lastPelicanSyncTick = new HashMap<>();
+
     public SalAmmoniacAccumulatorBlockEntity(BlockPos pos, BlockState state) {
         super(BlockEntityRegistry.SAL_AMMONIAC_ACCUMULATOR.get(), pos, state);
         this.tank = new Tank(CAPACITY, e -> true);
@@ -126,6 +140,12 @@ public class SalAmmoniacAccumulatorBlockEntity extends ApparatusControllerBlockE
     public boolean hasSeparatingFluid() {
         SalAmmoniacAccumulatorBlockEntity master = this.getMasterAccumulator();
         return master != null && master.separation != null;
+    }
+
+    /** The current separation job of the master, or null. Exposed for gametests to inject progress. */
+    public @Nullable SeparationJob getSeparationJob() {
+        SalAmmoniacAccumulatorBlockEntity master = this.getMasterAccumulator();
+        return master == null ? null : master.separation;
     }
 
     @Override
@@ -154,6 +174,9 @@ public class SalAmmoniacAccumulatorBlockEntity extends ApparatusControllerBlockE
 
         SalAmmoniacAccumulatorBlockEntity master = this.getMasterAccumulator();
         if (master == null || master != this) {
+            if (master == null) {
+                this.freezeCondenserAbove();
+            }
             this.handOverToMaster(master);
             return;
         }
@@ -163,6 +186,10 @@ public class SalAmmoniacAccumulatorBlockEntity extends ApparatusControllerBlockE
             this.setPelicansActive(scan, false);
             this.setAccumulatorsActive(scan, false);
             this.stopCentrifuges(scan);
+            if (scan != null) {
+                this.syncPelicans(this.validPelicans(scan), false);
+            }
+            this.syncCondensers(scan, 0.0, false);
             return;
         }
 
@@ -186,11 +213,18 @@ public class SalAmmoniacAccumulatorBlockEntity extends ApparatusControllerBlockE
             pelican.setAssemblyActive(progressed);
         }
 
+        this.syncPelicans(pelicans, true);
+
         if (this.separation == null) {
             for (PelicanVesselBlockEntity pelican : pelicans) {
                 PelicanVesselBlockEntity.CirculationJob job = pelican.getCirculationJob();
                 if (job != null && job.circulated) {
-                    this.separation = new SeparationJob(job.solute, job.result, job.circulationTicks, job.separationTicks);
+                    this.separation = new SeparationJob(job.solute, job.evaporant, job.result, job.circulationTicks, job.separationTicks);
+                    if (this.level != null) {
+                        pelican.setDraining(job.result,
+                                PelicanVisual.vesselLevelPx(job.progress, job.circulationTicks, !job.evaporant.isEmpty()),
+                                this.level.getGameTime());
+                    }
                     pelican.setCirculationJob(null);
                     this.setChanged();
                     break;
@@ -199,13 +233,13 @@ public class SalAmmoniacAccumulatorBlockEntity extends ApparatusControllerBlockE
         }
 
         boolean separatingActive = false;
+        double separationSpeed = 0.0;
         SeparationJob sep = this.separation;
         if (sep != null) {
             if (!sep.separated) {
-                double motionRatio = centrifuges.isEmpty() ? 0 : centrifuges.get(0).getMotionRatio();
-                double speed = StageSpeed.speedFactor(centrifuges.size()) * motionRatio;
-                if (speed > 0) {
-                    sep.progress += speed;
+                separationSpeed = MotionWork.speed(this.level, centrifuges, centrifuge -> true);
+                if (separationSpeed > 0) {
+                    sep.progress += separationSpeed;
                     this.setChanged();
                     separatingActive = true;
                 }
@@ -214,11 +248,13 @@ public class SalAmmoniacAccumulatorBlockEntity extends ApparatusControllerBlockE
                 }
             }
             if (sep.separated && this.insertIntoAccumulators(scan, sep.result, false)) {
+                this.startCondenserDrain(scan, sep);
                 this.separation = null;
                 this.setChanged();
             }
         }
         this.setAccumulatorsActive(scan, separatingActive);
+        this.syncCondensers(scan, separationSpeed, true);
     }
 
     private void handOverToMaster(@Nullable SalAmmoniacAccumulatorBlockEntity master) {
@@ -228,9 +264,13 @@ public class SalAmmoniacAccumulatorBlockEntity extends ApparatusControllerBlockE
         if (this.separation != null && master.separation == null) {
             master.separation = this.separation;
             this.separation = null;
+            master.ticksSinceCondenserSync = 0;
+            master.lastCondenserSyncSignature = null;
             master.setChanged();
             this.setChanged();
         }
+        this.ticksSinceCondenserSync = 0;
+        this.lastCondenserSyncSignature = null;
     }
 
     private boolean isRunning(@Nullable ApparatusNetwork scan) {
@@ -348,7 +388,142 @@ public class SalAmmoniacAccumulatorBlockEntity extends ApparatusControllerBlockE
         int circulationTicks = Math.max(1, (int) Math.round(recipe.time() * CIRCULATION_SHARE));
         int separationTicks = Math.max(1, recipe.time() - circulationTicks);
         FluidStack result = recipe.result().create();
-        return new PelicanVesselBlockEntity.CirculationJob(solute, result, circulationTicks, separationTicks);
+        // A representative evaporant stack (first fluid of the ingredient) for the condenser visual;
+        // the actual fluid has already been drained by the caller. Empty when the recipe has none.
+        FluidStack evaporant = FluidStack.EMPTY;
+        if (recipe.hasEvaporant()) {
+            evaporant = recipe.evaporant().ingredient().fluids().stream().findFirst()
+                    .map(holder -> new FluidStack(holder.value(), recipe.evaporant().amount()))
+                    .orElse(FluidStack.EMPTY);
+        }
+        return new PelicanVesselBlockEntity.CirculationJob(solute, evaporant, result, circulationTicks, separationTicks);
+    }
+
+    /**
+     * Pushes the current separation state to every condenser in the network. Sent on job start,
+     * when the speed changes, when the job finishes or stalls, and as a coarse correction every
+     * 20 ticks while a job runs; the client interpolates between syncs. Draining pools are tracked
+     * separately on the condenser so new jobs show immediately while the old pool fades out.
+     * When {@code running} is false or {@code scan} is null, condensers without a job are frozen
+     * instead of cleared so incomplete or broken networks do not keep extrapolating.
+     */
+    private void syncCondensers(@Nullable ApparatusNetwork scan, double separationSpeed, boolean running) {
+        if (this.level == null) {
+            return;
+        }
+        if (scan == null) {
+            this.ticksSinceCondenserSync = 0;
+            this.lastCondenserSyncSignature = null;
+            this.freezeCondenserAbove();
+            return;
+        }
+        if (this.separation == null) {
+            this.ticksSinceCondenserSync = 0;
+            this.lastCondenserSyncSignature = null;
+            for (SalAmmoniacCondenserBlockEntity condenser : condensers(scan)) {
+                if (running) {
+                    condenser.clearSeparation();
+                } else {
+                    condenser.freeze();
+                }
+            }
+            return;
+        }
+        SeparationJob job = this.separation;
+        String signature = BuiltInRegistries.FLUID.getKey(job.evaporant.getFluid()) + "|" + BuiltInRegistries.FLUID.getKey(job.result.getFluid())
+                + "|" + job.separationTicks + "|" + job.cycleCount + "|" + job.separated
+                + "|" + Math.round(separationSpeed * 1000.0);
+        this.ticksSinceCondenserSync++;
+        if (signature.equals(this.lastCondenserSyncSignature) && this.ticksSinceCondenserSync < 20) {
+            return;
+        }
+        this.lastCondenserSyncSignature = signature;
+        this.ticksSinceCondenserSync = 0;
+        for (SalAmmoniacCondenserBlockEntity condenser : condensers(scan)) {
+            condenser.applySeparationSnapshot(job.evaporant, job.result, job.progress, job.separationTicks,
+                    job.cycleCount, job.separated ? 0.0 : separationSpeed, !job.separated, true);
+        }
+    }
+
+    /**
+     * Pushes the current circulation state to every valid pelican vessel. Sent on job start,
+     * when a job circulates (progress stops), and as a coarse correction every 20 ticks while a
+     * job runs; the client interpolates between syncs. When {@code running} is false the vessels
+     * are frozen instead of cleared so a broken or incomplete network does not keep extrapolating.
+     * Draining handed-over jobs are tracked separately on the vessel (see the hand-over loop in
+     * {@link #tickServer}), so a new job starting during a drain shows immediately.
+     */
+    private void syncPelicans(List<PelicanVesselBlockEntity> pelicans, boolean running) {
+        if (this.level == null) {
+            return;
+        }
+        if (!running) {
+            for (PelicanVesselBlockEntity pelican : pelicans) {
+                pelican.freeze();
+                // Drop the sync bookkeeping so resuming sends a fresh snapshot at once instead of
+                // skipping it on a still-fresh signature and leaving the client frozen.
+                this.lastPelicanSyncSignature.remove(pelican.getBlockPos());
+                this.lastPelicanSyncTick.remove(pelican.getBlockPos());
+            }
+            return;
+        }
+        long now = this.level.getGameTime();
+        for (PelicanVesselBlockEntity pelican : pelicans) {
+            PelicanVesselBlockEntity.CirculationJob job = pelican.getCirculationJob();
+            if (job == null) {
+                pelican.clearCirculation();
+                this.lastPelicanSyncSignature.remove(pelican.getBlockPos());
+                this.lastPelicanSyncTick.remove(pelican.getBlockPos());
+                continue;
+            }
+            double progressPerTick = job.circulated ? 0.0 : 1.0;
+            String signature = fluidKey(job.evaporant) + "|" + fluidKey(job.result)
+                    + "|" + job.circulationTicks + "|" + job.circulated
+                    + "|" + Math.round(progressPerTick * 1000.0);
+            Long lastSyncTick = this.lastPelicanSyncTick.get(pelican.getBlockPos());
+            // A circulating job whose vessel is frozen (e.g. by the vessel's own ticker after a pipe
+            // break dropped it out of the scan) must sync at once, not on the 20-tick coarse timer.
+            boolean frozen = !job.circulated && pelican.hasVisualJob() && pelican.getVisualProgressPerTick() == 0.0;
+            if (!frozen && signature.equals(this.lastPelicanSyncSignature.get(pelican.getBlockPos()))
+                    && lastSyncTick != null && now - lastSyncTick < 20) {
+                continue;
+            }
+            pelican.applyCirculationSnapshot(job.evaporant, job.result, job.progress, job.circulationTicks,
+                    progressPerTick, !job.circulated, job.circulated);
+            this.lastPelicanSyncSignature.put(pelican.getBlockPos(), signature);
+            this.lastPelicanSyncTick.put(pelican.getBlockPos(), now);
+        }
+    }
+
+    private static String fluidKey(FluidStack stack) {
+        return stack.isEmpty() ? "empty" : BuiltInRegistries.FLUID.getKey(stack.getFluid()).toString();
+    }
+
+    private void freezeCondenserAbove() {
+        if (this.level != null && this.level.hasChunkAt(this.getBlockPos().above())
+                && this.level.getBlockEntity(this.getBlockPos().above()) instanceof SalAmmoniacCondenserBlockEntity condenser) {
+            condenser.freeze();
+        }
+    }
+
+    private List<SalAmmoniacCondenserBlockEntity> condensers(ApparatusNetwork scan) {
+        List<SalAmmoniacCondenserBlockEntity> result = new ArrayList<>();
+        for (SalAmmoniacAccumulatorBlockEntity accumulator : this.validAccumulators(scan)) {
+            if (this.level != null && this.level.getBlockEntity(accumulator.getBlockPos().above())
+                    instanceof SalAmmoniacCondenserBlockEntity condenser) {
+                result.add(condenser);
+            }
+        }
+        return result;
+    }
+
+    private void startCondenserDrain(ApparatusNetwork scan, SeparationJob job) {
+        if (this.level == null) {
+            return;
+        }
+        for (SalAmmoniacCondenserBlockEntity condenser : condensers(scan)) {
+            condenser.setDraining(job.result, job.separationTicks, job.cycleCount, this.level.getGameTime());
+        }
     }
 
     private boolean hasEvaporant(ApparatusNetwork scan, SizedFluidIngredient evaporant) {
@@ -678,9 +853,13 @@ public class SalAmmoniacAccumulatorBlockEntity extends ApparatusControllerBlockE
         if (!job.solute.isEmpty()) {
             jobOutput.store("solute", ItemStack.CODEC, job.solute);
         }
+        if (!job.evaporant.isEmpty()) {
+            jobOutput.store("evaporant", FluidStack.CODEC, job.evaporant);
+        }
         jobOutput.store("result", FluidStack.CODEC, job.result);
         jobOutput.putInt("circulationTicks", job.circulationTicks);
         jobOutput.putInt("separationTicks", job.separationTicks);
+        jobOutput.putInt("cycleCount", job.cycleCount);
         jobOutput.putDouble("progress", job.progress);
         jobOutput.putBoolean("separated", job.separated);
     }
@@ -692,12 +871,19 @@ public class SalAmmoniacAccumulatorBlockEntity extends ApparatusControllerBlockE
                 return Optional.empty();
             }
             ItemStack solute = jobInput.read("solute", ItemStack.CODEC).orElse(ItemStack.EMPTY);
+            FluidStack evaporant = jobInput.read("evaporant", FluidStack.CODEC).orElse(FluidStack.EMPTY);
             SeparationJob job = new SeparationJob(
                     solute,
+                    evaporant,
                     result.get(),
                     jobInput.getIntOr("circulationTicks", 1),
                     jobInput.getIntOr("separationTicks", 1)
             );
+            // Old saves have no cycle count: derive it the same way a fresh job would.
+            int storedCycleCount = jobInput.getIntOr("cycleCount", -1);
+            if (storedCycleCount > 0) {
+                job.cycleCount = storedCycleCount;
+            }
             job.progress = jobInput.getDoubleOr("progress", 0);
             job.separated = jobInput.getBooleanOr("separated", false);
             return Optional.of(job);
@@ -715,19 +901,25 @@ public class SalAmmoniacAccumulatorBlockEntity extends ApparatusControllerBlockE
         return this.animatableInstanceCache;
     }
 
-    private static class SeparationJob {
-        final ItemStack solute;
-        final FluidStack result;
-        final int circulationTicks;
-        final int separationTicks;
-        double progress = 0;
-        boolean separated = false;
+    /** The shared separation stage of one circulation job. Exposed for gametests to inject progress. */
+    public static class SeparationJob {
+        public final ItemStack solute;
+        public final FluidStack evaporant;
+        public final FluidStack result;
+        public final int circulationTicks;
+        public final int separationTicks;
+        /** Condensation cycles for this job, fixed at job start; see {@link CondensationVisual}. */
+        public int cycleCount;
+        public double progress = 0;
+        public boolean separated = false;
 
-        SeparationJob(ItemStack solute, FluidStack result, int circulationTicks, int separationTicks) {
+        SeparationJob(ItemStack solute, FluidStack evaporant, FluidStack result, int circulationTicks, int separationTicks) {
             this.solute = solute;
+            this.evaporant = evaporant;
             this.result = result;
             this.circulationTicks = circulationTicks;
             this.separationTicks = separationTicks;
+            this.cycleCount = CondensationVisual.cycleCountForSeparationTicks(separationTicks);
         }
     }
 

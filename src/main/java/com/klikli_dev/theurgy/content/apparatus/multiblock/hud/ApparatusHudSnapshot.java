@@ -13,11 +13,17 @@ import com.klikli_dev.theurgy.content.apparatus.multiblock.bellows.BellowsBlockE
 import com.klikli_dev.theurgy.content.apparatus.multiblock.boiler.BoilerBlockEntity;
 import com.klikli_dev.theurgy.content.apparatus.multiblock.calcinationkiln.CalcinationKilnBlockEntity;
 import com.klikli_dev.theurgy.content.apparatus.multiblock.centrifuge.CentrifugeMotorBlockEntity;
+import com.klikli_dev.theurgy.content.apparatus.multiblock.gearbox.GearboxBlock;
 import com.klikli_dev.theurgy.content.apparatus.multiblock.grinder.GrinderBlockEntity;
+import com.klikli_dev.theurgy.content.apparatus.multiblock.mercurialengine.MercurialEngineBlock;
 import com.klikli_dev.theurgy.content.apparatus.multiblock.mercurialengine.MercurialEngineBlockEntity;
+import com.klikli_dev.theurgy.content.apparatus.multiblock.mercurialengine.MercurialEnginePedestalBlock;
 import com.klikli_dev.theurgy.content.apparatus.multiblock.motion.MotionContext;
 import com.klikli_dev.theurgy.content.apparatus.multiblock.motion.MotionEngine;
 import com.klikli_dev.theurgy.content.apparatus.multiblock.motion.MotionPool;
+import com.klikli_dev.theurgy.content.apparatus.multiblock.motion.MotionDiagnostics;
+import com.klikli_dev.theurgy.content.apparatus.multiblock.motion.belt.BeltRules;
+import com.klikli_dev.theurgy.content.apparatus.multiblock.pulley.PulleyDiagnostics;
 import com.klikli_dev.theurgy.content.apparatus.multiblock.pump.PumpBlockEntity;
 import com.klikli_dev.theurgy.content.apparatus.multiblock.steamengine.SteamEngineBlockEntity;
 import com.klikli_dev.theurgy.content.storage.FluidStorageHelper;
@@ -42,39 +48,81 @@ import org.jetbrains.annotations.Nullable;
 
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Locale;
 import java.util.Optional;
 
 /**
  * Server-computed summary shown in the apparatus crosshair HUD.
+ * <p>
+ * A machine is a controller and its network: {@code hasController} is true for it. A {@code standalone} part works without a
+ * machine: a pulley, a gearbox, or a pump. Its status lines are in {@link #part}. Any other block without a controller is
+ * not connected to a machine, which the HUD says in so many words.
+ *
+ * @param title      the title line
+ * @param hasController true if a machine controller stands in the network of the block
+ * @param standalone true for a part that works without a machine, see the class documentation
+ * @param valid      true if the machine is valid
+ * @param progress   the crafting progress of the machine, or -1
+ * @param blocker    the cause shown in the HUD, if any
+ * @param contents   the fluids and items of the block
+ * @param part       the status lines of a standalone part, empty otherwise
  */
 public record ApparatusHudSnapshot(
         Component title,
         boolean hasController,
+        boolean standalone,
         boolean valid,
         float progress,
         Optional<Component> blocker,
-        BlockContents contents
+        BlockContents contents,
+        PartStatus part
 ) {
 
     public static final ApparatusHudSnapshot EMPTY = new ApparatusHudSnapshot(
-            Component.empty(), false, false, -1.0F, Optional.empty(), BlockContents.EMPTY
+            Component.empty(), false, false, false, -1.0F, Optional.empty(), BlockContents.EMPTY, PartStatus.NONE
     );
 
     public static final StreamCodec<RegistryFriendlyByteBuf, ApparatusHudSnapshot> STREAM_CODEC = StreamCodec.composite(
             ComponentSerialization.STREAM_CODEC, ApparatusHudSnapshot::title,
             ByteBufCodecs.BOOL, ApparatusHudSnapshot::hasController,
+            ByteBufCodecs.BOOL, ApparatusHudSnapshot::standalone,
             ByteBufCodecs.BOOL, ApparatusHudSnapshot::valid,
             ByteBufCodecs.FLOAT, ApparatusHudSnapshot::progress,
             ByteBufCodecs.optional(ComponentSerialization.STREAM_CODEC), ApparatusHudSnapshot::blocker,
             BlockContents.STREAM_CODEC, ApparatusHudSnapshot::contents,
+            PartStatus.STREAM_CODEC, ApparatusHudSnapshot::part,
             ApparatusHudSnapshot::new
     );
+
+    /**
+     * The status lines of a standalone part: its power status or cause, the group it reaches, and an extra line (the pulleys
+     * of a gearbox). Each line is empty if it does not apply.
+     *
+     * @param status the power status, if the part is powered
+     * @param group  the supply and demand of the group the part reaches, if an engine reaches it
+     * @param extra  an extra line, if any
+     */
+    public record PartStatus(Optional<Component> status, Optional<Component> group, Optional<Component> extra) {
+
+        public static final PartStatus NONE = new PartStatus(Optional.empty(), Optional.empty(), Optional.empty());
+
+        public static final StreamCodec<RegistryFriendlyByteBuf, PartStatus> STREAM_CODEC = StreamCodec.composite(
+                ByteBufCodecs.optional(ComponentSerialization.STREAM_CODEC), PartStatus::status,
+                ByteBufCodecs.optional(ComponentSerialization.STREAM_CODEC), PartStatus::group,
+                ByteBufCodecs.optional(ComponentSerialization.STREAM_CODEC), PartStatus::extra,
+                PartStatus::new
+        );
+    }
 
     public boolean isEmpty() {
         return this.title.getString().isEmpty();
     }
 
     public static ApparatusHudSnapshot gather(LevelReader level, BlockPos lookedAt) {
+        if (BeltRules.isEndpoint(level, lookedAt) || level.getBlockState(lookedAt).getBlock() instanceof GearboxBlock) {
+            return endpointSnapshot(level, lookedAt);
+        }
+
         BlockPos pos = ApparatusNetwork.resolveNodePos(level, lookedAt);
         Component blockName = level.getBlockState(pos).getBlock().getName();
         BlockContents contents = gatherBlockContents(level, pos);
@@ -90,8 +138,11 @@ public record ApparatusHudSnapshot(
         }
 
         if (bestPos == null || !(level.getBlockEntity(bestPos) instanceof ApparatusControllerBlockEntity controller)) {
+            if (level.getBlockEntity(pos) instanceof PumpBlockEntity pump) {
+                return pumpSnapshot(level, pump, network, blockName, contents);
+            }
             Optional<Component> error = findLookedAtError(level, network, pos, null, false);
-            return new ApparatusHudSnapshot(blockName, false, false, -1.0F, error, contents);
+            return new ApparatusHudSnapshot(blockName, false, false, false, -1.0F, error, contents, PartStatus.NONE);
         }
 
         var status = controller.evaluate(network);
@@ -100,12 +151,63 @@ public record ApparatusHudSnapshot(
                 blockName.copy().withStyle(ChatFormatting.GOLD));
         if (!status.valid()) {
             Optional<Component> error = findLookedAtError(level, network, pos, controller, false);
-            return new ApparatusHudSnapshot(title, true, false, -1.0F, error, contents);
+            return new ApparatusHudSnapshot(title, true, false, false, -1.0F, error, contents, PartStatus.NONE);
         }
 
         float progress = controller.getOverallCraftingProgress(network);
         Optional<Component> blocker = findLookedAtError(level, network, pos, controller, true);
-        return new ApparatusHudSnapshot(title, true, true, progress, blocker, contents);
+        PartStatus part = blocker.isEmpty() ? idleEnginePartStatus(level, pos) : PartStatus.NONE;
+        return new ApparatusHudSnapshot(title, true, false, true, progress, blocker, contents, part);
+    }
+
+    private static PartStatus idleEnginePartStatus(LevelReader level, BlockPos pos) {
+        BlockEntity be = level.getBlockEntity(pos);
+        boolean idle = false;
+        if (be instanceof SteamEngineBlockEntity steam) {
+            idle = !steam.isSwitchedOff() && steam.isApparatusActive() && steam.getLoad() == 0;
+        } else if (be instanceof MercurialEngineBlockEntity mercurial) {
+            idle = mercurial.getPedestal() != null && !mercurial.isSwitchedOff() && mercurial.isApparatusActive() && mercurial.getLoad() == 0;
+        }
+        return idle
+                ? new PartStatus(Optional.of(Component.translatable("theurgy.apparatus.hud.part.idle")), Optional.empty(), Optional.empty())
+                : PartStatus.NONE;
+    }
+
+    /**
+     * A pump works without a machine: its status and its own cause. Its network may hold a tank, which shows in the contents.
+     */
+    private static ApparatusHudSnapshot pumpSnapshot(LevelReader level, PumpBlockEntity pump, ApparatusNetwork network,
+                                                     Component blockName, BlockContents contents) {
+        MotionContext context = new MotionContext(level, network);
+        PumpBlockEntity.Status status = pump.getStatus(context);
+        Optional<Component> blocker = status == PumpBlockEntity.Status.NO_SOURCE
+                ? Optional.of(Component.translatable("theurgy.apparatus.hud.error.pump.no_source"))
+                : Optional.empty();
+        Optional<Component> statusLine = status == PumpBlockEntity.Status.NO_SOURCE
+                ? Optional.empty()
+                : Optional.of(Component.translatable("theurgy.apparatus.hud.pump." + status.name().toLowerCase(Locale.ROOT)));
+        return new ApparatusHudSnapshot(blockName, false, true, false, -1.0F, blocker, contents,
+                new PartStatus(statusLine, Optional.empty(), Optional.empty()));
+    }
+
+    /**
+     * The HUD of a pulley or gearbox: its own name, and the cause if its belts give it no motion. A gearbox's cause is that of
+     * its relay.
+     */
+    private static ApparatusHudSnapshot endpointSnapshot(LevelReader level, BlockPos pos) {
+        Component blockName = level.getBlockState(pos).getBlock().getName();
+        BlockContents contents = gatherBlockContents(level, pos);
+        String cause = PulleyDiagnostics.causeKey(level, pos);
+        Optional<Component> blocker = cause == null
+                ? Optional.empty()
+                : Optional.of(Component.translatable("theurgy.apparatus.hud.part." + cause));
+        Optional<Component> status = cause == null
+                ? Optional.of(Component.translatable(PulleyDiagnostics.statusKey(level, pos)))
+                : Optional.empty();
+        Optional<Component> group = Optional.ofNullable(PulleyDiagnostics.groupLine(level, pos));
+        Optional<Component> extra = Optional.ofNullable(PulleyDiagnostics.pulleyCountLine(level, pos));
+        return new ApparatusHudSnapshot(blockName, false, true, false, -1.0F, blocker, contents,
+                new PartStatus(status, group, extra));
     }
 
     private static Optional<Component> findLookedAtError(
@@ -116,6 +218,11 @@ public record ApparatusHudSnapshot(
             boolean valid
     ) {
         BlockState state = level.getBlockState(pos);
+        if (state.getBlock() instanceof MercurialEnginePedestalBlock
+                && (!level.hasChunkAt(pos.above())
+                || !(level.getBlockState(pos.above()).getBlock() instanceof MercurialEngineBlock))) {
+            return Optional.of(Component.translatable("theurgy.apparatus.hud.error.mercurial_engine_pedestal.no_engine"));
+        }
         if (state.getBlock() instanceof ApparatusBlock apparatus
                 && apparatus.requiresPipeConnection()
                 && !ApparatusNetwork.hasDirectPipe(level, pos)) {
@@ -134,18 +241,18 @@ public record ApparatusHudSnapshot(
 
         BlockEntity be = level.getBlockEntity(pos);
         MotionContext context = new MotionContext(level, network);
-        List<MotionEngine> engines = MotionPool.engines(level, network);
         MotionPool.Result lastMotion = controller != null
                 ? controller.getLastMotion()
                 : ApparatusDiagnostics.findStandaloneMotion(level, network);
 
         if (be instanceof BellowsBlockEntity bellows) {
-            var bellowsStatus = bellows.getStatus(engines);
+            var bellowsStatus = bellows.getStatus();
             if (bellowsStatus == BellowsBlockEntity.Status.NO_HEATER) {
                 return Optional.of(Component.translatable("theurgy.apparatus.hud.error.bellows.no_heater"));
             }
             if (bellowsStatus == BellowsBlockEntity.Status.NO_MOTION) {
-                return Optional.of(Component.translatable("theurgy.apparatus.hud.error.bellows.no_motion"));
+                return motionCause(level, be.getBlockPos())
+                        .or(() -> Optional.of(Component.translatable("theurgy.apparatus.hud.error.bellows.no_motion")));
             }
         } else if (be instanceof PumpBlockEntity pump) {
             if (pump.getStatus(context) == PumpBlockEntity.Status.NO_SOURCE) {
@@ -159,30 +266,41 @@ public record ApparatusHudSnapshot(
             if (boilerStatus == BoilerBlockEntity.Status.NO_WATER) {
                 return Optional.of(Component.translatable("theurgy.apparatus.hud.error.boiler.no_water"));
             }
-        } else if (be instanceof SteamEngineBlockEntity steamEngine) {
-            if (steamEngine.getAvailableMotion(context) <= 0
-                    && (context.boilers().isEmpty() || (lastMotion != null && lastMotion.demand() > 0))) {
-                return Optional.of(Component.translatable("theurgy.apparatus.hud.error.steam_engine.no_steam"));
+            if (boilerStatus == BoilerBlockEntity.Status.NO_HEAT) {
+                return Optional.of(Component.translatable("theurgy.apparatus.hud.error.boiler.no_heat"));
             }
+        } else if (be instanceof SteamEngineBlockEntity steamEngine) {
+            return engineStateError(steamEngine.isSwitchedOff(), steamEngine.isApparatusActive(), steamEngine.getLoad(),
+                    "theurgy.apparatus.hud.error.steam_engine.no_steam");
         } else if (be instanceof MercurialEngineBlockEntity mercurialEngine) {
             if (mercurialEngine.getPedestal() == null) {
                 return Optional.of(Component.translatable("theurgy.apparatus.hud.error.mercurial_engine.no_pedestal"));
             }
-            if (mercurialEngine.getAvailableMotion(context) <= 0) {
-                return Optional.of(Component.translatable("theurgy.apparatus.hud.error.mercurial_engine.no_flux"));
-            }
+            return engineStateError(mercurialEngine.isSwitchedOff(), mercurialEngine.isApparatusActive(), mercurialEngine.getLoad(),
+                    "theurgy.apparatus.hud.error.mercurial_engine.no_flux");
         } else if (be instanceof GrinderBlockEntity grinder) {
+            if (controller == null) {
+                // No machine: ApparatusHud's generic not_connected row says it, so no blocker here.
+                // Return early so this does not fall through to the motion cause below.
+                return Optional.empty();
+            }
             ItemStack incompatible = grinder.getIncompatibleItem();
-            if (!incompatible.isEmpty() && controller != null) {
+            if (!incompatible.isEmpty()) {
                 return Optional.of(Component.translatable("theurgy.apparatus.hud.error.grinder.incompatible_item",
                         incompatible.getHoverName(), controller.getMachineType().displayName()));
             }
-            if (grinder.hasWork() && (engines.isEmpty() || grinder.getMotionRatio() <= 0)) {
-                return Optional.of(Component.translatable("theurgy.apparatus.hud.error.grinder.no_motion"));
+            if (grinder.hasWork()) {
+                Optional<Component> cause = motionCause(level, be.getBlockPos());
+                if (cause.isPresent()) {
+                    return cause;
+                }
             }
         } else if (be instanceof CentrifugeMotorBlockEntity motor) {
-            if (motor.isStackComplete() && (engines.isEmpty() || (motor.isDemandingMotion(network) && motor.getMotionRatio() <= 0))) {
-                return Optional.of(Component.translatable("theurgy.apparatus.hud.error.centrifuge_motor.no_motion"));
+            if (motor.isStackComplete() && motor.isDemandingMotion(network)) {
+                Optional<Component> cause = motionCause(level, be.getBlockPos());
+                if (cause.isPresent()) {
+                    return cause;
+                }
             }
         }
 
@@ -190,6 +308,28 @@ public record ApparatusHudSnapshot(
             return controller.getHudBlocker(network, pos);
         }
         return Optional.empty();
+    }
+
+    /**
+     * The state of an engine that is a machine: switched off by redstone, without fuel, running without load, or fine.
+     */
+    private static Optional<Component> engineStateError(boolean switchedOff, boolean running, int load, String noFuelKey) {
+        if (switchedOff) {
+            return Optional.of(Component.translatable("theurgy.apparatus.hud.error.engine.switched_off"));
+        }
+        if (!running) {
+            return Optional.of(Component.translatable(noFuelKey));
+        }
+        return Optional.empty();
+    }
+
+    /**
+     * The cause of a machine without motion: no pulley on it, or a pulley without a drive belt. Empty if the pulley and
+     * its belt are there, so the caller reports the generic lack of motion.
+     */
+    private static Optional<Component> motionCause(LevelReader level, BlockPos host) {
+        String cause = MotionDiagnostics.causeKey(level, host);
+        return cause == null ? Optional.empty() : Optional.of(Component.translatable("theurgy.apparatus.hud.error.motion." + cause));
     }
 
     private static BlockContents gatherBlockContents(LevelReader levelReader, BlockPos pos) {

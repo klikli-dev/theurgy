@@ -1,0 +1,86 @@
+{
+	"format_version": "1.8.0",
+	"animations": {
+		"animation.gearbox_axles.off": {
+			"loop": "hold_on_last_frame",
+			"animation_length": 0.5,
+			"bones": {
+				"axle_x": {
+					"rotation": {
+						"0.0": [
+							"0",
+							"0",
+							"0"
+						]
+					}
+				},
+				"axle_y": {
+					"rotation": {
+						"0.0": [
+							"0",
+							"0",
+							"0"
+						]
+					}
+				},
+				"axle_z": {
+					"rotation": {
+						"0.0": [
+							"0",
+							"0",
+							"0"
+						]
+					}
+				}
+			}
+		},
+		"animation.gearbox_axles.on": {
+			"loop": true,
+			"animation_length": 1,
+			"bones": {
+				"axle_x": {
+					"rotation": {
+						"0.0": [
+							"0",
+							"0",
+							"0"
+						],
+						"1.0": [
+							"360",
+							"0",
+							"0"
+						]
+					}
+				},
+				"axle_y": {
+					"rotation": {
+						"0.0": [
+							"0",
+							"0",
+							"0"
+						],
+						"1.0": [
+							"0",
+							"360",
+							"0"
+						]
+					}
+				},
+				"axle_z": {
+					"rotation": {
+						"0.0": [
+							"0",
+							"0",
+							"0"
+						],
+						"1.0": [
+							"0",
+							"0",
+							"360"
+						]
+					}
+				}
+			}
+		}
+	}
+}

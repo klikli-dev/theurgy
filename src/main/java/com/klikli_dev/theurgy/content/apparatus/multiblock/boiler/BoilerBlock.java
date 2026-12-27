@@ -11,11 +11,11 @@ import com.klikli_dev.theurgy.content.apparatus.multiblock.client.ApparatusWorki
 import com.klikli_dev.theurgy.content.apparatus.multiblock.heater.AbstractHeaterBlock;
 import com.klikli_dev.theurgy.content.apparatus.multiblock.pipe.PipeLane;
 import com.klikli_dev.theurgy.registry.BlockEntityRegistry;
+import com.klikli_dev.theurgy.registry.ParticleRegistry;
 import com.klikli_dev.theurgy.registry.SoundRegistry;
 import net.minecraft.client.multiplayer.ClientLevel;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
-import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.InteractionResult;
 import net.minecraft.world.entity.player.Player;
@@ -48,6 +48,13 @@ public class BoilerBlock extends Block implements EntityBlock, ApparatusBlock {
      * True while the boiler heats. Selects the active model.
      */
     public static final BooleanProperty ACTIVE = BooleanProperty.create("active");
+
+    /** Spawn one small steam wisp this often; 3 ticks keeps ~7 wisps alive given the 22 tick lifetime. */
+    public static final int STEAM_SPAWN_PERIOD_TICKS = 3;
+    public static final double STEAM_SPAWN_SPREAD_BLOCKS = 0.20;
+    public static final double STEAM_SPAWN_HEIGHT_BLOCKS = 1.04;
+    public static final double STEAM_RISE_SPEED_BLOCKS_PER_TICK = 0.012;
+    public static final double STEAM_MAX_SIDEWAYS_DRIFT_BLOCKS_PER_TICK = 0.0025;
 
     public BoilerBlock(Properties properties) {
         super(properties);
@@ -121,7 +128,11 @@ public class BoilerBlock extends Block implements EntityBlock, ApparatusBlock {
     @Override
     public <T extends BlockEntity> @Nullable BlockEntityTicker<T> getTicker(Level level, BlockState state, BlockEntityType<T> type) {
         if (!level.isClientSide()) {
-            return null;
+            return (lvl, pos, blockState, be) -> {
+                if (be instanceof BoilerBlockEntity boiler) {
+                    boiler.serverTick();
+                }
+            };
         }
         return (lvl, pos, blockState, be) -> {
             if (blockState.getValue(ACTIVE)) {
@@ -134,17 +145,16 @@ public class BoilerBlock extends Block implements EntityBlock, ApparatusBlock {
                     );
                 }
                 var random = lvl.getRandom();
-                if (lvl.getGameTime() % 5 == 0) {
-                    double x = pos.getX() + 0.5 + (random.nextDouble() - 0.5) * 0.20;
-                    double y = pos.getY() + 1.04;
-                    double z = pos.getZ() + 0.5 + (random.nextDouble() - 0.5) * 0.20;
-                    lvl.addParticle(ParticleTypes.CLOUD, x, y, z, 0.0, 0.04, 0.0);
-                }
-                if (lvl.getGameTime() % 8 == 0) {
-                    double x = pos.getX() + 0.5 + (random.nextDouble() - 0.5) * 0.16;
-                    double y = pos.getY() + 1.02;
-                    double z = pos.getZ() + 0.5 + (random.nextDouble() - 0.5) * 0.16;
-                    lvl.addParticle(ParticleTypes.SMOKE, x, y, z, 0.0, 0.03, 0.0);
+                // Steam only: boiling water does not make dark smoke (the heater below is a
+                // separate block and has no smoke particles of its own).
+                if (lvl.getGameTime() % STEAM_SPAWN_PERIOD_TICKS == 0) {
+                    lvl.addParticle(ParticleRegistry.STEAM_TYPE.get(),
+                            pos.getX() + 0.5 + (random.nextDouble() - 0.5) * STEAM_SPAWN_SPREAD_BLOCKS,
+                            pos.getY() + STEAM_SPAWN_HEIGHT_BLOCKS,
+                            pos.getZ() + 0.5 + (random.nextDouble() - 0.5) * STEAM_SPAWN_SPREAD_BLOCKS,
+                            (random.nextDouble() - 0.5) * 2.0 * STEAM_MAX_SIDEWAYS_DRIFT_BLOCKS_PER_TICK,
+                            STEAM_RISE_SPEED_BLOCKS_PER_TICK,
+                            (random.nextDouble() - 0.5) * 2.0 * STEAM_MAX_SIDEWAYS_DRIFT_BLOCKS_PER_TICK);
                 }
             }
         };

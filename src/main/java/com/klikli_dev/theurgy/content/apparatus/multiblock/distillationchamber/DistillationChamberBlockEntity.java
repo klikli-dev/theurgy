@@ -10,19 +10,33 @@ import com.geckolib.animatable.manager.AnimatableManager;
 import com.geckolib.animation.AnimationController;
 import com.geckolib.util.GeckoLibUtil;
 import com.klikli_dev.theurgy.Theurgy;
+import com.klikli_dev.theurgy.content.apparatus.multiblock.motion.MotionWork;
 import com.klikli_dev.theurgy.content.apparatus.multiblock.ApparatusControllerBlockEntity;
+import com.klikli_dev.theurgy.content.apparatus.multiblock.motion.MotionWork;
 import com.klikli_dev.theurgy.content.apparatus.multiblock.ApparatusMachineType;
+import com.klikli_dev.theurgy.content.apparatus.multiblock.motion.MotionWork;
 import com.klikli_dev.theurgy.content.apparatus.multiblock.ApparatusNetwork;
+import com.klikli_dev.theurgy.content.apparatus.multiblock.motion.MotionWork;
 import com.klikli_dev.theurgy.content.apparatus.multiblock.ApparatusRole;
+import com.klikli_dev.theurgy.content.apparatus.multiblock.motion.MotionWork;
 import com.klikli_dev.theurgy.content.apparatus.multiblock.StageSpeed;
+import com.klikli_dev.theurgy.content.apparatus.multiblock.motion.MotionWork;
 import com.klikli_dev.theurgy.content.apparatus.multiblock.centrifuge.CentrifugeCapBlockEntity;
+import com.klikli_dev.theurgy.content.apparatus.multiblock.motion.MotionWork;
 import com.klikli_dev.theurgy.content.apparatus.multiblock.centrifuge.CentrifugeChamberBlockEntity;
+import com.klikli_dev.theurgy.content.apparatus.multiblock.motion.MotionWork;
 import com.klikli_dev.theurgy.content.apparatus.multiblock.centrifuge.CentrifugeController;
+import com.klikli_dev.theurgy.content.apparatus.multiblock.motion.MotionWork;
 import com.klikli_dev.theurgy.content.apparatus.multiblock.centrifuge.CentrifugeMotorBlockEntity;
+import com.klikli_dev.theurgy.content.apparatus.multiblock.motion.MotionWork;
 import com.klikli_dev.theurgy.content.apparatus.multiblock.collector.CollectorBlockEntity;
+import com.klikli_dev.theurgy.content.apparatus.multiblock.motion.MotionWork;
 import com.klikli_dev.theurgy.content.apparatus.multiblock.grinder.GrinderBlockEntity;
+import com.klikli_dev.theurgy.content.apparatus.multiblock.motion.MotionWork;
 import com.klikli_dev.theurgy.content.apparatus.multiblock.heater.AbstractHeaterBlockEntity;
+import com.klikli_dev.theurgy.content.apparatus.multiblock.motion.MotionWork;
 import com.klikli_dev.theurgy.content.apparatus.multiblock.heater.MercurialHeaterBlockEntity;
+import com.klikli_dev.theurgy.content.apparatus.multiblock.motion.MotionWork;
 import com.klikli_dev.theurgy.content.apparatus.multiblock.render.ApparatusAnimationHelper;
 import com.klikli_dev.theurgy.content.recipe.DistillationRecipe;
 import com.klikli_dev.theurgy.recipe.TheurgyRecipeManager;
@@ -183,7 +197,7 @@ public class DistillationChamberBlockEntity extends ApparatusControllerBlockEnti
         //Stage 0: Grinding (required entry stage)
         GrinderBlockEntity grinder = GrinderBlockEntity.firstWithWork(scan, this.level);
         if (grinder != null) {
-            grinder.grind(StageSpeed.speedFactor(scan.getPartsWithRole(ApparatusRole.GRINDER).size()) * grinder.getMotionRatio());
+            grinder.grind(MotionWork.speed(this.level, MotionWork.partsOf(this.level, scan, ApparatusRole.GRINDER, GrinderBlockEntity.class), GrinderBlockEntity::hasWork));
         }
 
         //Stage 1: Distillation (parallel across valid Heater + Distillation Chamber towers)
@@ -212,8 +226,7 @@ public class DistillationChamberBlockEntity extends ApparatusControllerBlockEnti
         Job sep = this.separation;
         if (sep != null) {
             if (!sep.separated) {
-                double motionRatio = centrifuges.isEmpty() ? 0 : centrifuges.get(0).getMotionRatio();
-                double speed = StageSpeed.speedFactor(centrifuges.size()) * motionRatio;
+                double speed = MotionWork.speed(this.level, centrifuges, centrifuge -> true);
                 if (speed > 0) {
                     sep.progress += speed;
                     this.setChanged();

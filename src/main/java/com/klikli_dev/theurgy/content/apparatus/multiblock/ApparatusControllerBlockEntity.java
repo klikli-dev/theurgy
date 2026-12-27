@@ -11,7 +11,9 @@ import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.MutableComponent;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.entity.BlockEntityType;
+import com.klikli_dev.theurgy.content.apparatus.multiblock.motion.MotionGroups;
 import com.klikli_dev.theurgy.content.apparatus.multiblock.motion.MotionPool;
+import com.klikli_dev.theurgy.content.apparatus.multiblock.powerplant.PowerPlant;
 import com.klikli_dev.theurgy.content.apparatus.multiblock.pipe.PipeAnchorProvider;
 import net.minecraft.world.level.block.state.BlockState;
 import org.jetbrains.annotations.Nullable;
@@ -50,8 +52,6 @@ public abstract class ApparatusControllerBlockEntity extends ApparatusPartBlockE
     @Nullable
     private BlockPos masterPos;
     private Set<BlockPos> linkedParts = Collections.emptySet();
-    @Nullable
-    private MotionPool.Result lastMotion;
 
     public ApparatusControllerBlockEntity(BlockEntityType<?> type, BlockPos pos, BlockState state) {
         super(type, pos, state);
@@ -102,19 +102,15 @@ public abstract class ApparatusControllerBlockEntity extends ApparatusPartBlockE
             this.rescan();
         }
 
-        //Only the master distributes motion, so parallel machines share one pool per network.
-        if (this.master && this.level != null && this.lastScan != null && this.lastScan.isComplete()) {
-            this.lastMotion = MotionPool.tick(this.level, this.lastScan, Collections.emptyList());
-        } else {
-            this.lastMotion = null;
-        }
     }
 
     /**
-     * @return the result of the last motion tick of this network, or null if this controller is not the master or has not ticked
+     * Motion is not distributed by controllers, see {@link MotionGroups}.
+     *
+     * @return the result of the last motion group tick that included a part of this network, or null if none did
      */
     public @Nullable MotionPool.Result getLastMotion() {
-        return this.lastMotion;
+        return this.lastScan == null ? null : MotionGroups.lastResultFor(this.level, this.lastScan.getParts());
     }
 
     /**
@@ -213,11 +209,16 @@ public abstract class ApparatusControllerBlockEntity extends ApparatusPartBlockE
         }
 
         if (network.hasMixedMachines()) {
-            List<Component> names = new ArrayList<>();
-            for (ApparatusMachineType other : network.getMachineTypes()) {
-                names.add(other.displayName());
+            boolean withPowerPlant = network.getMachineType(PowerPlant.ID).isPresent();
+            if (withPowerPlant) {
+                problems.add(Component.translatable(PowerPlant.MIXED_MESSAGE).withStyle(ChatFormatting.RED));
+            } else {
+                List<Component> names = new ArrayList<>();
+                for (ApparatusMachineType other : network.getMachineTypes()) {
+                    names.add(other.displayName());
+                }
+                problems.add(Component.translatable("theurgy.apparatus.diagnostic.mixed_machines", joinNames(names)).withStyle(ChatFormatting.RED));
             }
-            problems.add(Component.translatable("theurgy.apparatus.diagnostic.mixed_machines", joinNames(names)).withStyle(ChatFormatting.RED));
         }
 
         for (Map.Entry<ApparatusRole, Integer> required : type.requiredRoles().entrySet()) {

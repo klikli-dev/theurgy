@@ -9,16 +9,27 @@ import com.geckolib.animatable.instance.AnimatableInstanceCache;
 import com.geckolib.animatable.manager.AnimatableManager;
 import com.geckolib.animation.AnimationController;
 import com.geckolib.util.GeckoLibUtil;
+import com.klikli_dev.theurgy.content.apparatus.multiblock.motion.MotionWork;
 import com.klikli_dev.theurgy.content.apparatus.multiblock.ApparatusControllerBlockEntity;
+import com.klikli_dev.theurgy.content.apparatus.multiblock.motion.MotionWork;
 import com.klikli_dev.theurgy.content.apparatus.multiblock.ApparatusNetwork;
+import com.klikli_dev.theurgy.content.apparatus.multiblock.motion.MotionWork;
 import com.klikli_dev.theurgy.content.apparatus.multiblock.ApparatusPartBlockEntity;
+import com.klikli_dev.theurgy.content.apparatus.multiblock.motion.MotionWork;
 import com.klikli_dev.theurgy.content.apparatus.multiblock.ApparatusRole;
+import com.klikli_dev.theurgy.content.apparatus.multiblock.motion.MotionWork;
 import com.klikli_dev.theurgy.content.apparatus.multiblock.calcinationkiln.CalcinationKilnBlockEntity;
+import com.klikli_dev.theurgy.content.apparatus.multiblock.motion.MotionWork;
 import com.klikli_dev.theurgy.content.apparatus.multiblock.macerationvessel.MacerationVesselBlockEntity;
+import com.klikli_dev.theurgy.content.apparatus.multiblock.motion.MotionWork;
 import com.klikli_dev.theurgy.content.apparatus.multiblock.distillationchamber.DistillationChamberBlockEntity;
+import com.klikli_dev.theurgy.content.apparatus.multiblock.motion.MotionWork;
 import com.klikli_dev.theurgy.content.apparatus.multiblock.motion.MotionConsumer;
+import com.klikli_dev.theurgy.content.apparatus.multiblock.motion.MotionWork;
 import com.klikli_dev.theurgy.content.apparatus.multiblock.motion.MotionConstants;
+import com.klikli_dev.theurgy.content.apparatus.multiblock.motion.MotionWork;
 import com.klikli_dev.theurgy.content.apparatus.multiblock.motion.MotionContext;
+import com.klikli_dev.theurgy.content.apparatus.multiblock.motion.MotionWork;
 import com.klikli_dev.theurgy.content.apparatus.multiblock.render.ApparatusAnimationHelper;
 import com.klikli_dev.theurgy.content.recipe.CalcinationRecipe;
 import com.klikli_dev.theurgy.content.recipe.DistillationRecipe;
@@ -107,10 +118,23 @@ public class GrinderBlockEntity extends ApparatusPartBlockEntity implements Moti
     }
 
     /**
-     * @return true if the grinder has an item to grind and room for the result
+     * @return true if the grinder belongs to a complete, valid machine. A loose grinder never works, whatever it holds.
+     */
+    public boolean isInMachine() {
+        ApparatusControllerBlockEntity controller = this.getController();
+        if (controller == null) {
+            return false;
+        }
+        ApparatusNetwork scan = controller.getLastScan();
+        return scan != null && controller.evaluate(scan).valid();
+    }
+
+    /**
+     * @return true if the grinder is in a complete, valid machine, has an item to grind that the machine has a recipe for, and
+     * has room for the result. Only then it demands motion and animates.
      */
     public boolean hasWork() {
-        if (this.level == null) {
+        if (this.level == null || !this.isInMachine()) {
             return false;
         }
         ItemStack inputStack = ItemUtil.getStack(this.input, 0);
@@ -343,12 +367,8 @@ public class GrinderBlockEntity extends ApparatusPartBlockEntity implements Moti
      * @return the first grinder of the network that has work, or null. Only that grinder grinds and demands motion.
      */
     public static @Nullable GrinderBlockEntity firstWithWork(ApparatusNetwork network, Level level) {
-        for (BlockPos pos : network.getPartsWithRole(ApparatusRole.GRINDER).stream().sorted().toList()) {
-            if (level.getBlockEntity(pos) instanceof GrinderBlockEntity grinder && grinder.hasWork()) {
-                return grinder;
-            }
-        }
-        return null;
+        return MotionWork.firstConnectedWithWork(level, MotionWork.partsOf(level, network, ApparatusRole.GRINDER, GrinderBlockEntity.class),
+                GrinderBlockEntity::hasWork);
     }
 
     @Override
@@ -364,6 +384,13 @@ public class GrinderBlockEntity extends ApparatusPartBlockEntity implements Moti
 
     public double getMotionRatio() {
         return this.motionRatio;
+    }
+
+    /**
+     * @return the progress of the item being ground, in ticks at speed one
+     */
+    public double getProgress() {
+        return this.progress;
     }
 
     private int load = 0;

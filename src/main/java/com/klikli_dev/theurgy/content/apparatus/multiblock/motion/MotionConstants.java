@@ -13,24 +13,28 @@ package com.klikli_dev.theurgy.content.apparatus.multiblock.motion;
 public final class MotionConstants {
 
     /**
+     * Share of the full fuel rate an engine burns while it is switched on and idle, at load zero. The rest of the fuel rate
+     * scales with the load, see {@link MotionFuel#use}.
+     */
+    public static final double ENGINE_IDLE_FRACTION = 0.1;
+
+    /**
      * Motion units a steam engine provides at full load.
      */
     public static final double STEAM_ENGINE_CAPACITY = 8.0;
     /**
-     * Steam (mB) a steam engine consumes per tick at full load. Scales linearly with the motion it provides.
+     * Steam (mB) a steam engine burns per tick at full load. Idle engines burn {@link #ENGINE_IDLE_FRACTION} of this.
      */
     public static final double STEAM_ENGINE_STEAM_PER_TICK = 20.0;
-    public static final double STEAM_PER_MOTION_UNIT = STEAM_ENGINE_STEAM_PER_TICK / STEAM_ENGINE_CAPACITY;
 
     /**
      * Motion units a mercurial engine provides at full load.
      */
     public static final double MERCURIAL_ENGINE_CAPACITY = 8.0;
     /**
-     * Mercury flux a mercurial engine consumes per tick at full load. Scales linearly with the motion it provides.
+     * Mercury flux a mercurial engine burns per tick at full load. Idle engines burn {@link #ENGINE_IDLE_FRACTION} of this.
      */
     public static final double MERCURIAL_ENGINE_FLUX_PER_TICK = 2.0;
-    public static final double FLUX_PER_MOTION_UNIT = MERCURIAL_ENGINE_FLUX_PER_TICK / MERCURIAL_ENGINE_CAPACITY;
     /**
      * Capacity of the mercury flux buffer of a mercurial engine.
      */

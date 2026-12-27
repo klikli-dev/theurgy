@@ -1,0 +1,14 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "key": {
+    "I": "#c:ingots/iron",
+    "S": "minecraft:stone"
+  },
+  "pattern": [
+    "SIS"
+  ],
+  "result": {
+    "id": "theurgy:gearbox"
+  }
+}

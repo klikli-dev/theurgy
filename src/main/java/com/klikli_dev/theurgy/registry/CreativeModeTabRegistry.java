@@ -87,6 +87,9 @@ public class CreativeModeTabRegistry {
                 output.accept(ItemRegistry.BELLOWS.get());
                 output.accept(ItemRegistry.GRINDER.get());
                 output.accept(ItemRegistry.PUMP.get());
+                output.accept(ItemRegistry.PULLEY.get());
+                output.accept(ItemRegistry.GEARBOX.get());
+                output.accept(ItemRegistry.DRIVE_BELT.get());
                 output.accept(ItemRegistry.COLLECTOR.get());
                 output.accept(ItemRegistry.PYROMANTIC_BRAZIER.get());
                 output.accept(ItemRegistry.LIQUEFACTION_CAULDRON.get());

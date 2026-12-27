@@ -9,9 +9,9 @@ import com.klikli_dev.theurgy.content.apparatus.multiblock.ApparatusDiagnostics;
 import com.klikli_dev.theurgy.content.apparatus.multiblock.ApparatusNetwork;
 import com.klikli_dev.theurgy.content.apparatus.multiblock.pipe.PipeLane;
 import com.klikli_dev.theurgy.registry.BlockEntityRegistry;
+import com.klikli_dev.theurgy.registry.ParticleRegistry;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
-import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.InteractionResult;
 import net.minecraft.world.entity.player.Player;
@@ -41,6 +41,20 @@ public class SalAmmoniacCondenserBlock extends Block implements EntityBlock, App
 
     public static final EnumProperty<Direction> FACING = BlockStateProperties.HORIZONTAL_FACING;
     public static final BooleanProperty ACTIVE = BooleanProperty.create("active");
+
+    // Steam spawn bounds, chosen so the whole quad stays inside the glass interior
+    // (x/z 4.2-11.8 px = 0.2625-0.7375 blocks, y 2.4-11.2 px = 0.15-0.70 blocks) for its
+    // whole life. SteamParticle's max half-extent is 0.09375 blocks. Spawn centres are
+    // within +/-0.09 of centre and friction 0.92 bounds total sideways travel below
+    // 0.002 / (1 - 0.92) = 0.025 blocks, so x/z stays within [0.385, 0.615] and the quad
+    // within [0.29125, 0.70875]. Rise is bounded by 0.0075 / (1 - 0.92) = 0.09375, so the
+    // centre stays below 0.35 + 0.09375 and the quad top below 0.5375; the quad bottom
+    // starts at 0.35 - 0.046875 = 0.303125, above the 0.15 interior floor.
+    public static final int STEAM_SPAWN_PERIOD_TICKS = 10;
+    public static final double STEAM_SPAWN_SPREAD_BLOCKS = 0.18;
+    public static final double STEAM_SPAWN_HEIGHT_BLOCKS = 0.35;
+    public static final double STEAM_RISE_SPEED_BLOCKS_PER_TICK = 0.0075;
+    public static final double STEAM_MAX_SIDEWAYS_DRIFT_BLOCKS_PER_TICK = 0.002;
 
     public SalAmmoniacCondenserBlock(Properties properties) {
         super(properties);
@@ -108,17 +122,47 @@ public class SalAmmoniacCondenserBlock extends Block implements EntityBlock, App
 
     @Override
     public <T extends BlockEntity> @Nullable BlockEntityTicker<T> getTicker(Level level, BlockState state, BlockEntityType<T> type) {
-        if (!level.isClientSide()) {
-            return null;
+        if (level.isClientSide()) {
+            return (lvl, pos, blockState, be) -> {
+                if (be instanceof SalAmmoniacCondenserBlockEntity condenser) {
+                    condenser.advanceGasDrift();
+                    // A few rising puffs while the gas is actually moving; nothing while paused
+                    // or once the pool is just sitting there waiting for room in the accumulator.
+                    if (condenser.isSeparating() && condenser.getProgressPerTick() > 0.0 && lvl.getGameTime() % STEAM_SPAWN_PERIOD_TICKS == 0) {
+                        var random = lvl.getRandom();
+                        lvl.addParticle(ParticleRegistry.STEAM_TYPE.get(),
+                                pos.getX() + 0.5 + (random.nextDouble() - 0.5) * STEAM_SPAWN_SPREAD_BLOCKS,
+                                pos.getY() + STEAM_SPAWN_HEIGHT_BLOCKS,
+                                pos.getZ() + 0.5 + (random.nextDouble() - 0.5) * STEAM_SPAWN_SPREAD_BLOCKS,
+                                (random.nextDouble() - 0.5) * 2.0 * STEAM_MAX_SIDEWAYS_DRIFT_BLOCKS_PER_TICK,
+                                STEAM_RISE_SPEED_BLOCKS_PER_TICK,
+                                (random.nextDouble() - 0.5) * 2.0 * STEAM_MAX_SIDEWAYS_DRIFT_BLOCKS_PER_TICK);
+                    }
+                }
+            };
         }
         return (lvl, pos, blockState, be) -> {
-            if (blockState.getValue(ACTIVE) && lvl.getGameTime() % 10 == 0) {
-                var random = lvl.getRandom();
-                double sx = random.nextBoolean() ? 0.25 : -0.25;
-                double sz = random.nextBoolean() ? 0.25 : -0.25;
-                lvl.addParticle(ParticleTypes.DRIPPING_WATER,
-                        pos.getX() + 0.5 + sx, pos.getY() + 0.05, pos.getZ() + 0.5 + sz,
-                        0.0, 0.0, 0.0);
+            if (!(be instanceof SalAmmoniacCondenserBlockEntity condenser)) {
+                return;
+            }
+            if (!(lvl.getBlockEntity(pos.below()) instanceof SalAmmoniacAccumulatorBlockEntity accumulator)) {
+                condenser.clearAll();
+                if (blockState.getValue(ACTIVE)) {
+                    lvl.setBlock(pos, blockState.setValue(ACTIVE, false), Block.UPDATE_CLIENTS);
+                }
+                return;
+            }
+            if (accumulator.getMasterAccumulator() == null) {
+                condenser.freeze();
+            } else {
+                ApparatusNetwork scan = accumulator.getLastScan();
+                if (scan == null || !scan.isComplete() || scan.hasMixedMachines()) {
+                    condenser.freeze();
+                }
+            }
+            if (condenser.isDraining()
+                    && lvl.getGameTime() - condenser.getDrainStartTickForTicker() >= SalAmmoniacCondenserBlockEntity.DRAIN_TICKS) {
+                condenser.clearSeparationAfterDrain();
             }
         };
     }

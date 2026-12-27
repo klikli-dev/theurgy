@@ -8,13 +8,13 @@ import com.geckolib.constant.dataticket.DataTicket;
 import com.geckolib.renderer.GeoBlockRenderer;
 import com.geckolib.renderer.base.GeoRenderState;
 import com.geckolib.renderer.base.RenderPassInfo;
-import com.geckolib.renderer.layer.builtin.AutoGlowingGeoLayer;
 import com.klikli_dev.theurgy.content.apparatus.multiblock.render.ApparatusGeoBlockRenderer;
 import com.klikli_dev.theurgy.content.apparatus.multiblock.render.ApparatusGeoModel;
+import com.klikli_dev.theurgy.content.apparatus.multiblock.render.ApparatusGlassLayer;
 import com.klikli_dev.theurgy.content.render.FluidRenderer;
 import com.klikli_dev.theurgy.content.render.RenderTypes;
+import com.klikli_dev.theurgy.content.render.TiledFluidBox;
 import com.mojang.blaze3d.vertex.PoseStack;
-import com.mojang.blaze3d.vertex.VertexConsumer;
 import com.mojang.math.Axis;
 import net.minecraft.client.multiplayer.ClientLevel;
 import net.minecraft.client.renderer.OrderedSubmitNodeCollector;
@@ -24,9 +24,8 @@ import net.minecraft.client.renderer.blockentity.state.BlockEntityRenderState;
 import net.minecraft.client.renderer.feature.ModelFeatureRenderer;
 import net.minecraft.client.renderer.rendertype.RenderType;
 import net.minecraft.client.renderer.state.level.CameraRenderState;
-import net.minecraft.client.renderer.texture.OverlayTexture;
+import net.minecraft.client.renderer.texture.TextureAtlasSprite;
 import net.minecraft.core.Direction;
-import net.minecraft.core.Vec3i;
 import net.minecraft.world.phys.Vec3;
 import net.neoforged.neoforge.fluids.FluidType;
 import org.jspecify.annotations.Nullable;
@@ -35,8 +34,10 @@ import java.util.HashMap;
 import java.util.Map;
 
 /**
- * Renders the 4-ampoule GeckoLib Sal Ammoniac Accumulator model (with active glowmask) plus
- * sequential live fluid columns inside its 4 corner glass ampoules (1000 mB per ampoule).
+ * Renders the 4-ampoule GeckoLib Sal Ammoniac Accumulator model plus sequential live fluid
+ * columns inside its 4 corner glass ampoules (1000 mB per ampoule). The idle/active geo models
+ * and textures are byte-identical, so a lit variant would only re-render the whole model while
+ * active and draw nothing; there is neither, and the active assets were deleted.
  */
 public class SalAmmoniacAccumulatorRenderer extends GeoBlockRenderer<SalAmmoniacAccumulatorBlockEntity, SalAmmoniacAccumulatorRenderer.RenderState> {
 
@@ -55,18 +56,8 @@ public class SalAmmoniacAccumulatorRenderer extends GeoBlockRenderer<SalAmmoniac
     };
 
     public SalAmmoniacAccumulatorRenderer(BlockEntityRendererProvider.Context context) {
-        super(context, ApparatusGeoModel.litVariant("sal_ammoniac_accumulator", "sal_ammoniac_accumulator_active"));
-        this.withRenderLayer(new ConditionalGlowingGeoLayer(this));
-    }
-
-    private static void putVertex(VertexConsumer builder, PoseStack.Pose pose, float x, float y, float z, int color, float u, float v, Direction face, int light) {
-        Vec3i normal = face.getUnitVec3i();
-        builder.addVertex(pose.pose(), x, y, z)
-                .setColor(color >> 16 & 0xff, color >> 8 & 0xff, color & 0xff, color >> 24 & 0xff)
-                .setUv(u, v)
-                .setOverlay(OverlayTexture.NO_OVERLAY)
-                .setLight(light)
-                .setNormal(pose, normal.getX(), normal.getY(), normal.getZ());
+        super(context, ApparatusGeoModel.single("sal_ammoniac_accumulator"));
+        this.withRenderLayer(new ApparatusGlassLayer<>(this));
     }
 
     @Override
@@ -101,10 +92,7 @@ public class SalAmmoniacAccumulatorRenderer extends GeoBlockRenderer<SalAmmoniac
                 ? FluidRenderer.getFluidColor(fluidStack, clientLevel, blockEntity.getBlockPos())
                 : FluidRenderer.getFluidColor(fluidStack);
         state.fluidLight = (state.lightCoords & 0xF00000) | luminosity << 4;
-        state.u0 = sprite.getU0();
-        state.u1 = sprite.getU1();
-        state.v0 = sprite.getV0();
-        state.v1 = sprite.getV1();
+        state.sprite = sprite;
 
         for (int i = 0; i < 4; i++) {
             int ampAmount = Math.max(0, Math.min(FluidType.BUCKET_VOLUME, totalAmount - i * FluidType.BUCKET_VOLUME));
@@ -150,33 +138,10 @@ public class SalAmmoniacAccumulatorRenderer extends GeoBlockRenderer<SalAmmoniac
                 float minZ = AMPOULE_BOUNDS[i][2];
                 float maxZ = AMPOULE_BOUNDS[i][3];
                 float top = MIN_Y + frac * (MAX_Y - MIN_Y);
-                float bottom = MIN_Y;
-                float sideV0 = state.v0 + (state.v1 - state.v0) * (1.0F - frac);
-
-                putVertex(builder, pose, minX, top, minZ, state.color, state.u0, state.v0, Direction.UP, state.fluidLight);
-                putVertex(builder, pose, minX, top, maxZ, state.color, state.u0, state.v1, Direction.UP, state.fluidLight);
-                putVertex(builder, pose, maxX, top, maxZ, state.color, state.u1, state.v1, Direction.UP, state.fluidLight);
-                putVertex(builder, pose, maxX, top, minZ, state.color, state.u1, state.v0, Direction.UP, state.fluidLight);
-
-                putVertex(builder, pose, minX, bottom, minZ, state.color, state.u0, sideV0, Direction.NORTH, state.fluidLight);
-                putVertex(builder, pose, minX, top, minZ, state.color, state.u0, state.v0, Direction.NORTH, state.fluidLight);
-                putVertex(builder, pose, maxX, top, minZ, state.color, state.u1, state.v0, Direction.NORTH, state.fluidLight);
-                putVertex(builder, pose, maxX, bottom, minZ, state.color, state.u1, sideV0, Direction.NORTH, state.fluidLight);
-
-                putVertex(builder, pose, maxX, bottom, maxZ, state.color, state.u0, sideV0, Direction.SOUTH, state.fluidLight);
-                putVertex(builder, pose, maxX, top, maxZ, state.color, state.u0, state.v0, Direction.SOUTH, state.fluidLight);
-                putVertex(builder, pose, minX, top, maxZ, state.color, state.u1, state.v0, Direction.SOUTH, state.fluidLight);
-                putVertex(builder, pose, minX, bottom, maxZ, state.color, state.u1, sideV0, Direction.SOUTH, state.fluidLight);
-
-                putVertex(builder, pose, minX, bottom, maxZ, state.color, state.u0, sideV0, Direction.WEST, state.fluidLight);
-                putVertex(builder, pose, minX, top, maxZ, state.color, state.u0, state.v0, Direction.WEST, state.fluidLight);
-                putVertex(builder, pose, minX, top, minZ, state.color, state.u1, state.v0, Direction.WEST, state.fluidLight);
-                putVertex(builder, pose, minX, bottom, minZ, state.color, state.u1, sideV0, Direction.WEST, state.fluidLight);
-
-                putVertex(builder, pose, maxX, bottom, minZ, state.color, state.u0, sideV0, Direction.EAST, state.fluidLight);
-                putVertex(builder, pose, maxX, top, minZ, state.color, state.u0, state.v0, Direction.EAST, state.fluidLight);
-                putVertex(builder, pose, maxX, top, maxZ, state.color, state.u1, state.v0, Direction.EAST, state.fluidLight);
-                putVertex(builder, pose, maxX, bottom, maxZ, state.color, state.u1, sideV0, Direction.EAST, state.fluidLight);
+                // UVs are anchored to absolute block coordinates (16 texels per block), so the
+                // bottom of the column never slides and the top matches the sides.
+                TiledFluidBox.renderTopAndSides(builder, pose, minX, MIN_Y, minZ, maxX, top, maxZ,
+                        state.sprite, state.color, state.fluidLight);
             }
         });
 
@@ -189,10 +154,7 @@ public class SalAmmoniacAccumulatorRenderer extends GeoBlockRenderer<SalAmmoniac
         public Direction facing = Direction.NORTH;
         public int color;
         public int fluidLight;
-        public float u0;
-        public float u1;
-        public float v0;
-        public float v1;
+        public TextureAtlasSprite sprite;
         public final float[] ampouleFractions = new float[4];
 
         @Override
@@ -208,21 +170,6 @@ public class SalAmmoniacAccumulatorRenderer extends GeoBlockRenderer<SalAmmoniac
         @Override
         public Map<DataTicket<?>, Object> getDataMap() {
             return this.dataMap;
-        }
-    }
-
-    private static class ConditionalGlowingGeoLayer extends AutoGlowingGeoLayer<SalAmmoniacAccumulatorBlockEntity, Void, RenderState> {
-
-        private ConditionalGlowingGeoLayer(GeoBlockRenderer<SalAmmoniacAccumulatorBlockEntity, RenderState> renderer) {
-            super(renderer);
-        }
-
-        @Override
-        public void submitRenderTask(RenderPassInfo<RenderState> renderPassInfo, SubmitNodeCollector renderTasks) {
-            if (!renderPassInfo.renderState().getOrDefaultGeckolibData(ApparatusGeoModel.ACTIVE, false)) {
-                return;
-            }
-            super.submitRenderTask(renderPassInfo, renderTasks);
         }
     }
 }

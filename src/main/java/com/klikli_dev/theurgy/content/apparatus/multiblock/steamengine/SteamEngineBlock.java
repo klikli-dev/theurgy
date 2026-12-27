@@ -5,10 +5,12 @@
 package com.klikli_dev.theurgy.content.apparatus.multiblock.steamengine;
 
 import com.klikli_dev.theurgy.content.apparatus.multiblock.ApparatusBlock;
+import com.klikli_dev.theurgy.content.apparatus.multiblock.ApparatusControllerBlockEntity;
 import com.klikli_dev.theurgy.content.apparatus.multiblock.ApparatusDiagnostics;
 import com.klikli_dev.theurgy.content.apparatus.multiblock.ApparatusNetwork;
 import com.klikli_dev.theurgy.content.apparatus.multiblock.client.ApparatusWorkingSound;
 import com.klikli_dev.theurgy.content.apparatus.multiblock.pipe.PipeLane;
+import com.klikli_dev.theurgy.content.apparatus.multiblock.pulley.PulleyHost;
 import com.klikli_dev.theurgy.registry.BlockEntityRegistry;
 import com.klikli_dev.theurgy.registry.SoundRegistry;
 import net.minecraft.client.multiplayer.ClientLevel;
@@ -29,6 +31,7 @@ import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.StateDefinition;
 import net.minecraft.world.level.block.state.properties.BlockStateProperties;
 import net.minecraft.world.level.block.state.properties.EnumProperty;
+import net.minecraft.world.level.redstone.Orientation;
 import net.minecraft.world.phys.BlockHitResult;
 import org.jetbrains.annotations.Nullable;
 
@@ -37,7 +40,7 @@ import java.util.Set;
 /**
  * Steam engine of a motion network. Its pipe connection is on the west face of the north-facing model.
  */
-public class SteamEngineBlock extends Block implements EntityBlock, ApparatusBlock {
+public class SteamEngineBlock extends Block implements EntityBlock, ApparatusBlock, PulleyHost {
 
     public static final EnumProperty<Direction> FACING = BlockStateProperties.HORIZONTAL_FACING;
 
@@ -90,6 +93,25 @@ public class SteamEngineBlock extends Block implements EntityBlock, ApparatusBlo
         ApparatusNetwork.onChanged(level, pos);
     }
 
+    /**
+     * A redstone signal switches the engine off at once, and its absence switches it on again.
+     */
+    @Override
+    protected void neighborChanged(BlockState state, Level level, BlockPos pos, Block neighborBlock, @Nullable Orientation orientation, boolean movedByPiston) {
+        if (!level.isClientSide() && level.getBlockEntity(pos) instanceof SteamEngineBlockEntity engine) {
+            engine.updateRedstone(level.hasNeighborSignal(pos));
+        }
+    }
+
+    /**
+     * Every side except the pipe port on the west face.
+     */
+    @Override
+    public boolean allowsPulleyOn(BlockState state, Direction side) {
+        return side == PulleyHost.worldFace(state, Direction.NORTH)
+                || side == PulleyHost.worldFace(state, Direction.SOUTH);
+    }
+
     @Override
     protected RenderShape getRenderShape(BlockState state) {
         return RenderShape.INVISIBLE;
@@ -103,7 +125,11 @@ public class SteamEngineBlock extends Block implements EntityBlock, ApparatusBlo
     @Override
     public <T extends BlockEntity> @Nullable BlockEntityTicker<T> getTicker(Level level, BlockState state, BlockEntityType<T> type) {
         if (!level.isClientSide()) {
-            return null;
+            return (lvl, pos, blockState, be) -> {
+                if (be instanceof ApparatusControllerBlockEntity controller) {
+                    ApparatusControllerBlockEntity.tickServer(lvl, pos, blockState, controller);
+                }
+            };
         }
         return (lvl, pos, blockState, be) -> {
             if (lvl instanceof ClientLevel clientLevel && be instanceof SteamEngineBlockEntity engine && engine.getLoad() > 0) {

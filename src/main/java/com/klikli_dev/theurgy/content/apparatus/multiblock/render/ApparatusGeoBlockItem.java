@@ -73,6 +73,11 @@ public class ApparatusGeoBlockItem extends BlockItem implements GeoItem {
         return new ApparatusGeoBlockItem(block, properties, () -> ApparatusGeoModel.single(name), true, false);
     }
 
+    public static ApparatusGeoBlockItem withGlass(Block block, Properties properties, String name) {
+        return new ApparatusGeoBlockItem(block, properties, () -> ApparatusGeoModel.single(name), false, false, 1.0F,
+                r -> r.withRenderLayer(new ApparatusGlassLayer<>(r)));
+    }
+
     @Override
     public void registerControllers(AnimatableManager.@NonNull ControllerRegistrar controllerRegistrar) {
         // Items do not play animations in inventory

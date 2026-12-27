@@ -61,6 +61,13 @@ public class ShapelessRecipeProvider extends JsonRecipeProvider {
                         .requires(ItemTagRegistry.INGOTS_ZINC)
         );
 
+        this.makeRecipe("drive_belt",
+                new ShapelessRecipeBuilder(ItemRegistry.DRIVE_BELT.get(), 2)
+                        .requires(Items.STRING)
+                        .requires(Items.STRING)
+                        .requires(Items.LEATHER)
+        );
+
         this.makeRecipe("the_hermetica",
                 new ShapelessRecipeBuilder(ItemRegistry.THE_HERMETICA.get(), 1)
                         .requires(Items.BOOK)

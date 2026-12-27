@@ -222,6 +222,7 @@ public class TheurgyItemModelSubProvider {
         this.registerItemGenerated(itemModels, ItemRegistry.BRASS_NUGGET.get());
 
         this.registerItemGenerated(itemModels, ItemRegistry.COPPER_WIRE.get());
+        this.registerItemGenerated(itemModels, ItemRegistry.DRIVE_BELT.get());
         this.registerItemHandheld(itemModels, ItemRegistry.MERCURIAL_WAND.get());
         this.registerItemGenerated(itemModels, ItemRegistry.LIST_FILTER.get());
         this.registerItemGenerated(itemModels, ItemRegistry.ATTRIBUTE_FILTER.get());

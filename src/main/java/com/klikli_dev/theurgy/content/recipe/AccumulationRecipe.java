@@ -42,7 +42,7 @@ import java.util.Optional;
 public record AccumulationRecipe(@Nullable SizedFluidIngredient evaporant, @Nullable Ingredient solute,
                                  FluidStackTemplate result,
                                  int time) implements Recipe<ItemHandlerWithFluidRecipeInput> {
-    public static final int DEFAULT_TIME = 100;
+    public static final int DEFAULT_TIME = 500;
 
     public static final MapCodec<AccumulationRecipe> CODEC = RecordCodecBuilder.mapCodec(instance -> instance.group(
                     SizedFluidIngredient.CODEC.optionalFieldOf("evaporant").forGetter((r) -> Optional.ofNullable(r.evaporant)),

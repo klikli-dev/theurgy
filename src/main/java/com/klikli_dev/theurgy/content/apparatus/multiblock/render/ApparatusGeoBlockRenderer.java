@@ -67,6 +67,7 @@ public class ApparatusGeoBlockRenderer<T extends BlockEntity & GeoBlockEntity>
 
     @Override
     public void addRenderData(T animatable, @Nullable Void relatedObject, RenderState renderState, float partialTick) {
+        renderState.partialTick = partialTick;
         renderState.addGeckolibData(ApparatusGeoModel.ACTIVE, this.activePredicate.test(animatable));
     }
 
@@ -105,6 +106,11 @@ public class ApparatusGeoBlockRenderer<T extends BlockEntity & GeoBlockEntity>
     }
 
     public static class RenderState extends BlockEntityRenderState implements GeoRenderState {
+        /**
+         * Partial tick of this frame, so renderers can advance animations between ticks.
+         */
+        public float partialTick;
+
         private final Map<DataTicket<?>, Object> dataMap = new HashMap<>();
 
         @Override

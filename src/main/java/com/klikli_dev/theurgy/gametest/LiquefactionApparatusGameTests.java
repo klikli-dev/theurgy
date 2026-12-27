@@ -8,6 +8,7 @@ import com.klikli_dev.theurgy.content.apparatus.multiblock.ApparatusDiagnostics;
 import com.klikli_dev.theurgy.content.apparatus.multiblock.ApparatusNetwork;
 import com.klikli_dev.theurgy.content.apparatus.multiblock.ApparatusRole;
 import com.klikli_dev.theurgy.content.apparatus.multiblock.bellows.BellowsBlock;
+import com.klikli_dev.theurgy.content.apparatus.multiblock.centrifuge.CentrifugeMotorBlock;
 import com.klikli_dev.theurgy.content.apparatus.multiblock.collector.CollectorBlockEntity;
 import com.klikli_dev.theurgy.content.apparatus.multiblock.macerationvessel.MacerationVesselBlockEntity;
 import com.klikli_dev.theurgy.content.apparatus.multiblock.grinder.GrinderBlockEntity;
@@ -33,6 +34,9 @@ import net.neoforged.neoforge.transfer.item.ItemResource;
 import net.neoforged.neoforge.transfer.item.ItemUtil;
 
 import java.util.List;
+
+import static com.klikli_dev.theurgy.gametest.MotionTestSupport.ensureBelt;
+import static com.klikli_dev.theurgy.gametest.MotionTestSupport.pulley;
 
 /**
  * Gametests for the liquefaction apparatus multiblock: Maceration Vessel, Grinder (required), Heater,
@@ -60,10 +64,28 @@ public class LiquefactionApparatusGameTests {
     private static final BlockPos GRINDER_POS = new BlockPos(1, 2, 2);
     private static final BlockPos GRINDER_PIPE_POS = new BlockPos(2, 2, 2);
     private static final BlockPos COLLECTOR_POS = new BlockPos(3, 2, 2);
-    private static final BlockPos TANK_POS = new BlockPos(1, 2, 3);
-    private static final BlockPos ENGINE_PIPE_POS = new BlockPos(2, 2, 3);
-    private static final BlockPos PEDESTAL_POS = new BlockPos(2, 2, 4);
-    private static final BlockPos ENGINE_POS = new BlockPos(2, 3, 4);
+    // The solvent tank sits south of the hub pipe, which leaves the grinder's south side free for its pulley.
+    private static final BlockPos SOLVENT_PIPE_POS = new BlockPos(2, 2, 3);
+    private static final BlockPos TANK_POS = new BlockPos(2, 2, 4);
+    private static final BlockPos GRINDER_PULLEY_POS = new BlockPos(1, 2, 3);
+    private static final BlockPos MOTOR_PULLEY_POS = new BlockPos(4, 1, 1);
+    private static final BlockPos ENGINE_PULLEY_POS = new BlockPos(1, 1, 6);
+
+    // The engine is a power plant of its own: its own pedestal, no pipe to the machine, belts to the consumers.
+    private static final BlockPos PEDESTAL_POS = new BlockPos(0, 1, 6);
+
+    // The engine that belts the centrifuge motor, see buildMotorEngine.
+    private static final BlockPos MOTOR_ENGINE_PEDESTAL_POS = new BlockPos(3, 1, 5);
+    private static final BlockPos MOTOR_ENGINE_POS = new BlockPos(3, 2, 5);
+
+    // The engine that belts the bellows, see buildBellowsEngine.
+    private static final BlockPos BELLOWS_ENGINE_PEDESTAL_POS = new BlockPos(5, 0, 0);
+    private static final BlockPos BELLOWS_ENGINE_POS = new BlockPos(5, 1, 0);
+
+    // Engine of its own for the second centrifuge motor, see secondCentrifugeSpeedsUpSeparation.
+    private static final BlockPos SECOND_ENGINE_PEDESTAL_POS = new BlockPos(7, 1, 6);
+    private static final BlockPos SECOND_ENGINE_POS = new BlockPos(7, 2, 6);
+    private static final BlockPos ENGINE_POS = new BlockPos(0, 2, 6);
 
     // Second tower
     private static final BlockPos SECOND_HEATER_POS = new BlockPos(0, 1, 0);
@@ -86,24 +108,63 @@ public class LiquefactionApparatusGameTests {
         helper.setBlock(VESSEL_PIPE_POS, BlockRegistry.BRASS_PIPE.get());
         helper.setBlock(HUB_PIPE_POS, BlockRegistry.BRASS_PIPE.get());
         helper.setBlock(MOTOR_PIPE_POS, BlockRegistry.BRASS_PIPE.get());
-        helper.setBlock(CENTRIFUGE_MOTOR_POS, BlockRegistry.CENTRIFUGE_MOTOR.get());
+        helper.setBlock(CENTRIFUGE_MOTOR_POS, BlockRegistry.CENTRIFUGE_MOTOR.get().defaultBlockState().setValue(CentrifugeMotorBlock.FACING, Direction.EAST));
         helper.setBlock(CENTRIFUGE_CHAMBER_POS, BlockRegistry.CENTRIFUGE_CHAMBER.get());
         helper.setBlock(CENTRIFUGE_CAP_POS, BlockRegistry.CENTRIFUGE_CAP.get());
         helper.setBlock(GRINDER_POS, BlockRegistry.GRINDER.get());
         helper.setBlock(GRINDER_PIPE_POS, BlockRegistry.BRASS_PIPE.get());
         helper.setBlock(COLLECTOR_POS, BlockRegistry.COLLECTOR.get());
         helper.setBlock(TANK_POS, BlockRegistry.TANK.get());
-        helper.setBlock(ENGINE_PIPE_POS, BlockRegistry.BRASS_PIPE.get());
+        helper.setBlock(SOLVENT_PIPE_POS, BlockRegistry.BRASS_PIPE.get());
         if (withEngine) {
             helper.setBlock(PEDESTAL_POS, BlockRegistry.MERCURIAL_ENGINE_PEDESTAL.get().defaultBlockState()
                     .setValue(MercurialEnginePedestalBlock.FACING, Direction.SOUTH));
             helper.setBlock(ENGINE_POS, BlockRegistry.MERCURIAL_ENGINE.get());
+            pulley(helper, ENGINE_POS, Direction.UP);
+            pulley(helper, GRINDER_POS, Direction.SOUTH);
+            pulley(helper, CENTRIFUGE_MOTOR_POS, Direction.EAST);
         }
     }
 
+    /**
+     * Sets the engine's flux and belts it to the grinder. The centrifuge motor is belted from an engine of its own, since the
+     * main engine has no free side that reaches it. Belts are only added once.
+     */
     private static void fillEngineFlux(GameTestHelper helper, int flux) {
         MercurialEnginePedestalBlockEntity pedestal = helper.getBlockEntity(PEDESTAL_POS, MercurialEnginePedestalBlockEntity.class);
         pedestal.mercuryFlux.set(flux);
+        ensureBelt(helper, ENGINE_PULLEY_POS, GRINDER_PULLEY_POS);
+        ensureBelt(helper, buildMotorEngine(helper, flux), MOTOR_PULLEY_POS);
+    }
+
+    /**
+     * Builds the engine that belts the bellows, once, on a pedestal of its own with its flux set. Returns its pulley on the
+     * west side of the pedestal.
+     */
+    private static BlockPos buildBellowsEngine(GameTestHelper helper, int flux) {
+        if (helper.getBlockState(BELLOWS_ENGINE_POS).isAir()) {
+            helper.setBlock(BELLOWS_ENGINE_PEDESTAL_POS, BlockRegistry.MERCURIAL_ENGINE_PEDESTAL.get().defaultBlockState()
+                    .setValue(MercurialEnginePedestalBlock.FACING, Direction.SOUTH));
+            helper.setBlock(BELLOWS_ENGINE_POS, BlockRegistry.MERCURIAL_ENGINE.get());
+            helper.getBlockEntity(BELLOWS_ENGINE_PEDESTAL_POS, MercurialEnginePedestalBlockEntity.class).mercuryFlux.set(flux);
+            pulley(helper, BELLOWS_ENGINE_POS, Direction.WEST);
+        }
+        return BELLOWS_ENGINE_POS.below().west();
+    }
+
+    /**
+     * Builds the engine that belts the centrifuge motor, once, on a pedestal of its own with its flux set. Returns its pulley
+     * on the west side of the pedestal.
+     */
+    private static BlockPos buildMotorEngine(GameTestHelper helper, int flux) {
+        if (helper.getBlockState(MOTOR_ENGINE_POS).isAir()) {
+            helper.setBlock(MOTOR_ENGINE_PEDESTAL_POS, BlockRegistry.MERCURIAL_ENGINE_PEDESTAL.get().defaultBlockState()
+                    .setValue(MercurialEnginePedestalBlock.FACING, Direction.SOUTH));
+            helper.setBlock(MOTOR_ENGINE_POS, BlockRegistry.MERCURIAL_ENGINE.get());
+            helper.getBlockEntity(MOTOR_ENGINE_PEDESTAL_POS, MercurialEnginePedestalBlockEntity.class).mercuryFlux.set(flux);
+            pulley(helper, MOTOR_ENGINE_POS, Direction.WEST);
+        }
+        return MOTOR_ENGINE_POS.below().west();
     }
 
     private static void fuelHeater(GameTestHelper helper, BlockPos pos, int coal) {
@@ -369,9 +430,15 @@ public class LiquefactionApparatusGameTests {
         buildFullMachine(helper, true);
         helper.setBlock(SECOND_MOTOR_PIPE_A, BlockRegistry.BRASS_PIPE.get());
         helper.setBlock(SECOND_MOTOR_PIPE_B, BlockRegistry.BRASS_PIPE.get());
-        helper.setBlock(SECOND_CENTRIFUGE_MOTOR_POS, BlockRegistry.CENTRIFUGE_MOTOR.get());
+        helper.setBlock(SECOND_CENTRIFUGE_MOTOR_POS, BlockRegistry.CENTRIFUGE_MOTOR.get().defaultBlockState().setValue(CentrifugeMotorBlock.FACING, Direction.EAST));
         helper.setBlock(SECOND_CENTRIFUGE_CHAMBER_POS, BlockRegistry.CENTRIFUGE_CHAMBER.get());
         helper.setBlock(SECOND_CENTRIFUGE_CAP_POS, BlockRegistry.CENTRIFUGE_CAP.get());
+        BlockPos secondMotorPulley = pulley(helper, SECOND_CENTRIFUGE_MOTOR_POS, Direction.EAST);
+        // The second motor is out of belt reach of the main engine, so it gets an engine of its own in this test.
+        helper.setBlock(SECOND_ENGINE_PEDESTAL_POS, BlockRegistry.MERCURIAL_ENGINE_PEDESTAL.get().defaultBlockState()
+                .setValue(MercurialEnginePedestalBlock.FACING, Direction.SOUTH));
+        helper.setBlock(SECOND_ENGINE_POS, BlockRegistry.MERCURIAL_ENGINE.get());
+        BlockPos secondEnginePulley = pulley(helper, SECOND_ENGINE_POS, Direction.UP);
 
         helper.runAfterDelay(2, () -> {
             MacerationVesselBlockEntity vessel = helper.getBlockEntity(VESSEL_POS, MacerationVesselBlockEntity.class);
@@ -381,6 +448,8 @@ public class LiquefactionApparatusGameTests {
                     "Network should find both centrifuge motors");
             fuelHeater(helper, HEATER_POS, 4);
             fillEngineFlux(helper, 20000);
+            helper.getBlockEntity(SECOND_ENGINE_PEDESTAL_POS, MercurialEnginePedestalBlockEntity.class).mercuryFlux.set(20000);
+            ensureBelt(helper, secondEnginePulley, secondMotorPulley);
             fillTank(helper, TANK_POS, new FluidStack(FluidRegistry.SAL_AMMONIAC.get(), 1000));
             insertIntoGrinder(helper, new ItemStack(Items.IRON_INGOT, 1));
         });
@@ -394,6 +463,7 @@ public class LiquefactionApparatusGameTests {
         buildFullMachine(helper, true);
         helper.setBlock(BELLOWS_POS, BlockRegistry.BELLOWS.get().defaultBlockState()
                 .setValue(BellowsBlock.FACING, Direction.WEST));
+        BlockPos bellowsPulley = pulley(helper, BELLOWS_POS, Direction.NORTH);
 
         helper.runAfterDelay(2, () -> {
             MacerationVesselBlockEntity vessel = helper.getBlockEntity(VESSEL_POS, MacerationVesselBlockEntity.class);
@@ -401,6 +471,8 @@ public class LiquefactionApparatusGameTests {
                     "Liquefaction machine with bellows should be valid");
             fuelHeater(helper, HEATER_POS, 4);
             fillEngineFlux(helper, 20000);
+            //the main engine has no free side left for the bellows, so the bellows gets an engine of its own
+            ensureBelt(helper, buildBellowsEngine(helper, 20000), bellowsPulley);
             fillTank(helper, TANK_POS, new FluidStack(FluidRegistry.SAL_AMMONIAC.get(), 1000));
             insertIntoGrinder(helper, new ItemStack(Items.IRON_INGOT, 1));
         });

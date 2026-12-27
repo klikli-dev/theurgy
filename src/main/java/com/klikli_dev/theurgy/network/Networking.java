@@ -42,6 +42,8 @@ public class Networking {
         registrar.playToClient(MessageShowLogisticsNodeStatus.TYPE, MessageShowLogisticsNodeStatus.STREAM_CODEC, MessageHandler::handle);
         registrar.playToClient(MessageAddWires.TYPE, MessageAddWires.STREAM_CODEC, MessageHandler::handle);
         registrar.playToClient(MessageRemoveWires.TYPE, MessageRemoveWires.STREAM_CODEC, MessageHandler::handle);
+        registrar.playToClient(MessageAddBelts.TYPE, MessageAddBelts.STREAM_CODEC, MessageHandler::handle);
+        registrar.playToClient(MessageRemoveBelts.TYPE, MessageRemoveBelts.STREAM_CODEC, MessageHandler::handle);
         registrar.playToClient(MessageSyncInWorldHUD.TYPE, MessageSyncInWorldHUD.STREAM_CODEC, MessageHandler::handle);
         registrar.playToClient(MessageSyncApparatusHud.TYPE, MessageSyncApparatusHud.STREAM_CODEC, MessageHandler::handle);
         registrar.playToClient(MessageSyncHeldStackFit.TYPE, MessageSyncHeldStackFit.STREAM_CODEC, MessageHandler::handle);

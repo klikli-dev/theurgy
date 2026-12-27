@@ -4,6 +4,7 @@
 
 package com.klikli_dev.theurgy.content.apparatus.multiblock;
 
+import com.klikli_dev.theurgy.content.apparatus.multiblock.motion.MotionPlants;
 import com.klikli_dev.theurgy.content.apparatus.multiblock.pipe.BrassPipeBlock;
 import com.klikli_dev.theurgy.content.apparatus.multiblock.pump.PumpBlockEntity;
 import net.minecraft.core.BlockPos;
@@ -306,6 +307,8 @@ public final class ApparatusNetwork {
         if (level instanceof Level serverOrClient && serverOrClient.isClientSide()) {
             return;
         }
+        //the plant of any host may have changed, so the motion system scans again
+        MotionPlants.invalidate(level);
 
         List<BlockPos> neighbours = new ArrayList<>(6);
         for (Direction direction : Direction.values()) {

@@ -413,6 +413,24 @@ public class GameTestRegistry {
     public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> MOTION_MERCURIAL_ENGINE_INDEPENDENT =
             TEST_FUNCTIONS.register("motion_mercurial_engine_independent", () -> MotionGameTests::mercurialEngineAndPedestalBreakIndependently);
 
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> MOTION_MERCURIAL_ENGINE_NO_PIPE =
+            TEST_FUNCTIONS.register("motion_mercurial_engine_needs_no_pipe", () -> MotionGameTests::barePedestalAndEngineNeedsNoPipe);
+
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> MOTION_MERCURIAL_ENGINE_PLACED_AFTER =
+            TEST_FUNCTIONS.register("motion_mercurial_engine_placed_after_pulley_and_belt", () -> MotionGameTests::pulleyAndBeltOnPedestalFirstEngineAfterwardsDrivesGrinder);
+
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> MOTION_MERCURIAL_ENGINE_REMOVED =
+            TEST_FUNCTIONS.register("motion_mercurial_engine_removed_stops_and_return_resumes", () -> MotionGameTests::engineRemovedStopsMotionAndPutBackResumes);
+
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> MOTION_MERCURIAL_PEDESTAL_REMOVED =
+            TEST_FUNCTIONS.register("motion_mercurial_pedestal_removed_drops_pulley", () -> MotionGameTests::pedestalRemovedDropsPulley);
+
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> MOTION_MERCURIAL_OLD_PULLEY_ON_ENGINE =
+            TEST_FUNCTIONS.register("motion_mercurial_old_pulley_on_engine_drops_once", () -> MotionGameTests::oldPulleyOnEngineBlockDropsOnce);
+
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> MOTION_MERCURIAL_PEDESTAL_NO_ENGINE =
+            TEST_FUNCTIONS.register("motion_mercurial_pedestal_without_engine_reports_no_engine", () -> MotionGameTests::pedestalWithoutEngineReportsNoEngine);
+
     // --- Motion consumers ---
 
     public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> MC_BELLOWS_UNPOWERED =
@@ -422,7 +440,10 @@ public class GameTestRegistry {
             TEST_FUNCTIONS.register("motion_consumers_bellows_heat", () -> MotionConsumerGameTests::bellowsRaiseHeatMultiplier);
 
     public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> MC_GRINDER_DEMAND =
-            TEST_FUNCTIONS.register("motion_consumers_grinder_demand", () -> MotionConsumerGameTests::grinderDemandsMotionWhileWorking);
+            TEST_FUNCTIONS.register("motion_consumers_grinder_without_belt_demands_nothing", () -> MotionConsumerGameTests::grinderWithoutBeltDemandsNothing);
+
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> MC_GRINDER_SPEED_CONNECTED =
+            TEST_FUNCTIONS.register("motion_consumers_grinder_speed_counts_connected_only", () -> MotionConsumerGameTests::grinderSpeedCountsConnectedGrindersOnly);
 
     public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> MC_GRINDER_FEEDS =
             TEST_FUNCTIONS.register("motion_consumers_grinder_feeds_calcination", () -> MotionConsumerGameTests::grinderFeedsCalcination);
@@ -450,6 +471,15 @@ public class GameTestRegistry {
 
     public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> MC_PUMP_LAVA =
             TEST_FUNCTIONS.register("motion_consumers_pump_lava", () -> MotionConsumerGameTests::pumpConsumesLavaSourceBlock);
+
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> MC_PUMP_PASSIVE =
+            TEST_FUNCTIONS.register("motion_consumers_pump_passive_without_belt", () -> MotionConsumerGameTests::pumpPassiveWithoutBelt);
+
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> MC_GRINDER_UNPOWERED_SECOND =
+            TEST_FUNCTIONS.register("motion_consumers_unpowered_second_grinder", () -> MotionConsumerGameTests::unpoweredSecondGrinderAddsNoSpeed);
+
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> MC_GRINDER_UNPOWERED_FIRST =
+            TEST_FUNCTIONS.register("motion_consumers_unpowered_first_grinder", () -> MotionConsumerGameTests::unpoweredFirstGrinderAddsNoSpeed);
 
     // --- Brass Pipe ---
 
@@ -615,6 +645,9 @@ public class GameTestRegistry {
     public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> DA_TWO_CENTRIFUGES =
             TEST_FUNCTIONS.register("distillation_apparatus_two_centrifuges", () -> DistillationApparatusGameTests::secondCentrifugeSpeedsUpSeparation);
 
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> DA_UNPOWERED_FIRST_CENTRIFUGE =
+            TEST_FUNCTIONS.register("distillation_apparatus_unpowered_first_centrifuge_adds_no_speed", () -> DistillationApparatusGameTests::unpoweredFirstCentrifugeAddsNoSpeed);
+
     public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> DA_BELLOWS =
             TEST_FUNCTIONS.register("distillation_apparatus_bellows", () -> DistillationApparatusGameTests::bellowsSpeedsUpDistillation);
 
@@ -744,6 +777,45 @@ public class GameTestRegistry {
 
     public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> SAA_PELICAN_PLACEMENT_MULTIPLE_CANDIDATES =
             TEST_FUNCTIONS.register("sal_ammoniac_apparatus_pelican_placement_multiple_candidates", () -> SalAmmoniacApparatusGameTests::pelicanPlacementMultipleCandidatesDeterministic);
+
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> SAA_CONDENSER_JOB_DURING_DRAIN =
+            TEST_FUNCTIONS.register("sal_ammoniac_apparatus_condenser_job_during_drain", () -> SalAmmoniacApparatusGameTests::condenserJobStartingDuringDrain);
+
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> SAA_CONDENSER_ACCUMULATOR_REMOVED =
+            TEST_FUNCTIONS.register("sal_ammoniac_apparatus_condenser_accumulator_removed", () -> SalAmmoniacApparatusGameTests::condenserClearsWhenAccumulatorRemoved);
+
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> SAA_CONDENSER_NETWORK_BROKEN =
+            TEST_FUNCTIONS.register("sal_ammoniac_apparatus_condenser_network_broken", () -> SalAmmoniacApparatusGameTests::condenserFreezesWhenNetworkBroken);
+
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> SAA_CONDENSER_SAVE_LOAD =
+            TEST_FUNCTIONS.register("sal_ammoniac_apparatus_condenser_save_load", () -> SalAmmoniacApparatusGameTests::condenserSaveLoadMidJobAndLegacy);
+
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> SAA_CONDENSER_FULL_TANK_POOL =
+            TEST_FUNCTIONS.register("sal_ammoniac_apparatus_condenser_full_tank_keeps_pool", () -> SalAmmoniacApparatusGameTests::fullAccumulatorKeepsCondenserPool);
+
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> SAA_PELICAN_JOB_DURING_DRAIN =
+            TEST_FUNCTIONS.register("sal_ammoniac_apparatus_pelican_job_during_drain", () -> SalAmmoniacApparatusGameTests::pelicanJobStartingDuringDrain);
+
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> SAA_PELICAN_CLEAR_LEAVES_DRAIN =
+            TEST_FUNCTIONS.register("sal_ammoniac_apparatus_pelican_clear_leaves_drain", () -> SalAmmoniacApparatusGameTests::pelicanClearCirculationLeavesDrain);
+
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> SAA_PELICAN_NETWORK_BROKEN =
+            TEST_FUNCTIONS.register("sal_ammoniac_apparatus_pelican_network_broken", () -> SalAmmoniacApparatusGameTests::pelicanFreezesWhenNetworkBroken);
+
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> SAA_PELICAN_SAVE_LOAD =
+            TEST_FUNCTIONS.register("sal_ammoniac_apparatus_pelican_save_load", () -> SalAmmoniacApparatusGameTests::pelicanSaveLoadMidJobAndDrain);
+
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> SAA_PELICAN_VISUAL_SYNC =
+            TEST_FUNCTIONS.register("sal_ammoniac_apparatus_pelican_visual_sync", () -> SalAmmoniacApparatusGameTests::pelicanVisualSyncsFromMasterJob);
+
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> SAA_PELICAN_DRAINS_AFTER_HANDOVER =
+            TEST_FUNCTIONS.register("sal_ammoniac_apparatus_pelican_drains_after_handover", () -> SalAmmoniacApparatusGameTests::pelicanDrainsAfterHandOver);
+
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> SAA_PELICAN_FREEZE_STORES_PROGRESS =
+            TEST_FUNCTIONS.register("sal_ammoniac_apparatus_pelican_freeze_stores_progress", () -> SalAmmoniacApparatusGameTests::pelicanFreezeStoresCurrentJobProgress);
+
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> SAA_PELICAN_RESUME_SYNC =
+            TEST_FUNCTIONS.register("sal_ammoniac_apparatus_pelican_resume_sync", () -> SalAmmoniacApparatusGameTests::pelicanResumeSyncsAtOnceAfterFreeze);
 
     // --- Caloric Flux Emitter ---
 
@@ -908,6 +980,7 @@ public class GameTestRegistry {
         registerSalAmmoniacApparatusTests(event);
         registerMotionTests(event);
         registerMotionConsumerTests(event);
+        registerMotionBeltTests(event);
         registerCaloricFluxEmitterTests(event);
         registerSulfuricFluxEmitterTests(event);
         registerMercuryFluxEmitterTests(event);
@@ -1016,7 +1089,7 @@ public class GameTestRegistry {
 
     private static void registerIncubatorTests(RegisterGameTestsEvent event) {
         var environment = event.registerEnvironment(Theurgy.loc("incubator"));
-        var structure = Theurgy.loc("incubator_test");
+        var structure = MotionTestSupport.MOTION_STRUCTURE;
 
         registerTest(event, INCUBATOR_FULL_MACHINE_VALID, environment, structure, 40, 0);
         registerTest(event, INCUBATOR_MISSING_SULFUR_VESSEL_INVALID, environment, structure, 40, 0);
@@ -1086,7 +1159,7 @@ public class GameTestRegistry {
 
     private static void registerCalcinationKilnTests(RegisterGameTestsEvent event) {
         var environment = event.registerEnvironment(Theurgy.loc("calcination_kiln"));
-        var structure = Theurgy.loc("sal_ammoniac_tank_test");
+        var structure = MotionTestSupport.MOTION_STRUCTURE;
 
         registerTest(event, CK_FULL_MACHINE_VALID, environment, structure, 40, 0);
         registerTest(event, CK_MISSING_HEATER, environment, structure, 40, 0);
@@ -1115,7 +1188,7 @@ public class GameTestRegistry {
 
     private static void registerDistillationApparatusTests(RegisterGameTestsEvent event) {
         var environment = event.registerEnvironment(Theurgy.loc("distillation_apparatus"));
-        var structure = Theurgy.loc("sal_ammoniac_tank_test");
+        var structure = MotionTestSupport.MOTION_STRUCTURE;
 
         registerTest(event, DA_FULL_VALID, environment, structure, 40, 0);
         registerTest(event, DA_MISSING_GRINDER, environment, structure, 40, 0);
@@ -1129,6 +1202,7 @@ public class GameTestRegistry {
         registerTest(event, DA_FULL_COLLECTOR, environment, structure, 300, 0);
         registerTest(event, DA_TWO_TOWERS, environment, structure, 500, 0);
         registerTest(event, DA_TWO_CENTRIFUGES, environment, structure, 500, 0);
+        registerTest(event, DA_UNPOWERED_FIRST_CENTRIFUGE, environment, structure, 120, 0);
         registerTest(event, DA_BELLOWS, environment, structure, 500, 0);
         registerTest(event, DA_DROPS_ON_BREAK, environment, structure, 100, 0);
         registerTest(event, DA_GRINDER_BATCHING, environment, structure, 100, 0);
@@ -1138,7 +1212,7 @@ public class GameTestRegistry {
 
     private static void registerLiquefactionApparatusTests(RegisterGameTestsEvent event) {
         var environment = event.registerEnvironment(Theurgy.loc("liquefaction_apparatus"));
-        var structure = Theurgy.loc("sal_ammoniac_tank_test");
+        var structure = MotionTestSupport.MOTION_STRUCTURE;
 
         registerTest(event, LA_FULL_VALID, environment, structure, 40, 0);
         registerTest(event, LA_MISSING_GRINDER, environment, structure, 40, 0);
@@ -1161,7 +1235,7 @@ public class GameTestRegistry {
 
     private static void registerSalAmmoniacApparatusTests(RegisterGameTestsEvent event) {
         var environment = event.registerEnvironment(Theurgy.loc("sal_ammoniac_apparatus"));
-        var structure = Theurgy.loc("sal_ammoniac_tank_test");
+        var structure = MotionTestSupport.MOTION_STRUCTURE;
 
         registerTest(event, SAA_FULL_VALID, environment, structure, 40, 0);
         registerTest(event, SAA_MISSING_PELICAN_SIPHON, environment, structure, 40, 0);
@@ -1183,42 +1257,621 @@ public class GameTestRegistry {
         registerTest(event, SAA_PELICAN_PLACEMENT_ROTATES_VESSEL, environment, structure, 40, 0);
         registerTest(event, SAA_PELICAN_PLACEMENT_PAIRED_UNTOUCHED, environment, structure, 40, 0);
         registerTest(event, SAA_PELICAN_PLACEMENT_MULTIPLE_CANDIDATES, environment, structure, 40, 0);
+        registerTest(event, SAA_CONDENSER_JOB_DURING_DRAIN, environment, structure, 40, 0);
+        registerTest(event, SAA_CONDENSER_ACCUMULATOR_REMOVED, environment, structure, 40, 0);
+        registerTest(event, SAA_CONDENSER_NETWORK_BROKEN, environment, structure, 40, 0);
+        registerTest(event, SAA_CONDENSER_SAVE_LOAD, environment, structure, 40, 0);
+        registerTest(event, SAA_CONDENSER_FULL_TANK_POOL, environment, structure, 200, 0);
+        registerTest(event, SAA_PELICAN_JOB_DURING_DRAIN, environment, structure, 40, 0);
+        registerTest(event, SAA_PELICAN_CLEAR_LEAVES_DRAIN, environment, structure, 40, 0);
+        registerTest(event, SAA_PELICAN_NETWORK_BROKEN, environment, structure, 40, 0);
+        registerTest(event, SAA_PELICAN_SAVE_LOAD, environment, structure, 40, 0);
+        registerTest(event, SAA_PELICAN_VISUAL_SYNC, environment, structure, 300, 0);
+        registerTest(event, SAA_PELICAN_DRAINS_AFTER_HANDOVER, environment, structure, 300, 0);
+        registerTest(event, SAA_PELICAN_FREEZE_STORES_PROGRESS, environment, structure, 40, 0);
+        registerTest(event, SAA_PELICAN_RESUME_SYNC, environment, structure, 300, 0);
+    }
+
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> MB_ONE_PLANT_TWO_MACHINES =
+            TEST_FUNCTIONS.register("motion_belt_one_plant_drives_two_machines", () -> MotionBeltGameTests::onePlantDrivesTwoMachines);
+
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> MB_NO_PASS_THROUGH =
+            TEST_FUNCTIONS.register("motion_belt_no_pass_through_at_consumer", () -> MotionBeltGameTests::noPassThroughAtConsumer);
+
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> MB_ENGINE_PULLEY_FOUR =
+            TEST_FUNCTIONS.register("motion_belt_engine_pulley_refuses_second_belt", () -> MotionBeltGameTests::enginePulleyRefusesSecondBelt);
+
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> MB_CONSUMER_PULLEY_ONE =
+            TEST_FUNCTIONS.register("motion_belt_consumer_pulley_refuses_second_belt", () -> MotionBeltGameTests::consumerPulleyRefusesSecondBelt);
+
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> MB_POST_FOUR =
+            TEST_FUNCTIONS.register("motion_belt_gearbox_pulley_refuses_second_belt", () -> MotionBeltGameTests::gearboxPulleyRefusesSecondBelt);
+
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> MB_RANGE =
+            TEST_FUNCTIONS.register("motion_belt_range_sixteen_ok_seventeen_rejected", () -> MotionBeltGameTests::rangeSixteenOkSeventeenRejected);
+
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> MB_BLOCKED_LINE_OF_SIGHT =
+            TEST_FUNCTIONS.register("motion_belt_blocked_line_of_sight", () -> MotionBeltGameTests::blockedLineOfSightRejects);
+
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> MB_PLACED_BLOCK_BREAKS =
+            TEST_FUNCTIONS.register("motion_belt_placed_block_breaks_with_single_drop", () -> MotionBeltGameTests::placedBlockBreaksBeltWithSingleDrop);
+
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> MB_UNLOADED_NEVER_OBSTRUCT =
+            TEST_FUNCTIONS.register("motion_belt_unloaded_cells_never_obstruct", () -> MotionBeltGameTests::unloadedCellsNeverObstruct);
+
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> MB_POST_CHAIN =
+            TEST_FUNCTIONS.register("motion_belt_gearbox_chain_carries_motion", () -> MotionBeltGameTests::gearboxChainCarriesMotion);
+
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> MB_POST_BRANCH =
+            TEST_FUNCTIONS.register("motion_belt_gearbox_branch_feeds_two_machines", () -> MotionBeltGameTests::gearboxBranchFeedsTwoMachines);
+
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> MB_TWO_PLANTS =
+            TEST_FUNCTIONS.register("motion_belt_two_plants_one_group_own_fuel", () -> MotionBeltGameTests::twoPlantsOneGroupOwnFuel);
+
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> MB_STEAM_AND_MERCURIAL =
+            TEST_FUNCTIONS.register("motion_belt_steam_and_mercurial_share_plant", () -> MotionBeltGameTests::steamAndMercurialShareOnePlant);
+
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> MB_CUT_RATIO_ZERO =
+            TEST_FUNCTIONS.register("motion_belt_cut_belt_gives_ratio_zero", () -> MotionBeltGameTests::cutBeltGivesRatioZero);
+
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> MB_SAVE_LOAD =
+            TEST_FUNCTIONS.register("motion_belt_survives_save_and_load", () -> MotionBeltGameTests::beltsSurviveSaveAndLoad);
+
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> MB_WIRES_UNAFFECTED =
+            TEST_FUNCTIONS.register("motion_belt_logistics_wires_unaffected", () -> MotionBeltGameTests::logisticsWiresUnaffected);
+
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> MB_BELLOWS_NO_PULLEY =
+            TEST_FUNCTIONS.register("motion_belt_bellows_without_pulley", () -> MotionBeltGameTests::bellowsWithoutPulleyHasNoMotion);
+
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> MB_PIPED_ENGINE_MIXED =
+            TEST_FUNCTIONS.register("motion_belt_piped_engine_gives_mixed_message", () -> MotionBeltGameTests::pipedEngineGivesMixedMessage);
+
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> MB_PLANT_MATE =
+            TEST_FUNCTIONS.register("motion_belt_plant_mate_engine_supplies", () -> MotionBeltGameTests::plantMateEngineSupplies);
+
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> MB_STEAM_MERCURY_BOTH =
+            TEST_FUNCTIONS.register("motion_belt_steam_and_mercurial_both_supply_one_grinder", () -> MotionBeltGameTests::steamAndMercurialBothSupplyOneGrinder);
+
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> MB_ONE_ENGINE_TWO_PULLEYS =
+            TEST_FUNCTIONS.register("motion_belt_one_engine_two_pulleys_share_supply", () -> MotionBeltGameTests::oneEngineTwoPulleysShareSupply);
+
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> MB_NO_ENGINE_ZERO =
+            TEST_FUNCTIONS.register("motion_belt_group_without_engine_has_ratio_zero", () -> MotionBeltGameTests::groupWithoutEngineHasRatioZero);
+
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> MB_FOUR_GRINDERS_HALF =
+            TEST_FUNCTIONS.register("motion_belt_one_engine_two_pulleys_four_grinders_half_supply", () -> MotionBeltGameTests::oneEngineTwoPulleysFourGrindersHalfSupply);
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> MB_BOILER_CUT =
+            TEST_FUNCTIONS.register("motion_belt_boiler_engine_cut_belt_resets", () -> MotionBeltGameTests::boilerEngineCutBeltResets);
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> MB_STEAM_CUT =
+            TEST_FUNCTIONS.register("motion_belt_steam_engine_cut_belt_resets", () -> MotionBeltGameTests::steamEngineCutBeltResets);
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> MB_MERCURIAL_CUT =
+            TEST_FUNCTIONS.register("motion_belt_mercurial_engine_cut_belt_resets", () -> MotionBeltGameTests::mercurialEngineCutBeltResets);
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> MB_MIXED_RESET =
+            TEST_FUNCTIONS.register("motion_belt_mixed_plant_resets_running_engine", () -> MotionBeltGameTests::mixedPlantResetsRunningEngine);
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> MB_CLIENT_CACHE_INDEX =
+            TEST_FUNCTIONS.register("motion_belt_client_cache_index_follows_updates", () -> MotionBeltGameTests::beltClientCacheIndexFollowsUpdates);
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> MB_SAVED_LOAD =
+            TEST_FUNCTIONS.register("motion_belt_saved_load_without_belt_returns_to_zero", () -> MotionBeltGameTests::savedLoadWithoutBeltReturnsToZero);
+
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> MB_TANK_ONLY =
+            TEST_FUNCTIONS.register("motion_belt_steam_engine_with_tank_only_is_valid", () -> MotionBeltGameTests::steamEngineWithTankOnlyIsValid);
+
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> MB_HUD_POWERED =
+            TEST_FUNCTIONS.register("motion_hud_powered_grinder_shows_no_error", () -> MotionBeltGameTests::poweredGrinderShowsNoError);
+
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> MB_HUD_CAUSES =
+            TEST_FUNCTIONS.register("motion_hud_names_the_motion_cause", () -> MotionBeltGameTests::hudNamesTheMotionCause);
+
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> MB_HUD_PULLEY =
+            TEST_FUNCTIONS.register("motion_hud_pulley_names_missing_belt", () -> MotionBeltGameTests::hudOfPulleyNamesMissingBelt);
+
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> MB_PULLEY_DESCRIBES =
+            TEST_FUNCTIONS.register("motion_diagnostics_pulley_describes_its_group", () -> MotionBeltGameTests::pulleyDescribesItsGroup);
+
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> MB_BELT_GIVE_BACK =
+            TEST_FUNCTIONS.register("motion_belt_give_back_without_overflow", () -> MotionBeltGameTests::driveBeltGivesBackWithoutOverflow);
+
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> MB_PULLEY_SHAPE =
+            TEST_FUNCTIONS.register("motion_pulley_shape_is_not_a_full_cube", () -> MotionBeltGameTests::pulleyShapeIsNotAFullCube);
+
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> MB_HOST_BROKEN =
+            TEST_FUNCTIONS.register("motion_belt_host_broken_drops_pulley_and_belt_once", () -> MotionBeltGameTests::hostBrokenDropsPulleyAndBeltOnce);
+
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> MB_BOTH_ENDS_SAME_TICK =
+            TEST_FUNCTIONS.register("motion_belt_both_ends_broken_same_tick", () -> MotionBeltGameTests::bothEndsBrokenSameTickDropOneBelt);
+
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> MB_FALLING_BLOCK =
+            TEST_FUNCTIONS.register("motion_belt_falling_block_breaks_belt", () -> MotionBeltGameTests::fallingBlockBreaksBelt);
+
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> MB_PISTON_HEAD =
+            TEST_FUNCTIONS.register("motion_belt_piston_head_breaks_belt", () -> MotionBeltGameTests::pistonHeadBreaksBelt);
+
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> BG_WIDTH_FOLLOWS_AXIS =
+            TEST_FUNCTIONS.register("belt_geometry_width_follows_axis", () -> BeltGeometryGameTests::widthFollowsAxis);
+
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> BG_COMMON_AXIS_FINITE =
+            TEST_FUNCTIONS.register("belt_geometry_common_axis_perpendicular_and_finite", () -> BeltGeometryGameTests::commonAxisPerpendicularAndFinite);
+
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> BG_COMMON_AXIS_ORDER =
+            TEST_FUNCTIONS.register("belt_geometry_common_axis_independent_of_end_order", () -> BeltGeometryGameTests::commonAxisIndependentOfEndOrder);
+
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> BG_COMMON_AXIS_VERTICAL =
+            TEST_FUNCTIONS.register("belt_geometry_common_axis_vertical_and_degenerate", () -> BeltGeometryGameTests::commonAxisForVerticalAndDegenerateBelts);
+
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> BG_POSE_AXIS =
+            TEST_FUNCTIONS.register("belt_geometry_pose_matches_shared_axis_all_facings", () -> BeltGeometryGameTests::poseMatchesSharedAxisForAllFacings);
+
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> BG_RIM_SPEED =
+            TEST_FUNCTIONS.register("belt_geometry_rim_speed_equals_belt_speed_both_ends", () -> BeltGeometryGameTests::rimSpeedEqualsBeltSpeedBothEndsTurnSameWay);
+
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> BG_STRANDS =
+            TEST_FUNCTIONS.register("belt_geometry_strands_sit_four_pixels", () -> BeltGeometryGameTests::strandsSitFourPixelsFromCentres);
+
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> BG_OPPOSITE_WAYS =
+            TEST_FUNCTIONS.register("belt_geometry_strands_move_opposite_ways", () -> BeltGeometryGameTests::strandsMoveOppositeWays);
+
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> BG_PHASE =
+            TEST_FUNCTIONS.register("belt_geometry_phase_accumulates_partial_ticks", () -> BeltGeometryGameTests::phaseAccumulatesPartialTicks);
+
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> BG_PULLEY_TURN =
+            TEST_FUNCTIONS.register("belt_geometry_pulley_turns_about_block_centre", () -> BeltGeometryGameTests::pulleyTurnsAboutBlockCentre);
+
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> BG_BOUNDS =
+            TEST_FUNCTIONS.register("belt_geometry_bounds_contain_every_loop_sample", () -> BeltGeometryGameTests::boundsContainEveryLoopSample);
+
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> BG_RENDER_BOUNDS =
+            TEST_FUNCTIONS.register("belt_geometry_render_bounds_far_from_origin", () -> BeltGeometryGameTests::renderBoundsFarFromOriginContainEverySample);
+
+    // --- Condensation Visual ---
+
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> CV_CYCLE_COUNT =
+            TEST_FUNCTIONS.register("condensation_cycle_count", () -> CondensationVisualGameTests::cycleCountIsWholeAndAtLeastOne);
+
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> CV_LAST_CYCLE =
+            TEST_FUNCTIONS.register("condensation_last_cycle_ends_with_job", () -> CondensationVisualGameTests::lastCycleEndsWithJob);
+
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> CV_BOUNDARIES =
+            TEST_FUNCTIONS.register("condensation_cycle_boundaries_continuous", () -> CondensationVisualGameTests::cycleBoundariesAreContinuous);
+
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> CV_GAS_PHASES =
+            TEST_FUNCTIONS.register("condensation_gas_fills_shifts_and_thins", () -> CondensationVisualGameTests::gasFillsShiftsAndThins);
+
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> CV_GAS_COLOUR =
+            TEST_FUNCTIONS.register("condensation_gas_colour_interpolates", () -> CondensationVisualGameTests::gasColourInterpolatesSourceToResult);
+
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> CV_POOL_MONOTONIC =
+            TEST_FUNCTIONS.register("condensation_pool_rises_monotonically", () -> CondensationVisualGameTests::poolRisesMonotonicallyAndEndsFull);
+
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> CV_PAUSED =
+            TEST_FUNCTIONS.register("condensation_paused_and_interpolated_freeze", () -> CondensationVisualGameTests::pausedAndInterpolatedProgressFreeze);
+
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> CV_CORE_LIFT =
+            TEST_FUNCTIONS.register("condensation_core_lift_range_and_continuity", () -> CondensationVisualGameTests::coreLiftRangeShapeAndContinuity);
+
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> CV_FROST =
+            TEST_FUNCTIONS.register("condensation_frost_range_peak_and_continuity", () -> CondensationVisualGameTests::frostRangePeakAndContinuity);
+
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> CV_CORE_PAUSE_AND_EASE =
+            TEST_FUNCTIONS.register("condensation_core_pause_and_ease_at_end", () -> CondensationVisualGameTests::coreLiftAndFrostFreezeWhenPausedAndEaseAtEnd);
+
+    // --- Pelican Visual ---
+
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> PV_LEVEL_EVAPORANT =
+            TEST_FUNCTIONS.register("pelican_visual_level_with_evaporant", () -> PelicanVisualGameTests::vesselLevelWithEvaporantSinksWithinVisibleRange);
+
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> PV_LEVEL_NO_EVAPORANT =
+            TEST_FUNCTIONS.register("pelican_visual_level_without_evaporant", () -> PelicanVisualGameTests::vesselLevelWithoutEvaporantFillsUp);
+
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> PV_LEVEL_SHORT_JOB =
+            TEST_FUNCTIONS.register("pelican_visual_level_short_job", () -> PelicanVisualGameTests::vesselLevelForShortJobsFlowsInAndEndsAtSteadyLevel);
+
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> PV_COLOUR_SHIFT =
+            TEST_FUNCTIONS.register("pelican_visual_colour_shift", () -> PelicanVisualGameTests::colourShiftRunsEvaporantToResult);
+
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> PV_CROSSFADE =
+            TEST_FUNCTIONS.register("pelican_visual_crossfade", () -> PelicanVisualGameTests::crossfadeFadesEvaporantOverOpaqueResult);
+
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> PV_GAS_DENSITY =
+            TEST_FUNCTIONS.register("pelican_visual_gas_density", () -> PelicanVisualGameTests::gasDensityBuildsStaysAndHoldsWhenCirculated);
+
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> PV_GAS_COLOUR =
+            TEST_FUNCTIONS.register("pelican_visual_gas_colour", () -> PelicanVisualGameTests::gasColourFollowsVesselAndNoEvaporantUsesResult);
+
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> PV_GAS_COMBINED =
+            TEST_FUNCTIONS.register("pelican_visual_gas_combined", () -> PelicanVisualGameTests::combinedGasKeepsHigherDensityWithItsColour);
+
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> PV_PAUSED =
+            TEST_FUNCTIONS.register("pelican_visual_paused_freeze", () -> PelicanVisualGameTests::pausedProgressFreezesLevelAndGas);
+
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> PV_DRAIN =
+            TEST_FUNCTIONS.register("pelican_visual_drain_fade", () -> PelicanVisualGameTests::drainFadesFromEndLevelToFloor);
+
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> MB_HUD_CENTRIFUGE =
+            TEST_FUNCTIONS.register("motion_hud_powered_centrifuge_shows_no_error", () -> MotionBeltGameTests::poweredCentrifugeShowsNoError);
+
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> MB_HUD_BELLOWS =
+            TEST_FUNCTIONS.register("motion_hud_powered_bellows_shows_no_error", () -> MotionBeltGameTests::poweredBellowsShowsNoError);
+
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> MB_HUD_PUMP =
+            TEST_FUNCTIONS.register("motion_hud_powered_pump_shows_no_error", () -> MotionBeltGameTests::poweredPumpShowsNoError);
+
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> MB_PLAYER_PLACE =
+            TEST_FUNCTIONS.register("motion_belt_player_placement_breaks", () -> MotionBeltGameTests::playerPlacementBreaksBelt);
+
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> MB_DOOR_UPPER =
+            TEST_FUNCTIONS.register("motion_belt_door_upper_half_breaks", () -> MotionBeltGameTests::doorUpperHalfBreaksBelt);
+
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> MB_SETBLOCK =
+            TEST_FUNCTIONS.register("motion_belt_setblock_breaks", () -> MotionBeltGameTests::setblockCommandBreaksBelt);
+
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> MB_FLAG_TWO_SWEEP =
+            TEST_FUNCTIONS.register("motion_belt_flag_two_write_caught_by_sweep", () -> MotionBeltGameTests::flagTwoWriteCaughtBySweep);
+
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> MB_NON_OBSTRUCTING =
+            TEST_FUNCTIONS.register("motion_belt_non_obstructing_leaves_belt", () -> MotionBeltGameTests::nonObstructingBlocksLeaveBeltAlone);
+
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> MB_CANCELLED =
+            TEST_FUNCTIONS.register("motion_belt_cancelled_notification_breaks", () -> MotionBeltGameTests::cancelledNotificationStillBreaksBelt);
+
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> MB_INDEX_ADD_REMOVE =
+            TEST_FUNCTIONS.register("motion_belt_cell_index_follows_add_remove", () -> MotionBeltGameTests::cellIndexFollowsAddAndRemove);
+
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> MB_INDEX_LOAD =
+            TEST_FUNCTIONS.register("motion_belt_cell_index_rebuilt_after_load", () -> MotionBeltGameTests::cellIndexRebuiltAfterLoad);
+
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> MB_VERTICAL_LINKS =
+            TEST_FUNCTIONS.register("motion_belt_vertical_links", () -> MotionBeltGameTests::verticalBeltLinks);
+
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> MB_STEEP_LINKS =
+            TEST_FUNCTIONS.register("motion_belt_steep_links", () -> MotionBeltGameTests::steepBeltLinks);
+
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> MB_THREE_AXIS_DIAGONAL_LINKS =
+            TEST_FUNCTIONS.register("motion_belt_three_axis_diagonal_links", () -> MotionBeltGameTests::threeAxisDiagonalBeltLinks);
+
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> MB_LOAD_WITHOUT_HOST =
+            TEST_FUNCTIONS.register("motion_belt_load_without_saved_host_is_skipped", () -> MotionBeltGameTests::beltWithoutSavedHostIsSkippedOnLoad);
+
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> MB_INDEX_AXIS =
+            TEST_FUNCTIONS.register("motion_belt_cell_index_follows_axis_of_relinked_belt", () -> MotionBeltGameTests::cellIndexFollowsAxisOfRelinkedBelt);
+
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> MB_GEARBOX_SWEEP =
+            TEST_FUNCTIONS.register("motion_belt_gearboxes_learned_and_forgotten_by_sweep", () -> MotionBeltGameTests::gearboxesLearnedAndForgottenBySweep);
+
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> BG_TEXTURE_RIM =
+            TEST_FUNCTIONS.register("belt_geometry_texture_and_rim_move_together", () -> MotionBeltGameTests::textureAndRimMoveTogetherAtBothContacts);
+
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> BG_TEXTURE_SEAM =
+            TEST_FUNCTIONS.register("belt_geometry_texture_has_no_seam", () -> MotionBeltGameTests::textureHasNoSeamAtLoopClose);
+
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> BG_TEXTURE_WRAP =
+            TEST_FUNCTIONS.register("belt_geometry_texture_phase_wrap_whole_repeat", () -> MotionBeltGameTests::texturePhaseWrapIsWholeRepeat);
+
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> MB_PULLEY_COMPACT =
+            TEST_FUNCTIONS.register("motion_pulley_shape_is_compact", () -> MotionBeltGameTests::pulleyShapeIsCompactAroundWheel);
+
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> MB_GEARBOX_FULL =
+            TEST_FUNCTIONS.register("motion_gearbox_is_full_block_immovable", () -> MotionBeltGameTests::gearboxIsFullBlockAndImmovable);
+
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> MB_UNLOADED_LOOKUP =
+            TEST_FUNCTIONS.register("motion_unloaded_lookups_load_nothing", () -> MotionBeltGameTests::unloadedLookupsFindNothingAndLoadNothing);
+
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> MB_RELAY_SAVED =
+            TEST_FUNCTIONS.register("motion_belt_relay_from_saved_topology", () -> MotionBeltGameTests::relayFromSavedTopologyWithoutLoadedBlocks);
+
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> MB_GEARBOX_GAP =
+            TEST_FUNCTIONS.register("motion_belt_gearboxes_with_gap_do_not_connect", () -> MotionBeltGameTests::gearboxesWithGapDoNotConnect);
+
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> MB_GEARBOX_SPLIT =
+            TEST_FUNCTIONS.register("motion_belt_removing_middle_gearbox_splits_relay", () -> MotionBeltGameTests::removingMiddleGearboxSplitsRelay);
+
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> MB_GEARBOX_BESIDE_ENGINE =
+            TEST_FUNCTIONS.register("motion_belt_gearbox_beside_engine_transfers_nothing", () -> MotionBeltGameTests::gearboxBesideEngineWithoutPulleyTransfersNothing);
+
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> MB_GEARBOX_PIPES =
+            TEST_FUNCTIONS.register("motion_belt_gearbox_between_pipes_does_not_merge", () -> MotionBeltGameTests::gearboxBetweenPipeNetworksDoesNotMerge);
+
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> MB_STRAND_ONLY_OBSTRUCTS =
+            TEST_FUNCTIONS.register("motion_belt_block_in_strand_only_cell_obstructs", () -> MotionBeltGameTests::blockInStrandOnlyCellObstructsBelt);
+
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> MB_STRAND_MISSES =
+            TEST_FUNCTIONS.register("motion_belt_block_in_cell_strand_does_not_touch_leaves_belt", () -> MotionBeltGameTests::blockInCellStrandDoesNotTouchLeavesBelt);
+
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> MB_GEARBOX_BREAK_DROPS =
+            TEST_FUNCTIONS.register("motion_belt_breaking_gearbox_drops_each_once", () -> MotionBeltGameTests::breakingGearboxDropsEachPulleyAndBeltOnce);
+
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> MB_GEARBOX_CLICK =
+            TEST_FUNCTIONS.register("motion_belt_clicking_gearbox_with_belt_uses_nothing", () -> MotionBeltGameTests::clickingGearboxWithDriveBeltUsesNothing);
+
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> MB_GEARBOX_HUD =
+            TEST_FUNCTIONS.register("motion_belt_gearbox_hud_names_no_engine", () -> MotionBeltGameTests::gearboxHudNamesNoEngineOfItsRelay);
+
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> MB_GEARBOX_DESCRIBE =
+            TEST_FUNCTIONS.register("motion_belt_gearbox_describes_group", () -> MotionBeltGameTests::gearboxDescribesGroupOfItsEngine);
+
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> MB_LEAN_BACK =
+            TEST_FUNCTIONS.register("motion_belt_lean_back_refused_at_either_end", () -> MotionBeltGameTests::leanBackRefusedAtEitherEnd);
+
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> MB_SIDEWAYS_AXLE =
+            TEST_FUNCTIONS.register("motion_belt_sideways_pulley_toward_post_links", () -> MotionBeltGameTests::sidewaysPulleyTowardPostLinks);
+
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> MB_STACKED_SIDEWAYS =
+            TEST_FUNCTIONS.register("motion_belt_stacked_sideways_pulleys_link", () -> MotionBeltGameTests::stackedSidewaysPulleysLink);
+
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> MB_DIAGONAL_POSTS =
+            TEST_FUNCTIONS.register("motion_belt_diagonal_links", () -> MotionBeltGameTests::diagonalBeltLinks);
+
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> MB_ENGINE_DESCRIBES =
+            TEST_FUNCTIONS.register("motion_diagnostics_engine_describes_its_group", () -> MotionBeltGameTests::engineDescribesItsGroup);
+
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> MB_PULLEY_FACINGS =
+            TEST_FUNCTIONS.register("motion_pulley_shape_touches_host_on_every_facing", () -> MotionBeltGameTests::pulleyShapeTouchesHostOnEveryFacing);
+
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> MB_TWO_ENGINES_ONE_PULLEY =
+            TEST_FUNCTIONS.register("motion_belt_two_engines_one_pulley_supply_capacity", () -> MotionBeltGameTests::twoEnginesOnePulleySupplyCapacity);
+
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> MB_FUEL_MATH =
+            TEST_FUNCTIONS.register("motion_fuel_math", () -> MotionBeltGameTests::motionFuelMath);
+
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> MB_GEARBOX_FLOW =
+            TEST_FUNCTIONS.register("motion_gearbox_flow_follows_group", () -> MotionBeltGameTests::gearboxFlowFollowsGroup);
+
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> MB_LOOSE_GRINDER =
+            TEST_FUNCTIONS.register("motion_loose_grinder_does_not_work", () -> MotionBeltGameTests::looseGrinderDoesNotWork);
+
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> MB_BOILER_NO_HEAT =
+            TEST_FUNCTIONS.register("motion_boiler_no_heat_status", () -> MotionBeltGameTests::boilerNoHeatStatus);
+
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> MB_STEAM_REDSTONE =
+            TEST_FUNCTIONS.register("motion_steam_engine_redstone_switches_off", () -> MotionBeltGameTests::steamEngineRedstoneSwitchesOff);
+
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> MB_MERCURIAL_REDSTONE =
+            TEST_FUNCTIONS.register("motion_mercurial_engine_redstone_switches_off", () -> MotionBeltGameTests::mercurialEngineRedstoneSwitchesOff);
+
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> MB_SHARED_LOW_STEAM =
+            TEST_FUNCTIONS.register("motion_shared_low_steam_pool_runs_both_engines", () -> MotionBeltGameTests::sharedLowSteamPoolRunsBothEngines);
+
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> MB_STANDALONE_HUD =
+            TEST_FUNCTIONS.register("motion_standalone_hud_flags", () -> MotionBeltGameTests::standaloneHudFlags);
+
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> MB_IDLE_SPEED_FULL =
+            TEST_FUNCTIONS.register("motion_idle_speed_is_full", () -> MotionBeltGameTests::idleSpeedIsFull);
+
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> MB_BOILER_PARTIAL_FUEL =
+            TEST_FUNCTIONS.register("motion_boiler_partial_buffer_scales_fuel_and_water", () -> MotionBeltGameTests::boilerPartialBufferScalesFuelAndWater);
+
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> MB_IDLE_STARVED_CAUSE =
+            TEST_FUNCTIONS.register("motion_idle_starved_pulley_and_consumer_not_powered", () -> MotionBeltGameTests::idleStarvedPulleyAndConsumerNotPowered);
+
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> MB_STEAM_BY_LOAD =
+            TEST_FUNCTIONS.register("motion_steam_drawn_by_load", () -> MotionBeltGameTests::steamDrawnByLoad);
+
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> MB_FLUX_BY_LOAD =
+            TEST_FUNCTIONS.register("motion_flux_drawn_by_load_and_scarce_flux", () -> MotionBeltGameTests::fluxDrawnByLoadAndScarceFlux);
+
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> MB_MIXED_TAKEOVER =
+            TEST_FUNCTIONS.register("motion_mixed_engines_spread_and_takeover", () -> MotionBeltGameTests::mixedEnginesSpreadAndTakeover);
+
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> MB_SWITCHED_OFF_NBT =
+            TEST_FUNCTIONS.register("motion_switched_off_survives_save_load", () -> MotionBeltGameTests::switchedOffSurvivesSaveLoad);
+
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> MB_BOILER_NO_ENGINE_FULL =
+            TEST_FUNCTIONS.register("motion_boiler_no_engine_and_full_burns_no_fuel", () -> MotionBeltGameTests::boilerNoEngineAndFullBurnsNoFuel);
+
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> MB_GRINDER_KILN_DEMAND =
+            TEST_FUNCTIONS.register("motion_grinder_in_complete_kiln_demands_motion", () -> MotionBeltGameTests::grinderInCompleteKilnDemandsMotion);
+
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> MB_GEARBOX_RELAY_THREE =
+            TEST_FUNCTIONS.register("motion_gearbox_relay_of_three_flow", () -> MotionBeltGameTests::gearboxRelayOfThreeFlow);
+
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> MB_HUD_BUILD_ROWS =
+            TEST_FUNCTIONS.register("motion_hud_build_rows_exact_keys", () -> MotionBeltGameTests::hudBuildRowsExactKeys);
+
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> MB_PULLEY_SOCKETS =
+            TEST_FUNCTIONS.register("motion_pulley_sockets_all_facings", () -> MotionBeltGameTests::pulleySocketsAllFacings);
+
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> MB_PULLEY_REFUSAL =
+            TEST_FUNCTIONS.register("motion_pulley_refusal_message", () -> MotionBeltGameTests::pulleyRefusalMessage);
+
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> MB_OLD_PULLEY_DROP =
+            TEST_FUNCTIONS.register("motion_old_pulley_on_disallowed_side_drops_once", () -> MotionBeltGameTests::oldPulleyOnDisallowedSideDropsOnce);
+
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> MB_OLD_BELT_BOTH_INVALID =
+            TEST_FUNCTIONS.register("motion_old_belt_both_ends_invalid_drops_once", () -> MotionBeltGameTests::oldBeltBothEndsInvalidDropsOnce);
+
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> MB_IDLE_PULLEY_GEARBOX_ROWS =
+            TEST_FUNCTIONS.register("motion_idle_pulley_and_gearbox_rows", () -> MotionBeltGameTests::idlePulleyAndGearboxRows);
+
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> MB_IDLE_ENGINE_ROWS =
+            TEST_FUNCTIONS.register("motion_idle_engine_rows", () -> MotionBeltGameTests::idleEngineRows);
+
+    private static void registerMotionBeltTests(RegisterGameTestsEvent event) {
+        var environment = event.registerEnvironment(Theurgy.loc("motion_belt"));
+        var structure = MotionTestSupport.MOTION_STRUCTURE;
+
+        registerTest(event, MB_ONE_PLANT_TWO_MACHINES, environment, structure, 120, 0);
+        registerTest(event, MB_NO_PASS_THROUGH, environment, structure, 120, 0);
+        registerTest(event, MB_ENGINE_PULLEY_FOUR, environment, structure, 40, 0);
+        registerTest(event, MB_CONSUMER_PULLEY_ONE, environment, structure, 40, 0);
+        registerTest(event, MB_POST_FOUR, environment, structure, 40, 0);
+        registerTest(event, MB_RANGE, environment, structure, 40, 0);
+        registerTest(event, MB_BLOCKED_LINE_OF_SIGHT, environment, structure, 40, 0);
+        registerTest(event, MB_PLACED_BLOCK_BREAKS, environment, structure, 80, 0);
+        registerTest(event, MB_UNLOADED_NEVER_OBSTRUCT, environment, structure, 40, 0);
+        registerTest(event, MB_POST_CHAIN, environment, structure, 120, 0);
+        registerTest(event, MB_FOUR_GRINDERS_HALF, environment, structure, 120, 0);
+        registerTest(event, MB_BOILER_CUT, environment, structure, 200, 0);
+        registerTest(event, MB_STEAM_CUT, environment, structure, 200, 0);
+        registerTest(event, MB_MERCURIAL_CUT, environment, structure, 200, 0);
+        registerTest(event, MB_MIXED_RESET, environment, structure, 200, 0);
+        registerTest(event, MB_SAVED_LOAD, environment, structure, 120, 0);
+        registerTest(event, MB_CLIENT_CACHE_INDEX, environment, structure, 40, 0);
+        registerTest(event, MB_POST_BRANCH, environment, structure, 120, 0);
+        registerTest(event, MB_TWO_PLANTS, environment, structure, 120, 0);
+        registerTest(event, MB_STEAM_AND_MERCURIAL, environment, structure, 120, 0);
+        registerTest(event, MB_CUT_RATIO_ZERO, environment, structure, 120, 0);
+        registerTest(event, MB_SAVE_LOAD, environment, structure, 40, 0);
+        registerTest(event, MB_WIRES_UNAFFECTED, environment, structure, 40, 0);
+        registerTest(event, MB_BELLOWS_NO_PULLEY, environment, structure, 120, 0);
+        registerTest(event, MB_PIPED_ENGINE_MIXED, environment, structure, 40, 0);
+        registerTest(event, MB_PLANT_MATE, environment, structure, 40, 0);
+        registerTest(event, MB_STEAM_MERCURY_BOTH, environment, structure, 40, 0);
+        registerTest(event, MB_ONE_ENGINE_TWO_PULLEYS, environment, structure, 40, 0);
+        registerTest(event, MB_NO_ENGINE_ZERO, environment, structure, 40, 0);
+        registerTest(event, MB_TANK_ONLY, environment, structure, 40, 0);
+        registerTest(event, MB_HUD_POWERED, environment, structure, 120, 0);
+        registerTest(event, MB_HUD_CAUSES, environment, structure, 120, 0);
+        registerTest(event, MB_HUD_PULLEY, environment, structure, 40, 0);
+        registerTest(event, MB_PULLEY_DESCRIBES, environment, structure, 120, 0);
+        registerTest(event, MB_BELT_GIVE_BACK, environment, structure, 40, 0);
+        registerTest(event, MB_HOST_BROKEN, environment, structure, 120, 0);
+        registerTest(event, MB_BOTH_ENDS_SAME_TICK, environment, structure, 120, 0);
+        registerTest(event, MB_FALLING_BLOCK, environment, structure, 120, 0);
+        registerTest(event, MB_PISTON_HEAD, environment, structure, 120, 0);
+        registerTest(event, MB_PLAYER_PLACE, environment, structure, 40, 0);
+        registerTest(event, MB_DOOR_UPPER, environment, structure, 40, 0);
+        registerTest(event, MB_SETBLOCK, environment, structure, 40, 0);
+        registerTest(event, MB_FLAG_TWO_SWEEP, environment, structure, 160, 0);
+        registerTest(event, MB_NON_OBSTRUCTING, environment, structure, 40, 0);
+        registerTest(event, MB_CANCELLED, environment, structure, 40, 0);
+        registerTest(event, MB_INDEX_ADD_REMOVE, environment, structure, 40, 0);
+        registerTest(event, MB_INDEX_LOAD, environment, structure, 40, 0);
+        registerTest(event, MB_VERTICAL_LINKS, environment, structure, 40, 0);
+        registerTest(event, MB_STEEP_LINKS, environment, structure, 40, 0);
+        registerTest(event, MB_THREE_AXIS_DIAGONAL_LINKS, environment, structure, 40, 0);
+        registerTest(event, MB_LOAD_WITHOUT_HOST, environment, structure, 40, 0);
+        registerTest(event, MB_INDEX_AXIS, environment, structure, 40, 0);
+        registerTest(event, MB_GEARBOX_SWEEP, environment, structure, 500, 0);
+        registerTest(event, BG_TEXTURE_RIM, environment, structure, 40, 0);
+        registerTest(event, BG_TEXTURE_SEAM, environment, structure, 40, 0);
+        registerTest(event, BG_TEXTURE_WRAP, environment, structure, 40, 0);
+        registerTest(event, MB_PULLEY_COMPACT, environment, structure, 40, 0);
+        registerTest(event, MB_GEARBOX_FULL, environment, structure, 40, 0);
+        registerTest(event, MB_UNLOADED_LOOKUP, environment, structure, 40, 0);
+        registerTest(event, MB_RELAY_SAVED, environment, structure, 60, 0);
+        registerTest(event, MB_GEARBOX_GAP, environment, structure, 60, 0);
+        registerTest(event, MB_GEARBOX_SPLIT, environment, structure, 60, 0);
+        registerTest(event, MB_GEARBOX_BESIDE_ENGINE, environment, structure, 60, 0);
+        registerTest(event, MB_GEARBOX_PIPES, environment, structure, 60, 0);
+        registerTest(event, MB_STRAND_ONLY_OBSTRUCTS, environment, structure, 60, 0);
+        registerTest(event, MB_STRAND_MISSES, environment, structure, 60, 0);
+        registerTest(event, MB_GEARBOX_BREAK_DROPS, environment, structure, 60, 0);
+        registerTest(event, MB_GEARBOX_CLICK, environment, structure, 60, 0);
+        registerTest(event, MB_GEARBOX_HUD, environment, structure, 60, 0);
+        registerTest(event, MB_GEARBOX_DESCRIBE, environment, structure, 60, 0);
+        registerTest(event, MB_LEAN_BACK, environment, structure, 40, 0);
+        registerTest(event, MB_SIDEWAYS_AXLE, environment, structure, 40, 0);
+        registerTest(event, MB_STACKED_SIDEWAYS, environment, structure, 40, 0);
+        registerTest(event, MB_DIAGONAL_POSTS, environment, structure, 40, 0);
+        registerTest(event, MB_TWO_ENGINES_ONE_PULLEY, environment, structure, 120, 0);
+        registerTest(event, MB_FUEL_MATH, environment, structure, 40, 0);
+        registerTest(event, MB_GEARBOX_FLOW, environment, structure, 120, 0);
+        registerTest(event, MB_LOOSE_GRINDER, environment, structure, 120, 0);
+        registerTest(event, MB_BOILER_NO_HEAT, environment, structure, 120, 0);
+        registerTest(event, MB_STEAM_REDSTONE, environment, structure, 200, 0);
+        registerTest(event, MB_MERCURIAL_REDSTONE, environment, structure, 200, 0);
+        registerTest(event, MB_SHARED_LOW_STEAM, environment, structure, 80, 0);
+        registerTest(event, MB_STANDALONE_HUD, environment, structure, 80, 0);
+        registerTest(event, MB_IDLE_SPEED_FULL, environment, structure, 80, 0);
+        registerTest(event, MB_BOILER_PARTIAL_FUEL, environment, structure, 120, 0);
+        registerTest(event, MB_IDLE_STARVED_CAUSE, environment, structure, 120, 0);
+        registerTest(event, MB_STEAM_BY_LOAD, environment, structure, 200, 0);
+        registerTest(event, MB_FLUX_BY_LOAD, environment, structure, 200, 0);
+        registerTest(event, MB_MIXED_TAKEOVER, environment, structure, 160, 0);
+        registerTest(event, MB_SWITCHED_OFF_NBT, environment, structure, 80, 0);
+        registerTest(event, MB_BOILER_NO_ENGINE_FULL, environment, structure, 120, 0);
+        registerTest(event, MB_GRINDER_KILN_DEMAND, environment, structure, 80, 0);
+        registerTest(event, MB_GEARBOX_RELAY_THREE, environment, structure, 120, 0);
+        registerTest(event, MB_HUD_BUILD_ROWS, environment, structure, 120, 0);
+        registerTest(event, MB_PULLEY_SOCKETS, environment, structure, 40, 0);
+        registerTest(event, MB_PULLEY_REFUSAL, environment, structure, 40, 0);
+        registerTest(event, MB_OLD_PULLEY_DROP, environment, structure, 60, 0);
+        registerTest(event, MB_OLD_BELT_BOTH_INVALID, environment, structure, 60, 0);
+        registerTest(event, MB_IDLE_PULLEY_GEARBOX_ROWS, environment, structure, 200, 0);
+        registerTest(event, MB_IDLE_ENGINE_ROWS, environment, structure, 120, 0);
+        registerTest(event, MB_PULLEY_FACINGS, environment, structure, 40, 0);
+        registerTest(event, MB_ENGINE_DESCRIBES, environment, structure, 120, 0);
+        registerTest(event, BG_WIDTH_FOLLOWS_AXIS, environment, structure, 40, 0);
+        registerTest(event, BG_COMMON_AXIS_FINITE, environment, structure, 40, 0);
+        registerTest(event, BG_COMMON_AXIS_ORDER, environment, structure, 40, 0);
+        registerTest(event, BG_COMMON_AXIS_VERTICAL, environment, structure, 40, 0);
+        registerTest(event, BG_POSE_AXIS, environment, structure, 40, 0);
+        registerTest(event, BG_RIM_SPEED, environment, structure, 40, 0);
+        registerTest(event, BG_STRANDS, environment, structure, 40, 0);
+        registerTest(event, BG_OPPOSITE_WAYS, environment, structure, 40, 0);
+        registerTest(event, BG_PHASE, environment, structure, 40, 0);
+        registerTest(event, BG_PULLEY_TURN, environment, structure, 40, 0);
+        registerTest(event, BG_BOUNDS, environment, structure, 40, 0);
+        registerTest(event, BG_RENDER_BOUNDS, environment, structure, 40, 0);
+        registerTest(event, CV_CYCLE_COUNT, environment, structure, 40, 0);
+        registerTest(event, CV_LAST_CYCLE, environment, structure, 40, 0);
+        registerTest(event, CV_BOUNDARIES, environment, structure, 40, 0);
+        registerTest(event, CV_GAS_PHASES, environment, structure, 40, 0);
+        registerTest(event, CV_GAS_COLOUR, environment, structure, 40, 0);
+        registerTest(event, CV_POOL_MONOTONIC, environment, structure, 40, 0);
+        registerTest(event, CV_PAUSED, environment, structure, 40, 0);
+        registerTest(event, CV_CORE_LIFT, environment, structure, 40, 0);
+        registerTest(event, CV_FROST, environment, structure, 40, 0);
+        registerTest(event, CV_CORE_PAUSE_AND_EASE, environment, structure, 40, 0);
+        registerTest(event, PV_LEVEL_EVAPORANT, environment, structure, 40, 0);
+        registerTest(event, PV_LEVEL_NO_EVAPORANT, environment, structure, 40, 0);
+        registerTest(event, PV_LEVEL_SHORT_JOB, environment, structure, 40, 0);
+        registerTest(event, PV_COLOUR_SHIFT, environment, structure, 40, 0);
+        registerTest(event, PV_CROSSFADE, environment, structure, 40, 0);
+        registerTest(event, PV_GAS_DENSITY, environment, structure, 40, 0);
+        registerTest(event, PV_GAS_COLOUR, environment, structure, 40, 0);
+        registerTest(event, PV_GAS_COMBINED, environment, structure, 40, 0);
+        registerTest(event, PV_PAUSED, environment, structure, 40, 0);
+        registerTest(event, PV_DRAIN, environment, structure, 40, 0);
+        registerTest(event, MB_HUD_CENTRIFUGE, environment, structure, 120, 0);
+        registerTest(event, MB_HUD_BELLOWS, environment, structure, 120, 0);
+        registerTest(event, MB_HUD_PUMP, environment, structure, 120, 0);
+        registerTest(event, MB_PULLEY_SHAPE, environment, structure, 40, 0);
     }
 
     private static void registerMotionTests(RegisterGameTestsEvent event) {
         var environment = event.registerEnvironment(Theurgy.loc("motion"));
-        var structure = Theurgy.loc("sal_ammoniac_tank_test");
+        var structure = Theurgy.loc("motion_belt_test");
 
         registerTest(event, MOTION_RATIO_MATH, environment, structure, 40, 0);
-        registerTest(event, MOTION_BOILER_HEATS_ONLY_WITH_DEMAND, environment, structure, 40, 0);
-        registerTest(event, MOTION_BOILER_WITHOUT_HEATER, environment, structure, 40, 0);
-        registerTest(event, MOTION_STEAM_ENGINE_BOILER_STEAM, environment, structure, 60, 0);
-        registerTest(event, MOTION_STEAM_ENGINE_TANK_STEAM, environment, structure, 40, 0);
-        registerTest(event, MOTION_STEAM_ENGINE_IDLE, environment, structure, 40, 0);
-        registerTest(event, MOTION_STEAM_ENGINE_STARVED, environment, structure, 40, 0);
-        registerTest(event, MOTION_UNDER_SUPPLY_RATIO, environment, structure, 40, 0);
-        registerTest(event, MOTION_MERCURIAL_ENGINE_FLUX, environment, structure, 40, 0);
-        registerTest(event, MOTION_MERCURIAL_ENGINE_STARVED, environment, structure, 40, 0);
-        registerTest(event, MOTION_MERCURIAL_ENGINE_NO_PEDESTAL, environment, structure, 40, 0);
+        registerTest(event, MOTION_BOILER_HEATS_ONLY_WITH_DEMAND, environment, structure, 120, 0);
+        registerTest(event, MOTION_BOILER_WITHOUT_HEATER, environment, structure, 120, 0);
+        registerTest(event, MOTION_STEAM_ENGINE_BOILER_STEAM, environment, structure, 120, 0);
+        registerTest(event, MOTION_STEAM_ENGINE_TANK_STEAM, environment, structure, 120, 0);
+        registerTest(event, MOTION_STEAM_ENGINE_IDLE, environment, structure, 120, 0);
+        registerTest(event, MOTION_STEAM_ENGINE_STARVED, environment, structure, 120, 0);
+        registerTest(event, MOTION_UNDER_SUPPLY_RATIO, environment, structure, 120, 0);
+        registerTest(event, MOTION_MERCURIAL_ENGINE_FLUX, environment, structure, 120, 0);
+        registerTest(event, MOTION_MERCURIAL_ENGINE_STARVED, environment, structure, 120, 0);
+        registerTest(event, MOTION_MERCURIAL_ENGINE_NO_PEDESTAL, environment, structure, 120, 0);
         registerTest(event, MOTION_MERCURIAL_ENGINE_INDEPENDENT, environment, structure, 40, 0);
+        registerTest(event, MOTION_MERCURIAL_ENGINE_NO_PIPE, environment, structure, 40, 0);
+        registerTest(event, MOTION_MERCURIAL_ENGINE_PLACED_AFTER, environment, structure, 120, 0);
+        registerTest(event, MOTION_MERCURIAL_ENGINE_REMOVED, environment, structure, 120, 0);
+        registerTest(event, MOTION_MERCURIAL_PEDESTAL_REMOVED, environment, structure, 120, 0);
+        registerTest(event, MOTION_MERCURIAL_OLD_PULLEY_ON_ENGINE, environment, structure, 60, 0);
+        registerTest(event, MOTION_MERCURIAL_PEDESTAL_NO_ENGINE, environment, structure, 40, 0);
     }
 
     private static void registerMotionConsumerTests(RegisterGameTestsEvent event) {
         var environment = event.registerEnvironment(Theurgy.loc("motion_consumers"));
-        var structure = Theurgy.loc("sal_ammoniac_tank_test");
+        var structure = Theurgy.loc("motion_belt_test");
 
-        registerTest(event, MC_BELLOWS_UNPOWERED, environment, structure, 40, 0);
-        registerTest(event, MC_BELLOWS_HEAT, environment, structure, 60, 0);
+        registerTest(event, MC_BELLOWS_UNPOWERED, environment, structure, 60, 0);
+        registerTest(event, MC_BELLOWS_HEAT, environment, structure, 120, 0);
         registerTest(event, MC_GRINDER_DEMAND, environment, structure, 40, 0);
+        registerTest(event, MC_GRINDER_SPEED_CONNECTED, environment, structure, 120, 0);
         registerTest(event, MC_GRINDER_FEEDS, environment, structure, 400, 0);
         registerTest(event, MC_GRINDER_BOILER, environment, structure, 400, 0);
         registerTest(event, MC_GRINDER_IDLE, environment, structure, 300, 0);
-        registerTest(event, MC_PUMP_FILLS, environment, structure, 40, 0);
-        registerTest(event, MC_PUMP_FULL, environment, structure, 40, 0);
-        registerTest(event, MC_PUMP_NO_SOURCE, environment, structure, 40, 0);
-        registerTest(event, MC_PUMP_EVEN_TANKS, environment, structure, 40, 0);
-        registerTest(event, MC_PUMP_STANDALONE, environment, structure, 80, 0);
-        registerTest(event, MC_PUMP_LAVA, environment, structure, 40, 0);
+        registerTest(event, MC_GRINDER_UNPOWERED_SECOND, environment, structure, 120, 0);
+        registerTest(event, MC_GRINDER_UNPOWERED_FIRST, environment, structure, 120, 0);
+        registerTest(event, MC_PUMP_FILLS, environment, structure, 200, 0);
+        registerTest(event, MC_PUMP_FULL, environment, structure, 120, 0);
+        registerTest(event, MC_PUMP_NO_SOURCE, environment, structure, 60, 0);
+        registerTest(event, MC_PUMP_EVEN_TANKS, environment, structure, 200, 0);
+        registerTest(event, MC_PUMP_STANDALONE, environment, structure, 120, 0);
+        registerTest(event, MC_PUMP_LAVA, environment, structure, 440, 0);
+        registerTest(event, MC_PUMP_PASSIVE, environment, structure, 120, 0);
     }
 
     private static void registerBrassPipeTests(RegisterGameTestsEvent event) {

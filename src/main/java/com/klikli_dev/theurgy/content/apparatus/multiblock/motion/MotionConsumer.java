@@ -24,4 +24,9 @@ public interface MotionConsumer {
      * @param ratio the speed ratio in [0, 1]. One if the network covers all demand.
      */
     void setMotionRatio(double ratio);
+
+    /**
+     * @return the speed ratio last given by the motion group, in [0, 1]. Zero if the part is not in a group with an engine.
+     */
+    double getMotionRatio();
 }

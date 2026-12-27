@@ -118,8 +118,6 @@ public class PumpBlockEntity extends ApparatusPartBlockEntity implements MotionC
     private ApparatusNetwork standaloneScan;
     private boolean standaloneDirty = true;
     private int ticksSinceScan = 0;
-    @Nullable
-    private MotionPool.Result lastStandaloneMotion;
 
     private final AnimatableInstanceCache cache = GeckoLibUtil.createInstanceCache(this);
     private final ApparatusAnimationHelper.LoadDriver<PumpBlockEntity> animDriver =
@@ -148,10 +146,6 @@ public class PumpBlockEntity extends ApparatusPartBlockEntity implements MotionC
 
     public void markNetworkDirty() {
         this.standaloneDirty = true;
-    }
-
-    public @Nullable MotionPool.Result getLastStandaloneMotion() {
-        return this.lastStandaloneMotion;
     }
 
     /**
@@ -312,16 +306,11 @@ public class PumpBlockEntity extends ApparatusPartBlockEntity implements MotionC
     }
 
     /**
-     * Ticks the pump when it is not part of a controller-driven multiblock (e.g., standalone or connected via brass pipes
-     * to tanks/engines without a machine controller).
+     * Ticks the pump on its own. Every pump moves fluid in its own plant, at the ratio its motion group last gave it.
+     * Without a belt the ratio is zero, and the pump runs at its passive rate. Pumps do not depend on a controller.
      */
     public void tickServer() {
         if (this.level == null || this.level.isClientSide()) {
-            return;
-        }
-        if (this.getController() != null) {
-            this.standaloneScan = null;
-            this.lastStandaloneMotion = null;
             return;
         }
 
@@ -332,23 +321,11 @@ public class PumpBlockEntity extends ApparatusPartBlockEntity implements MotionC
             this.ticksSinceScan = 0;
         }
 
-        if (!this.standaloneScan.isComplete() || !this.standaloneScan.getControllers().isEmpty()) {
-            this.lastStandaloneMotion = null;
+        if (!this.standaloneScan.isComplete()) {
             return;
         }
 
-        Set<BlockPos> pumps = this.standaloneScan.getPartsWithRole(ApparatusRole.PUMP);
-        BlockPos leader = null;
-        for (BlockPos candidate : pumps) {
-            if (leader == null || candidate.compareTo(leader) < 0) {
-                leader = candidate;
-            }
-        }
-        if (!this.getBlockPos().equals(leader)) {
-            return;
-        }
-
-        this.lastStandaloneMotion = MotionPool.tick(this.level, this.standaloneScan, List.of());
+        this.tickPump(new MotionContext(this.level, this.standaloneScan), this.motionRatio);
     }
 
     public int getLoad() {

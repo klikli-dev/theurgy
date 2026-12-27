@@ -8,6 +8,7 @@ import com.klikli_dev.theurgy.content.apparatus.multiblock.ApparatusDiagnostics;
 import com.klikli_dev.theurgy.content.apparatus.multiblock.ApparatusNetwork;
 import com.klikli_dev.theurgy.content.apparatus.multiblock.ApparatusRole;
 import com.klikli_dev.theurgy.content.apparatus.multiblock.bellows.BellowsBlock;
+import com.klikli_dev.theurgy.content.apparatus.multiblock.centrifuge.CentrifugeMotorBlock;
 import com.klikli_dev.theurgy.content.apparatus.multiblock.centrifuge.CentrifugeMotorBlockEntity;
 import com.klikli_dev.theurgy.content.apparatus.multiblock.collector.CollectorBlockEntity;
 import com.klikli_dev.theurgy.content.apparatus.multiblock.distillationchamber.DistillationChamberBlockEntity;
@@ -33,6 +34,9 @@ import net.neoforged.neoforge.transfer.item.ItemResource;
 import net.neoforged.neoforge.transfer.item.ItemUtil;
 
 import java.util.List;
+
+import static com.klikli_dev.theurgy.gametest.MotionTestSupport.ensureBelt;
+import static com.klikli_dev.theurgy.gametest.MotionTestSupport.pulley;
 
 /**
  * Gametests for the distillation apparatus multiblock: Distillation Chamber, Grinder (required), Heater,
@@ -60,9 +64,17 @@ public class DistillationApparatusGameTests {
     private static final BlockPos GRINDER_POS = new BlockPos(1, 2, 2);
     private static final BlockPos GRINDER_PIPE_POS = new BlockPos(2, 2, 2);
     private static final BlockPos COLLECTOR_POS = new BlockPos(3, 2, 2);
-    private static final BlockPos ENGINE_PIPE_POS = new BlockPos(2, 2, 3);
-    private static final BlockPos PEDESTAL_POS = new BlockPos(2, 2, 4);
-    private static final BlockPos ENGINE_POS = new BlockPos(2, 3, 4);
+    private static final BlockPos GRINDER_PULLEY_POS = new BlockPos(1, 2, 3);
+    private static final BlockPos MOTOR_PULLEY_POS = new BlockPos(4, 1, 1);
+    private static final BlockPos ENGINE_PULLEY_POS = new BlockPos(8, 1, 4);
+
+    // The engine is a power plant of its own: its own pedestal, no pipe to the machine, belts to the consumers.
+    private static final BlockPos PEDESTAL_POS = new BlockPos(7, 1, 4);
+    private static final BlockPos ENGINE_POS = new BlockPos(7, 2, 4);
+
+    // Engines of their own for consumers the main engine cannot reach, see buildSideEngine.
+    private static final BlockPos MOTOR_SIDE_ENGINE_POS = new BlockPos(10, 2, 3);
+    private static final BlockPos BELLOWS_SIDE_ENGINE_POS = new BlockPos(5, 1, 0);
 
     // Second tower
     private static final BlockPos SECOND_HEATER_POS = new BlockPos(0, 1, 0);
@@ -76,29 +88,62 @@ public class DistillationApparatusGameTests {
     private static final BlockPos SECOND_CENTRIFUGE_CHAMBER_POS = new BlockPos(4, 2, 0);
     private static final BlockPos SECOND_CENTRIFUGE_CAP_POS = new BlockPos(4, 3, 0);
 
-    private static void buildFullMachine(GameTestHelper helper, boolean withEngine) {
+    static void buildFullMachine(GameTestHelper helper, boolean withEngine) {
         helper.setBlock(HEATER_POS, BlockRegistry.HEATER.get());
         helper.setBlock(CHAMBER_POS, BlockRegistry.DISTILLATION_CHAMBER.get());
         helper.setBlock(CHAMBER_PIPE_POS, BlockRegistry.BRASS_PIPE.get());
         helper.setBlock(HUB_PIPE_POS, BlockRegistry.BRASS_PIPE.get());
         helper.setBlock(MOTOR_PIPE_POS, BlockRegistry.BRASS_PIPE.get());
-        helper.setBlock(CENTRIFUGE_MOTOR_POS, BlockRegistry.CENTRIFUGE_MOTOR.get());
+        helper.setBlock(CENTRIFUGE_MOTOR_POS, BlockRegistry.CENTRIFUGE_MOTOR.get().defaultBlockState().setValue(CentrifugeMotorBlock.FACING, Direction.EAST));
         helper.setBlock(CENTRIFUGE_CHAMBER_POS, BlockRegistry.CENTRIFUGE_CHAMBER.get());
         helper.setBlock(CENTRIFUGE_CAP_POS, BlockRegistry.CENTRIFUGE_CAP.get());
         helper.setBlock(GRINDER_POS, BlockRegistry.GRINDER.get());
         helper.setBlock(GRINDER_PIPE_POS, BlockRegistry.BRASS_PIPE.get());
         helper.setBlock(COLLECTOR_POS, BlockRegistry.COLLECTOR.get());
         if (withEngine) {
-            helper.setBlock(ENGINE_PIPE_POS, BlockRegistry.BRASS_PIPE.get());
             helper.setBlock(PEDESTAL_POS, BlockRegistry.MERCURIAL_ENGINE_PEDESTAL.get().defaultBlockState()
                     .setValue(MercurialEnginePedestalBlock.FACING, Direction.SOUTH));
             helper.setBlock(ENGINE_POS, BlockRegistry.MERCURIAL_ENGINE.get());
+            pulley(helper, ENGINE_POS, Direction.UP);
+            pulley(helper, GRINDER_POS, Direction.SOUTH);
+            pulley(helper, CENTRIFUGE_MOTOR_POS, Direction.EAST);
         }
     }
 
+    /**
+     * Builds an engine of its own on a pedestal, with its flux set, and returns the position of its pulley on {@code side}.
+     * Used for consumers that the main engine has no free side left for.
+     */
+    private static BlockPos buildSideEngine(GameTestHelper helper, BlockPos engine, int flux, Direction side) {
+        BlockPos pedestal = engine.below();
+        helper.setBlock(pedestal, BlockRegistry.MERCURIAL_ENGINE_PEDESTAL.get().defaultBlockState()
+                .setValue(MercurialEnginePedestalBlock.FACING, Direction.SOUTH));
+        helper.setBlock(engine, BlockRegistry.MERCURIAL_ENGINE.get());
+        helper.getBlockEntity(pedestal, MercurialEnginePedestalBlockEntity.class).mercuryFlux.set(flux);
+        return pulley(helper, engine, side);
+    }
+
+    /**
+     * Sets the engine's flux and belts it to the grinder and the centrifuge motor. Belts are only added once.
+     */
     private static void fillEngineFlux(GameTestHelper helper, int flux) {
         MercurialEnginePedestalBlockEntity pedestal = helper.getBlockEntity(PEDESTAL_POS, MercurialEnginePedestalBlockEntity.class);
         pedestal.mercuryFlux.set(flux);
+        BlockPos relay = new BlockPos(4, 2, 4);
+        if (helper.getBlockState(relay).isAir()) {
+            helper.setBlock(relay, BlockRegistry.GEARBOX.get());
+        }
+        ensureBelt(helper, ENGINE_PULLEY_POS, pulleyOnce(helper, relay, Direction.EAST));
+        ensureBelt(helper, pulleyOnce(helper, relay, Direction.WEST), GRINDER_PULLEY_POS);
+        ensureBelt(helper, pulleyOnce(helper, relay, Direction.NORTH), MOTOR_PULLEY_POS);
+    }
+
+    private static BlockPos pulleyOnce(GameTestHelper helper, BlockPos host, Direction side) {
+        BlockPos pos = host.relative(side);
+        if (helper.getBlockState(pos).isAir()) {
+            pulley(helper, host, side);
+        }
+        return pos;
     }
 
     private static void fuelHeater(GameTestHelper helper, BlockPos pos, int coal) {
@@ -304,9 +349,10 @@ public class DistillationApparatusGameTests {
         buildFullMachine(helper, true);
         helper.setBlock(SECOND_MOTOR_PIPE_A, BlockRegistry.BRASS_PIPE.get());
         helper.setBlock(SECOND_MOTOR_PIPE_B, BlockRegistry.BRASS_PIPE.get());
-        helper.setBlock(SECOND_CENTRIFUGE_MOTOR_POS, BlockRegistry.CENTRIFUGE_MOTOR.get());
+        helper.setBlock(SECOND_CENTRIFUGE_MOTOR_POS, BlockRegistry.CENTRIFUGE_MOTOR.get().defaultBlockState().setValue(CentrifugeMotorBlock.FACING, Direction.EAST));
         helper.setBlock(SECOND_CENTRIFUGE_CHAMBER_POS, BlockRegistry.CENTRIFUGE_CHAMBER.get());
         helper.setBlock(SECOND_CENTRIFUGE_CAP_POS, BlockRegistry.CENTRIFUGE_CAP.get());
+        BlockPos secondMotorPulley = pulley(helper, SECOND_CENTRIFUGE_MOTOR_POS, Direction.EAST);
 
         helper.runAfterDelay(2, () -> {
             DistillationChamberBlockEntity chamber = helper.getBlockEntity(CHAMBER_POS, DistillationChamberBlockEntity.class);
@@ -316,6 +362,8 @@ public class DistillationApparatusGameTests {
                     "Network should find both centrifuge motors");
             fuelHeater(helper, HEATER_POS, 4);
             fillEngineFlux(helper, 20000);
+            //the first engine's sides all face the first motor, grinder or heater, so the second motor gets an engine of its own
+            ensureBelt(helper, buildSideEngine(helper, MOTOR_SIDE_ENGINE_POS, 20000, Direction.WEST), secondMotorPulley);
             insertIntoGrinder(helper, new ItemStack(Items.OAK_LOG, 2));
         });
         helper.succeedWhen(() -> {
@@ -324,10 +372,41 @@ public class DistillationApparatusGameTests {
         });
     }
 
+    /**
+     * Two centrifuge motors in one distillation machine. The motor at (4,1,0) sorts first by position and stays unbelted,
+     * the motor at (3,1,1) is belted to the engine. The unbelted one gets no ratio, and the belted one runs at full speed
+     * as if it were alone.
+     */
+    public static void unpoweredFirstCentrifugeAddsNoSpeed(GameTestHelper helper) {
+        buildFullMachine(helper, true);
+        helper.setBlock(SECOND_MOTOR_PIPE_A, BlockRegistry.BRASS_PIPE.get());
+        helper.setBlock(SECOND_MOTOR_PIPE_B, BlockRegistry.BRASS_PIPE.get());
+        helper.setBlock(SECOND_CENTRIFUGE_MOTOR_POS, BlockRegistry.CENTRIFUGE_MOTOR.get());
+        helper.setBlock(SECOND_CENTRIFUGE_CHAMBER_POS, BlockRegistry.CENTRIFUGE_CHAMBER.get());
+        helper.setBlock(SECOND_CENTRIFUGE_CAP_POS, BlockRegistry.CENTRIFUGE_CAP.get());
+        pulley(helper, SECOND_CENTRIFUGE_MOTOR_POS, Direction.NORTH);
+
+        helper.runAfterDelay(2, () -> {
+            ApparatusNetwork scan = helper.getBlockEntity(CHAMBER_POS, DistillationChamberBlockEntity.class).getLastScan();
+            helper.assertTrue(scan.getPartsWithRole(ApparatusRole.CENTRIFUGE_MOTOR).size() == 2,
+                    "Network should find both centrifuge motors");
+            fuelHeater(helper, HEATER_POS, 4);
+            fillEngineFlux(helper, 20000);
+            helper.runAfterDelay(4, () -> {
+                double unpowered = helper.getBlockEntity(SECOND_CENTRIFUGE_MOTOR_POS, CentrifugeMotorBlockEntity.class).getMotionRatio();
+                double connected = helper.getBlockEntity(CENTRIFUGE_MOTOR_POS, CentrifugeMotorBlockEntity.class).getMotionRatio();
+                helper.assertTrue(unpowered == 0, "The unbelted first centrifuge must get no ratio, got " + unpowered);
+                helper.assertTrue(connected == 1, "The belted centrifuge must run at full speed, got " + connected);
+                helper.succeed();
+            });
+        });
+    }
+
     public static void bellowsSpeedsUpDistillation(GameTestHelper helper) {
         buildFullMachine(helper, true);
         helper.setBlock(BELLOWS_POS, BlockRegistry.BELLOWS.get().defaultBlockState()
                 .setValue(BellowsBlock.FACING, Direction.WEST));
+        BlockPos bellowsPulley = pulley(helper, BELLOWS_POS, Direction.NORTH);
 
         helper.runAfterDelay(2, () -> {
             DistillationChamberBlockEntity chamber = helper.getBlockEntity(CHAMBER_POS, DistillationChamberBlockEntity.class);
@@ -335,6 +414,8 @@ public class DistillationApparatusGameTests {
                     "Distillation machine with bellows should be valid");
             fuelHeater(helper, HEATER_POS, 4);
             fillEngineFlux(helper, 20000);
+            //the first engine has no free side left for the bellows, so the bellows gets an engine of its own
+            ensureBelt(helper, buildSideEngine(helper, BELLOWS_SIDE_ENGINE_POS, 20000, Direction.UP), bellowsPulley);
             insertIntoGrinder(helper, new ItemStack(Items.OAK_LOG, 2));
         });
         helper.succeedWhen(() -> {

@@ -39,6 +39,9 @@ import net.neoforged.neoforge.transfer.transaction.Transaction;
 import java.util.List;
 import java.util.Optional;
 
+import static com.klikli_dev.theurgy.gametest.MotionTestSupport.ensureBelt;
+import static com.klikli_dev.theurgy.gametest.MotionTestSupport.pulley;
+
 /**
  * Tests for the calcination kiln apparatus, its heater, and the pipe anchors of the apparatus parts.
  * <p>
@@ -72,9 +75,13 @@ public class CalcinationKilnGameTests {
      */
     private static final BlockPos GRINDER_PIPE_POS = new BlockPos(1, 2, 2);
     private static final BlockPos GRINDER_POS = new BlockPos(2, 2, 2);
-    private static final BlockPos ENGINE_PIPE_POS = new BlockPos(1, 2, 3);
-    private static final BlockPos ENGINE_POS = new BlockPos(2, 2, 3);
-    private static final BlockPos STEAM_TANK_POS = new BlockPos(1, 2, 4);
+    private static final BlockPos GRINDER_PULLEY_POS = new BlockPos(2, 2, 3);
+
+    // The steam engine is a power plant of its own, not part of the kiln's pipe network.
+    private static final BlockPos STEAM_TANK_POS = new BlockPos(4, 2, 8);
+    private static final BlockPos ENGINE_PIPE_POS = new BlockPos(5, 2, 8);
+    private static final BlockPos ENGINE_POS = new BlockPos(6, 2, 8);
+    private static final BlockPos ENGINE_PULLEY_POS = new BlockPos(6, 2, 7);
 
     private static final String NO_FUEL = "theurgy.apparatus.kiln.blocked.no_fuel";
     private static final String NO_FLUX = "theurgy.apparatus.kiln.blocked.no_flux";
@@ -413,9 +420,12 @@ public class CalcinationKilnGameTests {
         helper.setBlock(GRINDER_POS, BlockRegistry.GRINDER.get());
         helper.setBlock(ENGINE_PIPE_POS, BlockRegistry.BRASS_PIPE.get());
         helper.setBlock(ENGINE_POS, BlockRegistry.STEAM_ENGINE.get());
+        pulley(helper, ENGINE_POS, Direction.NORTH);
+        pulley(helper, GRINDER_POS, Direction.SOUTH);
         helper.setBlock(STEAM_TANK_POS, BlockRegistry.TANK.get());
         fillTank(helper, 1000);
         helper.getBlockEntity(STEAM_TANK_POS, TankBlockEntity.class).tank.setFluid(new FluidStack(FluidRegistry.STEAM.get(), 1000));
+        helper.runAfterDelay(2, () -> ensureBelt(helper, ENGINE_PULLEY_POS, GRINDER_PULLEY_POS));
         helper.runAfterDelay(3, () -> {
             GrinderBlockEntity grinder = helper.getBlockEntity(GRINDER_POS, GrinderBlockEntity.class);
             grinder.input.set(0, ItemResource.of(new ItemStack(Items.COBBLESTONE, 1)), 1);

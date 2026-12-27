@@ -15,6 +15,7 @@ import com.klikli_dev.theurgy.content.apparatus.multiblock.StageSpeed;
 import com.klikli_dev.theurgy.content.apparatus.multiblock.heater.AbstractHeaterBlockEntity;
 import com.klikli_dev.theurgy.content.apparatus.multiblock.motion.MotionConstants;
 import com.klikli_dev.theurgy.content.apparatus.multiblock.motion.MotionContext;
+import com.klikli_dev.theurgy.content.apparatus.multiblock.motion.MotionPlants;
 import com.klikli_dev.theurgy.content.apparatus.multiblock.render.ApparatusAnimationHelper;
 import com.klikli_dev.theurgy.content.storage.FluidStorageHelper;
 import com.klikli_dev.theurgy.registry.BlockEntityRegistry;
@@ -37,15 +38,17 @@ import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 
 /**
- * Boiler part of an apparatus. Sits directly on a heater and turns water into steam, on demand.
+ * Boiler part of an apparatus. Sits directly on a heater and turns water into steam.
  * <p>
- * Each tick the network has demand, a boiler with a heater below it and room in its steam buffer heats, consumes
- * {@link MotionConstants#BOILER_WATER_PER_TICK} water and fills {@link MotionConstants#BOILER_STEAM_PER_TICK} steam.
- * Water comes from its own water buffer first, then from the tanks of the network. Steam is drawn by steam engines
- * and by other mods through the fluid capability (extract steam, insert water).
+ * The boiler ticks itself once per game tick. While its heater has fuel (or is hot), the network has water and the steam
+ * buffer has room, it heats: it consumes {@link MotionConstants#BOILER_WATER_PER_TICK} water and fills
+ * {@link MotionConstants#BOILER_STEAM_PER_TICK} steam, and burns one tick of fuel. It stops, and burns no fuel, while the
+ * steam buffer is full, or without water or heat. Motion demand plays no part. Water comes from its own water buffer first,
+ * then from the tanks of the network. Steam is drawn by steam engines and by other mods through the fluid capability
+ * (extract steam, insert water).
  * <p>
- * The boiler does not heat itself: it requests one tick of heat from the heater below, which then burns fuel or flux.
- * A heater serves the block above it, so a heater below a boiler is not a kiln's tower heater.
+ * The boiler requests one tick of heat from the heater below, which then burns fuel or flux. A heater serves the block
+ * above it, so a heater below a boiler is not a kiln's tower heater.
  */
 public class BoilerBlockEntity extends ApparatusPartBlockEntity implements GeoBlockEntity {
 
@@ -63,9 +66,14 @@ public class BoilerBlockEntity extends ApparatusPartBlockEntity implements GeoBl
     public final BoilerTanks tanks;
 
     /**
-     * Whether the boiler heated in the last motion tick. Used for diagnostics and the block's ACTIVE state.
+     * Whether the boiler heated in its last tick. Used for diagnostics and the block's ACTIVE state.
      */
     private boolean heatedLastTick = false;
+
+    /**
+     * Fractional water owed by partial steam ticks, so tiny batches do not round up to a full mB every tick.
+     */
+    private double waterCarry = 0;
 
     public BoilerBlockEntity(BlockPos pos, BlockState state) {
         super(BlockEntityRegistry.BOILER.get(), pos, state);
@@ -94,9 +102,9 @@ public class BoilerBlockEntity extends ApparatusPartBlockEntity implements GeoBl
     public enum Status {
         NO_HEATER,
         NO_WATER,
+        NO_HEAT,
         FULL,
-        RUNNING,
-        IDLE
+        RUNNING
     }
 
     /**
@@ -144,30 +152,43 @@ public class BoilerBlockEntity extends ApparatusPartBlockEntity implements GeoBl
         if (context.availableWater() < MotionConstants.BOILER_WATER_PER_TICK) {
             return Status.NO_WATER;
         }
-        return this.heatedLastTick ? Status.RUNNING : Status.IDLE;
+        return this.heatedLastTick ? Status.RUNNING : Status.NO_HEAT;
     }
 
     /**
-     * Called by the {@link com.klikli_dev.theurgy.content.apparatus.multiblock.motion.MotionPool} every tick.
-     *
-     * @param context  the fluid storage of the network, used to draw water from tanks
-     * @param demanded true if the network has motion demand this tick
+     * Ticks the boiler once per game tick, with the fluid storage of its own network. Called by the block every server tick.
      */
-    public void tickBoiler(MotionContext context, boolean demanded) {
+    public void serverTick() {
+        if (this.level == null || this.level.isClientSide()) {
+            return;
+        }
+        this.tickBoiler(new MotionContext(this.level, MotionPlants.of(this.level, this.getBlockPos())));
+    }
+
+    /**
+     * Heats for one game tick if the heater has fuel and the network has water, and the steam buffer has room.
+     *
+     * @param context the fluid storage of the network, used to draw water from tanks
+     */
+    public void tickBoiler(MotionContext context) {
         boolean heated = false;
         int steam = this.getSteamAmount();
         AbstractHeaterBlockEntity heater = this.getHeater();
-        if (demanded && heater != null && steam < MotionConstants.BOILER_CAPACITY) {
+        if (heater != null && steam < MotionConstants.BOILER_CAPACITY) {
             //bellows on the heater raise the output, and the fuel burns faster
             double power = heater.getBellowsPower();
             int perTick = (int) Math.round(MotionConstants.BOILER_STEAM_PER_TICK * StageSpeed.speedFactor(1 + power));
             int steamOut = Math.min(perTick, MotionConstants.BOILER_CAPACITY - steam);
-            //water scales with steam, rounded up so a partial tick never produces steam for free
-            int waterIn = (steamOut * MotionConstants.BOILER_WATER_PER_TICK + MotionConstants.BOILER_STEAM_PER_TICK - 1)
-                    / MotionConstants.BOILER_STEAM_PER_TICK;
+            //scale both water and heat rate with the steam actually produced; carry fractional water across ticks
+            double waterNeed = this.waterCarry + (double) steamOut * MotionConstants.BOILER_WATER_PER_TICK / MotionConstants.BOILER_STEAM_PER_TICK;
+            int waterIn = (int) Math.floor(waterNeed + 1e-9);
+            double heatRate = (1 + AbstractHeaterBlockEntity.FUEL_RATE_PER_BELLOWS * power) * ((double) steamOut / perTick);
 
-            if (context.availableWater() >= waterIn && heater.tryProvideHeat(1 + AbstractHeaterBlockEntity.FUEL_RATE_PER_BELLOWS * power)) {
-                context.drainWater(waterIn);
+            if (steamOut > 0 && context.availableWater() >= Math.max(1, waterIn) && heater.tryProvideHeat(heatRate)) {
+                if (waterIn > 0) {
+                    context.drainWater(waterIn);
+                }
+                this.waterCarry = Math.max(0, waterNeed - waterIn);
                 this.tanks.insertSteam(steamOut);
                 heated = true;
             }
@@ -190,6 +211,7 @@ public class BoilerBlockEntity extends ApparatusPartBlockEntity implements GeoBl
         super.saveAdditional(output);
         saveSlot(output, "steam", FluidStorageHelper.getFluidInTank(this.tanks, STEAM_SLOT));
         saveSlot(output, "water", FluidStorageHelper.getFluidInTank(this.tanks, WATER_SLOT));
+        output.putDouble("waterCarry", this.waterCarry);
     }
 
     private static void saveSlot(ValueOutput output, String key, FluidStack stack) {
@@ -209,6 +231,7 @@ public class BoilerBlockEntity extends ApparatusPartBlockEntity implements GeoBl
         input.read("water", FluidStack.CODEC).ifPresentOrElse(
                 stack -> this.tanks.set(WATER_SLOT, FluidResource.of(stack), stack.getAmount()),
                 () -> this.tanks.set(WATER_SLOT, FluidResource.EMPTY, 0));
+        this.waterCarry = input.getDoubleOr("waterCarry", 0);
     }
 
     /**

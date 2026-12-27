@@ -5,6 +5,7 @@
 package com.klikli_dev.theurgy.content.apparatus.multiblock.mercurialengine;
 
 import com.klikli_dev.theurgy.content.apparatus.multiblock.ApparatusBlock;
+import com.klikli_dev.theurgy.content.apparatus.multiblock.ApparatusControllerBlockEntity;
 import com.klikli_dev.theurgy.content.apparatus.multiblock.ApparatusDiagnostics;
 import com.klikli_dev.theurgy.content.apparatus.multiblock.ApparatusNetwork;
 import com.klikli_dev.theurgy.content.apparatus.multiblock.client.ApparatusWorkingSound;
@@ -37,7 +38,8 @@ import java.util.Set;
 
 /**
  * Mercurial engine of a motion network. Sits on top of a {@link MercurialEnginePedestalBlock} and draws mercury flux
- * from it to produce motion. Has no pipe connections, joining the network through adjacent apparatus blocks.
+ * from it to produce motion. Has no pipe connections, joining the network through adjacent apparatus blocks. Its
+ * pulley sockets are on the pedestal below it, not on this block.
  */
 public class MercurialEngineBlock extends Block implements EntityBlock, ApparatusBlock {
 
@@ -96,12 +98,14 @@ public class MercurialEngineBlock extends Block implements EntityBlock, Apparatu
         ApparatusNetwork.onChanged(level, pos);
     }
 
+    /**
+     * A redstone signal switches the engine off at once. Without a pedestal the engine stops in the motion tick, see
+     * {@link MercurialEngineBlockEntity#stopMotion}.
+     */
     @Override
     protected void neighborChanged(BlockState state, Level level, BlockPos pos, Block neighborBlock, @Nullable Orientation orientation, boolean movedByPiston) {
-        if (!level.isClientSide()
-                && level.getBlockEntity(pos) instanceof MercurialEngineBlockEntity engine
-                && engine.getPedestal() == null) {
-            engine.stop();
+        if (!level.isClientSide() && level.getBlockEntity(pos) instanceof MercurialEngineBlockEntity engine) {
+            engine.updateRedstone(level.hasNeighborSignal(pos));
         }
     }
 
@@ -113,7 +117,11 @@ public class MercurialEngineBlock extends Block implements EntityBlock, Apparatu
     @Override
     public <T extends BlockEntity> @Nullable BlockEntityTicker<T> getTicker(Level level, BlockState state, BlockEntityType<T> type) {
         if (!level.isClientSide()) {
-            return null;
+            return (lvl, pos, blockState, be) -> {
+                if (be instanceof ApparatusControllerBlockEntity controller) {
+                    ApparatusControllerBlockEntity.tickServer(lvl, pos, blockState, controller);
+                }
+            };
         }
         return (lvl, pos, blockState, be) -> {
             if (lvl instanceof ClientLevel clientLevel && be instanceof MercurialEngineBlockEntity engine && engine.getLoad() > 0) {

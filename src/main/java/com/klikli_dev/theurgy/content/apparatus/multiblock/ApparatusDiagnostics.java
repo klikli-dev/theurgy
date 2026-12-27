@@ -6,7 +6,9 @@ package com.klikli_dev.theurgy.content.apparatus.multiblock;
 
 import com.klikli_dev.theurgy.content.apparatus.multiblock.ApparatusControllerBlockEntity.ApparatusStatus;
 import com.klikli_dev.theurgy.content.apparatus.multiblock.grinder.GrinderBlockEntity;
+import com.klikli_dev.theurgy.content.apparatus.multiblock.mercurialengine.MercurialEngineBlock;
 import com.klikli_dev.theurgy.content.apparatus.multiblock.motion.MotionDiagnostics;
+import com.klikli_dev.theurgy.content.apparatus.multiblock.motion.MotionGroups;
 import com.klikli_dev.theurgy.content.apparatus.multiblock.motion.MotionPool;
 import com.klikli_dev.theurgy.content.apparatus.multiblock.pump.PumpBlockEntity;
 import net.minecraft.ChatFormatting;
@@ -69,6 +71,13 @@ public final class ApparatusDiagnostics {
                         && !ApparatusNetwork.hasDirectPipe(level, apparatusPos)) {
                     lines.add(Component.translatable("theurgy.apparatus.diagnostic.needs_pipe",
                             state.getBlock().getName(), ApparatusControllerBlockEntity.format(apparatusPos)).withStyle(ChatFormatting.RED));
+                }
+            }
+            for (BlockPos pedestal : network.getPartsWithRole(ApparatusRole.MERCURIAL_ENGINE_PEDESTAL)) {
+                if (level.hasChunkAt(pedestal.above())
+                        && !(level.getBlockState(pedestal.above()).getBlock() instanceof MercurialEngineBlock)) {
+                    lines.add(Component.translatable("theurgy.apparatus.diagnostic.mercurial_engine_pedestal.no_engine",
+                            ApparatusControllerBlockEntity.format(pedestal)).withStyle(ChatFormatting.YELLOW));
                 }
             }
             MotionPool.Result standaloneMotion = findStandaloneMotion(level, network);
@@ -177,17 +186,11 @@ public final class ApparatusDiagnostics {
         return null;
     }
 
+    /**
+     * @return the result of the last motion group tick that included a part of this network, or null if none did
+     */
     public static @Nullable MotionPool.Result findStandaloneMotion(LevelReader level, ApparatusNetwork network) {
-        BlockPos leader = null;
-        for (BlockPos candidate : network.getPartsWithRole(ApparatusRole.PUMP)) {
-            if (leader == null || candidate.compareTo(leader) < 0) {
-                leader = candidate;
-            }
-        }
-        if (leader != null && level.getBlockEntity(leader) instanceof PumpBlockEntity pump) {
-            return pump.getLastStandaloneMotion();
-        }
-        return null;
+        return MotionGroups.lastResultFor(level, network.getParts());
     }
 
     private record ControllerChoice(BlockPos pos, ApparatusControllerBlockEntity controller) {

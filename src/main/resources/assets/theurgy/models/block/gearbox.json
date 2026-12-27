@@ -1,0 +1,4754 @@
+{
+	"credit": "Theurgy",
+	"parent": "minecraft:block/block",
+	"texture_size": [
+		64,
+		64
+	],
+	"textures": {
+		"gearbox": "theurgy:block/gearbox",
+		"particle": "theurgy:block/gearbox"
+	},
+	"elements": [
+		{
+			"name": "beam_x00",
+			"from": [
+				3.0,
+				0.5,
+				0.5
+			],
+			"to": [
+				13.0,
+				2.6,
+				2.6
+			],
+			"faces": {
+				"north": {
+					"uv": [
+						0.0,
+						0.0,
+						2.5,
+						0.5
+					],
+					"texture": "#gearbox"
+				},
+				"south": {
+					"uv": [
+						0.0,
+						0.0,
+						2.5,
+						0.5
+					],
+					"texture": "#gearbox"
+				},
+				"up": {
+					"uv": [
+						0.0,
+						0.0,
+						2.5,
+						0.5
+					],
+					"texture": "#gearbox"
+				},
+				"down": {
+					"uv": [
+						0.0,
+						0.0,
+						2.5,
+						0.5
+					],
+					"texture": "#gearbox"
+				}
+			}
+		},
+		{
+			"name": "beam_x01",
+			"from": [
+				3.0,
+				0.5,
+				13.4
+			],
+			"to": [
+				13.0,
+				2.6,
+				15.5
+			],
+			"faces": {
+				"north": {
+					"uv": [
+						0.0,
+						0.0,
+						2.5,
+						0.5
+					],
+					"texture": "#gearbox"
+				},
+				"south": {
+					"uv": [
+						0.0,
+						0.0,
+						2.5,
+						0.5
+					],
+					"texture": "#gearbox"
+				},
+				"up": {
+					"uv": [
+						0.0,
+						0.0,
+						2.5,
+						0.5
+					],
+					"texture": "#gearbox"
+				},
+				"down": {
+					"uv": [
+						0.0,
+						0.0,
+						2.5,
+						0.5
+					],
+					"texture": "#gearbox"
+				}
+			}
+		},
+		{
+			"name": "beam_x10",
+			"from": [
+				3.0,
+				13.4,
+				0.5
+			],
+			"to": [
+				13.0,
+				15.5,
+				2.6
+			],
+			"faces": {
+				"north": {
+					"uv": [
+						0.0,
+						0.0,
+						2.5,
+						0.5
+					],
+					"texture": "#gearbox"
+				},
+				"south": {
+					"uv": [
+						0.0,
+						0.0,
+						2.5,
+						0.5
+					],
+					"texture": "#gearbox"
+				},
+				"up": {
+					"uv": [
+						0.0,
+						0.0,
+						2.5,
+						0.5
+					],
+					"texture": "#gearbox"
+				},
+				"down": {
+					"uv": [
+						0.0,
+						0.0,
+						2.5,
+						0.5
+					],
+					"texture": "#gearbox"
+				}
+			}
+		},
+		{
+			"name": "beam_x11",
+			"from": [
+				3.0,
+				13.4,
+				13.4
+			],
+			"to": [
+				13.0,
+				15.5,
+				15.5
+			],
+			"faces": {
+				"north": {
+					"uv": [
+						0.0,
+						0.0,
+						2.5,
+						0.5
+					],
+					"texture": "#gearbox"
+				},
+				"south": {
+					"uv": [
+						0.0,
+						0.0,
+						2.5,
+						0.5
+					],
+					"texture": "#gearbox"
+				},
+				"up": {
+					"uv": [
+						0.0,
+						0.0,
+						2.5,
+						0.5
+					],
+					"texture": "#gearbox"
+				},
+				"down": {
+					"uv": [
+						0.0,
+						0.0,
+						2.5,
+						0.5
+					],
+					"texture": "#gearbox"
+				}
+			}
+		},
+		{
+			"name": "beam_y00",
+			"from": [
+				0.5,
+				3.0,
+				0.5
+			],
+			"to": [
+				2.6,
+				13.0,
+				2.6
+			],
+			"faces": {
+				"north": {
+					"uv": [
+						2.75,
+						0.0,
+						3.25,
+						2.5
+					],
+					"texture": "#gearbox"
+				},
+				"east": {
+					"uv": [
+						2.75,
+						0.0,
+						3.25,
+						2.5
+					],
+					"texture": "#gearbox"
+				},
+				"south": {
+					"uv": [
+						2.75,
+						0.0,
+						3.25,
+						2.5
+					],
+					"texture": "#gearbox"
+				},
+				"west": {
+					"uv": [
+						2.75,
+						0.0,
+						3.25,
+						2.5
+					],
+					"texture": "#gearbox"
+				}
+			}
+		},
+		{
+			"name": "beam_y01",
+			"from": [
+				0.5,
+				3.0,
+				13.4
+			],
+			"to": [
+				2.6,
+				13.0,
+				15.5
+			],
+			"faces": {
+				"north": {
+					"uv": [
+						2.75,
+						0.0,
+						3.25,
+						2.5
+					],
+					"texture": "#gearbox"
+				},
+				"east": {
+					"uv": [
+						2.75,
+						0.0,
+						3.25,
+						2.5
+					],
+					"texture": "#gearbox"
+				},
+				"south": {
+					"uv": [
+						2.75,
+						0.0,
+						3.25,
+						2.5
+					],
+					"texture": "#gearbox"
+				},
+				"west": {
+					"uv": [
+						2.75,
+						0.0,
+						3.25,
+						2.5
+					],
+					"texture": "#gearbox"
+				}
+			}
+		},
+		{
+			"name": "beam_y10",
+			"from": [
+				13.4,
+				3.0,
+				0.5
+			],
+			"to": [
+				15.5,
+				13.0,
+				2.6
+			],
+			"faces": {
+				"north": {
+					"uv": [
+						2.75,
+						0.0,
+						3.25,
+						2.5
+					],
+					"texture": "#gearbox"
+				},
+				"east": {
+					"uv": [
+						2.75,
+						0.0,
+						3.25,
+						2.5
+					],
+					"texture": "#gearbox"
+				},
+				"south": {
+					"uv": [
+						2.75,
+						0.0,
+						3.25,
+						2.5
+					],
+					"texture": "#gearbox"
+				},
+				"west": {
+					"uv": [
+						2.75,
+						0.0,
+						3.25,
+						2.5
+					],
+					"texture": "#gearbox"
+				}
+			}
+		},
+		{
+			"name": "beam_y11",
+			"from": [
+				13.4,
+				3.0,
+				13.4
+			],
+			"to": [
+				15.5,
+				13.0,
+				15.5
+			],
+			"faces": {
+				"north": {
+					"uv": [
+						2.75,
+						0.0,
+						3.25,
+						2.5
+					],
+					"texture": "#gearbox"
+				},
+				"east": {
+					"uv": [
+						2.75,
+						0.0,
+						3.25,
+						2.5
+					],
+					"texture": "#gearbox"
+				},
+				"south": {
+					"uv": [
+						2.75,
+						0.0,
+						3.25,
+						2.5
+					],
+					"texture": "#gearbox"
+				},
+				"west": {
+					"uv": [
+						2.75,
+						0.0,
+						3.25,
+						2.5
+					],
+					"texture": "#gearbox"
+				}
+			}
+		},
+		{
+			"name": "beam_z00",
+			"from": [
+				0.5,
+				0.5,
+				3.0
+			],
+			"to": [
+				2.6,
+				2.6,
+				13.0
+			],
+			"faces": {
+				"east": {
+					"uv": [
+						0.0,
+						0.0,
+						2.5,
+						0.5
+					],
+					"texture": "#gearbox"
+				},
+				"west": {
+					"uv": [
+						0.0,
+						0.0,
+						2.5,
+						0.5
+					],
+					"texture": "#gearbox"
+				},
+				"up": {
+					"uv": [
+						2.75,
+						0.0,
+						3.25,
+						2.5
+					],
+					"texture": "#gearbox"
+				},
+				"down": {
+					"uv": [
+						2.75,
+						0.0,
+						3.25,
+						2.5
+					],
+					"texture": "#gearbox"
+				}
+			}
+		},
+		{
+			"name": "beam_z01",
+			"from": [
+				0.5,
+				13.4,
+				3.0
+			],
+			"to": [
+				2.6,
+				15.5,
+				13.0
+			],
+			"faces": {
+				"east": {
+					"uv": [
+						0.0,
+						0.0,
+						2.5,
+						0.5
+					],
+					"texture": "#gearbox"
+				},
+				"west": {
+					"uv": [
+						0.0,
+						0.0,
+						2.5,
+						0.5
+					],
+					"texture": "#gearbox"
+				},
+				"up": {
+					"uv": [
+						2.75,
+						0.0,
+						3.25,
+						2.5
+					],
+					"texture": "#gearbox"
+				},
+				"down": {
+					"uv": [
+						2.75,
+						0.0,
+						3.25,
+						2.5
+					],
+					"texture": "#gearbox"
+				}
+			}
+		},
+		{
+			"name": "beam_z10",
+			"from": [
+				13.4,
+				0.5,
+				3.0
+			],
+			"to": [
+				15.5,
+				2.6,
+				13.0
+			],
+			"faces": {
+				"east": {
+					"uv": [
+						0.0,
+						0.0,
+						2.5,
+						0.5
+					],
+					"texture": "#gearbox"
+				},
+				"west": {
+					"uv": [
+						0.0,
+						0.0,
+						2.5,
+						0.5
+					],
+					"texture": "#gearbox"
+				},
+				"up": {
+					"uv": [
+						2.75,
+						0.0,
+						3.25,
+						2.5
+					],
+					"texture": "#gearbox"
+				},
+				"down": {
+					"uv": [
+						2.75,
+						0.0,
+						3.25,
+						2.5
+					],
+					"texture": "#gearbox"
+				}
+			}
+		},
+		{
+			"name": "beam_z11",
+			"from": [
+				13.4,
+				13.4,
+				3.0
+			],
+			"to": [
+				15.5,
+				15.5,
+				13.0
+			],
+			"faces": {
+				"east": {
+					"uv": [
+						0.0,
+						0.0,
+						2.5,
+						0.5
+					],
+					"texture": "#gearbox"
+				},
+				"west": {
+					"uv": [
+						0.0,
+						0.0,
+						2.5,
+						0.5
+					],
+					"texture": "#gearbox"
+				},
+				"up": {
+					"uv": [
+						2.75,
+						0.0,
+						3.25,
+						2.5
+					],
+					"texture": "#gearbox"
+				},
+				"down": {
+					"uv": [
+						2.75,
+						0.0,
+						3.25,
+						2.5
+					],
+					"texture": "#gearbox"
+				}
+			}
+		},
+		{
+			"name": "cap_000",
+			"from": [
+				0.0,
+				0.0,
+				0.0
+			],
+			"to": [
+				3.0,
+				3.0,
+				3.0
+			],
+			"faces": {
+				"north": {
+					"uv": [
+						3.5,
+						0.0,
+						4.25,
+						0.75
+					],
+					"texture": "#gearbox",
+					"cullface": "north"
+				},
+				"east": {
+					"uv": [
+						3.5,
+						0.0,
+						4.25,
+						0.75
+					],
+					"texture": "#gearbox"
+				},
+				"south": {
+					"uv": [
+						3.5,
+						0.0,
+						4.25,
+						0.75
+					],
+					"texture": "#gearbox"
+				},
+				"west": {
+					"uv": [
+						3.5,
+						0.0,
+						4.25,
+						0.75
+					],
+					"texture": "#gearbox",
+					"cullface": "west"
+				},
+				"up": {
+					"uv": [
+						3.5,
+						0.0,
+						4.25,
+						0.75
+					],
+					"texture": "#gearbox"
+				},
+				"down": {
+					"uv": [
+						3.5,
+						0.0,
+						4.25,
+						0.75
+					],
+					"texture": "#gearbox",
+					"cullface": "down"
+				}
+			}
+		},
+		{
+			"name": "cap_001",
+			"from": [
+				0.0,
+				0.0,
+				13.0
+			],
+			"to": [
+				3.0,
+				3.0,
+				16.0
+			],
+			"faces": {
+				"north": {
+					"uv": [
+						3.5,
+						0.0,
+						4.25,
+						0.75
+					],
+					"texture": "#gearbox"
+				},
+				"east": {
+					"uv": [
+						3.5,
+						0.0,
+						4.25,
+						0.75
+					],
+					"texture": "#gearbox"
+				},
+				"south": {
+					"uv": [
+						3.5,
+						0.0,
+						4.25,
+						0.75
+					],
+					"texture": "#gearbox",
+					"cullface": "south"
+				},
+				"west": {
+					"uv": [
+						3.5,
+						0.0,
+						4.25,
+						0.75
+					],
+					"texture": "#gearbox",
+					"cullface": "west"
+				},
+				"up": {
+					"uv": [
+						3.5,
+						0.0,
+						4.25,
+						0.75
+					],
+					"texture": "#gearbox"
+				},
+				"down": {
+					"uv": [
+						3.5,
+						0.0,
+						4.25,
+						0.75
+					],
+					"texture": "#gearbox",
+					"cullface": "down"
+				}
+			}
+		},
+		{
+			"name": "cap_010",
+			"from": [
+				0.0,
+				13.0,
+				0.0
+			],
+			"to": [
+				3.0,
+				16.0,
+				3.0
+			],
+			"faces": {
+				"north": {
+					"uv": [
+						3.5,
+						0.0,
+						4.25,
+						0.75
+					],
+					"texture": "#gearbox",
+					"cullface": "north"
+				},
+				"east": {
+					"uv": [
+						3.5,
+						0.0,
+						4.25,
+						0.75
+					],
+					"texture": "#gearbox"
+				},
+				"south": {
+					"uv": [
+						3.5,
+						0.0,
+						4.25,
+						0.75
+					],
+					"texture": "#gearbox"
+				},
+				"west": {
+					"uv": [
+						3.5,
+						0.0,
+						4.25,
+						0.75
+					],
+					"texture": "#gearbox",
+					"cullface": "west"
+				},
+				"up": {
+					"uv": [
+						3.5,
+						0.0,
+						4.25,
+						0.75
+					],
+					"texture": "#gearbox",
+					"cullface": "up"
+				},
+				"down": {
+					"uv": [
+						3.5,
+						0.0,
+						4.25,
+						0.75
+					],
+					"texture": "#gearbox"
+				}
+			}
+		},
+		{
+			"name": "cap_011",
+			"from": [
+				0.0,
+				13.0,
+				13.0
+			],
+			"to": [
+				3.0,
+				16.0,
+				16.0
+			],
+			"faces": {
+				"north": {
+					"uv": [
+						3.5,
+						0.0,
+						4.25,
+						0.75
+					],
+					"texture": "#gearbox"
+				},
+				"east": {
+					"uv": [
+						3.5,
+						0.0,
+						4.25,
+						0.75
+					],
+					"texture": "#gearbox"
+				},
+				"south": {
+					"uv": [
+						3.5,
+						0.0,
+						4.25,
+						0.75
+					],
+					"texture": "#gearbox",
+					"cullface": "south"
+				},
+				"west": {
+					"uv": [
+						3.5,
+						0.0,
+						4.25,
+						0.75
+					],
+					"texture": "#gearbox",
+					"cullface": "west"
+				},
+				"up": {
+					"uv": [
+						3.5,
+						0.0,
+						4.25,
+						0.75
+					],
+					"texture": "#gearbox",
+					"cullface": "up"
+				},
+				"down": {
+					"uv": [
+						3.5,
+						0.0,
+						4.25,
+						0.75
+					],
+					"texture": "#gearbox"
+				}
+			}
+		},
+		{
+			"name": "cap_100",
+			"from": [
+				13.0,
+				0.0,
+				0.0
+			],
+			"to": [
+				16.0,
+				3.0,
+				3.0
+			],
+			"faces": {
+				"north": {
+					"uv": [
+						3.5,
+						0.0,
+						4.25,
+						0.75
+					],
+					"texture": "#gearbox",
+					"cullface": "north"
+				},
+				"east": {
+					"uv": [
+						3.5,
+						0.0,
+						4.25,
+						0.75
+					],
+					"texture": "#gearbox",
+					"cullface": "east"
+				},
+				"south": {
+					"uv": [
+						3.5,
+						0.0,
+						4.25,
+						0.75
+					],
+					"texture": "#gearbox"
+				},
+				"west": {
+					"uv": [
+						3.5,
+						0.0,
+						4.25,
+						0.75
+					],
+					"texture": "#gearbox"
+				},
+				"up": {
+					"uv": [
+						3.5,
+						0.0,
+						4.25,
+						0.75
+					],
+					"texture": "#gearbox"
+				},
+				"down": {
+					"uv": [
+						3.5,
+						0.0,
+						4.25,
+						0.75
+					],
+					"texture": "#gearbox",
+					"cullface": "down"
+				}
+			}
+		},
+		{
+			"name": "cap_101",
+			"from": [
+				13.0,
+				0.0,
+				13.0
+			],
+			"to": [
+				16.0,
+				3.0,
+				16.0
+			],
+			"faces": {
+				"north": {
+					"uv": [
+						3.5,
+						0.0,
+						4.25,
+						0.75
+					],
+					"texture": "#gearbox"
+				},
+				"east": {
+					"uv": [
+						3.5,
+						0.0,
+						4.25,
+						0.75
+					],
+					"texture": "#gearbox",
+					"cullface": "east"
+				},
+				"south": {
+					"uv": [
+						3.5,
+						0.0,
+						4.25,
+						0.75
+					],
+					"texture": "#gearbox",
+					"cullface": "south"
+				},
+				"west": {
+					"uv": [
+						3.5,
+						0.0,
+						4.25,
+						0.75
+					],
+					"texture": "#gearbox"
+				},
+				"up": {
+					"uv": [
+						3.5,
+						0.0,
+						4.25,
+						0.75
+					],
+					"texture": "#gearbox"
+				},
+				"down": {
+					"uv": [
+						3.5,
+						0.0,
+						4.25,
+						0.75
+					],
+					"texture": "#gearbox",
+					"cullface": "down"
+				}
+			}
+		},
+		{
+			"name": "cap_110",
+			"from": [
+				13.0,
+				13.0,
+				0.0
+			],
+			"to": [
+				16.0,
+				16.0,
+				3.0
+			],
+			"faces": {
+				"north": {
+					"uv": [
+						3.5,
+						0.0,
+						4.25,
+						0.75
+					],
+					"texture": "#gearbox",
+					"cullface": "north"
+				},
+				"east": {
+					"uv": [
+						3.5,
+						0.0,
+						4.25,
+						0.75
+					],
+					"texture": "#gearbox",
+					"cullface": "east"
+				},
+				"south": {
+					"uv": [
+						3.5,
+						0.0,
+						4.25,
+						0.75
+					],
+					"texture": "#gearbox"
+				},
+				"west": {
+					"uv": [
+						3.5,
+						0.0,
+						4.25,
+						0.75
+					],
+					"texture": "#gearbox"
+				},
+				"up": {
+					"uv": [
+						3.5,
+						0.0,
+						4.25,
+						0.75
+					],
+					"texture": "#gearbox",
+					"cullface": "up"
+				},
+				"down": {
+					"uv": [
+						3.5,
+						0.0,
+						4.25,
+						0.75
+					],
+					"texture": "#gearbox"
+				}
+			}
+		},
+		{
+			"name": "cap_111",
+			"from": [
+				13.0,
+				13.0,
+				13.0
+			],
+			"to": [
+				16.0,
+				16.0,
+				16.0
+			],
+			"faces": {
+				"north": {
+					"uv": [
+						3.5,
+						0.0,
+						4.25,
+						0.75
+					],
+					"texture": "#gearbox"
+				},
+				"east": {
+					"uv": [
+						3.5,
+						0.0,
+						4.25,
+						0.75
+					],
+					"texture": "#gearbox",
+					"cullface": "east"
+				},
+				"south": {
+					"uv": [
+						3.5,
+						0.0,
+						4.25,
+						0.75
+					],
+					"texture": "#gearbox",
+					"cullface": "south"
+				},
+				"west": {
+					"uv": [
+						3.5,
+						0.0,
+						4.25,
+						0.75
+					],
+					"texture": "#gearbox"
+				},
+				"up": {
+					"uv": [
+						3.5,
+						0.0,
+						4.25,
+						0.75
+					],
+					"texture": "#gearbox",
+					"cullface": "up"
+				},
+				"down": {
+					"uv": [
+						3.5,
+						0.0,
+						4.25,
+						0.75
+					],
+					"texture": "#gearbox"
+				}
+			}
+		},
+		{
+			"name": "port_north_0a",
+			"from": [
+				5.7632,
+				12.2,
+				0.0
+			],
+			"to": [
+				10.2368,
+				13.4,
+				1.2
+			],
+			"faces": {
+				"north": {
+					"uv": [
+						4.5,
+						0.0,
+						5.5,
+						0.25
+					],
+					"texture": "#gearbox",
+					"cullface": "north"
+				},
+				"east": {
+					"uv": [
+						5.75,
+						0.0,
+						6.0,
+						0.25
+					],
+					"texture": "#gearbox"
+				},
+				"south": {
+					"uv": [
+						4.5,
+						0.0,
+						5.5,
+						0.25
+					],
+					"texture": "#gearbox"
+				},
+				"west": {
+					"uv": [
+						5.75,
+						0.0,
+						6.0,
+						0.25
+					],
+					"texture": "#gearbox"
+				},
+				"up": {
+					"uv": [
+						4.5,
+						0.0,
+						5.5,
+						0.25
+					],
+					"texture": "#gearbox"
+				},
+				"down": {
+					"uv": [
+						4.5,
+						0.0,
+						5.5,
+						0.25
+					],
+					"texture": "#gearbox"
+				}
+			}
+		},
+		{
+			"name": "port_north_0b",
+			"from": [
+				5.7632,
+				2.6,
+				0.0
+			],
+			"to": [
+				10.2368,
+				3.8,
+				1.2
+			],
+			"faces": {
+				"north": {
+					"uv": [
+						4.5,
+						0.0,
+						5.5,
+						0.25
+					],
+					"texture": "#gearbox",
+					"cullface": "north"
+				},
+				"east": {
+					"uv": [
+						5.75,
+						0.0,
+						6.0,
+						0.25
+					],
+					"texture": "#gearbox"
+				},
+				"south": {
+					"uv": [
+						4.5,
+						0.0,
+						5.5,
+						0.25
+					],
+					"texture": "#gearbox"
+				},
+				"west": {
+					"uv": [
+						5.75,
+						0.0,
+						6.0,
+						0.25
+					],
+					"texture": "#gearbox"
+				},
+				"up": {
+					"uv": [
+						4.5,
+						0.0,
+						5.5,
+						0.25
+					],
+					"texture": "#gearbox"
+				},
+				"down": {
+					"uv": [
+						4.5,
+						0.0,
+						5.5,
+						0.25
+					],
+					"texture": "#gearbox"
+				}
+			}
+		},
+		{
+			"name": "port_north_0c",
+			"from": [
+				12.2,
+				5.7632,
+				0.0
+			],
+			"to": [
+				13.4,
+				10.2368,
+				1.2
+			],
+			"faces": {
+				"north": {
+					"uv": [
+						6.25,
+						0.0,
+						6.5,
+						1.0
+					],
+					"texture": "#gearbox",
+					"cullface": "north"
+				},
+				"east": {
+					"uv": [
+						6.25,
+						0.0,
+						6.5,
+						1.0
+					],
+					"texture": "#gearbox"
+				},
+				"south": {
+					"uv": [
+						6.25,
+						0.0,
+						6.5,
+						1.0
+					],
+					"texture": "#gearbox"
+				},
+				"west": {
+					"uv": [
+						6.25,
+						0.0,
+						6.5,
+						1.0
+					],
+					"texture": "#gearbox"
+				},
+				"up": {
+					"uv": [
+						5.75,
+						0.0,
+						6.0,
+						0.25
+					],
+					"texture": "#gearbox"
+				},
+				"down": {
+					"uv": [
+						5.75,
+						0.0,
+						6.0,
+						0.25
+					],
+					"texture": "#gearbox"
+				}
+			}
+		},
+		{
+			"name": "port_north_0d",
+			"from": [
+				2.6,
+				5.7632,
+				0.0
+			],
+			"to": [
+				3.8,
+				10.2368,
+				1.2
+			],
+			"faces": {
+				"north": {
+					"uv": [
+						6.25,
+						0.0,
+						6.5,
+						1.0
+					],
+					"texture": "#gearbox",
+					"cullface": "north"
+				},
+				"east": {
+					"uv": [
+						6.25,
+						0.0,
+						6.5,
+						1.0
+					],
+					"texture": "#gearbox"
+				},
+				"south": {
+					"uv": [
+						6.25,
+						0.0,
+						6.5,
+						1.0
+					],
+					"texture": "#gearbox"
+				},
+				"west": {
+					"uv": [
+						6.25,
+						0.0,
+						6.5,
+						1.0
+					],
+					"texture": "#gearbox"
+				},
+				"up": {
+					"uv": [
+						5.75,
+						0.0,
+						6.0,
+						0.25
+					],
+					"texture": "#gearbox"
+				},
+				"down": {
+					"uv": [
+						5.75,
+						0.0,
+						6.0,
+						0.25
+					],
+					"texture": "#gearbox"
+				}
+			}
+		},
+		{
+			"name": "port_north_45a",
+			"from": [
+				5.7632,
+				12.2,
+				0.02
+			],
+			"to": [
+				10.2368,
+				13.4,
+				1.18
+			],
+			"rotation": {
+				"angle": 45,
+				"axis": "z",
+				"origin": [
+					8,
+					8,
+					8
+				]
+			},
+			"faces": {
+				"north": {
+					"uv": [
+						4.5,
+						0.0,
+						5.5,
+						0.25
+					],
+					"texture": "#gearbox"
+				},
+				"east": {
+					"uv": [
+						5.75,
+						0.0,
+						6.0,
+						0.25
+					],
+					"texture": "#gearbox"
+				},
+				"south": {
+					"uv": [
+						4.5,
+						0.0,
+						5.5,
+						0.25
+					],
+					"texture": "#gearbox"
+				},
+				"west": {
+					"uv": [
+						5.75,
+						0.0,
+						6.0,
+						0.25
+					],
+					"texture": "#gearbox"
+				},
+				"up": {
+					"uv": [
+						4.5,
+						0.0,
+						5.5,
+						0.25
+					],
+					"texture": "#gearbox"
+				},
+				"down": {
+					"uv": [
+						4.5,
+						0.0,
+						5.5,
+						0.25
+					],
+					"texture": "#gearbox"
+				}
+			}
+		},
+		{
+			"name": "port_north_45b",
+			"from": [
+				5.7632,
+				2.6,
+				0.02
+			],
+			"to": [
+				10.2368,
+				3.8,
+				1.18
+			],
+			"rotation": {
+				"angle": 45,
+				"axis": "z",
+				"origin": [
+					8,
+					8,
+					8
+				]
+			},
+			"faces": {
+				"north": {
+					"uv": [
+						4.5,
+						0.0,
+						5.5,
+						0.25
+					],
+					"texture": "#gearbox"
+				},
+				"east": {
+					"uv": [
+						5.75,
+						0.0,
+						6.0,
+						0.25
+					],
+					"texture": "#gearbox"
+				},
+				"south": {
+					"uv": [
+						4.5,
+						0.0,
+						5.5,
+						0.25
+					],
+					"texture": "#gearbox"
+				},
+				"west": {
+					"uv": [
+						5.75,
+						0.0,
+						6.0,
+						0.25
+					],
+					"texture": "#gearbox"
+				},
+				"up": {
+					"uv": [
+						4.5,
+						0.0,
+						5.5,
+						0.25
+					],
+					"texture": "#gearbox"
+				},
+				"down": {
+					"uv": [
+						4.5,
+						0.0,
+						5.5,
+						0.25
+					],
+					"texture": "#gearbox"
+				}
+			}
+		},
+		{
+			"name": "port_north_45c",
+			"from": [
+				12.2,
+				5.7632,
+				0.02
+			],
+			"to": [
+				13.4,
+				10.2368,
+				1.18
+			],
+			"rotation": {
+				"angle": 45,
+				"axis": "z",
+				"origin": [
+					8,
+					8,
+					8
+				]
+			},
+			"faces": {
+				"north": {
+					"uv": [
+						6.25,
+						0.0,
+						6.5,
+						1.0
+					],
+					"texture": "#gearbox"
+				},
+				"east": {
+					"uv": [
+						6.25,
+						0.0,
+						6.5,
+						1.0
+					],
+					"texture": "#gearbox"
+				},
+				"south": {
+					"uv": [
+						6.25,
+						0.0,
+						6.5,
+						1.0
+					],
+					"texture": "#gearbox"
+				},
+				"west": {
+					"uv": [
+						6.25,
+						0.0,
+						6.5,
+						1.0
+					],
+					"texture": "#gearbox"
+				},
+				"up": {
+					"uv": [
+						5.75,
+						0.0,
+						6.0,
+						0.25
+					],
+					"texture": "#gearbox"
+				},
+				"down": {
+					"uv": [
+						5.75,
+						0.0,
+						6.0,
+						0.25
+					],
+					"texture": "#gearbox"
+				}
+			}
+		},
+		{
+			"name": "port_north_45d",
+			"from": [
+				2.6,
+				5.7632,
+				0.02
+			],
+			"to": [
+				3.8,
+				10.2368,
+				1.18
+			],
+			"rotation": {
+				"angle": 45,
+				"axis": "z",
+				"origin": [
+					8,
+					8,
+					8
+				]
+			},
+			"faces": {
+				"north": {
+					"uv": [
+						6.25,
+						0.0,
+						6.5,
+						1.0
+					],
+					"texture": "#gearbox"
+				},
+				"east": {
+					"uv": [
+						6.25,
+						0.0,
+						6.5,
+						1.0
+					],
+					"texture": "#gearbox"
+				},
+				"south": {
+					"uv": [
+						6.25,
+						0.0,
+						6.5,
+						1.0
+					],
+					"texture": "#gearbox"
+				},
+				"west": {
+					"uv": [
+						6.25,
+						0.0,
+						6.5,
+						1.0
+					],
+					"texture": "#gearbox"
+				},
+				"up": {
+					"uv": [
+						5.75,
+						0.0,
+						6.0,
+						0.25
+					],
+					"texture": "#gearbox"
+				},
+				"down": {
+					"uv": [
+						5.75,
+						0.0,
+						6.0,
+						0.25
+					],
+					"texture": "#gearbox"
+				}
+			}
+		},
+		{
+			"name": "port_south_0a",
+			"from": [
+				5.7632,
+				12.2,
+				14.8
+			],
+			"to": [
+				10.2368,
+				13.4,
+				16.0
+			],
+			"faces": {
+				"north": {
+					"uv": [
+						4.5,
+						0.0,
+						5.5,
+						0.25
+					],
+					"texture": "#gearbox"
+				},
+				"east": {
+					"uv": [
+						5.75,
+						0.0,
+						6.0,
+						0.25
+					],
+					"texture": "#gearbox"
+				},
+				"south": {
+					"uv": [
+						4.5,
+						0.0,
+						5.5,
+						0.25
+					],
+					"texture": "#gearbox",
+					"cullface": "south"
+				},
+				"west": {
+					"uv": [
+						5.75,
+						0.0,
+						6.0,
+						0.25
+					],
+					"texture": "#gearbox"
+				},
+				"up": {
+					"uv": [
+						4.5,
+						0.0,
+						5.5,
+						0.25
+					],
+					"texture": "#gearbox"
+				},
+				"down": {
+					"uv": [
+						4.5,
+						0.0,
+						5.5,
+						0.25
+					],
+					"texture": "#gearbox"
+				}
+			}
+		},
+		{
+			"name": "port_south_0b",
+			"from": [
+				5.7632,
+				2.6,
+				14.8
+			],
+			"to": [
+				10.2368,
+				3.8,
+				16.0
+			],
+			"faces": {
+				"north": {
+					"uv": [
+						4.5,
+						0.0,
+						5.5,
+						0.25
+					],
+					"texture": "#gearbox"
+				},
+				"east": {
+					"uv": [
+						5.75,
+						0.0,
+						6.0,
+						0.25
+					],
+					"texture": "#gearbox"
+				},
+				"south": {
+					"uv": [
+						4.5,
+						0.0,
+						5.5,
+						0.25
+					],
+					"texture": "#gearbox",
+					"cullface": "south"
+				},
+				"west": {
+					"uv": [
+						5.75,
+						0.0,
+						6.0,
+						0.25
+					],
+					"texture": "#gearbox"
+				},
+				"up": {
+					"uv": [
+						4.5,
+						0.0,
+						5.5,
+						0.25
+					],
+					"texture": "#gearbox"
+				},
+				"down": {
+					"uv": [
+						4.5,
+						0.0,
+						5.5,
+						0.25
+					],
+					"texture": "#gearbox"
+				}
+			}
+		},
+		{
+			"name": "port_south_0c",
+			"from": [
+				12.2,
+				5.7632,
+				14.8
+			],
+			"to": [
+				13.4,
+				10.2368,
+				16.0
+			],
+			"faces": {
+				"north": {
+					"uv": [
+						6.25,
+						0.0,
+						6.5,
+						1.0
+					],
+					"texture": "#gearbox"
+				},
+				"east": {
+					"uv": [
+						6.25,
+						0.0,
+						6.5,
+						1.0
+					],
+					"texture": "#gearbox"
+				},
+				"south": {
+					"uv": [
+						6.25,
+						0.0,
+						6.5,
+						1.0
+					],
+					"texture": "#gearbox",
+					"cullface": "south"
+				},
+				"west": {
+					"uv": [
+						6.25,
+						0.0,
+						6.5,
+						1.0
+					],
+					"texture": "#gearbox"
+				},
+				"up": {
+					"uv": [
+						5.75,
+						0.0,
+						6.0,
+						0.25
+					],
+					"texture": "#gearbox"
+				},
+				"down": {
+					"uv": [
+						5.75,
+						0.0,
+						6.0,
+						0.25
+					],
+					"texture": "#gearbox"
+				}
+			}
+		},
+		{
+			"name": "port_south_0d",
+			"from": [
+				2.6,
+				5.7632,
+				14.8
+			],
+			"to": [
+				3.8,
+				10.2368,
+				16.0
+			],
+			"faces": {
+				"north": {
+					"uv": [
+						6.25,
+						0.0,
+						6.5,
+						1.0
+					],
+					"texture": "#gearbox"
+				},
+				"east": {
+					"uv": [
+						6.25,
+						0.0,
+						6.5,
+						1.0
+					],
+					"texture": "#gearbox"
+				},
+				"south": {
+					"uv": [
+						6.25,
+						0.0,
+						6.5,
+						1.0
+					],
+					"texture": "#gearbox",
+					"cullface": "south"
+				},
+				"west": {
+					"uv": [
+						6.25,
+						0.0,
+						6.5,
+						1.0
+					],
+					"texture": "#gearbox"
+				},
+				"up": {
+					"uv": [
+						5.75,
+						0.0,
+						6.0,
+						0.25
+					],
+					"texture": "#gearbox"
+				},
+				"down": {
+					"uv": [
+						5.75,
+						0.0,
+						6.0,
+						0.25
+					],
+					"texture": "#gearbox"
+				}
+			}
+		},
+		{
+			"name": "port_south_45a",
+			"from": [
+				5.7632,
+				12.2,
+				14.82
+			],
+			"to": [
+				10.2368,
+				13.4,
+				15.98
+			],
+			"rotation": {
+				"angle": 45,
+				"axis": "z",
+				"origin": [
+					8,
+					8,
+					8
+				]
+			},
+			"faces": {
+				"north": {
+					"uv": [
+						4.5,
+						0.0,
+						5.5,
+						0.25
+					],
+					"texture": "#gearbox"
+				},
+				"east": {
+					"uv": [
+						5.75,
+						0.0,
+						6.0,
+						0.25
+					],
+					"texture": "#gearbox"
+				},
+				"south": {
+					"uv": [
+						4.5,
+						0.0,
+						5.5,
+						0.25
+					],
+					"texture": "#gearbox"
+				},
+				"west": {
+					"uv": [
+						5.75,
+						0.0,
+						6.0,
+						0.25
+					],
+					"texture": "#gearbox"
+				},
+				"up": {
+					"uv": [
+						4.5,
+						0.0,
+						5.5,
+						0.25
+					],
+					"texture": "#gearbox"
+				},
+				"down": {
+					"uv": [
+						4.5,
+						0.0,
+						5.5,
+						0.25
+					],
+					"texture": "#gearbox"
+				}
+			}
+		},
+		{
+			"name": "port_south_45b",
+			"from": [
+				5.7632,
+				2.6,
+				14.82
+			],
+			"to": [
+				10.2368,
+				3.8,
+				15.98
+			],
+			"rotation": {
+				"angle": 45,
+				"axis": "z",
+				"origin": [
+					8,
+					8,
+					8
+				]
+			},
+			"faces": {
+				"north": {
+					"uv": [
+						4.5,
+						0.0,
+						5.5,
+						0.25
+					],
+					"texture": "#gearbox"
+				},
+				"east": {
+					"uv": [
+						5.75,
+						0.0,
+						6.0,
+						0.25
+					],
+					"texture": "#gearbox"
+				},
+				"south": {
+					"uv": [
+						4.5,
+						0.0,
+						5.5,
+						0.25
+					],
+					"texture": "#gearbox"
+				},
+				"west": {
+					"uv": [
+						5.75,
+						0.0,
+						6.0,
+						0.25
+					],
+					"texture": "#gearbox"
+				},
+				"up": {
+					"uv": [
+						4.5,
+						0.0,
+						5.5,
+						0.25
+					],
+					"texture": "#gearbox"
+				},
+				"down": {
+					"uv": [
+						4.5,
+						0.0,
+						5.5,
+						0.25
+					],
+					"texture": "#gearbox"
+				}
+			}
+		},
+		{
+			"name": "port_south_45c",
+			"from": [
+				12.2,
+				5.7632,
+				14.82
+			],
+			"to": [
+				13.4,
+				10.2368,
+				15.98
+			],
+			"rotation": {
+				"angle": 45,
+				"axis": "z",
+				"origin": [
+					8,
+					8,
+					8
+				]
+			},
+			"faces": {
+				"north": {
+					"uv": [
+						6.25,
+						0.0,
+						6.5,
+						1.0
+					],
+					"texture": "#gearbox"
+				},
+				"east": {
+					"uv": [
+						6.25,
+						0.0,
+						6.5,
+						1.0
+					],
+					"texture": "#gearbox"
+				},
+				"south": {
+					"uv": [
+						6.25,
+						0.0,
+						6.5,
+						1.0
+					],
+					"texture": "#gearbox"
+				},
+				"west": {
+					"uv": [
+						6.25,
+						0.0,
+						6.5,
+						1.0
+					],
+					"texture": "#gearbox"
+				},
+				"up": {
+					"uv": [
+						5.75,
+						0.0,
+						6.0,
+						0.25
+					],
+					"texture": "#gearbox"
+				},
+				"down": {
+					"uv": [
+						5.75,
+						0.0,
+						6.0,
+						0.25
+					],
+					"texture": "#gearbox"
+				}
+			}
+		},
+		{
+			"name": "port_south_45d",
+			"from": [
+				2.6,
+				5.7632,
+				14.82
+			],
+			"to": [
+				3.8,
+				10.2368,
+				15.98
+			],
+			"rotation": {
+				"angle": 45,
+				"axis": "z",
+				"origin": [
+					8,
+					8,
+					8
+				]
+			},
+			"faces": {
+				"north": {
+					"uv": [
+						6.25,
+						0.0,
+						6.5,
+						1.0
+					],
+					"texture": "#gearbox"
+				},
+				"east": {
+					"uv": [
+						6.25,
+						0.0,
+						6.5,
+						1.0
+					],
+					"texture": "#gearbox"
+				},
+				"south": {
+					"uv": [
+						6.25,
+						0.0,
+						6.5,
+						1.0
+					],
+					"texture": "#gearbox"
+				},
+				"west": {
+					"uv": [
+						6.25,
+						0.0,
+						6.5,
+						1.0
+					],
+					"texture": "#gearbox"
+				},
+				"up": {
+					"uv": [
+						5.75,
+						0.0,
+						6.0,
+						0.25
+					],
+					"texture": "#gearbox"
+				},
+				"down": {
+					"uv": [
+						5.75,
+						0.0,
+						6.0,
+						0.25
+					],
+					"texture": "#gearbox"
+				}
+			}
+		},
+		{
+			"name": "port_west_0a",
+			"from": [
+				0.0,
+				5.7632,
+				12.2
+			],
+			"to": [
+				1.2,
+				10.2368,
+				13.4
+			],
+			"faces": {
+				"north": {
+					"uv": [
+						6.25,
+						0.0,
+						6.5,
+						1.0
+					],
+					"texture": "#gearbox"
+				},
+				"east": {
+					"uv": [
+						6.25,
+						0.0,
+						6.5,
+						1.0
+					],
+					"texture": "#gearbox"
+				},
+				"south": {
+					"uv": [
+						6.25,
+						0.0,
+						6.5,
+						1.0
+					],
+					"texture": "#gearbox"
+				},
+				"west": {
+					"uv": [
+						6.25,
+						0.0,
+						6.5,
+						1.0
+					],
+					"texture": "#gearbox",
+					"cullface": "west"
+				},
+				"up": {
+					"uv": [
+						5.75,
+						0.0,
+						6.0,
+						0.25
+					],
+					"texture": "#gearbox"
+				},
+				"down": {
+					"uv": [
+						5.75,
+						0.0,
+						6.0,
+						0.25
+					],
+					"texture": "#gearbox"
+				}
+			}
+		},
+		{
+			"name": "port_west_0b",
+			"from": [
+				0.0,
+				5.7632,
+				2.6
+			],
+			"to": [
+				1.2,
+				10.2368,
+				3.8
+			],
+			"faces": {
+				"north": {
+					"uv": [
+						6.25,
+						0.0,
+						6.5,
+						1.0
+					],
+					"texture": "#gearbox"
+				},
+				"east": {
+					"uv": [
+						6.25,
+						0.0,
+						6.5,
+						1.0
+					],
+					"texture": "#gearbox"
+				},
+				"south": {
+					"uv": [
+						6.25,
+						0.0,
+						6.5,
+						1.0
+					],
+					"texture": "#gearbox"
+				},
+				"west": {
+					"uv": [
+						6.25,
+						0.0,
+						6.5,
+						1.0
+					],
+					"texture": "#gearbox",
+					"cullface": "west"
+				},
+				"up": {
+					"uv": [
+						5.75,
+						0.0,
+						6.0,
+						0.25
+					],
+					"texture": "#gearbox"
+				},
+				"down": {
+					"uv": [
+						5.75,
+						0.0,
+						6.0,
+						0.25
+					],
+					"texture": "#gearbox"
+				}
+			}
+		},
+		{
+			"name": "port_west_0c",
+			"from": [
+				0.0,
+				12.2,
+				5.7632
+			],
+			"to": [
+				1.2,
+				13.4,
+				10.2368
+			],
+			"faces": {
+				"north": {
+					"uv": [
+						5.75,
+						0.0,
+						6.0,
+						0.25
+					],
+					"texture": "#gearbox"
+				},
+				"east": {
+					"uv": [
+						4.5,
+						0.0,
+						5.5,
+						0.25
+					],
+					"texture": "#gearbox"
+				},
+				"south": {
+					"uv": [
+						5.75,
+						0.0,
+						6.0,
+						0.25
+					],
+					"texture": "#gearbox"
+				},
+				"west": {
+					"uv": [
+						4.5,
+						0.0,
+						5.5,
+						0.25
+					],
+					"texture": "#gearbox",
+					"cullface": "west"
+				},
+				"up": {
+					"uv": [
+						6.25,
+						0.0,
+						6.5,
+						1.0
+					],
+					"texture": "#gearbox"
+				},
+				"down": {
+					"uv": [
+						6.25,
+						0.0,
+						6.5,
+						1.0
+					],
+					"texture": "#gearbox"
+				}
+			}
+		},
+		{
+			"name": "port_west_0d",
+			"from": [
+				0.0,
+				2.6,
+				5.7632
+			],
+			"to": [
+				1.2,
+				3.8,
+				10.2368
+			],
+			"faces": {
+				"north": {
+					"uv": [
+						5.75,
+						0.0,
+						6.0,
+						0.25
+					],
+					"texture": "#gearbox"
+				},
+				"east": {
+					"uv": [
+						4.5,
+						0.0,
+						5.5,
+						0.25
+					],
+					"texture": "#gearbox"
+				},
+				"south": {
+					"uv": [
+						5.75,
+						0.0,
+						6.0,
+						0.25
+					],
+					"texture": "#gearbox"
+				},
+				"west": {
+					"uv": [
+						4.5,
+						0.0,
+						5.5,
+						0.25
+					],
+					"texture": "#gearbox",
+					"cullface": "west"
+				},
+				"up": {
+					"uv": [
+						6.25,
+						0.0,
+						6.5,
+						1.0
+					],
+					"texture": "#gearbox"
+				},
+				"down": {
+					"uv": [
+						6.25,
+						0.0,
+						6.5,
+						1.0
+					],
+					"texture": "#gearbox"
+				}
+			}
+		},
+		{
+			"name": "port_west_45a",
+			"from": [
+				0.02,
+				5.7632,
+				12.2
+			],
+			"to": [
+				1.18,
+				10.2368,
+				13.4
+			],
+			"rotation": {
+				"angle": 45,
+				"axis": "x",
+				"origin": [
+					8,
+					8,
+					8
+				]
+			},
+			"faces": {
+				"north": {
+					"uv": [
+						6.25,
+						0.0,
+						6.5,
+						1.0
+					],
+					"texture": "#gearbox"
+				},
+				"east": {
+					"uv": [
+						6.25,
+						0.0,
+						6.5,
+						1.0
+					],
+					"texture": "#gearbox"
+				},
+				"south": {
+					"uv": [
+						6.25,
+						0.0,
+						6.5,
+						1.0
+					],
+					"texture": "#gearbox"
+				},
+				"west": {
+					"uv": [
+						6.25,
+						0.0,
+						6.5,
+						1.0
+					],
+					"texture": "#gearbox"
+				},
+				"up": {
+					"uv": [
+						5.75,
+						0.0,
+						6.0,
+						0.25
+					],
+					"texture": "#gearbox"
+				},
+				"down": {
+					"uv": [
+						5.75,
+						0.0,
+						6.0,
+						0.25
+					],
+					"texture": "#gearbox"
+				}
+			}
+		},
+		{
+			"name": "port_west_45b",
+			"from": [
+				0.02,
+				5.7632,
+				2.6
+			],
+			"to": [
+				1.18,
+				10.2368,
+				3.8
+			],
+			"rotation": {
+				"angle": 45,
+				"axis": "x",
+				"origin": [
+					8,
+					8,
+					8
+				]
+			},
+			"faces": {
+				"north": {
+					"uv": [
+						6.25,
+						0.0,
+						6.5,
+						1.0
+					],
+					"texture": "#gearbox"
+				},
+				"east": {
+					"uv": [
+						6.25,
+						0.0,
+						6.5,
+						1.0
+					],
+					"texture": "#gearbox"
+				},
+				"south": {
+					"uv": [
+						6.25,
+						0.0,
+						6.5,
+						1.0
+					],
+					"texture": "#gearbox"
+				},
+				"west": {
+					"uv": [
+						6.25,
+						0.0,
+						6.5,
+						1.0
+					],
+					"texture": "#gearbox"
+				},
+				"up": {
+					"uv": [
+						5.75,
+						0.0,
+						6.0,
+						0.25
+					],
+					"texture": "#gearbox"
+				},
+				"down": {
+					"uv": [
+						5.75,
+						0.0,
+						6.0,
+						0.25
+					],
+					"texture": "#gearbox"
+				}
+			}
+		},
+		{
+			"name": "port_west_45c",
+			"from": [
+				0.02,
+				12.2,
+				5.7632
+			],
+			"to": [
+				1.18,
+				13.4,
+				10.2368
+			],
+			"rotation": {
+				"angle": 45,
+				"axis": "x",
+				"origin": [
+					8,
+					8,
+					8
+				]
+			},
+			"faces": {
+				"north": {
+					"uv": [
+						5.75,
+						0.0,
+						6.0,
+						0.25
+					],
+					"texture": "#gearbox"
+				},
+				"east": {
+					"uv": [
+						4.5,
+						0.0,
+						5.5,
+						0.25
+					],
+					"texture": "#gearbox"
+				},
+				"south": {
+					"uv": [
+						5.75,
+						0.0,
+						6.0,
+						0.25
+					],
+					"texture": "#gearbox"
+				},
+				"west": {
+					"uv": [
+						4.5,
+						0.0,
+						5.5,
+						0.25
+					],
+					"texture": "#gearbox"
+				},
+				"up": {
+					"uv": [
+						6.25,
+						0.0,
+						6.5,
+						1.0
+					],
+					"texture": "#gearbox"
+				},
+				"down": {
+					"uv": [
+						6.25,
+						0.0,
+						6.5,
+						1.0
+					],
+					"texture": "#gearbox"
+				}
+			}
+		},
+		{
+			"name": "port_west_45d",
+			"from": [
+				0.02,
+				2.6,
+				5.7632
+			],
+			"to": [
+				1.18,
+				3.8,
+				10.2368
+			],
+			"rotation": {
+				"angle": 45,
+				"axis": "x",
+				"origin": [
+					8,
+					8,
+					8
+				]
+			},
+			"faces": {
+				"north": {
+					"uv": [
+						5.75,
+						0.0,
+						6.0,
+						0.25
+					],
+					"texture": "#gearbox"
+				},
+				"east": {
+					"uv": [
+						4.5,
+						0.0,
+						5.5,
+						0.25
+					],
+					"texture": "#gearbox"
+				},
+				"south": {
+					"uv": [
+						5.75,
+						0.0,
+						6.0,
+						0.25
+					],
+					"texture": "#gearbox"
+				},
+				"west": {
+					"uv": [
+						4.5,
+						0.0,
+						5.5,
+						0.25
+					],
+					"texture": "#gearbox"
+				},
+				"up": {
+					"uv": [
+						6.25,
+						0.0,
+						6.5,
+						1.0
+					],
+					"texture": "#gearbox"
+				},
+				"down": {
+					"uv": [
+						6.25,
+						0.0,
+						6.5,
+						1.0
+					],
+					"texture": "#gearbox"
+				}
+			}
+		},
+		{
+			"name": "port_east_0a",
+			"from": [
+				14.8,
+				5.7632,
+				12.2
+			],
+			"to": [
+				16.0,
+				10.2368,
+				13.4
+			],
+			"faces": {
+				"north": {
+					"uv": [
+						6.25,
+						0.0,
+						6.5,
+						1.0
+					],
+					"texture": "#gearbox"
+				},
+				"east": {
+					"uv": [
+						6.25,
+						0.0,
+						6.5,
+						1.0
+					],
+					"texture": "#gearbox",
+					"cullface": "east"
+				},
+				"south": {
+					"uv": [
+						6.25,
+						0.0,
+						6.5,
+						1.0
+					],
+					"texture": "#gearbox"
+				},
+				"west": {
+					"uv": [
+						6.25,
+						0.0,
+						6.5,
+						1.0
+					],
+					"texture": "#gearbox"
+				},
+				"up": {
+					"uv": [
+						5.75,
+						0.0,
+						6.0,
+						0.25
+					],
+					"texture": "#gearbox"
+				},
+				"down": {
+					"uv": [
+						5.75,
+						0.0,
+						6.0,
+						0.25
+					],
+					"texture": "#gearbox"
+				}
+			}
+		},
+		{
+			"name": "port_east_0b",
+			"from": [
+				14.8,
+				5.7632,
+				2.6
+			],
+			"to": [
+				16.0,
+				10.2368,
+				3.8
+			],
+			"faces": {
+				"north": {
+					"uv": [
+						6.25,
+						0.0,
+						6.5,
+						1.0
+					],
+					"texture": "#gearbox"
+				},
+				"east": {
+					"uv": [
+						6.25,
+						0.0,
+						6.5,
+						1.0
+					],
+					"texture": "#gearbox",
+					"cullface": "east"
+				},
+				"south": {
+					"uv": [
+						6.25,
+						0.0,
+						6.5,
+						1.0
+					],
+					"texture": "#gearbox"
+				},
+				"west": {
+					"uv": [
+						6.25,
+						0.0,
+						6.5,
+						1.0
+					],
+					"texture": "#gearbox"
+				},
+				"up": {
+					"uv": [
+						5.75,
+						0.0,
+						6.0,
+						0.25
+					],
+					"texture": "#gearbox"
+				},
+				"down": {
+					"uv": [
+						5.75,
+						0.0,
+						6.0,
+						0.25
+					],
+					"texture": "#gearbox"
+				}
+			}
+		},
+		{
+			"name": "port_east_0c",
+			"from": [
+				14.8,
+				12.2,
+				5.7632
+			],
+			"to": [
+				16.0,
+				13.4,
+				10.2368
+			],
+			"faces": {
+				"north": {
+					"uv": [
+						5.75,
+						0.0,
+						6.0,
+						0.25
+					],
+					"texture": "#gearbox"
+				},
+				"east": {
+					"uv": [
+						4.5,
+						0.0,
+						5.5,
+						0.25
+					],
+					"texture": "#gearbox",
+					"cullface": "east"
+				},
+				"south": {
+					"uv": [
+						5.75,
+						0.0,
+						6.0,
+						0.25
+					],
+					"texture": "#gearbox"
+				},
+				"west": {
+					"uv": [
+						4.5,
+						0.0,
+						5.5,
+						0.25
+					],
+					"texture": "#gearbox"
+				},
+				"up": {
+					"uv": [
+						6.25,
+						0.0,
+						6.5,
+						1.0
+					],
+					"texture": "#gearbox"
+				},
+				"down": {
+					"uv": [
+						6.25,
+						0.0,
+						6.5,
+						1.0
+					],
+					"texture": "#gearbox"
+				}
+			}
+		},
+		{
+			"name": "port_east_0d",
+			"from": [
+				14.8,
+				2.6,
+				5.7632
+			],
+			"to": [
+				16.0,
+				3.8,
+				10.2368
+			],
+			"faces": {
+				"north": {
+					"uv": [
+						5.75,
+						0.0,
+						6.0,
+						0.25
+					],
+					"texture": "#gearbox"
+				},
+				"east": {
+					"uv": [
+						4.5,
+						0.0,
+						5.5,
+						0.25
+					],
+					"texture": "#gearbox",
+					"cullface": "east"
+				},
+				"south": {
+					"uv": [
+						5.75,
+						0.0,
+						6.0,
+						0.25
+					],
+					"texture": "#gearbox"
+				},
+				"west": {
+					"uv": [
+						4.5,
+						0.0,
+						5.5,
+						0.25
+					],
+					"texture": "#gearbox"
+				},
+				"up": {
+					"uv": [
+						6.25,
+						0.0,
+						6.5,
+						1.0
+					],
+					"texture": "#gearbox"
+				},
+				"down": {
+					"uv": [
+						6.25,
+						0.0,
+						6.5,
+						1.0
+					],
+					"texture": "#gearbox"
+				}
+			}
+		},
+		{
+			"name": "port_east_45a",
+			"from": [
+				14.82,
+				5.7632,
+				12.2
+			],
+			"to": [
+				15.98,
+				10.2368,
+				13.4
+			],
+			"rotation": {
+				"angle": 45,
+				"axis": "x",
+				"origin": [
+					8,
+					8,
+					8
+				]
+			},
+			"faces": {
+				"north": {
+					"uv": [
+						6.25,
+						0.0,
+						6.5,
+						1.0
+					],
+					"texture": "#gearbox"
+				},
+				"east": {
+					"uv": [
+						6.25,
+						0.0,
+						6.5,
+						1.0
+					],
+					"texture": "#gearbox"
+				},
+				"south": {
+					"uv": [
+						6.25,
+						0.0,
+						6.5,
+						1.0
+					],
+					"texture": "#gearbox"
+				},
+				"west": {
+					"uv": [
+						6.25,
+						0.0,
+						6.5,
+						1.0
+					],
+					"texture": "#gearbox"
+				},
+				"up": {
+					"uv": [
+						5.75,
+						0.0,
+						6.0,
+						0.25
+					],
+					"texture": "#gearbox"
+				},
+				"down": {
+					"uv": [
+						5.75,
+						0.0,
+						6.0,
+						0.25
+					],
+					"texture": "#gearbox"
+				}
+			}
+		},
+		{
+			"name": "port_east_45b",
+			"from": [
+				14.82,
+				5.7632,
+				2.6
+			],
+			"to": [
+				15.98,
+				10.2368,
+				3.8
+			],
+			"rotation": {
+				"angle": 45,
+				"axis": "x",
+				"origin": [
+					8,
+					8,
+					8
+				]
+			},
+			"faces": {
+				"north": {
+					"uv": [
+						6.25,
+						0.0,
+						6.5,
+						1.0
+					],
+					"texture": "#gearbox"
+				},
+				"east": {
+					"uv": [
+						6.25,
+						0.0,
+						6.5,
+						1.0
+					],
+					"texture": "#gearbox"
+				},
+				"south": {
+					"uv": [
+						6.25,
+						0.0,
+						6.5,
+						1.0
+					],
+					"texture": "#gearbox"
+				},
+				"west": {
+					"uv": [
+						6.25,
+						0.0,
+						6.5,
+						1.0
+					],
+					"texture": "#gearbox"
+				},
+				"up": {
+					"uv": [
+						5.75,
+						0.0,
+						6.0,
+						0.25
+					],
+					"texture": "#gearbox"
+				},
+				"down": {
+					"uv": [
+						5.75,
+						0.0,
+						6.0,
+						0.25
+					],
+					"texture": "#gearbox"
+				}
+			}
+		},
+		{
+			"name": "port_east_45c",
+			"from": [
+				14.82,
+				12.2,
+				5.7632
+			],
+			"to": [
+				15.98,
+				13.4,
+				10.2368
+			],
+			"rotation": {
+				"angle": 45,
+				"axis": "x",
+				"origin": [
+					8,
+					8,
+					8
+				]
+			},
+			"faces": {
+				"north": {
+					"uv": [
+						5.75,
+						0.0,
+						6.0,
+						0.25
+					],
+					"texture": "#gearbox"
+				},
+				"east": {
+					"uv": [
+						4.5,
+						0.0,
+						5.5,
+						0.25
+					],
+					"texture": "#gearbox"
+				},
+				"south": {
+					"uv": [
+						5.75,
+						0.0,
+						6.0,
+						0.25
+					],
+					"texture": "#gearbox"
+				},
+				"west": {
+					"uv": [
+						4.5,
+						0.0,
+						5.5,
+						0.25
+					],
+					"texture": "#gearbox"
+				},
+				"up": {
+					"uv": [
+						6.25,
+						0.0,
+						6.5,
+						1.0
+					],
+					"texture": "#gearbox"
+				},
+				"down": {
+					"uv": [
+						6.25,
+						0.0,
+						6.5,
+						1.0
+					],
+					"texture": "#gearbox"
+				}
+			}
+		},
+		{
+			"name": "port_east_45d",
+			"from": [
+				14.82,
+				2.6,
+				5.7632
+			],
+			"to": [
+				15.98,
+				3.8,
+				10.2368
+			],
+			"rotation": {
+				"angle": 45,
+				"axis": "x",
+				"origin": [
+					8,
+					8,
+					8
+				]
+			},
+			"faces": {
+				"north": {
+					"uv": [
+						5.75,
+						0.0,
+						6.0,
+						0.25
+					],
+					"texture": "#gearbox"
+				},
+				"east": {
+					"uv": [
+						4.5,
+						0.0,
+						5.5,
+						0.25
+					],
+					"texture": "#gearbox"
+				},
+				"south": {
+					"uv": [
+						5.75,
+						0.0,
+						6.0,
+						0.25
+					],
+					"texture": "#gearbox"
+				},
+				"west": {
+					"uv": [
+						4.5,
+						0.0,
+						5.5,
+						0.25
+					],
+					"texture": "#gearbox"
+				},
+				"up": {
+					"uv": [
+						6.25,
+						0.0,
+						6.5,
+						1.0
+					],
+					"texture": "#gearbox"
+				},
+				"down": {
+					"uv": [
+						6.25,
+						0.0,
+						6.5,
+						1.0
+					],
+					"texture": "#gearbox"
+				}
+			}
+		},
+		{
+			"name": "port_down_0a",
+			"from": [
+				5.7632,
+				0.0,
+				12.2
+			],
+			"to": [
+				10.2368,
+				1.2,
+				13.4
+			],
+			"faces": {
+				"north": {
+					"uv": [
+						4.5,
+						0.0,
+						5.5,
+						0.25
+					],
+					"texture": "#gearbox"
+				},
+				"east": {
+					"uv": [
+						5.75,
+						0.0,
+						6.0,
+						0.25
+					],
+					"texture": "#gearbox"
+				},
+				"south": {
+					"uv": [
+						4.5,
+						0.0,
+						5.5,
+						0.25
+					],
+					"texture": "#gearbox"
+				},
+				"west": {
+					"uv": [
+						5.75,
+						0.0,
+						6.0,
+						0.25
+					],
+					"texture": "#gearbox"
+				},
+				"up": {
+					"uv": [
+						4.5,
+						0.0,
+						5.5,
+						0.25
+					],
+					"texture": "#gearbox"
+				},
+				"down": {
+					"uv": [
+						4.5,
+						0.0,
+						5.5,
+						0.25
+					],
+					"texture": "#gearbox",
+					"cullface": "down"
+				}
+			}
+		},
+		{
+			"name": "port_down_0b",
+			"from": [
+				5.7632,
+				0.0,
+				2.6
+			],
+			"to": [
+				10.2368,
+				1.2,
+				3.8
+			],
+			"faces": {
+				"north": {
+					"uv": [
+						4.5,
+						0.0,
+						5.5,
+						0.25
+					],
+					"texture": "#gearbox"
+				},
+				"east": {
+					"uv": [
+						5.75,
+						0.0,
+						6.0,
+						0.25
+					],
+					"texture": "#gearbox"
+				},
+				"south": {
+					"uv": [
+						4.5,
+						0.0,
+						5.5,
+						0.25
+					],
+					"texture": "#gearbox"
+				},
+				"west": {
+					"uv": [
+						5.75,
+						0.0,
+						6.0,
+						0.25
+					],
+					"texture": "#gearbox"
+				},
+				"up": {
+					"uv": [
+						4.5,
+						0.0,
+						5.5,
+						0.25
+					],
+					"texture": "#gearbox"
+				},
+				"down": {
+					"uv": [
+						4.5,
+						0.0,
+						5.5,
+						0.25
+					],
+					"texture": "#gearbox",
+					"cullface": "down"
+				}
+			}
+		},
+		{
+			"name": "port_down_0c",
+			"from": [
+				12.2,
+				0.0,
+				5.7632
+			],
+			"to": [
+				13.4,
+				1.2,
+				10.2368
+			],
+			"faces": {
+				"north": {
+					"uv": [
+						5.75,
+						0.0,
+						6.0,
+						0.25
+					],
+					"texture": "#gearbox"
+				},
+				"east": {
+					"uv": [
+						4.5,
+						0.0,
+						5.5,
+						0.25
+					],
+					"texture": "#gearbox"
+				},
+				"south": {
+					"uv": [
+						5.75,
+						0.0,
+						6.0,
+						0.25
+					],
+					"texture": "#gearbox"
+				},
+				"west": {
+					"uv": [
+						4.5,
+						0.0,
+						5.5,
+						0.25
+					],
+					"texture": "#gearbox"
+				},
+				"up": {
+					"uv": [
+						6.25,
+						0.0,
+						6.5,
+						1.0
+					],
+					"texture": "#gearbox"
+				},
+				"down": {
+					"uv": [
+						6.25,
+						0.0,
+						6.5,
+						1.0
+					],
+					"texture": "#gearbox",
+					"cullface": "down"
+				}
+			}
+		},
+		{
+			"name": "port_down_0d",
+			"from": [
+				2.6,
+				0.0,
+				5.7632
+			],
+			"to": [
+				3.8,
+				1.2,
+				10.2368
+			],
+			"faces": {
+				"north": {
+					"uv": [
+						5.75,
+						0.0,
+						6.0,
+						0.25
+					],
+					"texture": "#gearbox"
+				},
+				"east": {
+					"uv": [
+						4.5,
+						0.0,
+						5.5,
+						0.25
+					],
+					"texture": "#gearbox"
+				},
+				"south": {
+					"uv": [
+						5.75,
+						0.0,
+						6.0,
+						0.25
+					],
+					"texture": "#gearbox"
+				},
+				"west": {
+					"uv": [
+						4.5,
+						0.0,
+						5.5,
+						0.25
+					],
+					"texture": "#gearbox"
+				},
+				"up": {
+					"uv": [
+						6.25,
+						0.0,
+						6.5,
+						1.0
+					],
+					"texture": "#gearbox"
+				},
+				"down": {
+					"uv": [
+						6.25,
+						0.0,
+						6.5,
+						1.0
+					],
+					"texture": "#gearbox",
+					"cullface": "down"
+				}
+			}
+		},
+		{
+			"name": "port_down_45a",
+			"from": [
+				5.7632,
+				0.02,
+				12.2
+			],
+			"to": [
+				10.2368,
+				1.18,
+				13.4
+			],
+			"rotation": {
+				"angle": 45,
+				"axis": "y",
+				"origin": [
+					8,
+					8,
+					8
+				]
+			},
+			"faces": {
+				"north": {
+					"uv": [
+						4.5,
+						0.0,
+						5.5,
+						0.25
+					],
+					"texture": "#gearbox"
+				},
+				"east": {
+					"uv": [
+						5.75,
+						0.0,
+						6.0,
+						0.25
+					],
+					"texture": "#gearbox"
+				},
+				"south": {
+					"uv": [
+						4.5,
+						0.0,
+						5.5,
+						0.25
+					],
+					"texture": "#gearbox"
+				},
+				"west": {
+					"uv": [
+						5.75,
+						0.0,
+						6.0,
+						0.25
+					],
+					"texture": "#gearbox"
+				},
+				"up": {
+					"uv": [
+						4.5,
+						0.0,
+						5.5,
+						0.25
+					],
+					"texture": "#gearbox"
+				},
+				"down": {
+					"uv": [
+						4.5,
+						0.0,
+						5.5,
+						0.25
+					],
+					"texture": "#gearbox"
+				}
+			}
+		},
+		{
+			"name": "port_down_45b",
+			"from": [
+				5.7632,
+				0.02,
+				2.6
+			],
+			"to": [
+				10.2368,
+				1.18,
+				3.8
+			],
+			"rotation": {
+				"angle": 45,
+				"axis": "y",
+				"origin": [
+					8,
+					8,
+					8
+				]
+			},
+			"faces": {
+				"north": {
+					"uv": [
+						4.5,
+						0.0,
+						5.5,
+						0.25
+					],
+					"texture": "#gearbox"
+				},
+				"east": {
+					"uv": [
+						5.75,
+						0.0,
+						6.0,
+						0.25
+					],
+					"texture": "#gearbox"
+				},
+				"south": {
+					"uv": [
+						4.5,
+						0.0,
+						5.5,
+						0.25
+					],
+					"texture": "#gearbox"
+				},
+				"west": {
+					"uv": [
+						5.75,
+						0.0,
+						6.0,
+						0.25
+					],
+					"texture": "#gearbox"
+				},
+				"up": {
+					"uv": [
+						4.5,
+						0.0,
+						5.5,
+						0.25
+					],
+					"texture": "#gearbox"
+				},
+				"down": {
+					"uv": [
+						4.5,
+						0.0,
+						5.5,
+						0.25
+					],
+					"texture": "#gearbox"
+				}
+			}
+		},
+		{
+			"name": "port_down_45c",
+			"from": [
+				12.2,
+				0.02,
+				5.7632
+			],
+			"to": [
+				13.4,
+				1.18,
+				10.2368
+			],
+			"rotation": {
+				"angle": 45,
+				"axis": "y",
+				"origin": [
+					8,
+					8,
+					8
+				]
+			},
+			"faces": {
+				"north": {
+					"uv": [
+						5.75,
+						0.0,
+						6.0,
+						0.25
+					],
+					"texture": "#gearbox"
+				},
+				"east": {
+					"uv": [
+						4.5,
+						0.0,
+						5.5,
+						0.25
+					],
+					"texture": "#gearbox"
+				},
+				"south": {
+					"uv": [
+						5.75,
+						0.0,
+						6.0,
+						0.25
+					],
+					"texture": "#gearbox"
+				},
+				"west": {
+					"uv": [
+						4.5,
+						0.0,
+						5.5,
+						0.25
+					],
+					"texture": "#gearbox"
+				},
+				"up": {
+					"uv": [
+						6.25,
+						0.0,
+						6.5,
+						1.0
+					],
+					"texture": "#gearbox"
+				},
+				"down": {
+					"uv": [
+						6.25,
+						0.0,
+						6.5,
+						1.0
+					],
+					"texture": "#gearbox"
+				}
+			}
+		},
+		{
+			"name": "port_down_45d",
+			"from": [
+				2.6,
+				0.02,
+				5.7632
+			],
+			"to": [
+				3.8,
+				1.18,
+				10.2368
+			],
+			"rotation": {
+				"angle": 45,
+				"axis": "y",
+				"origin": [
+					8,
+					8,
+					8
+				]
+			},
+			"faces": {
+				"north": {
+					"uv": [
+						5.75,
+						0.0,
+						6.0,
+						0.25
+					],
+					"texture": "#gearbox"
+				},
+				"east": {
+					"uv": [
+						4.5,
+						0.0,
+						5.5,
+						0.25
+					],
+					"texture": "#gearbox"
+				},
+				"south": {
+					"uv": [
+						5.75,
+						0.0,
+						6.0,
+						0.25
+					],
+					"texture": "#gearbox"
+				},
+				"west": {
+					"uv": [
+						4.5,
+						0.0,
+						5.5,
+						0.25
+					],
+					"texture": "#gearbox"
+				},
+				"up": {
+					"uv": [
+						6.25,
+						0.0,
+						6.5,
+						1.0
+					],
+					"texture": "#gearbox"
+				},
+				"down": {
+					"uv": [
+						6.25,
+						0.0,
+						6.5,
+						1.0
+					],
+					"texture": "#gearbox"
+				}
+			}
+		},
+		{
+			"name": "port_up_0a",
+			"from": [
+				5.7632,
+				14.8,
+				12.2
+			],
+			"to": [
+				10.2368,
+				16.0,
+				13.4
+			],
+			"faces": {
+				"north": {
+					"uv": [
+						4.5,
+						0.0,
+						5.5,
+						0.25
+					],
+					"texture": "#gearbox"
+				},
+				"east": {
+					"uv": [
+						5.75,
+						0.0,
+						6.0,
+						0.25
+					],
+					"texture": "#gearbox"
+				},
+				"south": {
+					"uv": [
+						4.5,
+						0.0,
+						5.5,
+						0.25
+					],
+					"texture": "#gearbox"
+				},
+				"west": {
+					"uv": [
+						5.75,
+						0.0,
+						6.0,
+						0.25
+					],
+					"texture": "#gearbox"
+				},
+				"up": {
+					"uv": [
+						4.5,
+						0.0,
+						5.5,
+						0.25
+					],
+					"texture": "#gearbox",
+					"cullface": "up"
+				},
+				"down": {
+					"uv": [
+						4.5,
+						0.0,
+						5.5,
+						0.25
+					],
+					"texture": "#gearbox"
+				}
+			}
+		},
+		{
+			"name": "port_up_0b",
+			"from": [
+				5.7632,
+				14.8,
+				2.6
+			],
+			"to": [
+				10.2368,
+				16.0,
+				3.8
+			],
+			"faces": {
+				"north": {
+					"uv": [
+						4.5,
+						0.0,
+						5.5,
+						0.25
+					],
+					"texture": "#gearbox"
+				},
+				"east": {
+					"uv": [
+						5.75,
+						0.0,
+						6.0,
+						0.25
+					],
+					"texture": "#gearbox"
+				},
+				"south": {
+					"uv": [
+						4.5,
+						0.0,
+						5.5,
+						0.25
+					],
+					"texture": "#gearbox"
+				},
+				"west": {
+					"uv": [
+						5.75,
+						0.0,
+						6.0,
+						0.25
+					],
+					"texture": "#gearbox"
+				},
+				"up": {
+					"uv": [
+						4.5,
+						0.0,
+						5.5,
+						0.25
+					],
+					"texture": "#gearbox",
+					"cullface": "up"
+				},
+				"down": {
+					"uv": [
+						4.5,
+						0.0,
+						5.5,
+						0.25
+					],
+					"texture": "#gearbox"
+				}
+			}
+		},
+		{
+			"name": "port_up_0c",
+			"from": [
+				12.2,
+				14.8,
+				5.7632
+			],
+			"to": [
+				13.4,
+				16.0,
+				10.2368
+			],
+			"faces": {
+				"north": {
+					"uv": [
+						5.75,
+						0.0,
+						6.0,
+						0.25
+					],
+					"texture": "#gearbox"
+				},
+				"east": {
+					"uv": [
+						4.5,
+						0.0,
+						5.5,
+						0.25
+					],
+					"texture": "#gearbox"
+				},
+				"south": {
+					"uv": [
+						5.75,
+						0.0,
+						6.0,
+						0.25
+					],
+					"texture": "#gearbox"
+				},
+				"west": {
+					"uv": [
+						4.5,
+						0.0,
+						5.5,
+						0.25
+					],
+					"texture": "#gearbox"
+				},
+				"up": {
+					"uv": [
+						6.25,
+						0.0,
+						6.5,
+						1.0
+					],
+					"texture": "#gearbox",
+					"cullface": "up"
+				},
+				"down": {
+					"uv": [
+						6.25,
+						0.0,
+						6.5,
+						1.0
+					],
+					"texture": "#gearbox"
+				}
+			}
+		},
+		{
+			"name": "port_up_0d",
+			"from": [
+				2.6,
+				14.8,
+				5.7632
+			],
+			"to": [
+				3.8,
+				16.0,
+				10.2368
+			],
+			"faces": {
+				"north": {
+					"uv": [
+						5.75,
+						0.0,
+						6.0,
+						0.25
+					],
+					"texture": "#gearbox"
+				},
+				"east": {
+					"uv": [
+						4.5,
+						0.0,
+						5.5,
+						0.25
+					],
+					"texture": "#gearbox"
+				},
+				"south": {
+					"uv": [
+						5.75,
+						0.0,
+						6.0,
+						0.25
+					],
+					"texture": "#gearbox"
+				},
+				"west": {
+					"uv": [
+						4.5,
+						0.0,
+						5.5,
+						0.25
+					],
+					"texture": "#gearbox"
+				},
+				"up": {
+					"uv": [
+						6.25,
+						0.0,
+						6.5,
+						1.0
+					],
+					"texture": "#gearbox",
+					"cullface": "up"
+				},
+				"down": {
+					"uv": [
+						6.25,
+						0.0,
+						6.5,
+						1.0
+					],
+					"texture": "#gearbox"
+				}
+			}
+		},
+		{
+			"name": "port_up_45a",
+			"from": [
+				5.7632,
+				14.82,
+				12.2
+			],
+			"to": [
+				10.2368,
+				15.98,
+				13.4
+			],
+			"rotation": {
+				"angle": 45,
+				"axis": "y",
+				"origin": [
+					8,
+					8,
+					8
+				]
+			},
+			"faces": {
+				"north": {
+					"uv": [
+						4.5,
+						0.0,
+						5.5,
+						0.25
+					],
+					"texture": "#gearbox"
+				},
+				"east": {
+					"uv": [
+						5.75,
+						0.0,
+						6.0,
+						0.25
+					],
+					"texture": "#gearbox"
+				},
+				"south": {
+					"uv": [
+						4.5,
+						0.0,
+						5.5,
+						0.25
+					],
+					"texture": "#gearbox"
+				},
+				"west": {
+					"uv": [
+						5.75,
+						0.0,
+						6.0,
+						0.25
+					],
+					"texture": "#gearbox"
+				},
+				"up": {
+					"uv": [
+						4.5,
+						0.0,
+						5.5,
+						0.25
+					],
+					"texture": "#gearbox"
+				},
+				"down": {
+					"uv": [
+						4.5,
+						0.0,
+						5.5,
+						0.25
+					],
+					"texture": "#gearbox"
+				}
+			}
+		},
+		{
+			"name": "port_up_45b",
+			"from": [
+				5.7632,
+				14.82,
+				2.6
+			],
+			"to": [
+				10.2368,
+				15.98,
+				3.8
+			],
+			"rotation": {
+				"angle": 45,
+				"axis": "y",
+				"origin": [
+					8,
+					8,
+					8
+				]
+			},
+			"faces": {
+				"north": {
+					"uv": [
+						4.5,
+						0.0,
+						5.5,
+						0.25
+					],
+					"texture": "#gearbox"
+				},
+				"east": {
+					"uv": [
+						5.75,
+						0.0,
+						6.0,
+						0.25
+					],
+					"texture": "#gearbox"
+				},
+				"south": {
+					"uv": [
+						4.5,
+						0.0,
+						5.5,
+						0.25
+					],
+					"texture": "#gearbox"
+				},
+				"west": {
+					"uv": [
+						5.75,
+						0.0,
+						6.0,
+						0.25
+					],
+					"texture": "#gearbox"
+				},
+				"up": {
+					"uv": [
+						4.5,
+						0.0,
+						5.5,
+						0.25
+					],
+					"texture": "#gearbox"
+				},
+				"down": {
+					"uv": [
+						4.5,
+						0.0,
+						5.5,
+						0.25
+					],
+					"texture": "#gearbox"
+				}
+			}
+		},
+		{
+			"name": "port_up_45c",
+			"from": [
+				12.2,
+				14.82,
+				5.7632
+			],
+			"to": [
+				13.4,
+				15.98,
+				10.2368
+			],
+			"rotation": {
+				"angle": 45,
+				"axis": "y",
+				"origin": [
+					8,
+					8,
+					8
+				]
+			},
+			"faces": {
+				"north": {
+					"uv": [
+						5.75,
+						0.0,
+						6.0,
+						0.25
+					],
+					"texture": "#gearbox"
+				},
+				"east": {
+					"uv": [
+						4.5,
+						0.0,
+						5.5,
+						0.25
+					],
+					"texture": "#gearbox"
+				},
+				"south": {
+					"uv": [
+						5.75,
+						0.0,
+						6.0,
+						0.25
+					],
+					"texture": "#gearbox"
+				},
+				"west": {
+					"uv": [
+						4.5,
+						0.0,
+						5.5,
+						0.25
+					],
+					"texture": "#gearbox"
+				},
+				"up": {
+					"uv": [
+						6.25,
+						0.0,
+						6.5,
+						1.0
+					],
+					"texture": "#gearbox"
+				},
+				"down": {
+					"uv": [
+						6.25,
+						0.0,
+						6.5,
+						1.0
+					],
+					"texture": "#gearbox"
+				}
+			}
+		},
+		{
+			"name": "port_up_45d",
+			"from": [
+				2.6,
+				14.82,
+				5.7632
+			],
+			"to": [
+				3.8,
+				15.98,
+				10.2368
+			],
+			"rotation": {
+				"angle": 45,
+				"axis": "y",
+				"origin": [
+					8,
+					8,
+					8
+				]
+			},
+			"faces": {
+				"north": {
+					"uv": [
+						5.75,
+						0.0,
+						6.0,
+						0.25
+					],
+					"texture": "#gearbox"
+				},
+				"east": {
+					"uv": [
+						4.5,
+						0.0,
+						5.5,
+						0.25
+					],
+					"texture": "#gearbox"
+				},
+				"south": {
+					"uv": [
+						5.75,
+						0.0,
+						6.0,
+						0.25
+					],
+					"texture": "#gearbox"
+				},
+				"west": {
+					"uv": [
+						4.5,
+						0.0,
+						5.5,
+						0.25
+					],
+					"texture": "#gearbox"
+				},
+				"up": {
+					"uv": [
+						6.25,
+						0.0,
+						6.5,
+						1.0
+					],
+					"texture": "#gearbox"
+				},
+				"down": {
+					"uv": [
+						6.25,
+						0.0,
+						6.5,
+						1.0
+					],
+					"texture": "#gearbox"
+				}
+			}
+		}
+	]
+}

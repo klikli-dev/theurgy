@@ -9,6 +9,7 @@ import com.klikli_dev.theurgy.content.apparatus.multiblock.ApparatusDiagnostics;
 import com.klikli_dev.theurgy.content.apparatus.multiblock.ApparatusNetwork;
 import com.klikli_dev.theurgy.content.apparatus.multiblock.client.ApparatusWorkingSound;
 import com.klikli_dev.theurgy.content.apparatus.multiblock.pipe.PipeLane;
+import com.klikli_dev.theurgy.content.apparatus.multiblock.pulley.PulleyHost;
 import com.klikli_dev.theurgy.registry.BlockEntityRegistry;
 import com.klikli_dev.theurgy.registry.SoundRegistry;
 import net.minecraft.client.multiplayer.ClientLevel;
@@ -37,7 +38,7 @@ import java.util.Set;
 /**
  * Pump: stands on a water source. Its intake is on the bottom, its outlet on the north face of the model.
  */
-public class PumpBlock extends Block implements EntityBlock, ApparatusBlock {
+public class PumpBlock extends Block implements EntityBlock, ApparatusBlock, PulleyHost {
 
     public static final EnumProperty<Direction> FACING = BlockStateProperties.HORIZONTAL_FACING;
 
@@ -88,6 +89,15 @@ public class PumpBlock extends Block implements EntityBlock, ApparatusBlock {
     @Override
     protected void affectNeighborsAfterRemoval(BlockState state, ServerLevel level, BlockPos pos, boolean movedByPiston) {
         ApparatusNetwork.onChanged(level, pos);
+    }
+
+    /**
+     * Every side except the water intake below and the outlet at the front. The top and the sides beside the outlet are free.
+     */
+    @Override
+    public boolean allowsPulleyOn(BlockState state, Direction side) {
+        return side == PulleyHost.worldFace(state, Direction.EAST)
+                || side == PulleyHost.worldFace(state, Direction.WEST);
     }
 
     @Override

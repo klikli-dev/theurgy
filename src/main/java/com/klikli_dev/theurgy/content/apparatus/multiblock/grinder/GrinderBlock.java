@@ -9,6 +9,7 @@ import com.klikli_dev.theurgy.content.apparatus.multiblock.ApparatusDiagnostics;
 import com.klikli_dev.theurgy.content.apparatus.multiblock.ApparatusNetwork;
 import com.klikli_dev.theurgy.content.apparatus.multiblock.client.ApparatusWorkingSound;
 import com.klikli_dev.theurgy.content.apparatus.multiblock.pipe.PipeLane;
+import com.klikli_dev.theurgy.content.apparatus.multiblock.pulley.PulleyHost;
 import com.klikli_dev.theurgy.content.storage.SettableItemStorage;
 import com.klikli_dev.theurgy.registry.BlockEntityRegistry;
 import com.klikli_dev.theurgy.registry.SoundRegistry;
@@ -44,7 +45,7 @@ import java.util.Set;
 /**
  * Grinder of a calcination machine. Items go in through the top (hopper) or by right-click. Ground items calcine faster.
  */
-public class GrinderBlock extends Block implements EntityBlock, ApparatusBlock {
+public class GrinderBlock extends Block implements EntityBlock, ApparatusBlock, PulleyHost {
 
     public static final EnumProperty<Direction> FACING = BlockStateProperties.HORIZONTAL_FACING;
 
@@ -126,6 +127,15 @@ public class GrinderBlock extends Block implements EntityBlock, ApparatusBlock {
     @Override
     protected void affectNeighborsAfterRemoval(BlockState state, ServerLevel level, BlockPos pos, boolean movedByPiston) {
         ApparatusNetwork.onChanged(level, pos);
+    }
+
+    /**
+     * Every side except the top (item input) and the two pipe ports on the east and west faces.
+     */
+    @Override
+    public boolean allowsPulleyOn(BlockState state, Direction side) {
+        return side == PulleyHost.worldFace(state, Direction.NORTH)
+                || side == PulleyHost.worldFace(state, Direction.SOUTH);
     }
 
     @Override

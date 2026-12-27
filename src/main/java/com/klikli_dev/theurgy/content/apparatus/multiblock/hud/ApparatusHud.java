@@ -6,7 +6,9 @@ package com.klikli_dev.theurgy.content.apparatus.multiblock.hud;
 
 import com.klikli_dev.theurgy.config.ClientConfig;
 import com.klikli_dev.theurgy.content.apparatus.multiblock.ApparatusBlock;
+import com.klikli_dev.theurgy.content.apparatus.multiblock.gearbox.GearboxBlock;
 import com.klikli_dev.theurgy.content.apparatus.multiblock.pipe.BrassPipeBlock;
+import com.klikli_dev.theurgy.content.apparatus.multiblock.pulley.PulleyBlock;
 import com.klikli_dev.theurgy.content.render.FluidRenderer;
 import com.klikli_dev.theurgy.network.Networking;
 import com.klikli_dev.theurgy.network.messages.MessageRequestApparatusHud;
@@ -51,7 +53,8 @@ public class ApparatusHud implements GuiLayer {
     }
 
     public static boolean isApparatusTarget(Block block) {
-        return block instanceof ApparatusBlock || block instanceof BrassPipeBlock;
+        return block instanceof ApparatusBlock || block instanceof BrassPipeBlock
+                || block instanceof PulleyBlock || block instanceof GearboxBlock;
     }
 
     public ApparatusHudSnapshot getSnapshotFor(BlockPos pos) {
@@ -76,9 +79,11 @@ public class ApparatusHud implements GuiLayer {
                     minecraft.level.getBlockState(lookedAtPos).getBlock().getName(),
                     false,
                     false,
+                    false,
                     -1.0F,
                     Optional.empty(),
-                    ApparatusHudSnapshot.BlockContents.EMPTY
+                    ApparatusHudSnapshot.BlockContents.EMPTY,
+                    ApparatusHudSnapshot.PartStatus.NONE
             );
             this.nextRequestTick = 0;
         }
@@ -101,8 +106,17 @@ public class ApparatusHud implements GuiLayer {
             rows.add(ApparatusInfoRow.plain(snapshot.title()));
         }
 
-        if (!snapshot.hasController()) {
-            rows.add(ApparatusInfoRow.colored(Component.translatable("theurgy.apparatus.hud.no_controller"), ApparatusInfoRow.NEUTRAL_COLOR));
+        if (snapshot.standalone()) {
+            //parts that work without a machine: their own status, the group they reach, and their extra line
+            ApparatusHudSnapshot.PartStatus part = snapshot.part();
+            part.status().ifPresent(status -> rows.add(ApparatusInfoRow.colored(status, ApparatusInfoRow.NEUTRAL_COLOR)));
+            snapshot.blocker().ifPresent(blocker ->
+                    rows.add(ApparatusInfoRow.colored(blocker, ApparatusInfoRow.WARNING_COLOR)));
+            part.group().ifPresent(group -> rows.add(ApparatusInfoRow.colored(group, ApparatusInfoRow.NEUTRAL_COLOR)));
+            part.extra().ifPresent(extra -> rows.add(ApparatusInfoRow.colored(extra, ApparatusInfoRow.NEUTRAL_COLOR)));
+            rows.add(ApparatusInfoRow.colored(Component.translatable("theurgy.apparatus.hud.debug_hint"), ApparatusInfoRow.NEUTRAL_COLOR));
+        } else if (!snapshot.hasController()) {
+            rows.add(ApparatusInfoRow.colored(Component.translatable("theurgy.apparatus.hud.not_connected"), ApparatusInfoRow.WARNING_COLOR));
             snapshot.blocker().ifPresent(blocker ->
                     rows.add(ApparatusInfoRow.colored(blocker, ApparatusInfoRow.WARNING_COLOR)));
             rows.add(ApparatusInfoRow.colored(Component.translatable("theurgy.apparatus.hud.debug_hint"), ApparatusInfoRow.NEUTRAL_COLOR));
@@ -121,6 +135,8 @@ public class ApparatusHud implements GuiLayer {
                         ApparatusInfoRow.PROGRESS_COLOR
                 ));
             }
+            snapshot.part().status().ifPresent(status ->
+                    rows.add(ApparatusInfoRow.colored(status, ApparatusInfoRow.NEUTRAL_COLOR)));
             snapshot.blocker().ifPresent(blocker ->
                     rows.add(ApparatusInfoRow.colored(blocker, ApparatusInfoRow.WARNING_COLOR)));
         }

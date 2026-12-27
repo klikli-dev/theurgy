@@ -10,6 +10,7 @@ import com.geckolib.renderer.base.GeoRenderState;
 import com.geckolib.renderer.base.RenderPassInfo;
 import com.klikli_dev.theurgy.content.apparatus.multiblock.render.ApparatusGeoBlockRenderer;
 import com.klikli_dev.theurgy.content.apparatus.multiblock.render.ApparatusGeoModel;
+import com.klikli_dev.theurgy.content.apparatus.multiblock.render.ApparatusGlassLayer;
 import com.klikli_dev.theurgy.content.render.FluidRenderer;
 import com.klikli_dev.theurgy.content.render.RenderTypes;
 import com.mojang.blaze3d.vertex.PoseStack;
@@ -33,24 +34,25 @@ import java.util.Map;
 
 /**
  * Renders the GeckoLib tank model and the fluid inside it. The fluid fills the space just inside the glass panes
- * (which span 2 to 2.6 and 13.4 to 14 pixels) and between the bottom and top collar plates (2 to 14 pixels in y),
+ * (single faces at 2 and 14 pixels) and between the bottom and top collar plates (2 to 14 pixels in y),
  * slightly inset to avoid z-fighting with the model.
  */
 public class TankRenderer extends GeoBlockRenderer<TankBlockEntity, TankRenderer.RenderState> {
 
     /**
-     * Horizontal fluid bounds in block coordinates, just inside the inner faces of the glass panes.
+     * Horizontal fluid bounds in block coordinates, just inside the single-face glass panes.
      */
-    private static final float MIN = 2.65f / 16f;
-    private static final float MAX = 13.35f / 16f;
+    private static final float MIN = 2.1f / 16f;
+    private static final float MAX = 13.9f / 16f;
     /**
      * Vertical fluid bounds in block coordinates, just inside the bottom and top collar plates.
      */
-    private static final float MIN_Y = 2.05f / 16f;
-    private static final float MAX_Y = 13.95f / 16f;
+    private static final float MIN_Y = 2.15f / 16f;
+    private static final float MAX_Y = 13.9f / 16f;
 
     public TankRenderer(BlockEntityRendererProvider.Context context) {
         super(context, ApparatusGeoModel.single("tank"));
+        this.withRenderLayer(new ApparatusGlassLayer<>(this));
     }
 
     private static void putVertex(VertexConsumer builder, PoseStack.Pose pose, float x, float y, float z, int color, float u, float v, Direction face, int light) {

@@ -184,7 +184,8 @@ public class BrassPipeGameTests {
         assertPortConnection(helper, BlockRegistry.TANK.get(), Direction.NORTH, Direction.EAST, true);
         assertPortConnection(helper, BlockRegistry.BOILER.get(), Direction.NORTH, Direction.SOUTH, true);
         assertPortConnection(helper, BlockRegistry.CRYSTALLIZER.get(), Direction.NORTH, Direction.WEST, true);
-        assertPortConnection(helper, BlockRegistry.MERCURIAL_ENGINE_PEDESTAL.get(), Direction.NORTH, Direction.SOUTH, true);
+        //the pedestal takes no brass pipes: flux comes through its capability, the engine joins the network directly above it
+        assertPortConnection(helper, BlockRegistry.MERCURIAL_ENGINE_PEDESTAL.get(), Direction.NORTH, Direction.SOUTH, false);
 
         // Centered ports
         assertPortConnection(helper, BlockRegistry.HEATER.get(), Direction.NORTH, Direction.SOUTH, true);

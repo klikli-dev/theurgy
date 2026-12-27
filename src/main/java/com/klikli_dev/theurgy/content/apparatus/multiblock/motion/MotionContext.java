@@ -80,16 +80,12 @@ public record MotionContext(LevelReader level, ApparatusNetwork network) {
     }
 
     /**
-     * @return the first grinder (by position) that has something to grind, or null. Only this grinder works and demands
-     * motion, so parallel grinders share the work instead of each demanding motion.
+     * @return the first connected grinder (by position) that has something to grind, or null. Only this grinder works and
+     * demands motion, so parallel grinders share the work instead of each demanding motion. Unconnected grinders never
+     * take the place of a connected one.
      */
     public @Nullable GrinderBlockEntity firstGrinderWithWork() {
-        for (GrinderBlockEntity grinder : this.grinders()) {
-            if (grinder.hasWork()) {
-                return grinder;
-            }
-        }
-        return null;
+        return MotionWork.firstConnectedWithWork(this.level, this.grinders(), GrinderBlockEntity::hasWork);
     }
 
     /**

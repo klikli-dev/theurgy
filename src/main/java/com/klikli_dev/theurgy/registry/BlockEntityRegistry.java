@@ -17,6 +17,7 @@ import com.klikli_dev.theurgy.content.apparatus.incubator.IncubatorSulfurVesselB
 import com.klikli_dev.theurgy.content.apparatus.liquefactioncauldron.LiquefactionCauldronBlockEntity;
 import com.klikli_dev.theurgy.content.apparatus.multiblock.bellows.BellowsBlockEntity;
 import com.klikli_dev.theurgy.content.apparatus.multiblock.boiler.BoilerBlockEntity;
+import com.klikli_dev.theurgy.content.apparatus.multiblock.gearbox.GearboxBlockEntity;
 import com.klikli_dev.theurgy.content.apparatus.multiblock.centrifuge.CentrifugeCapBlockEntity;
 import com.klikli_dev.theurgy.content.apparatus.multiblock.centrifuge.CentrifugeChamberBlockEntity;
 import com.klikli_dev.theurgy.content.apparatus.multiblock.centrifuge.CentrifugeMotorBlockEntity;
@@ -27,6 +28,7 @@ import com.klikli_dev.theurgy.content.apparatus.multiblock.pelican.PelicanVessel
 import com.klikli_dev.theurgy.content.apparatus.multiblock.salammoniacaccumulator.SalAmmoniacAccumulatorBlockEntity;
 import com.klikli_dev.theurgy.content.apparatus.multiblock.salammoniacaccumulator.SalAmmoniacCondenserBlockEntity;
 import com.klikli_dev.theurgy.content.apparatus.multiblock.grinder.GrinderBlockEntity;
+import com.klikli_dev.theurgy.content.apparatus.multiblock.pulley.PulleyBlockEntity;
 import com.klikli_dev.theurgy.content.apparatus.multiblock.pump.PumpBlockEntity;
 import com.klikli_dev.theurgy.content.apparatus.multiblock.calcinationkiln.CalcinationKilnBlockEntity;
 import com.klikli_dev.theurgy.content.apparatus.multiblock.mercurialengine.MercurialEngineBlockEntity;
@@ -210,6 +212,14 @@ public class BlockEntityRegistry {
     public static final Supplier<BlockEntityType<PumpBlockEntity>> PUMP =
             BLOCKS.register("pump", () ->
                     new BlockEntityType<>(PumpBlockEntity::new, Set.of(BlockRegistry.PUMP.get())));
+
+    public static final Supplier<BlockEntityType<PulleyBlockEntity>> PULLEY =
+            BLOCKS.register("pulley", () ->
+                    new BlockEntityType<>(PulleyBlockEntity::new, Set.of(BlockRegistry.PULLEY.get())));
+
+    public static final Supplier<BlockEntityType<GearboxBlockEntity>> GEARBOX =
+            BLOCKS.register("gearbox", () ->
+                    new BlockEntityType<>(GearboxBlockEntity::new, Set.of(BlockRegistry.GEARBOX.get())));
 
     public static final Supplier<BlockEntityType<BoilerBlockEntity>> BOILER =
             BLOCKS.register("boiler", () ->

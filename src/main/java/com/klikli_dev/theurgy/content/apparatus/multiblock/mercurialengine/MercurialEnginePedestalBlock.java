@@ -8,10 +8,12 @@ import com.klikli_dev.theurgy.content.apparatus.multiblock.ApparatusBlock;
 import com.klikli_dev.theurgy.content.apparatus.multiblock.ApparatusDiagnostics;
 import com.klikli_dev.theurgy.content.apparatus.multiblock.ApparatusNetwork;
 import com.klikli_dev.theurgy.content.apparatus.multiblock.pipe.PipeLane;
+import com.klikli_dev.theurgy.content.apparatus.multiblock.pulley.PulleyHost;
 import com.klikli_dev.theurgy.registry.BlockEntityRegistry;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.server.level.ServerLevel;
+import net.minecraft.world.level.LevelReader;
 import net.minecraft.world.InteractionResult;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.context.BlockPlaceContext;
@@ -31,10 +33,11 @@ import org.jetbrains.annotations.Nullable;
 import java.util.Set;
 
 /**
- * Pedestal for a mercurial engine. Holds the mercury flux buffer and connects to brass pipes on the south face of
- * the north-facing model, four pixels up from the bottom.
+ * Pedestal for a mercurial engine. Holds the mercury flux buffer, which other flux logistics can fill through the
+ * mercury flux capability, and carries the pulley sockets of the engine directly above it on its local east and west
+ * faces. It needs no brass pipe connection: the engine joins the apparatus network directly above it.
  */
-public class MercurialEnginePedestalBlock extends Block implements EntityBlock, ApparatusBlock {
+public class MercurialEnginePedestalBlock extends Block implements EntityBlock, ApparatusBlock, PulleyHost {
 
     public static final EnumProperty<Direction> FACING = BlockStateProperties.HORIZONTAL_FACING;
 
@@ -49,17 +52,33 @@ public class MercurialEnginePedestalBlock extends Block implements EntityBlock, 
         return direction == Direction.UP && neighbourState.getBlock() instanceof MercurialEngineBlock;
     }
 
+    /**
+     * The pulley sockets of the engine above, on the local east and west faces.
+     */
     @Override
-    public boolean requiresPipeConnection() {
-        return true;
+    public boolean allowsPulleyOn(BlockState state, Direction side) {
+        return side == PulleyHost.worldFace(state, Direction.EAST)
+                || side == PulleyHost.worldFace(state, Direction.WEST);
     }
 
+    /**
+     * A pulley on the pedestal serves the mercurial engine directly above it, if one is present.
+     */
+    @Override
+    public @Nullable BlockPos motionMachineOf(LevelReader level, BlockPos hostPos, BlockState hostState) {
+        BlockPos above = hostPos.above();
+        if (!level.hasChunkAt(above)) {
+            return null;
+        }
+        return level.getBlockState(above).getBlock() instanceof MercurialEngineBlock ? above : null;
+    }
+
+    /**
+     * No brass pipe anchors: the pedestal takes no pipes, flux comes through its capability.
+     */
     @Override
     public Set<PipeLane> getLocalPipeAnchors(Direction localFace) {
-        return switch (localFace) {
-            case SOUTH -> Set.of(PipeLane.onFace(localFace, 0, -4));
-            default -> Set.of();
-        };
+        return Set.of();
     }
 
     @Override

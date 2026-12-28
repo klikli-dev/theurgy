@@ -1,0 +1,35 @@
+{
+  "type": "modonomicon:content",
+  "background": {
+    "height": 26,
+    "sprite": "modonomicon:modonomicon/themes/default/node/entry_backgrounds/square_gold",
+    "width": 26
+  },
+  "category": "theurgy:apparatus",
+  "condition": {
+    "type": "modonomicon:research_node_unlocked",
+    "node_id": "theurgy:generated/the_hermetica/nodes/entry_viewed_once/apparatus_reformation_still",
+    "tooltip": {
+      "translate": "tooltip.modonomicon.condition.entry_unlocked",
+      "with": [
+        {
+          "translate": "book.theurgy.the_hermetica.apparatus.reformation_still.name"
+        }
+      ]
+    }
+  },
+  "description": "book.theurgy.the_hermetica.apparatus.reformation_still.description",
+  "icon": {
+    "id": "theurgy:reformation_still"
+  },
+  "id": "theurgy:apparatus/reformation_still",
+  "name": "book.theurgy.the_hermetica.apparatus.reformation_still.name",
+  "parents": [
+    {
+      "entry": "theurgy:apparatus/principles"
+    }
+  ],
+  "sort_number": 31,
+  "x": -3,
+  "y": -3
+}

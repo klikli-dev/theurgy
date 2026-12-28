@@ -43,6 +43,7 @@ import net.minecraft.world.level.block.state.properties.BlockStateProperties;
 import net.minecraft.world.level.block.state.properties.DoubleBlockHalf;
 import net.minecraft.world.level.block.state.properties.EnumProperty;
 import net.minecraft.world.level.block.state.properties.Property;
+import org.joml.Quaternionf;
 import org.joml.Vector3f;
 import org.jspecify.annotations.Nullable;
 
@@ -155,6 +156,7 @@ public class TheurgyBlockModelSubProvider {
         this.registerGeoApparatus(blockModels, itemModels, BlockRegistry.DIGESTION_VESSEL.get(), brassParticle, this.northFacingGeoApparatusDisplay());
         this.registerGeoApparatus(blockModels, itemModels, BlockRegistry.FERMENTER.get(), brassParticle, this.northFacingGeoApparatusDisplay());
         this.registerGeoApparatus(blockModels, itemModels, BlockRegistry.ALUDEL.get(), brassParticle, this.northFacingGeoApparatusDisplay());
+        this.registerGeoApparatus(blockModels, itemModels, BlockRegistry.REFORMATION_STILL.get(), brassParticle, this.reformationStillDisplay());
         this.registerGeoApparatus(blockModels, itemModels, BlockRegistry.SALT_VESSEL.get(), brassParticle, this.northFacingGeoApparatusDisplay());
         this.registerGeoApparatus(blockModels, itemModels, BlockRegistry.MERCURY_VESSEL.get(), brassParticle, this.northFacingGeoApparatusDisplay());
         this.registerGeoApparatus(blockModels, itemModels, BlockRegistry.SULFUR_VESSEL.get(), brassParticle, this.northFacingGeoApparatusDisplay());
@@ -686,6 +688,44 @@ public class TheurgyBlockModelSubProvider {
         display.add("thirdperson_lefthand", displayTransform(75, 315, 0, 0, 2.5f, 0, 0.375f));
         display.add("firstperson_righthand", displayTransform(0, 135, 0, 0, 0, 0, 0.4f));
         display.add("firstperson_lefthand", displayTransform(0, 135, 0, 0, 0, 0, 0.4f));
+        return display;
+    }
+
+    /**
+     * The reformation still is taller than the aludel and reaches 5 units below its block onto the flux coil
+     * (model Y -4.98..15.9, 20.88 units high, centred at Y 5.46 instead of the aludel's 7.9). Its display keeps the
+     * aludel's north-facing rotations so the front stays visible, scales every context down to the aludel's visual
+     * height, and shifts each context's translation so the model stays centred despite the lower centre.
+     */
+    private JsonObject reformationStillDisplay() {
+        JsonObject base = this.northFacingGeoApparatusDisplay();
+        JsonObject display = new JsonObject();
+        float shrink = 15.8F / 20.88F;
+        Vector3f oldCenter = new Vector3f(0.0F, 7.9F / 16.0F, 0.3F / 16.0F);
+        Vector3f newCenter = new Vector3f(0.0F, 5.46F / 16.0F, 0.15F / 16.0F);
+        for (String context : base.keySet()) {
+            JsonObject entry = base.getAsJsonObject(context);
+            JsonArray rotationArray = entry.getAsJsonArray("rotation");
+            JsonArray translationArray = entry.getAsJsonArray("translation");
+            JsonArray scaleArray = entry.getAsJsonArray("scale");
+            float rotX = rotationArray.get(0).getAsFloat();
+            float rotY = rotationArray.get(1).getAsFloat();
+            float rotZ = rotationArray.get(2).getAsFloat();
+            float transX = translationArray.get(0).getAsFloat();
+            float transY = translationArray.get(1).getAsFloat();
+            float transZ = translationArray.get(2).getAsFloat();
+            float oldScale = scaleArray.get(0).getAsFloat();
+            float newScale = oldScale * shrink;
+            Quaternionf rotation = new Quaternionf().rotationXYZ(
+                    (float) Math.toRadians(rotX), (float) Math.toRadians(rotY), (float) Math.toRadians(rotZ));
+            Vector3f oldOffset = new Vector3f(oldCenter).sub(0.5F, 0.5F, 0.5F).mul(oldScale);
+            Vector3f newOffset = new Vector3f(newCenter).sub(0.5F, 0.5F, 0.5F).mul(newScale);
+            Vector3f delta = rotation.transform(oldOffset.sub(newOffset)).mul(16.0F);
+            float adjustedX = Math.max(-5.0F, Math.min(5.0F, transX + delta.x));
+            float adjustedY = Math.max(-5.0F, Math.min(5.0F, transY + delta.y));
+            float adjustedZ = Math.max(-5.0F, Math.min(5.0F, transZ + delta.z));
+            display.add(context, displayTransform(rotX, rotY, rotZ, adjustedX, adjustedY, adjustedZ, newScale));
+        }
         return display;
     }
 

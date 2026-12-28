@@ -252,6 +252,26 @@ public class TheurgyMultiblockProvider extends MultiblockProvider {
                         .build()
         );
 
+        this.add(this.modLoc("placement/reformation_still_minimal"),
+                new DenseMultiblockBuilder()
+                        .layer(
+                                "     ",
+                                " f x ",
+                                "     "
+                        )
+                        .layer(
+                                "     ",
+                                " 0ppk",
+                                "     "
+                        )
+                        .block('f', BlockRegistry.FLUX_COIL, BlockRegistry.FLUX_COIL, "[facing=north]")
+                        .block('0', BlockRegistry.REFORMATION_STILL, BlockRegistry.REFORMATION_STILL, "[facing=north]")
+                        .block('x', BlockRegistry.CRYSTALLIZER, BlockRegistry.CRYSTALLIZER, "[facing=north]")
+                        .block('k', BlockRegistry.COLLECTOR, BlockRegistry.COLLECTOR, "[facing=north]")
+                        .block('p', BlockRegistry.BRASS_PIPE)
+                        .build()
+        );
+
         this.add(this.modLoc("placement/reformation_array"),
                 new DenseMultiblockBuilder()
                         .layer(

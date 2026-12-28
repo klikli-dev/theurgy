@@ -32,6 +32,7 @@ public class RecipeTypeRegistry {
     public static final DeferredHolder<RecipeType<?>, RecipeType<SaltDigestionRecipe>> SALT_DIGESTION = register("salt_digestion");
     public static final DeferredHolder<RecipeType<?>, RecipeType<MatterFermentationRecipe>> MATTER_FERMENTATION = register("matter_fermentation");
     public static final DeferredHolder<RecipeType<?>, RecipeType<MercuryExaltationRecipe>> MERCURY_EXALTATION = register("mercury_exaltation");
+    public static final DeferredHolder<RecipeType<?>, RecipeType<SulfurReformationRecipe>> SULFUR_REFORMATION = register("sulfur_reformation");
 
     static <T extends Recipe<?>> DeferredHolder<RecipeType<?>, RecipeType<T>> register(final String id) {
         return RECIPE_TYPES.register(id, () -> new RecipeType<T>() {

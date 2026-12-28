@@ -1,0 +1,8 @@
+{
+  "type": "theurgy:sulfur_reformation",
+  "category": "misc",
+  "flux": 400,
+  "source": "vitreous",
+  "target": "fermentative",
+  "time": 200
+}

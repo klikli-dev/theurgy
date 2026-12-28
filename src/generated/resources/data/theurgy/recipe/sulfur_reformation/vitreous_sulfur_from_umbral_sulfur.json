@@ -1,0 +1,8 @@
+{
+  "type": "theurgy:sulfur_reformation",
+  "category": "misc",
+  "flux": 200,
+  "source": "umbral",
+  "target": "vitreous",
+  "time": 100
+}

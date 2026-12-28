@@ -301,6 +301,10 @@ public class ItemRegistry {
             ITEMS.registerItem("aludel", p -> ApparatusGeoBlockItem.withGlassAndHiddenBones(
                     BlockRegistry.ALUDEL.get(), p.useBlockDescriptionPrefix(), "aludel",
                     Set.of("mercury", "vapour_1", "vapour_2", "vapour_3", "vapour_4", "vapour_5", "vapour_6")));
+    public static final DeferredItem<BlockItem> REFORMATION_STILL =
+            ITEMS.registerItem("reformation_still", p -> ApparatusGeoBlockItem.withGlassAndHiddenBones(
+                    BlockRegistry.REFORMATION_STILL.get(), p.useBlockDescriptionPrefix(), "reformation_still",
+                    Set.of("liquid")));
     public static final DeferredItem<Item> FERMENTED_MATTER =
             ITEMS.registerItem("fermented_matter", Item::new);
     public static final DeferredItem<BlockItem> SALT_VESSEL =

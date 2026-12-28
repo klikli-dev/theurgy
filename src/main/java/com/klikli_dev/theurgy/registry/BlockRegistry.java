@@ -46,6 +46,7 @@ import com.klikli_dev.theurgy.content.apparatus.multiblock.incubation.SulfurVess
 import com.klikli_dev.theurgy.content.apparatus.multiblock.incubation.SaltVesselBlock;
 import com.klikli_dev.theurgy.content.apparatus.multiblock.incubation.SulfurRegulatorBlock;
 import com.klikli_dev.theurgy.content.apparatus.multiblock.pelican.PelicanSiphonBlock;
+import com.klikli_dev.theurgy.content.apparatus.multiblock.reformation.ReformationStillBlock;
 import com.klikli_dev.theurgy.content.apparatus.multiblock.pelican.PelicanVesselBlock;
 import com.klikli_dev.theurgy.content.apparatus.multiblock.salammoniacaccumulator.SalAmmoniacAccumulatorBlock;
 import com.klikli_dev.theurgy.content.apparatus.multiblock.salammoniacaccumulator.SalAmmoniacCondenserBlock;
@@ -567,6 +568,14 @@ public class BlockRegistry {
 
     public static final DeferredBlock<AludelBlock> ALUDEL =
             BLOCKS.registerBlock("aludel", AludelBlock::new, () -> BlockBehaviour.Properties.of()
+                    .mapColor(MapColor.METAL)
+                    .noOcclusion()
+                    .requiresCorrectToolForDrops()
+                    .strength(1.0f, 6.0f)
+                    .sound(SoundType.COPPER));
+
+    public static final DeferredBlock<ReformationStillBlock> REFORMATION_STILL =
+            BLOCKS.registerBlock("reformation_still", ReformationStillBlock::new, () -> BlockBehaviour.Properties.of()
                     .mapColor(MapColor.METAL)
                     .noOcclusion()
                     .requiresCorrectToolForDrops()

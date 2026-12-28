@@ -109,6 +109,10 @@ public class TheurgyConstants {
 
             public static final String MERCURY_EXALTATION_HEAT_REFINED = PREFIX + "mercury_exaltation.heat.refined";
             public static final String MERCURY_EXALTATION_HEAT_SUBLIMATED = PREFIX + "mercury_exaltation.heat.sublimated";
+            public static final String SULFUR_REFORMATION_CATEGORY = PREFIX + "category.sulfur_reformation";
+            public static final String SULFUR_REFORMATION_STEPS = PREFIX + "sulfur_reformation.steps";
+            public static final String SULFUR_REFORMATION_TIME = PREFIX + "sulfur_reformation.time";
+            public static final String SULFUR_REFORMATION_FLUX = PREFIX + "sulfur_reformation.flux";
         }
 
         public static class EMI {

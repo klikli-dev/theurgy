@@ -99,6 +99,7 @@ public class CreativeModeTabRegistry {
                 output.accept(ItemRegistry.DIGESTION_VESSEL.get());
                 output.accept(ItemRegistry.FERMENTER.get());
                 output.accept(ItemRegistry.ALUDEL.get());
+                output.accept(ItemRegistry.REFORMATION_STILL.get());
                 output.accept(ItemRegistry.FERMENTED_MATTER.get());
                 output.accept(ItemRegistry.SALT_VESSEL.get());
                 output.accept(ItemRegistry.MERCURY_VESSEL.get());

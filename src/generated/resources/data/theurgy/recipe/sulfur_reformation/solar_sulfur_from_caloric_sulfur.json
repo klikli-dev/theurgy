@@ -1,0 +1,8 @@
+{
+  "type": "theurgy:sulfur_reformation",
+  "category": "misc",
+  "flux": 200,
+  "source": "caloric",
+  "target": "solar",
+  "time": 100
+}

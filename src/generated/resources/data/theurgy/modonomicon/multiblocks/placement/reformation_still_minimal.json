@@ -1,0 +1,60 @@
+{
+  "type": "modonomicon:dense",
+  "mapping": {
+    "*": {
+      "type": "modonomicon:display",
+      "display": "minecraft:basalt"
+    },
+    "+": {
+      "type": "modonomicon:display",
+      "display": "minecraft:stone"
+    },
+    "0": {
+      "type": "modonomicon:block",
+      "block": "theurgy:reformation_still",
+      "display": "theurgy:reformation_still[facing=north]"
+    },
+    "f": {
+      "type": "modonomicon:block",
+      "block": "theurgy:flux_coil",
+      "display": "theurgy:flux_coil[facing=north]"
+    },
+    "k": {
+      "type": "modonomicon:block",
+      "block": "theurgy:collector",
+      "display": "theurgy:collector[facing=north]"
+    },
+    "p": {
+      "type": "modonomicon:block",
+      "block": "theurgy:brass_pipe"
+    },
+    "x": {
+      "type": "modonomicon:block",
+      "block": "theurgy:crystallizer",
+      "display": "theurgy:crystallizer[facing=north]"
+    }
+  },
+  "pattern": [
+    [
+      "_______",
+      "_______",
+      "__f_x__",
+      "_______",
+      "_______"
+    ],
+    [
+      "_______",
+      "_______",
+      "__0ppk_",
+      "_______",
+      "_______"
+    ],
+    [
+      "*+*+*+*",
+      "+*+*+*+",
+      "*+*+*+*",
+      "+*+*+*+",
+      "*+*+*+*"
+    ]
+  ]
+}

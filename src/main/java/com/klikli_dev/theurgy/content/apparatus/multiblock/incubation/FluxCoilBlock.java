@@ -8,6 +8,7 @@ import com.klikli_dev.theurgy.content.apparatus.multiblock.ApparatusBlock;
 import com.klikli_dev.theurgy.content.apparatus.multiblock.ApparatusDiagnostics;
 import com.klikli_dev.theurgy.content.apparatus.multiblock.ApparatusNetwork;
 import com.klikli_dev.theurgy.content.apparatus.multiblock.pipe.PipeLane;
+import com.klikli_dev.theurgy.content.apparatus.multiblock.reformation.ReformationStillBlock;
 import com.klikli_dev.theurgy.registry.BlockEntityRegistry;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
@@ -54,6 +55,9 @@ public class FluxCoilBlock extends Block implements EntityBlock, ApparatusBlock 
 
     @Override
     public boolean connectsDirectlyTo(BlockState state, Direction direction, BlockState neighbourState) {
+        if (direction == Direction.UP) {
+            return neighbourState.getBlock() instanceof ReformationStillBlock;
+        }
         return direction == state.getValue(FACING)
                 && neighbourState.getBlock() instanceof FluxCoilTarget;
     }

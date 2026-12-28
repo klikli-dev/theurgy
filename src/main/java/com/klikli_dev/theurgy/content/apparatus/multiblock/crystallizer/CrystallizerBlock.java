@@ -9,16 +9,24 @@ import com.klikli_dev.theurgy.content.apparatus.multiblock.ApparatusDiagnostics;
 import com.klikli_dev.theurgy.content.apparatus.multiblock.ApparatusNetwork;
 import com.klikli_dev.theurgy.content.apparatus.multiblock.client.ApparatusWorkingSound;
 import com.klikli_dev.theurgy.content.apparatus.multiblock.pipe.PipeLane;
+import com.klikli_dev.theurgy.content.apparatus.multiblock.reformation.ReformationStillBlockEntity;
+import com.klikli_dev.theurgy.content.principle.PrincipleLookup;
+import com.klikli_dev.theurgy.content.principle.SulfurAspect;
 import com.klikli_dev.theurgy.registry.BlockEntityRegistry;
 import com.klikli_dev.theurgy.registry.SoundRegistry;
 import net.minecraft.client.multiplayer.ClientLevel;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.particles.ParticleTypes;
+import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerLevel;
+import net.minecraft.sounds.SoundEvents;
+import net.minecraft.sounds.SoundSource;
 import net.minecraft.util.RandomSource;
+import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
 import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.context.BlockPlaceContext;
 import net.minecraft.world.level.BlockGetter;
 import net.minecraft.world.level.Level;
@@ -116,8 +124,64 @@ public class CrystallizerBlock extends Block implements EntityBlock, ApparatusBl
         return this.defaultBlockState().setValue(FACING, context.getHorizontalDirection().getOpposite());
     }
 
+    public static boolean isFrontHit(BlockState state, BlockHitResult hit) {
+        return hit.getDirection() == state.getValue(FACING);
+    }
+
+    @Override
+    protected InteractionResult useItemOn(ItemStack stack, BlockState state, Level level, BlockPos pos,
+                                          Player player, InteractionHand hand, BlockHitResult hit) {
+        if (stack.isEmpty()) {
+            return InteractionResult.TRY_WITH_EMPTY_HAND;
+        }
+        var master = ReformationStillBlockEntity.findReformationMaster(level, pos);
+        if (master == null) {
+            // Outside a reformation network a held item changes nothing: the click still shows the diagnostics.
+            return InteractionResult.TRY_WITH_EMPTY_HAND;
+        }
+        var sulfur = PrincipleLookup.sulfurOf(stack);
+        if (sulfur.isPresent()) {
+            if (!level.isClientSide()) {
+                master.setTargetAspectFromPlayer(sulfur.get());
+                level.playSound(null, pos, SoundEvents.AMETHYST_BLOCK_CHIME, SoundSource.BLOCKS, 0.5F, 1.15F);
+                player.sendOverlayMessage(Component.translatable("theurgy.apparatus.reformation.status.target",
+                        Component.translatable(sulfur.get().translationKey())));
+            }
+            return InteractionResult.SUCCESS;
+        }
+        return InteractionResult.PASS;
+    }
+
     @Override
     protected InteractionResult useWithoutItem(BlockState state, Level level, BlockPos pos, Player player, BlockHitResult hit) {
+        if (!(level.getBlockEntity(pos) instanceof CrystallizerBlockEntity crystallizer)) {
+            return InteractionResult.PASS;
+        }
+        var master = ReformationStillBlockEntity.findReformationMaster(level, pos);
+        if (master != null && isFrontHit(state, hit)) {
+            if (!level.isClientSide()) {
+                if (player.isShiftKeyDown()) {
+                    if (master.getTargetAspect() != null || crystallizer.getTargetAspect() != null) {
+                        master.setTargetAspectFromPlayer(null);
+                        level.playSound(null, pos, SoundEvents.ITEM_FRAME_REMOVE_ITEM, SoundSource.BLOCKS, 0.5F, 0.9F);
+                        player.sendOverlayMessage(Component.translatable("theurgy.apparatus.reformation.target_cleared"));
+                    } else {
+                        ApparatusDiagnostics.sendToPlayer(level, pos, player);
+                    }
+                } else {
+                    SulfurAspect[] aspects = SulfurAspect.values();
+                    SulfurAspect current = master.getTargetAspect() != null ? master.getTargetAspect() : crystallizer.getTargetAspect();
+                    int index = current == null ? -1 : current.ordinal();
+                    SulfurAspect next = aspects[(index + 1) % aspects.length];
+                    master.setTargetAspectFromPlayer(next);
+                    level.playSound(null, pos, SoundEvents.UI_BUTTON_CLICK.value(), SoundSource.BLOCKS, 0.5F,
+                            0.9F + 0.1F * next.wheelIndex());
+                    player.sendOverlayMessage(Component.translatable("theurgy.apparatus.reformation.status.target",
+                            Component.translatable(next.translationKey())));
+                }
+            }
+            return InteractionResult.SUCCESS;
+        }
         if (!level.isClientSide()) {
             ApparatusDiagnostics.sendToPlayer(level, pos, player);
         }

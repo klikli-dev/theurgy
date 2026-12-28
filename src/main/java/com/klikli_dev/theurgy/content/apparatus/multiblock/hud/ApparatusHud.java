@@ -134,6 +134,8 @@ public class ApparatusHud implements GuiLayer {
             if (isRegulator) {
                 addRegulatorStatusAndHints(rows, snapshot, true);
             } else {
+                snapshot.part().status().ifPresent(status ->
+                        rows.add(ApparatusInfoRow.colored(status, ApparatusInfoRow.NEUTRAL_COLOR)));
                 rows.add(ApparatusInfoRow.colored(Component.translatable("theurgy.apparatus.hud.debug_hint"), ApparatusInfoRow.NEUTRAL_COLOR));
             }
         } else {

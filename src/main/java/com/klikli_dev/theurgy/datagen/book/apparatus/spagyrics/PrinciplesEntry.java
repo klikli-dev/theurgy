@@ -85,6 +85,7 @@ public class PrinciplesEntry extends EntryProvider {
                 - {3}: converts salt domains one hop at a time and makes **Aetheric Salt** obtainable.
                 - {4}: ferments organic matter to multiply **Fermentative Sulfur** and **Crude Mercury** yields.
                 - {5}: exalts mercury up its purity tiers to make **Refined** and **Sublimated Mercury**.
+                - {6}: shifts sulfur aspects along the six-aspect wheel, 1:1.
                 \\
                 \\
                 Check JEI to see what each item breaks down into.
@@ -94,7 +95,8 @@ public class PrinciplesEntry extends EntryProvider {
                 this.itemLink(ItemRegistry.DISTILLATION_CHAMBER.get()),
                 this.itemLink(ItemRegistry.DIGESTION_VESSEL.get()),
                 this.itemLink(ItemRegistry.FERMENTER.get()),
-                this.itemLink(ItemRegistry.ALUDEL.get())
+                this.itemLink(ItemRegistry.ALUDEL.get()),
+                this.itemLink(ItemRegistry.REFORMATION_STILL.get())
         );
     }
 

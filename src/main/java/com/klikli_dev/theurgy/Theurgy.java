@@ -38,6 +38,7 @@ import com.klikli_dev.theurgy.content.apparatus.multiblock.incubation.SulfurRegu
 import com.klikli_dev.theurgy.content.apparatus.multiblock.pelican.PelicanVesselRenderer;
 import com.klikli_dev.theurgy.content.apparatus.multiblock.pipe.render.BrassPipeRenderer;
 import com.klikli_dev.theurgy.content.apparatus.multiblock.pulley.PulleyRenderer;
+import com.klikli_dev.theurgy.content.apparatus.multiblock.reformation.ReformationStillRenderer;
 import com.klikli_dev.theurgy.content.apparatus.multiblock.render.ApparatusGeoBlockRenderer;
 import com.klikli_dev.theurgy.content.apparatus.multiblock.render.ApparatusGeoModel;
 import com.klikli_dev.theurgy.content.apparatus.multiblock.salammoniacaccumulator.SalAmmoniacAccumulatorRenderer;
@@ -368,6 +369,7 @@ public class Theurgy {
             event.registerBlockEntityRenderer(BlockEntityRegistry.DIGESTION_VESSEL.get(), DigestionVesselRenderer::new);
             event.registerBlockEntityRenderer(BlockEntityRegistry.FERMENTER.get(), FermenterRenderer::new);
             event.registerBlockEntityRenderer(BlockEntityRegistry.ALUDEL.get(), AludelRenderer::new);
+            event.registerBlockEntityRenderer(BlockEntityRegistry.REFORMATION_STILL.get(), ReformationStillRenderer::new);
             event.registerBlockEntityRenderer(BlockEntityRegistry.SALT_VESSEL.get(), SaltVesselRenderer::new);
             event.registerBlockEntityRenderer(BlockEntityRegistry.MERCURY_VESSEL.get(), MercuryVesselRenderer::new);
             event.registerBlockEntityRenderer(BlockEntityRegistry.SULFUR_VESSEL.get(), SulfurVesselRenderer::new);

@@ -11,6 +11,7 @@ import com.geckolib.animation.AnimationController;
 import com.geckolib.util.GeckoLibUtil;
 import com.klikli_dev.theurgy.content.apparatus.multiblock.ApparatusPartBlockEntity;
 import com.klikli_dev.theurgy.content.apparatus.multiblock.ApparatusRole;
+import com.klikli_dev.theurgy.content.apparatus.multiblock.reformation.ReformationStillBlock;
 import com.klikli_dev.theurgy.content.apparatus.multiblock.render.ApparatusAnimationHelper;
 import com.klikli_dev.theurgy.content.capability.SimpleMercuryFluxHandler;
 import com.klikli_dev.theurgy.registry.BlockEntityRegistry;
@@ -25,7 +26,8 @@ import org.jetbrains.annotations.NotNull;
 
 /**
  * Block entity for the flux coil of mercury towers. Stores mercury flux via capability and supplies sublimated
- * incubation pedestals and aludels directly adjacent to its front face.
+ * incubation pedestals and aludels directly adjacent to its front face, or a reformation still placed on top of it.
+ * A coil with a still on top serves only the still and never a horizontal tower.
  */
 public class FluxCoilBlockEntity extends ApparatusPartBlockEntity implements GeoBlockEntity {
 
@@ -49,7 +51,18 @@ public class FluxCoilBlockEntity extends ApparatusPartBlockEntity implements Geo
         return ApparatusRole.FLUX_COIL;
     }
 
+    public boolean isServingStill() {
+        if (this.level == null) {
+            return false;
+        }
+        BlockPos above = this.getBlockPos().above();
+        return this.level.hasChunkAt(above) && this.level.getBlockState(above).getBlock() instanceof ReformationStillBlock;
+    }
+
     public boolean isFacing(BlockPos targetPos) {
+        if (this.isServingStill()) {
+            return false;
+        }
         Direction facing = this.getBlockState().getValue(FluxCoilBlock.FACING);
         return this.getBlockPos().relative(facing).equals(targetPos);
     }

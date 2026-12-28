@@ -13,6 +13,8 @@ import com.klikli_dev.theurgy.content.apparatus.multiblock.bellows.BellowsBlockE
 import com.klikli_dev.theurgy.content.apparatus.multiblock.boiler.BoilerBlockEntity;
 import com.klikli_dev.theurgy.content.apparatus.multiblock.calcinationkiln.CalcinationKilnBlockEntity;
 import com.klikli_dev.theurgy.content.apparatus.multiblock.centrifuge.CentrifugeMotorBlockEntity;
+import com.klikli_dev.theurgy.content.apparatus.multiblock.crystallizer.CrystallizerBlockEntity;
+import com.klikli_dev.theurgy.content.apparatus.multiblock.reformation.ReformationStillBlockEntity;
 import com.klikli_dev.theurgy.content.apparatus.multiblock.gearbox.GearboxBlock;
 import com.klikli_dev.theurgy.content.apparatus.multiblock.grinder.GrinderBlockEntity;
 import com.klikli_dev.theurgy.content.apparatus.multiblock.incubation.IncubationPedestalBlockEntity;
@@ -147,7 +149,11 @@ public record ApparatusHudSnapshot(
                 return pumpSnapshot(level, pump, network, blockName, contents);
             }
             Optional<Component> error = findLookedAtError(level, network, pos, null, false);
-            return new ApparatusHudSnapshot(blockName, false, false, false, -1.0F, error, contents, regulatorPartStatus(level, pos));
+            PartStatus part = regulatorPartStatus(level, pos);
+            if (part == PartStatus.NONE) {
+                part = reformationPartStatus(level, pos);
+            }
+            return new ApparatusHudSnapshot(blockName, false, false, false, -1.0F, error, contents, part);
         }
 
         var status = controller.evaluate(network);
@@ -156,7 +162,11 @@ public record ApparatusHudSnapshot(
                 blockName.copy().withStyle(ChatFormatting.GOLD));
         if (!status.valid()) {
             Optional<Component> error = findLookedAtError(level, network, pos, controller, false);
-            return new ApparatusHudSnapshot(title, true, false, false, -1.0F, error, contents, regulatorPartStatus(level, pos));
+            PartStatus part = regulatorPartStatus(level, pos);
+            if (part == PartStatus.NONE) {
+                part = reformationPartStatus(level, pos);
+            }
+            return new ApparatusHudSnapshot(title, true, false, false, -1.0F, error, contents, part);
         }
 
         float progress = controller.getOverallCraftingProgress(network);
@@ -184,7 +194,28 @@ public record ApparatusHudSnapshot(
                 part = new PartStatus(Optional.of(statusLine), Optional.empty(), Optional.empty());
             }
         }
+        if (part == PartStatus.NONE) {
+            part = reformationPartStatus(level, pos);
+        }
         return new ApparatusHudSnapshot(title, true, false, true, progress, blocker, contents, part);
+    }
+
+    private static PartStatus reformationPartStatus(LevelReader level, BlockPos pos) {
+        if (level.getBlockEntity(pos) instanceof CrystallizerBlockEntity) {
+            ReformationStillBlockEntity master = ReformationStillBlockEntity.findReformationMaster(level, pos);
+            if (master != null) {
+                return new PartStatus(Optional.of(ReformationStillBlockEntity.targetLabel(master.getTargetAspect())),
+                        Optional.empty(), Optional.empty());
+            }
+        } else if (level.getBlockEntity(pos) instanceof ReformationStillBlockEntity still) {
+            ReformationStillBlockEntity master = still.getMasterStill();
+            if (master == null) {
+                master = still;
+            }
+            return new PartStatus(Optional.of(ReformationStillBlockEntity.targetLabel(master.getTargetAspect())),
+                    Optional.empty(), Optional.empty());
+        }
+        return PartStatus.NONE;
     }
 
     private static PartStatus idleEnginePartStatus(LevelReader level, BlockPos pos) {

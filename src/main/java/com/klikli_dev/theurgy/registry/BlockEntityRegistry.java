@@ -35,6 +35,7 @@ import com.klikli_dev.theurgy.content.apparatus.multiblock.incubation.SulfurVess
 import com.klikli_dev.theurgy.content.apparatus.multiblock.incubation.SaltVesselBlockEntity;
 import com.klikli_dev.theurgy.content.apparatus.multiblock.incubation.SulfurRegulatorBlockEntity;
 import com.klikli_dev.theurgy.content.apparatus.multiblock.pelican.PelicanSiphonBlockEntity;
+import com.klikli_dev.theurgy.content.apparatus.multiblock.reformation.ReformationStillBlockEntity;
 import com.klikli_dev.theurgy.content.apparatus.multiblock.pelican.PelicanVesselBlockEntity;
 import com.klikli_dev.theurgy.content.apparatus.multiblock.salammoniacaccumulator.SalAmmoniacAccumulatorBlockEntity;
 import com.klikli_dev.theurgy.content.apparatus.multiblock.salammoniacaccumulator.SalAmmoniacCondenserBlockEntity;
@@ -291,6 +292,10 @@ public class BlockEntityRegistry {
     public static final Supplier<BlockEntityType<AludelBlockEntity>> ALUDEL =
             BLOCKS.register("aludel", () ->
                     new BlockEntityType<>(AludelBlockEntity::new, Set.of(BlockRegistry.ALUDEL.get())));
+
+    public static final Supplier<BlockEntityType<ReformationStillBlockEntity>> REFORMATION_STILL =
+            BLOCKS.register("reformation_still", () ->
+                    new BlockEntityType<>(ReformationStillBlockEntity::new, Set.of(BlockRegistry.REFORMATION_STILL.get())));
 
     public static final Supplier<BlockEntityType<SaltVesselBlockEntity>> SALT_VESSEL =
             BLOCKS.register("salt_vessel", () ->

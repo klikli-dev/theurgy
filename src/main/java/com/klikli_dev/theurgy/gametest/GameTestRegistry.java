@@ -1000,6 +1000,7 @@ public class GameTestRegistry {
         registerDigestionVesselTests(event);
         registerFermenterTests(event);
         registerExaltationTests(event);
+        registerReformationStillTests(event);
         registerMercuryCatalystTests(event);
         registerMercuryCapacitorTests(event);
         registerCalcinationOvenTests(event);
@@ -2472,6 +2473,66 @@ public class GameTestRegistry {
         registerTest(event, EXALT_NON_MASTER_ACTIVE, environment, structure, 40, 0);
         registerTest(event, EXALT_PREVIEW, environment, structure, 40, 0);
         registerTest(event, EXALT_INTERACTIONS, environment, structure, 40, 0);
+    }
+
+    // --- Reformation Still Apparatus ---
+
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> REFORM_STILL_RECIPES =
+            TEST_FUNCTIONS.register("reformation_still_recipes", () -> ReformationStillGameTests::recipesCoverAllPairs);
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> REFORM_STILL_ASSEMBLY =
+            TEST_FUNCTIONS.register("reformation_still_assembly", () -> ReformationStillGameTests::assemblyAndMissingParts);
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> REFORM_STILL_PLACEMENT =
+            TEST_FUNCTIONS.register("reformation_still_placement", () -> ReformationStillGameTests::placementOnlyOnCoil);
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> REFORM_STILL_ALL_PAIRS =
+            TEST_FUNCTIONS.register("reformation_still_all_pairs", () -> ReformationStillGameTests::allThirtyPairsAndRatios);
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> REFORM_STILL_SAME_ASPECT =
+            TEST_FUNCTIONS.register("reformation_still_same_aspect", () -> ReformationStillGameTests::sameAspectRefused);
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> REFORM_STILL_NO_TARGET =
+            TEST_FUNCTIONS.register("reformation_still_no_target", () -> ReformationStillGameTests::noTargetBlocks);
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> REFORM_STILL_FLUX_PAUSE =
+            TEST_FUNCTIONS.register("reformation_still_flux_pause", () -> ReformationStillGameTests::noFluxPausesAndResumes);
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> REFORM_STILL_TARGET_FIXED =
+            TEST_FUNCTIONS.register("reformation_still_target_fixed", () -> ReformationStillGameTests::targetFixedWhenChangedMidJob);
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> REFORM_STILL_COLLECTOR =
+            TEST_FUNCTIONS.register("reformation_still_collector", () -> ReformationStillGameTests::collectorFullStalls);
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> REFORM_STILL_BREAK_STILL =
+            TEST_FUNCTIONS.register("reformation_still_break_still", () -> ReformationStillGameTests::breakStillDropsOnce);
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> REFORM_STILL_BREAK_COIL =
+            TEST_FUNCTIONS.register("reformation_still_break_coil", () -> ReformationStillGameTests::breakCoilDropsOnce);
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> REFORM_STILL_SAVE_LOAD =
+            TEST_FUNCTIONS.register("reformation_still_save_load", () -> ReformationStillGameTests::saveReloadKeepsTargetAndJob);
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> REFORM_STILL_PARALLEL =
+            TEST_FUNCTIONS.register("reformation_still_parallel", () -> ReformationStillGameTests::parallelStills);
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> REFORM_STILL_NON_MASTER =
+            TEST_FUNCTIONS.register("reformation_still_non_master", () -> ReformationStillGameTests::nonMasterActiveStable);
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> REFORM_STILL_UNCHANGED =
+            TEST_FUNCTIONS.register("reformation_still_unchanged", () -> ReformationStillGameTests::crystallizerAndCoilUnchangedElsewhere);
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> REFORM_STILL_INTERACTIONS =
+            TEST_FUNCTIONS.register("reformation_still_interactions", () -> ReformationStillGameTests::crystallizerTargetAndStillInteractions);
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> REFORM_STILL_PREVIEW =
+            TEST_FUNCTIONS.register("reformation_still_preview", () -> ReformationStillGameTests::previewLayoutAndHudDiagnostics);
+
+    private static void registerReformationStillTests(RegisterGameTestsEvent event) {
+        var environment = event.registerEnvironment(Theurgy.loc("reformation_still"));
+        var structure = Theurgy.loc("incubation_apparatus_test");
+
+        registerTest(event, REFORM_STILL_RECIPES, environment, structure, 40, 0);
+        registerTest(event, REFORM_STILL_ASSEMBLY, environment, structure, 40, 0);
+        registerTest(event, REFORM_STILL_PLACEMENT, environment, structure, 40, 0);
+        registerTest(event, REFORM_STILL_ALL_PAIRS, environment, structure, 40, 0);
+        registerTest(event, REFORM_STILL_SAME_ASPECT, environment, structure, 40, 0);
+        registerTest(event, REFORM_STILL_NO_TARGET, environment, structure, 40, 0);
+        registerTest(event, REFORM_STILL_FLUX_PAUSE, environment, structure, 40, 0);
+        registerTest(event, REFORM_STILL_TARGET_FIXED, environment, structure, 40, 0);
+        registerTest(event, REFORM_STILL_COLLECTOR, environment, structure, 40, 0);
+        registerTest(event, REFORM_STILL_BREAK_STILL, environment, structure, 40, 0);
+        registerTest(event, REFORM_STILL_BREAK_COIL, environment, structure, 40, 0);
+        registerTest(event, REFORM_STILL_SAVE_LOAD, environment, structure, 40, 0);
+        registerTest(event, REFORM_STILL_PARALLEL, environment, structure, 40, 0);
+        registerTest(event, REFORM_STILL_NON_MASTER, environment, structure, 40, 0);
+        registerTest(event, REFORM_STILL_UNCHANGED, environment, structure, 40, 0);
+        registerTest(event, REFORM_STILL_INTERACTIONS, environment, structure, 40, 0);
+        registerTest(event, REFORM_STILL_PREVIEW, environment, structure, 40, 0);
     }
 
     private static void registerDivinationRodTests(RegisterGameTestsEvent event) {

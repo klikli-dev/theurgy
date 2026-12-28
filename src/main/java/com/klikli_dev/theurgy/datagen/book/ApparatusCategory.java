@@ -166,6 +166,10 @@ public class ApparatusCategory extends CategoryProvider {
         var exaltationApparatusEntry = this.add(new ExaltationApparatusEntry(this).generate());
         exaltationApparatusEntry.addParent(this.parent(principlesEntry));
         this.layout().entry(exaltationApparatusEntry).below(fermentationApparatusEntry, 2);
+
+        var reformationStillEntry = this.add(new ReformationStillEntry(this).generate());
+        reformationStillEntry.addParent(this.parent(principlesEntry));
+        this.layout().entry(reformationStillEntry).below(exaltationApparatusEntry, 2);
     }
 
     @Override

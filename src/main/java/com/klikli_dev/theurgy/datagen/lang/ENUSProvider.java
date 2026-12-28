@@ -183,6 +183,10 @@ public class ENUSProvider extends AbstractModonomiconLanguageProvider implements
         this.add(TheurgyConstants.I18n.JEI.SIGNATURE_INCUBATION_SLOT_REGULATOR, "Regulator: %s, dial %s (sulfur goes in a Sulfur Vessel)");
         this.add(TheurgyConstants.I18n.JEI.MERCURY_EXALTATION_HEAT_REFINED, "Heat: bellows or Mercurial Heater");
         this.add(TheurgyConstants.I18n.JEI.MERCURY_EXALTATION_HEAT_SUBLIMATED, "Heat: Mercurial Heater + Flux Coil");
+        this.add(TheurgyConstants.I18n.JEI.SULFUR_REFORMATION_CATEGORY, "Sulfur Reformation");
+        this.add(TheurgyConstants.I18n.JEI.SULFUR_REFORMATION_STEPS, "Steps: %s");
+        this.add(TheurgyConstants.I18n.JEI.SULFUR_REFORMATION_TIME, "Time: %ss");
+        this.add(TheurgyConstants.I18n.JEI.SULFUR_REFORMATION_FLUX, "Flux: %s");
 
         this.add("config.jade.plugin_theurgy.mercury_flux", "Theurgy Mercury Flux");
 
@@ -263,6 +267,7 @@ public class ENUSProvider extends AbstractModonomiconLanguageProvider implements
         this.add("theurgy.apparatus.role.digestion_vessel", "Digestion Vessel");
         this.add("theurgy.apparatus.role.fermenter", "Fermenter");
         this.add("theurgy.apparatus.role.aludel", "Aludel");
+        this.add("theurgy.apparatus.role.reformation_still", "Reformation Still");
         this.add("theurgy.apparatus.role.salt_vessel", "Salt Vessel");
         this.add("theurgy.apparatus.role.mercury_vessel", "Mercury Vessel");
         this.add("theurgy.apparatus.role.sulfur_vessel", "Sulfur Vessel");
@@ -299,6 +304,18 @@ public class ENUSProvider extends AbstractModonomiconLanguageProvider implements
         this.add("theurgy.apparatus.exaltation.blocked.not_enough_input", "Need %s input mercury (%s present).");
         this.add("theurgy.apparatus.exaltation.blocked.collector_full", "Collector is full.");
         this.add("theurgy.apparatus.exaltation.blocked.no_motion", "Centrifuge has no motion (needs a Steam or Mercurial Engine).");
+        this.add("theurgy.apparatus.machine.reformation", "Reformation Apparatus");
+        this.add("theurgy.apparatus.reformation.status.target", "Target aspect: %s");
+        this.add("theurgy.apparatus.reformation.status.no_target", "No target aspect selected.");
+        this.add("theurgy.apparatus.reformation.target_cleared", "Target aspect cleared.");
+        this.add("theurgy.apparatus.reformation.status.parts", "Stills: %s, Crystallizers: %s, Active: %s");
+        this.add("theurgy.apparatus.reformation.blocked.no_target", "No target aspect selected. Right-click the Crystallizer front with an empty hand.");
+        this.add("theurgy.apparatus.reformation.blocked.same_aspect", "Input is already %s sulfur.");
+        this.add("theurgy.apparatus.reformation.blocked.unknown_item", "This item cannot be reformed.");
+        this.add("theurgy.apparatus.reformation.blocked.collector_full", "Collector is full.");
+        this.add("theurgy.apparatus.reformation.blocked.needs_flux_coil", "Needs a flux coil below the still.");
+        this.add("theurgy.apparatus.reformation.blocked.needs_flux", "Flux coil below the still is out of mercury flux.");
+        this.add("theurgy.apparatus.reformation.hint.crystallizer", "Crystallizer front: cycle target; sneak-click: clear; sulfur click: set target.");
         this.add("theurgy.apparatus.incubation.hud.unset", "Unset");
         this.add("theurgy.apparatus.incubation.hud.regulator_unset", "No sulfur type set");
         this.add("theurgy.apparatus.incubation.hud.vessel", "%s, %s stored");
@@ -803,6 +820,15 @@ public class ENUSProvider extends AbstractModonomiconLanguageProvider implements
                                 {1} the front with an empty hand to take waiting mercury out.
                                 {2} or pipes can insert mercury automatically; finished mercury goes to the collector.
                                 """, this.green("Right-Click"), this.green("Right-Click"), this.green("Hoppers")));
+        this.addBlock(BlockRegistry.REFORMATION_STILL, "Reformation Still");
+        this.addTooltip(BlockRegistry.REFORMATION_STILL.get()::asItem,
+                "The reformation still shifts one sulfur aspect into another along the wheel.",
+                "Place it on a Flux Coil and connect a Crystallizer, Collector and brass pipes. Select the target aspect on the Crystallizer front.",
+                this.f("""
+                                {0} any face with sulfur to insert it.
+                                {1} the still front with an empty hand to take waiting sulfur out.
+                                {2} the Crystallizer front to cycle the target aspect; sneak-click clears it, clicking with sulfur sets it without consuming it.
+                                """, this.green("Right-Click"), this.green("Right-Click"), this.green("Right-Click")));
         this.addItem(ItemRegistry.FERMENTED_MATTER, "Fermented Matter");
         this.addBlock(BlockRegistry.PELICAN_VESSEL, "Pelican Vessel");
         this.addBlock(BlockRegistry.PELICAN_SIPHON, "Pelican Siphon");

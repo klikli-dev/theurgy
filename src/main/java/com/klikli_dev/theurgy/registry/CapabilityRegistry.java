@@ -267,6 +267,14 @@ public class CapabilityRegistry {
                 });
 
         event.registerBlockEntity(
+                ITEM_HANDLER,
+                BlockEntityRegistry.REFORMATION_STILL.get(),
+                (blockEntity, side) -> {
+                    var master = blockEntity.getMasterStill();
+                    return master != null ? master.inputInsertOnly : blockEntity.inputInsertOnly;
+                });
+
+        event.registerBlockEntity(
                 FLUID_HANDLER,
                 BlockEntityRegistry.SAL_AMMONIAC_ACCUMULATOR.get(),
                 (blockEntity, side) -> blockEntity.tank);

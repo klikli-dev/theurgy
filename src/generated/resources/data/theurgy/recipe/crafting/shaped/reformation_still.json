@@ -1,0 +1,18 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "key": {
+    "B": "#c:ingots/brass",
+    "G": "#c:glass_blocks",
+    "I": "#c:ingots/iron",
+    "M": "theurgy:mercury_crystal"
+  },
+  "pattern": [
+    "BGB",
+    "GMG",
+    "BIB"
+  ],
+  "result": {
+    "id": "theurgy:reformation_still"
+  }
+}

@@ -60,6 +60,7 @@ public class JeiPlugin implements IModPlugin {
         registration.addRecipeCategories(new SaltDigestionCategory(registration.getJeiHelpers().getGuiHelper()));
         registration.addRecipeCategories(new MatterFermentationCategory(registration.getJeiHelpers().getGuiHelper()));
         registration.addRecipeCategories(new MercuryExaltationCategory(registration.getJeiHelpers().getGuiHelper()));
+        registration.addRecipeCategories(new SulfurReformationCategory(registration.getJeiHelpers().getGuiHelper()));
     }
 
     @Override
@@ -129,6 +130,9 @@ public class JeiPlugin implements IModPlugin {
         var mercuryExaltationRecipes = TheurgyRecipeManager.get().getRecipesByType(RecipeTypeRegistry.MERCURY_EXALTATION.get(), level);
         registration.addRecipes(JeiRecipeTypes.MERCURY_EXALTATION, mercuryExaltationRecipes.stream().toList());
 
+        var sulfurReformationRecipes = TheurgyRecipeManager.get().getRecipesByType(RecipeTypeRegistry.SULFUR_REFORMATION.get(), level);
+        registration.addRecipes(JeiRecipeTypes.SULFUR_REFORMATION, sulfurReformationRecipes.stream().toList());
+
         this.registerIngredientInfo(registration, ItemRegistry.SAL_AMMONIAC_CRYSTAL.get());
     }
 
@@ -189,5 +193,10 @@ public class JeiPlugin implements IModPlugin {
         registration.addCraftingStation(JeiRecipeTypes.MERCURY_EXALTATION, new ItemStack(BlockRegistry.CENTRIFUGE_CAP.get()));
         registration.addCraftingStation(JeiRecipeTypes.MERCURY_EXALTATION, new ItemStack(BlockRegistry.FLUX_COIL.get()));
         registration.addCraftingStation(JeiRecipeTypes.MERCURY_EXALTATION, new ItemStack(BlockRegistry.COLLECTOR.get()));
+
+        registration.addCraftingStation(JeiRecipeTypes.SULFUR_REFORMATION, new ItemStack(BlockRegistry.REFORMATION_STILL.get()));
+        registration.addCraftingStation(JeiRecipeTypes.SULFUR_REFORMATION, new ItemStack(BlockRegistry.FLUX_COIL.get()));
+        registration.addCraftingStation(JeiRecipeTypes.SULFUR_REFORMATION, new ItemStack(BlockRegistry.CRYSTALLIZER.get()));
+        registration.addCraftingStation(JeiRecipeTypes.SULFUR_REFORMATION, new ItemStack(BlockRegistry.COLLECTOR.get()));
     }
 }

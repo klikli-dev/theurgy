@@ -15,6 +15,7 @@ public record ApparatusInfoRow(Component text, int color, ItemStack item, int ma
 
     public static final int TEXT_COLOR = 0xFFFFFFFF;
     public static final int NEUTRAL_COLOR = 0xFFAAAAAA;
+    public static final int HINT_COLOR = 0xFF888888;
     public static final int VALID_COLOR = 0xFF55DD55;
     public static final int PROBLEM_COLOR = 0xFFFF5555;
     public static final int WARNING_COLOR = 0xFFFFAA55;

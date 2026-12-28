@@ -1,0 +1,21 @@
+{
+  "neoforge:conditions": [
+    {
+      "type": "neoforge:not",
+      "value": {
+        "type": "neoforge:tag_empty",
+        "tag": "c:netherracks"
+      }
+    }
+  ],
+  "type": "theurgy:mercury_extraction",
+  "category": "misc",
+  "ingredient": {
+    "count": 12,
+    "ingredient": "#c:netherracks"
+  },
+  "result": {
+    "id": "theurgy:crude_mercury"
+  },
+  "time": 100
+}

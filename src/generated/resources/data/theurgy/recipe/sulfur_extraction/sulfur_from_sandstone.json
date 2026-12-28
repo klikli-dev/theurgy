@@ -1,0 +1,24 @@
+{
+  "neoforge:conditions": [
+    {
+      "type": "neoforge:not",
+      "value": {
+        "type": "neoforge:tag_empty",
+        "tag": "c:sandstone/blocks"
+      }
+    }
+  ],
+  "type": "theurgy:sulfur_extraction",
+  "category": "misc",
+  "ingredient": "#c:sandstone/blocks",
+  "results": [
+    {
+      "id": "theurgy:fixative_sulfur"
+    }
+  ],
+  "solvent": {
+    "amount": 10,
+    "ingredient": "theurgy:sal_ammoniac"
+  },
+  "time": 100
+}

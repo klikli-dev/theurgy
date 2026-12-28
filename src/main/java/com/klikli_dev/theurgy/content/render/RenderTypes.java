@@ -62,6 +62,7 @@ public class RenderTypes {
                     .createRenderSetup());
     private static final Identifier BLANK_TEXTURE = Theurgy.loc("textures/misc/blank.png");
     private static final RenderType FLUID = net.minecraft.client.renderer.rendertype.RenderTypes.itemTranslucent(TextureAtlas.LOCATION_BLOCKS);
+    private static final RenderType FLUID_OPAQUE = net.minecraft.client.renderer.rendertype.RenderTypes.entitySolid(TextureAtlas.LOCATION_BLOCKS);
     private static final RenderType OUTLINE_SOLID = net.minecraft.client.renderer.rendertype.RenderTypes.entitySolid(BLANK_TEXTURE);
     private static final Function<Identifier, RenderType> SRC_MINUS_ONE = Util.memoize((Identifier texture) -> net.minecraft.client.renderer.rendertype.RenderTypes.entityTranslucent(texture));
 
@@ -90,6 +91,10 @@ public class RenderTypes {
 
     public static RenderType fluid() {
         return FLUID;
+    }
+
+    public static RenderType fluidOpaque() {
+        return FLUID_OPAQUE;
     }
 
     public static RenderType srcMinusOne(Identifier location) {

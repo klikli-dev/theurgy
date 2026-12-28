@@ -1,0 +1,12 @@
+{
+  "type": "theurgy:mercury_extraction",
+  "category": "misc",
+  "ingredient": {
+    "count": 1,
+    "ingredient": "#c:gems/emerald"
+  },
+  "result": {
+    "id": "theurgy:crude_mercury"
+  },
+  "time": 100
+}

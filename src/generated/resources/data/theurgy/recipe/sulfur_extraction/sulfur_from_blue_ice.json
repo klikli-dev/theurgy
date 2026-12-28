@@ -1,0 +1,16 @@
+{
+  "type": "theurgy:sulfur_extraction",
+  "category": "misc",
+  "ingredient": "minecraft:blue_ice",
+  "results": [
+    {
+      "count": 9,
+      "id": "theurgy:vitreous_sulfur"
+    }
+  ],
+  "solvent": {
+    "amount": 20,
+    "ingredient": "theurgy:sal_ammoniac"
+  },
+  "time": 100
+}

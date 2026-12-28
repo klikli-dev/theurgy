@@ -1,0 +1,12 @@
+{
+  "type": "theurgy:salt_extraction",
+  "category": "misc",
+  "ingredient": {
+    "count": 1,
+    "ingredient": "minecraft:nether_star"
+  },
+  "result": {
+    "id": "theurgy:animus_salt"
+  },
+  "time": 100
+}

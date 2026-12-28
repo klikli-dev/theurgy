@@ -40,7 +40,7 @@ public class IncubationEntry extends EntryProvider {
         this.pageTitle("Filling the Vessels");
         this.pageText(
                 """
-                        Connect the {0}, {1} and {2} to the Incubator with brass pipes, then [#]($INPUT)right-click[#]() them with the Sulfur, Salt and Mercury you obtained earlier respectively to fill them.
+                        [#]($INPUT)Right-click[#]() the {0}, {1} and {2} with the Sulfur, Salt and Mercury you obtained earlier respectively to fill them.
                         """,
                 this.itemLink(ItemRegistry.INCUBATOR_SULFUR_VESSEL.get()),
                 this.itemLink(ItemRegistry.INCUBATOR_SALT_VESSEL.get()),
@@ -55,7 +55,7 @@ public class IncubationEntry extends EntryProvider {
                 """
                         Now add fuel, such as Coal, to the {0} below the Incubator to heat it up.
                         """,
-                this.itemLink(ItemRegistry.HEATER.get())
+                this.itemLink(ItemRegistry.PYROMANTIC_BRAZIER.get())
         );
 
         this.page("step3", () -> BookTextPageModel.create()
@@ -67,12 +67,12 @@ public class IncubationEntry extends EntryProvider {
                         After a while the input items will have been consumed and incubated into the result.
                         \\
                         \\
-                        The result is delivered into the {0} connected to the Incubator. You can [#]($INPUT)right-click[#]() the {0} with an empty hand to obtain 3x {1}.
+                        You can [#]($INPUT)right-click[#]() the {0} with an empty hand to obtain 3x {1}.
                         \\
                         \\
                         *Congratulations, you created 3 Ingots from 1 Raw Metal!*
                         """,
-                this.itemLink(ItemRegistry.COLLECTOR.get()),
+                this.itemLink(ItemRegistry.INCUBATOR.get()),
                 this.itemLink(Items.IRON_INGOT)
         );
     }

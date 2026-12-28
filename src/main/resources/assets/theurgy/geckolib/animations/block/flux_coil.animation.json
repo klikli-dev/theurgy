@@ -1,0 +1,133 @@
+{
+  "format_version": "1.8.0",
+  "animations": {
+    "animation.flux_coil.off": {
+      "loop": true,
+      "animation_length": 1.0,
+      "bones": {
+        "emitter": {
+          "rotation": {
+            "0.0": [
+              0,
+              0,
+              0
+            ]
+          }
+        },
+        "windings": {
+          "scale": {
+            "0.0": [
+              1,
+              1,
+              1
+            ]
+          }
+        }
+      }
+    },
+    "animation.flux_coil.start": {
+      "loop": "hold_on_last_frame",
+      "animation_length": 0.5,
+      "bones": {
+        "emitter": {
+          "rotation": {
+            "0.0": [
+              0,
+              0,
+              0
+            ],
+            "0.5": [
+              0,
+              0,
+              45
+            ]
+          }
+        }
+      }
+    },
+    "animation.flux_coil.on": {
+      "loop": true,
+      "animation_length": 2.0,
+      "bones": {
+        "emitter": {
+          "rotation": {
+            "0.0": [
+              0,
+              0,
+              45
+            ],
+            "2.0": [
+              0,
+              0,
+              405
+            ]
+          }
+        },
+        "windings": {
+          "scale": {
+            "0.0": {
+              "post": [
+                1,
+                1,
+                1
+              ],
+              "lerp_mode": "catmullrom"
+            },
+            "0.5": {
+              "post": [
+                1.04,
+                1.04,
+                1
+              ],
+              "lerp_mode": "catmullrom"
+            },
+            "1.0": {
+              "post": [
+                1,
+                1,
+                1
+              ],
+              "lerp_mode": "catmullrom"
+            },
+            "1.5": {
+              "post": [
+                1.04,
+                1.04,
+                1
+              ],
+              "lerp_mode": "catmullrom"
+            },
+            "2.0": {
+              "post": [
+                1,
+                1,
+                1
+              ],
+              "lerp_mode": "catmullrom"
+            }
+          }
+        }
+      }
+    },
+    "animation.flux_coil.stop": {
+      "loop": "hold_on_last_frame",
+      "animation_length": 0.5,
+      "bones": {
+        "emitter": {
+          "rotation": {
+            "0.0": [
+              0,
+              0,
+              45
+            ],
+            "0.5": [
+              0,
+              0,
+              0
+            ]
+          }
+        }
+      }
+    }
+  }
+}

@@ -1,0 +1,29 @@
+{
+  "neoforge:conditions": [
+    {
+      "type": "neoforge:not",
+      "value": {
+        "type": "neoforge:tag_empty",
+        "tag": "c:storage_blocks/emerald"
+      }
+    }
+  ],
+  "type": "theurgy:sulfur_extraction",
+  "category": "misc",
+  "ingredient": "#c:storage_blocks/emerald",
+  "results": [
+    {
+      "count": 9,
+      "id": "theurgy:fermentative_sulfur"
+    },
+    {
+      "count": 9,
+      "id": "theurgy:vitreous_sulfur"
+    }
+  ],
+  "solvent": {
+    "amount": 80,
+    "ingredient": "theurgy:sal_ammoniac"
+  },
+  "time": 100
+}

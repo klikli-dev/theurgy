@@ -1,0 +1,22 @@
+{
+  "neoforge:conditions": [
+    {
+      "type": "neoforge:not",
+      "value": {
+        "type": "neoforge:tag_empty",
+        "tag": "c:ores/zinc"
+      }
+    }
+  ],
+  "type": "theurgy:mercury_extraction",
+  "category": "misc",
+  "ingredient": {
+    "count": 1,
+    "ingredient": "#c:ores/zinc"
+  },
+  "result": {
+    "count": 3,
+    "id": "theurgy:crude_mercury"
+  },
+  "time": 100
+}

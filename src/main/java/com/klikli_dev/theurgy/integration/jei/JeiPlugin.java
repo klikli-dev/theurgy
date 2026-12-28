@@ -46,9 +46,13 @@ public class JeiPlugin implements IModPlugin {
     @Override
     public void registerCategories(IRecipeCategoryRegistration registration) {
         registration.addRecipeCategories(new CalcinationCategory(registration.getJeiHelpers().getGuiHelper()));
+        registration.addRecipeCategories(new SaltExtractionCategory(registration.getJeiHelpers().getGuiHelper()));
         registration.addRecipeCategories(new LiquefactionCategory(registration.getJeiHelpers().getGuiHelper()));
+        registration.addRecipeCategories(new SulfurExtractionCategory(registration.getJeiHelpers().getGuiHelper()));
         registration.addRecipeCategories(new DistillationCategory(registration.getJeiHelpers().getGuiHelper()));
+        registration.addRecipeCategories(new MercuryExtractionCategory(registration.getJeiHelpers().getGuiHelper()));
         registration.addRecipeCategories(new IncubationCategory(registration.getJeiHelpers().getGuiHelper()));
+        registration.addRecipeCategories(new SignatureIncubationCategory(registration.getJeiHelpers().getGuiHelper()));
         registration.addRecipeCategories(new AccumulationCategory(registration.getJeiHelpers().getGuiHelper()));
         registration.addRecipeCategories(new ReformationCategory(registration.getJeiHelpers().getGuiHelper()));
         registration.addRecipeCategories(new FermentationCategory(registration.getJeiHelpers().getGuiHelper()));
@@ -62,14 +66,26 @@ public class JeiPlugin implements IModPlugin {
         var calcinationRecipes = TheurgyRecipeManager.get().getRecipesByType(RecipeTypeRegistry.CALCINATION.get(), level);
         registration.addRecipes(JeiRecipeTypes.CALCINATION, calcinationRecipes.stream().toList());
 
+        var saltExtractionRecipes = TheurgyRecipeManager.get().getRecipesByType(RecipeTypeRegistry.SALT_EXTRACTION.get(), level);
+        registration.addRecipes(JeiRecipeTypes.SALT_EXTRACTION, saltExtractionRecipes.stream().toList());
+
         var liquefactionRecipes = TheurgyRecipeManager.get().getRecipesByType(RecipeTypeRegistry.LIQUEFACTION.get(), level);
         registration.addRecipes(JeiRecipeTypes.LIQUEFACTION, liquefactionRecipes.stream().toList());
+
+        var sulfurExtractionRecipes = TheurgyRecipeManager.get().getRecipesByType(RecipeTypeRegistry.SULFUR_EXTRACTION.get(), level);
+        registration.addRecipes(JeiRecipeTypes.SULFUR_EXTRACTION, sulfurExtractionRecipes.stream().toList());
 
         var distillationRecipes = TheurgyRecipeManager.get().getRecipesByType(RecipeTypeRegistry.DISTILLATION.get(), level);
         registration.addRecipes(JeiRecipeTypes.DISTILLATION, distillationRecipes.stream().toList());
 
+        var mercuryExtractionRecipes = TheurgyRecipeManager.get().getRecipesByType(RecipeTypeRegistry.MERCURY_EXTRACTION.get(), level);
+        registration.addRecipes(JeiRecipeTypes.MERCURY_EXTRACTION, mercuryExtractionRecipes.stream().toList());
+
         var incubationRecipes = TheurgyRecipeManager.get().getRecipesByType(RecipeTypeRegistry.INCUBATION.get(), level);
         registration.addRecipes(JeiRecipeTypes.INCUBATION, incubationRecipes.stream().toList());
+
+        var signatureIncubationRecipes = TheurgyRecipeManager.get().getRecipesByType(RecipeTypeRegistry.SIGNATURE_INCUBATION.get(), level);
+        registration.addRecipes(JeiRecipeTypes.SIGNATURE_INCUBATION, signatureIncubationRecipes.stream().toList());
 
         var accumulationRecipes = TheurgyRecipeManager.get().getRecipesByType(RecipeTypeRegistry.ACCUMULATION.get(), level);
         registration.addRecipes(JeiRecipeTypes.ACCUMULATION, accumulationRecipes.stream().toList());
@@ -112,15 +128,20 @@ public class JeiPlugin implements IModPlugin {
     @Override
     public void registerRecipeCatalysts(IRecipeCatalystRegistration registration) {
         registration.addCraftingStation(JeiRecipeTypes.CALCINATION, new ItemStack(BlockRegistry.CALCINATION_OVEN.get()));
-        registration.addCraftingStation(JeiRecipeTypes.CALCINATION, new ItemStack(BlockRegistry.CALCINATION_KILN.get()));
+        registration.addCraftingStation(JeiRecipeTypes.SALT_EXTRACTION, new ItemStack(BlockRegistry.CALCINATION_KILN.get()));
 
         registration.addCraftingStation(JeiRecipeTypes.LIQUEFACTION, new ItemStack(BlockRegistry.LIQUEFACTION_CAULDRON.get()));
-        registration.addCraftingStation(JeiRecipeTypes.LIQUEFACTION, new ItemStack(BlockRegistry.MACERATION_VESSEL.get()));
+        registration.addCraftingStation(JeiRecipeTypes.SULFUR_EXTRACTION, new ItemStack(BlockRegistry.MACERATION_VESSEL.get()));
 
         registration.addCraftingStation(JeiRecipeTypes.DISTILLATION, new ItemStack(BlockRegistry.DISTILLER.get()));
-        registration.addCraftingStation(JeiRecipeTypes.DISTILLATION, new ItemStack(BlockRegistry.DISTILLATION_CHAMBER.get()));
+        registration.addCraftingStation(JeiRecipeTypes.MERCURY_EXTRACTION, new ItemStack(BlockRegistry.DISTILLATION_CHAMBER.get()));
 
         registration.addCraftingStation(JeiRecipeTypes.INCUBATION, new ItemStack(BlockRegistry.INCUBATOR.get()));
+        registration.addCraftingStation(JeiRecipeTypes.SIGNATURE_INCUBATION, new ItemStack(BlockRegistry.INCUBATION_CHAMBER.get()));
+        registration.addCraftingStation(JeiRecipeTypes.SIGNATURE_INCUBATION, new ItemStack(BlockRegistry.SALT_VESSEL.get()));
+        registration.addCraftingStation(JeiRecipeTypes.SIGNATURE_INCUBATION, new ItemStack(BlockRegistry.MERCURY_VESSEL.get()));
+        registration.addCraftingStation(JeiRecipeTypes.SIGNATURE_INCUBATION, new ItemStack(BlockRegistry.SULFUR_VESSEL.get()));
+        registration.addCraftingStation(JeiRecipeTypes.SIGNATURE_INCUBATION, new ItemStack(BlockRegistry.SULFUR_REGULATOR.get()));
 
         registration.addCraftingStation(JeiRecipeTypes.ACCUMULATION, new ItemStack(BlockRegistry.SAL_AMMONIAC_ACCUMULATOR.get()));
         registration.addCraftingStation(JeiRecipeTypes.ACCUMULATION, new ItemStack(BlockRegistry.SAL_AMMONIAC_CONDENSER.get()));

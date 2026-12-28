@@ -98,6 +98,27 @@ public class TheurgyItemTagsProvider extends IntrinsicHolderTagsProvider<Item> {
                 mercuriesTag.add(item.get());
         });
 
+        this.tag(ItemTagRegistry.PRINCIPLE_SALTS)
+                .add(ItemRegistry.VEGETAL_SALT.get())
+                .add(ItemRegistry.ANIMUS_SALT.get())
+                .add(ItemRegistry.STRATA_SALT.get())
+                .add(ItemRegistry.METALLIC_SALT.get())
+                .add(ItemRegistry.CRYSTALLINE_SALT.get())
+                .add(ItemRegistry.AETHERIC_SALT.get());
+
+        this.tag(ItemTagRegistry.PRINCIPLE_SULFURS)
+                .add(ItemRegistry.FERMENTATIVE_SULFUR.get())
+                .add(ItemRegistry.CALORIC_SULFUR.get())
+                .add(ItemRegistry.SOLAR_SULFUR.get())
+                .add(ItemRegistry.FIXATIVE_SULFUR.get())
+                .add(ItemRegistry.VITREOUS_SULFUR.get())
+                .add(ItemRegistry.UMBRAL_SULFUR.get());
+
+        this.tag(ItemTagRegistry.PRINCIPLE_MERCURIES)
+                .add(ItemRegistry.CRUDE_MERCURY.get())
+                .add(ItemRegistry.REFINED_MERCURY.get())
+                .add(ItemRegistry.SUBLIMATED_MERCURY.get());
+
         var saltsTag = this.tag(ItemTagRegistry.ALCHEMICAL_SALTS);
         SaltRegistry.SALTS.getEntries().forEach(salt -> {
             saltsTag.add(salt.get());

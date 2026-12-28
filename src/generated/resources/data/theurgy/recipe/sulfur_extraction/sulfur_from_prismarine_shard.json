@@ -1,0 +1,15 @@
+{
+  "type": "theurgy:sulfur_extraction",
+  "category": "misc",
+  "ingredient": "minecraft:prismarine_shard",
+  "results": [
+    {
+      "id": "theurgy:vitreous_sulfur"
+    }
+  ],
+  "solvent": {
+    "amount": 15,
+    "ingredient": "theurgy:sal_ammoniac"
+  },
+  "time": 100
+}

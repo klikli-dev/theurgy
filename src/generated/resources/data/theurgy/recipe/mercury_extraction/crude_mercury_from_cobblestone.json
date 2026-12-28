@@ -1,0 +1,21 @@
+{
+  "neoforge:conditions": [
+    {
+      "type": "neoforge:not",
+      "value": {
+        "type": "neoforge:tag_empty",
+        "tag": "c:cobblestones"
+      }
+    }
+  ],
+  "type": "theurgy:mercury_extraction",
+  "category": "misc",
+  "ingredient": {
+    "count": 8,
+    "ingredient": "#c:cobblestones"
+  },
+  "result": {
+    "id": "theurgy:crude_mercury"
+  },
+  "time": 100
+}

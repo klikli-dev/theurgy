@@ -1,0 +1,11 @@
+{
+  "type": "modonomicon:text",
+  "condition": {
+    "type": "modonomicon:none"
+  },
+  "id": "troubleshooting",
+  "show_title_separator": true,
+  "sort_number": 7,
+  "text": "book.theurgy.the_hermetica.apparatus.incubation_apparatus.troubleshooting.text",
+  "title": "book.theurgy.the_hermetica.apparatus.incubation_apparatus.troubleshooting.title"
+}

@@ -38,7 +38,7 @@ import com.klikli_dev.theurgy.content.apparatus.multiblock.motion.MotionWork;
 import com.klikli_dev.theurgy.content.apparatus.multiblock.heater.MercurialHeaterBlockEntity;
 import com.klikli_dev.theurgy.content.apparatus.multiblock.motion.MotionWork;
 import com.klikli_dev.theurgy.content.apparatus.multiblock.render.ApparatusAnimationHelper;
-import com.klikli_dev.theurgy.content.recipe.DistillationRecipe;
+import com.klikli_dev.theurgy.content.recipe.MercuryExtractionRecipe;
 import com.klikli_dev.theurgy.recipe.TheurgyRecipeManager;
 import com.klikli_dev.theurgy.registry.BlockEntityRegistry;
 import com.klikli_dev.theurgy.registry.RecipeTypeRegistry;
@@ -166,11 +166,11 @@ public class DistillationChamberBlockEntity extends ApparatusControllerBlockEnti
         return master != null && master.separation != null && !master.separation.separated;
     }
 
-    public static Optional<RecipeHolder<DistillationRecipe>> findRecipe(Level level, ItemStack stack) {
+    public static Optional<RecipeHolder<MercuryExtractionRecipe>> findRecipe(Level level, ItemStack stack) {
         if (stack.isEmpty()) {
             return Optional.empty();
         }
-        return TheurgyRecipeManager.get().getRecipesByType(RecipeTypeRegistry.DISTILLATION.get(), level).stream()
+        return TheurgyRecipeManager.get().getRecipesByType(RecipeTypeRegistry.MERCURY_EXTRACTION.get(), level).stream()
                 .filter(holder -> holder.value().getIngredient().ingredient().test(stack))
                 .findFirst();
     }
@@ -327,11 +327,11 @@ public class DistillationChamberBlockEntity extends ApparatusControllerBlockEnti
         if (this.level == null || inputStack.isEmpty()) {
             return Optional.empty();
         }
-        Optional<RecipeHolder<DistillationRecipe>> holder = findRecipe(this.level, inputStack);
+        Optional<RecipeHolder<MercuryExtractionRecipe>> holder = findRecipe(this.level, inputStack);
         if (holder.isEmpty()) {
             return Optional.empty();
         }
-        DistillationRecipe recipe = holder.get().value();
+        MercuryExtractionRecipe recipe = holder.get().value();
         int count = recipe.getIngredientCount();
         if (inputStack.getCount() < count) {
             return Optional.empty();
@@ -442,12 +442,12 @@ public class DistillationChamberBlockEntity extends ApparatusControllerBlockEnti
         List<CentrifugeMotorBlockEntity> centrifuges = this.validCentrifuges(network);
         int grinders = network.getPartsWithRole(ApparatusRole.GRINDER).size();
 
-        int recipeTime = DistillationRecipe.DEFAULT_TIME;
+        int recipeTime = MercuryExtractionRecipe.DEFAULT_TIME;
         for (BlockPos pos : network.getPartsWithRole(ApparatusRole.GRINDER)) {
             if (this.level.getBlockEntity(pos) instanceof GrinderBlockEntity grinder) {
                 ItemStack candidate = !grinder.getGround().isEmpty() ? grinder.getGround() : ItemUtil.getStack(grinder.input, 0);
                 if (!candidate.isEmpty()) {
-                    recipeTime = findRecipe(this.level, candidate).map(h -> h.value().getTime()).orElse(DistillationRecipe.DEFAULT_TIME);
+                    recipeTime = findRecipe(this.level, candidate).map(h -> h.value().getTime()).orElse(MercuryExtractionRecipe.DEFAULT_TIME);
                     break;
                 }
             }

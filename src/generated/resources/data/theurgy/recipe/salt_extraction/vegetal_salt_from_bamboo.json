@@ -1,0 +1,12 @@
+{
+  "type": "theurgy:salt_extraction",
+  "category": "misc",
+  "ingredient": {
+    "count": 1,
+    "ingredient": "minecraft:bamboo"
+  },
+  "result": {
+    "id": "theurgy:vegetal_salt"
+  },
+  "time": 100
+}

@@ -1,0 +1,21 @@
+{
+  "neoforge:conditions": [
+    {
+      "type": "neoforge:not",
+      "value": {
+        "type": "neoforge:tag_empty",
+        "tag": "c:netherracks"
+      }
+    }
+  ],
+  "type": "theurgy:salt_extraction",
+  "category": "misc",
+  "ingredient": {
+    "count": 1,
+    "ingredient": "#c:netherracks"
+  },
+  "result": {
+    "id": "theurgy:strata_salt"
+  },
+  "time": 100
+}

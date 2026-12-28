@@ -1,0 +1,13 @@
+{
+  "type": "theurgy:salt_extraction",
+  "category": "misc",
+  "ingredient": {
+    "count": 1,
+    "ingredient": "#c:ores/copper"
+  },
+  "result": {
+    "count": 4,
+    "id": "theurgy:metallic_salt"
+  },
+  "time": 100
+}

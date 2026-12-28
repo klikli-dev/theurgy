@@ -1,0 +1,18 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "key": {
+    "B": "#c:ingots/brass",
+    "G": "#c:ingots/gold",
+    "I": "#c:ingots/iron",
+    "S": "#c:stones"
+  },
+  "pattern": [
+    "BGB",
+    "IGI",
+    "SSS"
+  ],
+  "result": {
+    "id": "theurgy:coagulation_mold"
+  }
+}

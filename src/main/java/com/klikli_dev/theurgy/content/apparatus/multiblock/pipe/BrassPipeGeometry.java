@@ -83,7 +83,7 @@ public final class BrassPipeGeometry {
         Direction first = null;
         Direction second = null;
         for (Direction dir : Direction.values()) {
-            if (BrassPipeBlock.isConnected(state, dir)) {
+            if (ApparatusPipe.isConnected(state, dir)) {
                 count++;
                 if (first == null) {
                     first = dir;
@@ -111,6 +111,9 @@ public final class BrassPipeGeometry {
      */
     public static PipeLane partnerAnchor(BlockGetter level, BlockPos pos, Direction dir) {
         BlockState neighbour = level.getBlockState(pos.relative(dir));
+        if (neighbour.getBlock() instanceof ApparatusPipe) {
+            return PipeLane.CENTER;
+        }
         if (neighbour.getBlock() instanceof ApparatusBlock apparatus) {
             Set<PipeLane> anchors = apparatus.getPipeAnchors(neighbour, dir.getOpposite());
             if (anchors.isEmpty() || anchors.contains(PipeLane.CENTER)) {
@@ -267,7 +270,7 @@ public final class BrassPipeGeometry {
     public static VoxelShape shape(BlockGetter level, BlockPos pos, BlockState state) {
         VoxelShape shape = toVoxelShape(hubBox());
         for (Direction dir : Direction.values()) {
-            if (!BrassPipeBlock.isConnected(state, dir)) {
+            if (!ApparatusPipe.isConnected(state, dir)) {
                 continue;
             }
             PipeLane anchor = partnerAnchor(level, pos, dir);

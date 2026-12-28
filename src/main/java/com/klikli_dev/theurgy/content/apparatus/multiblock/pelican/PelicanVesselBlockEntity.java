@@ -38,6 +38,10 @@ import net.neoforged.neoforge.transfer.item.ItemUtil;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 
+import com.mojang.serialization.Codec;
+import java.util.ArrayList;
+import java.util.Arrays;
+import java.util.List;
 import java.util.Optional;
 
 /**
@@ -68,8 +72,12 @@ public class PelicanVesselBlockEntity extends ApparatusPartBlockEntity implement
     private double visualProgressPerTick = 0.0;
     private boolean visualHasJob = false;
     private boolean visualCirculated = false;
+    // Optional colour-only visual (used by incubation conjunction without any real FluidStack).
+    private int[] visualColors = new int[0];
+    private int[] visualWeights = new int[0];
     // The handed-over result draining away, kept separate from the current job visual state.
     private FluidStack drainResult = FluidStack.EMPTY;
+    private int drainColor = -1;
     private boolean draining = false;
     private long drainStartTick = -1L;
     private float drainLevelPx = PelicanVisual.END_LEVEL_PX;
@@ -228,12 +236,32 @@ public class PelicanVesselBlockEntity extends ApparatusPartBlockEntity implement
         return this.visualCirculationTicks;
     }
 
+    public boolean hasColorVisual() {
+        return this.visualHasJob && this.visualColors.length > 0;
+    }
+
+    public int[] getVisualColors() {
+        return this.visualColors;
+    }
+
+    public int[] getVisualWeights() {
+        return this.visualWeights;
+    }
+
     public double getVisualProgressPerTick() {
         return this.visualProgressPerTick;
     }
 
     public FluidStack getDrainResult() {
         return this.drainResult;
+    }
+
+    public boolean hasColorDrain() {
+        return this.draining && this.drainColor >= 0;
+    }
+
+    public int getDrainColor() {
+        return this.drainColor;
     }
 
     public boolean isDraining() {
@@ -263,6 +291,36 @@ public class PelicanVesselBlockEntity extends ApparatusPartBlockEntity implement
         }
         this.visualEvaporant = evaporant.copy();
         this.visualResult = result.copy();
+        this.visualColors = new int[0];
+        this.visualWeights = new int[0];
+        this.visualProgress = progress;
+        this.visualCirculationTicks = safeTicks;
+        this.visualProgressPerTick = progressPerTick;
+        this.visualHasJob = circulating || circulated;
+        this.visualCirculated = circulated;
+        this.setChanged();
+        this.sendUpdate();
+    }
+
+    /**
+     * Server-side: pushes a colour-only circulation visual snapshot (no real {@link FluidStack} involved).
+     * Used by incubation conjunction to show the batch's aspect colours drifting and settling in the pelican.
+     */
+    public void applyColorVisualSnapshot(int[] colors, int[] weights, double progress, int circulationTicks,
+                                         double progressPerTick, boolean circulating, boolean circulated) {
+        int safeTicks = Math.max(1, circulationTicks);
+        if (this.visualHasJob && this.visualResult.isEmpty()
+                && Arrays.equals(this.visualColors, colors)
+                && Arrays.equals(this.visualWeights, weights)
+                && this.visualProgress == progress && this.visualCirculationTicks == safeTicks
+                && this.visualProgressPerTick == progressPerTick && this.isVisualCirculating() == circulating
+                && this.visualCirculated == circulated) {
+            return;
+        }
+        this.visualEvaporant = FluidStack.EMPTY;
+        this.visualResult = FluidStack.EMPTY;
+        this.visualColors = colors.clone();
+        this.visualWeights = weights.clone();
         this.visualProgress = progress;
         this.visualCirculationTicks = safeTicks;
         this.visualProgressPerTick = progressPerTick;
@@ -282,8 +340,25 @@ public class PelicanVesselBlockEntity extends ApparatusPartBlockEntity implement
      */
     public void setDraining(FluidStack result, float levelPx, long drainStartTick) {
         this.drainResult = result.copy();
+        this.drainColor = -1;
         this.draining = !this.drainResult.isEmpty();
         this.drainStartTick = this.draining ? drainStartTick : -1L;
+        this.drainLevelPx = levelPx;
+        this.clearVisualJobFields();
+        this.setChanged();
+        this.sendUpdate();
+    }
+
+    /**
+     * Server-side: a colour-only conjunction job was handed over to the incubation tower. Keeps the
+     * final mix colour and level while draining over {@link PelicanVisual#DRAIN_TICKS} ticks, and
+     * clears the active job visual state so the next batch starts cleanly from 0.
+     */
+    public void setColorDraining(int finalColor, float levelPx, long drainStartTick) {
+        this.drainResult = FluidStack.EMPTY;
+        this.drainColor = finalColor & 0x00FFFFFF;
+        this.draining = true;
+        this.drainStartTick = drainStartTick;
         this.drainLevelPx = levelPx;
         this.clearVisualJobFields();
         this.setChanged();
@@ -307,6 +382,7 @@ public class PelicanVesselBlockEntity extends ApparatusPartBlockEntity implement
         }
         this.clearVisualJobFields();
         this.drainResult = FluidStack.EMPTY;
+        this.drainColor = -1;
         this.draining = false;
         this.drainStartTick = -1L;
         this.setChanged();
@@ -347,6 +423,7 @@ public class PelicanVesselBlockEntity extends ApparatusPartBlockEntity implement
         this.draining = false;
         this.drainStartTick = -1L;
         this.drainResult = FluidStack.EMPTY;
+        this.drainColor = -1;
         this.setChanged();
         this.sendUpdate();
     }
@@ -354,6 +431,8 @@ public class PelicanVesselBlockEntity extends ApparatusPartBlockEntity implement
     private void clearVisualJobFields() {
         this.visualEvaporant = FluidStack.EMPTY;
         this.visualResult = FluidStack.EMPTY;
+        this.visualColors = new int[0];
+        this.visualWeights = new int[0];
         this.visualProgress = 0.0;
         this.visualCirculationTicks = 1;
         this.visualProgressPerTick = 0.0;
@@ -423,6 +502,13 @@ public class PelicanVesselBlockEntity extends ApparatusPartBlockEntity implement
         if (!this.drainResult.isEmpty()) {
             output.store("drainResult", FluidStack.CODEC, this.drainResult);
         }
+        if (this.drainColor >= 0) {
+            output.putInt("drainColor", this.drainColor);
+        }
+        if (this.visualColors.length > 0) {
+            output.store("visualColors", Codec.INT.listOf(), toIntList(this.visualColors));
+            output.store("visualWeights", Codec.INT.listOf(), toIntList(this.visualWeights));
+        }
         output.putDouble("visualProgress", this.visualProgress);
         output.putInt("visualCirculationTicks", this.visualCirculationTicks);
         output.putDouble("visualProgressPerTick", this.visualProgressPerTick);
@@ -445,12 +531,18 @@ public class PelicanVesselBlockEntity extends ApparatusPartBlockEntity implement
         FluidStack prevResult = this.visualResult;
         int prevCirculationTicks = this.visualCirculationTicks;
         boolean prevHasJob = this.visualHasJob;
+        int[] prevColors = this.visualColors;
+        int[] prevWeights = this.visualWeights;
+        double prevVisualProgress = this.visualProgress;
         long prevReceiptTick = this.receiptTick;
         double prevDisplayed = isClient ? this.interpolatedProgress(0.0F) : 0.0;
 
         this.visualEvaporant = input.read("visualEvaporant", FluidStack.CODEC).orElse(FluidStack.EMPTY);
         this.visualResult = input.read("visualResult", FluidStack.CODEC).orElse(FluidStack.EMPTY);
         this.drainResult = input.read("drainResult", FluidStack.CODEC).orElse(FluidStack.EMPTY);
+        this.drainColor = input.getIntOr("drainColor", -1);
+        this.visualColors = toIntArray(input.read("visualColors", Codec.INT.listOf()).orElse(List.of()));
+        this.visualWeights = toIntArray(input.read("visualWeights", Codec.INT.listOf()).orElse(List.of()));
         this.visualProgress = input.getDoubleOr("visualProgress", 0.0);
         this.visualCirculationTicks = Math.max(1, input.getIntOr("visualCirculationTicks", 1));
         this.visualProgressPerTick = input.getDoubleOr("visualProgressPerTick", 0.0);
@@ -463,7 +555,10 @@ public class PelicanVesselBlockEntity extends ApparatusPartBlockEntity implement
             boolean sameJob = prevHasJob && this.visualHasJob
                     && sameFluid(prevEvaporant, this.visualEvaporant)
                     && sameFluid(prevResult, this.visualResult)
-                    && prevCirculationTicks == this.visualCirculationTicks;
+                    && Arrays.equals(prevColors, this.visualColors)
+                    && Arrays.equals(prevWeights, this.visualWeights)
+                    && prevCirculationTicks == this.visualCirculationTicks
+                    && this.visualProgress >= prevVisualProgress;
             // Keep the already-interpolated position across a coarse resync that lands slightly
             // behind it, so the level never visibly jumps backwards.
             this.floorProgress = sameJob && prevReceiptTick >= 0 && prevDisplayed > this.visualProgress
@@ -475,6 +570,22 @@ public class PelicanVesselBlockEntity extends ApparatusPartBlockEntity implement
 
     private static boolean sameFluid(FluidStack a, FluidStack b) {
         return a.isEmpty() ? b.isEmpty() : (!b.isEmpty() && a.is(b.getFluid()));
+    }
+
+    private static List<Integer> toIntList(int[] values) {
+        List<Integer> list = new ArrayList<>(values.length);
+        for (int v : values) {
+            list.add(v);
+        }
+        return list;
+    }
+
+    private static int[] toIntArray(List<Integer> list) {
+        int[] arr = new int[list.size()];
+        for (int i = 0; i < list.size(); i++) {
+            arr[i] = list.get(i);
+        }
+        return arr;
     }
 
     private static void saveJob(ValueOutput output, String key, @Nullable CirculationJob job) {

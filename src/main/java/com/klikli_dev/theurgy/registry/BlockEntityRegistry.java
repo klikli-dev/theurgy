@@ -23,6 +23,13 @@ import com.klikli_dev.theurgy.content.apparatus.multiblock.centrifuge.Centrifuge
 import com.klikli_dev.theurgy.content.apparatus.multiblock.centrifuge.CentrifugeMotorBlockEntity;
 import com.klikli_dev.theurgy.content.apparatus.multiblock.macerationvessel.MacerationVesselBlockEntity;
 import com.klikli_dev.theurgy.content.apparatus.multiblock.distillationchamber.DistillationChamberBlockEntity;
+import com.klikli_dev.theurgy.content.apparatus.multiblock.incubation.CoagulationMoldBlockEntity;
+import com.klikli_dev.theurgy.content.apparatus.multiblock.incubation.FluxCoilBlockEntity;
+import com.klikli_dev.theurgy.content.apparatus.multiblock.incubation.IncubationChamberBlockEntity;
+import com.klikli_dev.theurgy.content.apparatus.multiblock.incubation.MercuryVesselBlockEntity;
+import com.klikli_dev.theurgy.content.apparatus.multiblock.incubation.SulfurVesselBlockEntity;
+import com.klikli_dev.theurgy.content.apparatus.multiblock.incubation.SaltVesselBlockEntity;
+import com.klikli_dev.theurgy.content.apparatus.multiblock.incubation.SulfurRegulatorBlockEntity;
 import com.klikli_dev.theurgy.content.apparatus.multiblock.pelican.PelicanSiphonBlockEntity;
 import com.klikli_dev.theurgy.content.apparatus.multiblock.pelican.PelicanVesselBlockEntity;
 import com.klikli_dev.theurgy.content.apparatus.multiblock.salammoniacaccumulator.SalAmmoniacAccumulatorBlockEntity;
@@ -260,6 +267,34 @@ public class BlockEntityRegistry {
     public static final Supplier<BlockEntityType<SalAmmoniacCondenserBlockEntity>> SAL_AMMONIAC_CONDENSER =
             BLOCKS.register("sal_ammoniac_condenser", () ->
                     new BlockEntityType<>(SalAmmoniacCondenserBlockEntity::new, Set.of(BlockRegistry.SAL_AMMONIAC_CONDENSER.get())));
+
+    public static final Supplier<BlockEntityType<IncubationChamberBlockEntity>> INCUBATION_CHAMBER =
+            BLOCKS.register("incubation_chamber", () ->
+                    new BlockEntityType<>(IncubationChamberBlockEntity::new, Set.of(BlockRegistry.INCUBATION_CHAMBER.get())));
+
+    public static final Supplier<BlockEntityType<SaltVesselBlockEntity>> SALT_VESSEL =
+            BLOCKS.register("salt_vessel", () ->
+                    new BlockEntityType<>(SaltVesselBlockEntity::new, Set.of(BlockRegistry.SALT_VESSEL.get())));
+
+    public static final Supplier<BlockEntityType<MercuryVesselBlockEntity>> MERCURY_VESSEL =
+            BLOCKS.register("mercury_vessel", () ->
+                    new BlockEntityType<>(MercuryVesselBlockEntity::new, Set.of(BlockRegistry.MERCURY_VESSEL.get())));
+
+    public static final Supplier<BlockEntityType<SulfurVesselBlockEntity>> SULFUR_VESSEL =
+            BLOCKS.register("sulfur_vessel", () ->
+                    new BlockEntityType<>(SulfurVesselBlockEntity::new, Set.of(BlockRegistry.SULFUR_VESSEL.get())));
+
+    public static final Supplier<BlockEntityType<SulfurRegulatorBlockEntity>> SULFUR_REGULATOR =
+            BLOCKS.register("sulfur_regulator", () ->
+                    new BlockEntityType<>(SulfurRegulatorBlockEntity::new, Set.of(BlockRegistry.SULFUR_REGULATOR.get())));
+
+    public static final Supplier<BlockEntityType<CoagulationMoldBlockEntity>> COAGULATION_MOLD =
+            BLOCKS.register("coagulation_mold", () ->
+                    new BlockEntityType<>(CoagulationMoldBlockEntity::new, Set.of(BlockRegistry.COAGULATION_MOLD.get())));
+
+    public static final Supplier<BlockEntityType<FluxCoilBlockEntity>> FLUX_COIL =
+            BLOCKS.register("flux_coil", () ->
+                    new BlockEntityType<>(FluxCoilBlockEntity::new, Set.of(BlockRegistry.FLUX_COIL.get())));
 
     public static final Supplier<BlockEntityType<BrassPipeBlockEntity>> BRASS_PIPE =
             BLOCKS.register("brass_pipe", () ->

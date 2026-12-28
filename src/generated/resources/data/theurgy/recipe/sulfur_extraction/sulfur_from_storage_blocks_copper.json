@@ -1,0 +1,16 @@
+{
+  "type": "theurgy:sulfur_extraction",
+  "category": "misc",
+  "ingredient": "#c:storage_blocks/copper",
+  "results": [
+    {
+      "count": 9,
+      "id": "theurgy:fixative_sulfur"
+    }
+  ],
+  "solvent": {
+    "amount": 40,
+    "ingredient": "theurgy:sal_ammoniac"
+  },
+  "time": 100
+}

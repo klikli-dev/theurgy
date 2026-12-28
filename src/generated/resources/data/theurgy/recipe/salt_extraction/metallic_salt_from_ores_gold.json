@@ -1,0 +1,13 @@
+{
+  "type": "theurgy:salt_extraction",
+  "category": "misc",
+  "ingredient": {
+    "count": 1,
+    "ingredient": "#c:ores/gold"
+  },
+  "result": {
+    "count": 3,
+    "id": "theurgy:metallic_salt"
+  },
+  "time": 100
+}

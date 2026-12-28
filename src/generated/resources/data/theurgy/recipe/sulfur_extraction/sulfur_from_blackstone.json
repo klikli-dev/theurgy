@@ -1,0 +1,18 @@
+{
+  "type": "theurgy:sulfur_extraction",
+  "category": "misc",
+  "ingredient": "minecraft:blackstone",
+  "results": [
+    {
+      "id": "theurgy:fixative_sulfur"
+    },
+    {
+      "id": "theurgy:umbral_sulfur"
+    }
+  ],
+  "solvent": {
+    "amount": 10,
+    "ingredient": "theurgy:sal_ammoniac"
+  },
+  "time": 100
+}

@@ -1,0 +1,30 @@
+{
+  "neoforge:conditions": [
+    {
+      "type": "neoforge:not",
+      "value": {
+        "type": "neoforge:tag_empty",
+        "tag": "c:ingots/brass"
+      }
+    }
+  ],
+  "type": "theurgy:sulfur_extraction",
+  "category": "misc",
+  "ingredient": "#c:ingots/brass",
+  "results": [
+    {
+      "id": "theurgy:caloric_sulfur"
+    },
+    {
+      "id": "theurgy:solar_sulfur"
+    },
+    {
+      "id": "theurgy:fixative_sulfur"
+    }
+  ],
+  "solvent": {
+    "amount": 15,
+    "ingredient": "theurgy:sal_ammoniac"
+  },
+  "time": 100
+}

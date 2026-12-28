@@ -35,11 +35,17 @@ public class EmiPlugin implements dev.emi.emi.api.EmiPlugin {
     public static final EmiStack CALCINATION_ICON = EmiStack.of(ItemRegistry.CALCINATION_OVEN.get());
     public static final EmiRecipeCategory CALCINATION_CATEGORY = new EmiRecipeCategory(RecipeTypeRegistry.CALCINATION.getId(), CALCINATION_ICON);
 
+    public static final EmiStack SALT_EXTRACTION_ICON = EmiStack.of(ItemRegistry.CALCINATION_KILN.get());
+    public static final EmiRecipeCategory SALT_EXTRACTION_CATEGORY = new EmiRecipeCategory(RecipeTypeRegistry.SALT_EXTRACTION.getId(), SALT_EXTRACTION_ICON);
+
     public static final EmiStack DIGESTION_ICON = EmiStack.of(ItemRegistry.DIGESTION_VAT.get());
     public static final EmiRecipeCategory DIGESTION_CATEGORY = new EmiRecipeCategory(RecipeTypeRegistry.DIGESTION.getId(), DIGESTION_ICON);
 
     public static final EmiStack DISTILLATION_ICON = EmiStack.of(ItemRegistry.DISTILLER.get());
     public static final EmiRecipeCategory DISTILLATION_CATEGORY = new EmiRecipeCategory(RecipeTypeRegistry.DISTILLATION.getId(), DISTILLATION_ICON);
+
+    public static final EmiStack MERCURY_EXTRACTION_ICON = EmiStack.of(ItemRegistry.DISTILLATION_CHAMBER.get());
+    public static final EmiRecipeCategory MERCURY_EXTRACTION_CATEGORY = new EmiRecipeCategory(RecipeTypeRegistry.MERCURY_EXTRACTION.getId(), MERCURY_EXTRACTION_ICON);
 
     public static final EmiStack FERMENTATION_ICON = EmiStack.of(ItemRegistry.FERMENTATION_VAT.get());
     public static final EmiRecipeCategory FERMENTATION_CATEGORY = new EmiRecipeCategory(RecipeTypeRegistry.FERMENTATION.getId(), FERMENTATION_ICON);
@@ -47,8 +53,14 @@ public class EmiPlugin implements dev.emi.emi.api.EmiPlugin {
     public static final EmiStack INCUBATION_ICON = EmiStack.of(ItemRegistry.INCUBATOR.get());
     public static final EmiRecipeCategory INCUBATION_CATEGORY = new EmiRecipeCategory(RecipeTypeRegistry.INCUBATION.getId(), INCUBATION_ICON);
 
+    public static final EmiStack SIGNATURE_INCUBATION_ICON = EmiStack.of(ItemRegistry.INCUBATION_CHAMBER.get());
+    public static final EmiRecipeCategory SIGNATURE_INCUBATION_CATEGORY = new EmiRecipeCategory(RecipeTypeRegistry.SIGNATURE_INCUBATION.getId(), SIGNATURE_INCUBATION_ICON);
+
     public static final EmiStack LIQUEFACTION_ICON = EmiStack.of(ItemRegistry.LIQUEFACTION_CAULDRON.get());
     public static final EmiRecipeCategory LIQUEFACTION_CATEGORY = new EmiRecipeCategory(RecipeTypeRegistry.LIQUEFACTION.getId(), LIQUEFACTION_ICON);
+
+    public static final EmiStack SULFUR_EXTRACTION_ICON = EmiStack.of(ItemRegistry.MACERATION_VESSEL.get());
+    public static final EmiRecipeCategory SULFUR_EXTRACTION_CATEGORY = new EmiRecipeCategory(RecipeTypeRegistry.SULFUR_EXTRACTION.getId(), SULFUR_EXTRACTION_ICON);
 
     public static final EmiStack REFORMATION_ICON = EmiStack.of(ItemRegistry.SULFURIC_FLUX_EMITTER.get());
     public static final EmiRecipeCategory REFORMATION_CATEGORY = new EmiRecipeCategory(RecipeTypeRegistry.REFORMATION.getId(), REFORMATION_ICON);
@@ -68,9 +80,14 @@ public class EmiPlugin implements dev.emi.emi.api.EmiPlugin {
 
         registry.addCategory(CALCINATION_CATEGORY);
         registry.addWorkstation(CALCINATION_CATEGORY, CALCINATION_ICON);
-        registry.addWorkstation(CALCINATION_CATEGORY, EmiStack.of(ItemRegistry.CALCINATION_KILN.get()));
         for (var recipe : TheurgyRecipeManager.get().getRecipesByType(RecipeTypeRegistry.CALCINATION.get(), level)) {
             registry.addRecipe(new CalcinationEmiRecipe(recipe));
+        }
+
+        registry.addCategory(SALT_EXTRACTION_CATEGORY);
+        registry.addWorkstation(SALT_EXTRACTION_CATEGORY, SALT_EXTRACTION_ICON);
+        for (var recipe : TheurgyRecipeManager.get().getRecipesByType(RecipeTypeRegistry.SALT_EXTRACTION.get(), level)) {
+            registry.addRecipe(new SaltExtractionEmiRecipe(recipe));
         }
 
         registry.addCategory(DIGESTION_CATEGORY);
@@ -81,9 +98,14 @@ public class EmiPlugin implements dev.emi.emi.api.EmiPlugin {
 
         registry.addCategory(DISTILLATION_CATEGORY);
         registry.addWorkstation(DISTILLATION_CATEGORY, DISTILLATION_ICON);
-        registry.addWorkstation(DISTILLATION_CATEGORY, EmiStack.of(ItemRegistry.DISTILLATION_CHAMBER.get()));
         for (var recipe : TheurgyRecipeManager.get().getRecipesByType(RecipeTypeRegistry.DISTILLATION.get(), level)) {
             registry.addRecipe(new DistillationEmiRecipe(recipe));
+        }
+
+        registry.addCategory(MERCURY_EXTRACTION_CATEGORY);
+        registry.addWorkstation(MERCURY_EXTRACTION_CATEGORY, MERCURY_EXTRACTION_ICON);
+        for (var recipe : TheurgyRecipeManager.get().getRecipesByType(RecipeTypeRegistry.MERCURY_EXTRACTION.get(), level)) {
+            registry.addRecipe(new MercuryExtractionEmiRecipe(recipe));
         }
 
         registry.addCategory(FERMENTATION_CATEGORY);
@@ -98,11 +120,26 @@ public class EmiPlugin implements dev.emi.emi.api.EmiPlugin {
             registry.addRecipe(new IncubationEmiRecipe(recipe));
         }
 
+        registry.addCategory(SIGNATURE_INCUBATION_CATEGORY);
+        registry.addWorkstation(SIGNATURE_INCUBATION_CATEGORY, SIGNATURE_INCUBATION_ICON);
+        registry.addWorkstation(SIGNATURE_INCUBATION_CATEGORY, EmiStack.of(ItemRegistry.SALT_VESSEL.get()));
+        registry.addWorkstation(SIGNATURE_INCUBATION_CATEGORY, EmiStack.of(ItemRegistry.MERCURY_VESSEL.get()));
+        registry.addWorkstation(SIGNATURE_INCUBATION_CATEGORY, EmiStack.of(ItemRegistry.SULFUR_VESSEL.get()));
+        registry.addWorkstation(SIGNATURE_INCUBATION_CATEGORY, EmiStack.of(ItemRegistry.SULFUR_REGULATOR.get()));
+        for (var recipe : TheurgyRecipeManager.get().getRecipesByType(RecipeTypeRegistry.SIGNATURE_INCUBATION.get(), level)) {
+            registry.addRecipe(new SignatureIncubationEmiRecipe(recipe));
+        }
+
         registry.addCategory(LIQUEFACTION_CATEGORY);
         registry.addWorkstation(LIQUEFACTION_CATEGORY, LIQUEFACTION_ICON);
-        registry.addWorkstation(LIQUEFACTION_CATEGORY, EmiStack.of(ItemRegistry.MACERATION_VESSEL.get()));
         for (var recipe : TheurgyRecipeManager.get().getRecipesByType(RecipeTypeRegistry.LIQUEFACTION.get(), level)) {
             registry.addRecipe(new LiquefactionEmiRecipe(recipe));
+        }
+
+        registry.addCategory(SULFUR_EXTRACTION_CATEGORY);
+        registry.addWorkstation(SULFUR_EXTRACTION_CATEGORY, SULFUR_EXTRACTION_ICON);
+        for (var recipe : TheurgyRecipeManager.get().getRecipesByType(RecipeTypeRegistry.SULFUR_EXTRACTION.get(), level)) {
+            registry.addRecipe(new SulfurExtractionEmiRecipe(recipe));
         }
 
         registry.addCategory(REFORMATION_CATEGORY);

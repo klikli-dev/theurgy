@@ -23,6 +23,10 @@ public class RecipeDisplayRegistry {
     public static final Supplier<RecipeDisplay.Type<FermentationRecipeDisplay>> FERMENTATION = RECIPE_DISPLAYS.register("fermentation", () -> new RecipeDisplay.Type<>(FermentationRecipeDisplay.CODEC, FermentationRecipeDisplay.STREAM_CODEC));
     public static final Supplier<RecipeDisplay.Type<IncubationRecipeDisplay>> INCUBATION = RECIPE_DISPLAYS.register("incubation", () -> new RecipeDisplay.Type<>(IncubationRecipeDisplay.CODEC, IncubationRecipeDisplay.STREAM_CODEC));
     public static final Supplier<RecipeDisplay.Type<LiquefactionRecipeDisplay>> LIQUEFACTION = RECIPE_DISPLAYS.register("liquefaction", () -> new RecipeDisplay.Type<>(LiquefactionRecipeDisplay.CODEC, LiquefactionRecipeDisplay.STREAM_CODEC));
+    public static final Supplier<RecipeDisplay.Type<MercuryExtractionRecipeDisplay>> MERCURY_EXTRACTION = RECIPE_DISPLAYS.register("mercury_extraction", () -> new RecipeDisplay.Type<>(MercuryExtractionRecipeDisplay.CODEC, MercuryExtractionRecipeDisplay.STREAM_CODEC));
     public static final Supplier<RecipeDisplay.Type<ReformationRecipeDisplay>> REFORMATION = RECIPE_DISPLAYS.register("reformation", () -> new RecipeDisplay.Type<>(ReformationRecipeDisplay.CODEC, ReformationRecipeDisplay.STREAM_CODEC));
+    public static final Supplier<RecipeDisplay.Type<SaltExtractionRecipeDisplay>> SALT_EXTRACTION = RECIPE_DISPLAYS.register("salt_extraction", () -> new RecipeDisplay.Type<>(SaltExtractionRecipeDisplay.CODEC, SaltExtractionRecipeDisplay.STREAM_CODEC));
+    public static final Supplier<RecipeDisplay.Type<SignatureIncubationRecipeDisplay>> SIGNATURE_INCUBATION = RECIPE_DISPLAYS.register("signature_incubation", () -> new RecipeDisplay.Type<>(SignatureIncubationRecipeDisplay.CODEC, SignatureIncubationRecipeDisplay.STREAM_CODEC));
+    public static final Supplier<RecipeDisplay.Type<SulfurExtractionRecipeDisplay>> SULFUR_EXTRACTION = RECIPE_DISPLAYS.register("sulfur_extraction", () -> new RecipeDisplay.Type<>(SulfurExtractionRecipeDisplay.CODEC, SulfurExtractionRecipeDisplay.STREAM_CODEC));
 
 }

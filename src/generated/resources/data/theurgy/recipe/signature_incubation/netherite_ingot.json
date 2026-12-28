@@ -1,0 +1,18 @@
+{
+  "type": "theurgy:signature_incubation",
+  "category": "misc",
+  "result": {
+    "type": "theurgy:item",
+    "id": "minecraft:netherite_ingot"
+  },
+  "signature": {
+    "aspects": {
+      "caloric": 2,
+      "fixative": 2,
+      "umbral": 3
+    },
+    "mercury": "sublimated",
+    "salt": "aetheric"
+  },
+  "time": 240
+}

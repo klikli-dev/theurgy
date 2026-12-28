@@ -4,6 +4,9 @@
 
 package com.klikli_dev.theurgy.recipe;
 
+import com.klikli_dev.theurgy.Theurgy;
+import com.klikli_dev.theurgy.content.principle.IncubationSignature;
+import com.klikli_dev.theurgy.content.recipe.SignatureIncubationRecipe;
 import com.klikli_dev.theurgy.registry.RecipeTypeRegistry;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.world.item.crafting.*;
@@ -19,9 +22,13 @@ public class TheurgyRecipeManager {
     private static final Lazy<List<RecipeType<?>>> SYNCED_RECIPE_TYPES = Lazy.of(() -> List.of(
             RecipeType.CRAFTING,
             RecipeTypeRegistry.CALCINATION.get(),
+            RecipeTypeRegistry.SALT_EXTRACTION.get(),
             RecipeTypeRegistry.LIQUEFACTION.get(),
+            RecipeTypeRegistry.SULFUR_EXTRACTION.get(),
             RecipeTypeRegistry.DISTILLATION.get(),
+            RecipeTypeRegistry.MERCURY_EXTRACTION.get(),
             RecipeTypeRegistry.INCUBATION.get(),
+            RecipeTypeRegistry.SIGNATURE_INCUBATION.get(),
             RecipeTypeRegistry.ACCUMULATION.get(),
             RecipeTypeRegistry.CATALYSATION.get(),
             RecipeTypeRegistry.REFORMATION.get(),
@@ -31,6 +38,10 @@ public class TheurgyRecipeManager {
 
     private final Map<RecipeType<?>, Collection<RecipeHolder<?>>> clientRecipeCache = new ConcurrentHashMap<>();
     private final Map<RecipeType<?>, Map<ResourceKey<Recipe<?>>, RecipeHolder<?>>> clientRecipeByKeyCache = new ConcurrentHashMap<>();
+    private volatile Map<IncubationSignature, RecipeHolder<SignatureIncubationRecipe>> clientSignatureIndex = Map.of();
+    private volatile RecipeManager indexedServerRecipeManager;
+    private volatile long indexedServerGeneration = -1;
+    private volatile Map<IncubationSignature, RecipeHolder<SignatureIncubationRecipe>> serverSignatureIndex = Map.of();
     private volatile long recipeGeneration;
 
     private TheurgyRecipeManager() {
@@ -105,8 +116,85 @@ public class TheurgyRecipeManager {
                 .map(recipe -> (RecipeHolder<T>) recipe);
     }
 
+    /**
+     * Looks up a {@link SignatureIncubationRecipe} by its exact {@link IncubationSignature}
+     * using a pre-built hash index rather than a linear scan.
+     */
+    public Optional<RecipeHolder<SignatureIncubationRecipe>> getSignatureIncubationRecipe(IncubationSignature signature, Level level) {
+        if (signature == null || level == null) {
+            return Optional.empty();
+        }
+
+        if (level.isClientSide()) {
+            return Optional.ofNullable(this.clientSignatureIndex.get(signature));
+        }
+
+        var server = level.getServer();
+        if (server == null) {
+            return Optional.empty();
+        }
+
+        var recipeManager = server.getRecipeManager();
+        var generation = this.recipeGeneration;
+        var index = this.serverSignatureIndex;
+        if (this.indexedServerRecipeManager != recipeManager || this.indexedServerGeneration != generation) {
+            synchronized (this) {
+                if (this.indexedServerRecipeManager != recipeManager || this.indexedServerGeneration != this.recipeGeneration) {
+                    index = buildSignatureIndex(recipeManager.recipeMap().byType(RecipeTypeRegistry.SIGNATURE_INCUBATION.get()));
+                    this.serverSignatureIndex = index;
+                    this.indexedServerRecipeManager = recipeManager;
+                    this.indexedServerGeneration = this.recipeGeneration;
+                } else {
+                    index = this.serverSignatureIndex;
+                }
+            }
+        }
+
+        return Optional.ofNullable(index.get(signature));
+    }
+
+    /**
+     * Builds a deterministic signature index. If multiple recipes declare the same signature,
+     * an error is logged and the recipe with the lexicographically smallest id is kept.
+     */
+    public static Map<IncubationSignature, RecipeHolder<SignatureIncubationRecipe>> buildSignatureIndex(
+            Iterable<RecipeHolder<SignatureIncubationRecipe>> recipes
+    ) {
+        var sorted = new ArrayList<RecipeHolder<SignatureIncubationRecipe>>();
+        for (var holder : recipes) {
+            sorted.add(holder);
+        }
+        sorted.sort(Comparator.comparing(holder -> holder.id().identifier().toString()));
+
+        var index = new HashMap<IncubationSignature, RecipeHolder<SignatureIncubationRecipe>>(sorted.size());
+        for (var holder : sorted) {
+            var signature = holder.value().signature();
+            var existing = index.putIfAbsent(signature, holder);
+            if (existing != null) {
+                Theurgy.LOGGER.error(
+                        "Duplicate signature incubation recipe for {}: keeping '{}' and ignoring '{}'.",
+                        signature.format(),
+                        existing.id().identifier(),
+                        holder.id().identifier()
+                );
+            }
+        }
+        return Map.copyOf(index);
+    }
+
     public void onDatapackSync(OnDatapackSyncEvent event) {
         this.recipeGeneration++;
+        var server = event.getPlayerList().getServer();
+        if (server != null) {
+            synchronized (this) {
+                var recipeManager = server.getRecipeManager();
+                this.serverSignatureIndex = buildSignatureIndex(recipeManager.recipeMap().byType(RecipeTypeRegistry.SIGNATURE_INCUBATION.get()));
+                this.indexedServerRecipeManager = recipeManager;
+                this.indexedServerGeneration = this.recipeGeneration;
+            }
+        } else {
+            this.indexedServerRecipeManager = null;
+        }
         this.syncedRecipeTypes().forEach(event::sendRecipes);
     }
 
@@ -114,6 +202,7 @@ public class TheurgyRecipeManager {
         this.recipeGeneration++;
         this.clientRecipeCache.clear();
         this.clientRecipeByKeyCache.clear();
+        this.clientSignatureIndex = Map.of();
     }
 
     @SuppressWarnings({"rawtypes", "unchecked"})
@@ -136,5 +225,10 @@ public class TheurgyRecipeManager {
 
         this.clientRecipeCache.put(type, List.copyOf(recipeList));
         this.clientRecipeByKeyCache.put(type, recipesByKey);
+
+        if (type == RecipeTypeRegistry.SIGNATURE_INCUBATION.get()) {
+            //noinspection unchecked
+            this.clientSignatureIndex = buildSignatureIndex((Iterable<RecipeHolder<SignatureIncubationRecipe>>) (Iterable<?>) recipes);
+        }
     }
 }

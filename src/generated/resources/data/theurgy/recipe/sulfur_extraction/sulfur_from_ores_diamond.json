@@ -1,0 +1,20 @@
+{
+  "type": "theurgy:sulfur_extraction",
+  "category": "misc",
+  "ingredient": "#c:ores/diamond",
+  "results": [
+    {
+      "count": 2,
+      "id": "theurgy:fixative_sulfur"
+    },
+    {
+      "count": 4,
+      "id": "theurgy:vitreous_sulfur"
+    }
+  ],
+  "solvent": {
+    "amount": 40,
+    "ingredient": "theurgy:sal_ammoniac"
+  },
+  "time": 100
+}

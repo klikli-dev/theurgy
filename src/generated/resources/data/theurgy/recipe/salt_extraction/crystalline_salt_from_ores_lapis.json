@@ -1,0 +1,13 @@
+{
+  "type": "theurgy:salt_extraction",
+  "category": "misc",
+  "ingredient": {
+    "count": 1,
+    "ingredient": "#c:ores/lapis"
+  },
+  "result": {
+    "count": 4,
+    "id": "theurgy:crystalline_salt"
+  },
+  "time": 100
+}

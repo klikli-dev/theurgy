@@ -199,6 +199,24 @@ public class TheurgyItemModelSubProvider {
 
         this.registerItemGenerated(itemModels, ItemRegistry.MERCURY_SHARD.get());
         this.registerItemGenerated(itemModels, ItemRegistry.MERCURY_CRYSTAL.get());
+
+        this.registerItemGenerated(itemModels, ItemRegistry.VEGETAL_SALT.get());
+        this.registerItemGenerated(itemModels, ItemRegistry.ANIMUS_SALT.get());
+        this.registerItemGenerated(itemModels, ItemRegistry.STRATA_SALT.get());
+        this.registerItemGenerated(itemModels, ItemRegistry.METALLIC_SALT.get());
+        this.registerItemGenerated(itemModels, ItemRegistry.CRYSTALLINE_SALT.get());
+        this.registerItemGenerated(itemModels, ItemRegistry.AETHERIC_SALT.get());
+
+        this.registerItemGenerated(itemModels, ItemRegistry.FERMENTATIVE_SULFUR.get());
+        this.registerItemGenerated(itemModels, ItemRegistry.CALORIC_SULFUR.get());
+        this.registerItemGenerated(itemModels, ItemRegistry.SOLAR_SULFUR.get());
+        this.registerItemGenerated(itemModels, ItemRegistry.FIXATIVE_SULFUR.get());
+        this.registerItemGenerated(itemModels, ItemRegistry.VITREOUS_SULFUR.get());
+        this.registerItemGenerated(itemModels, ItemRegistry.UMBRAL_SULFUR.get());
+
+        this.registerItemGenerated(itemModels, ItemRegistry.CRUDE_MERCURY.get());
+        this.registerItemGenerated(itemModels, ItemRegistry.REFINED_MERCURY.get());
+        this.registerItemGenerated(itemModels, ItemRegistry.SUBLIMATED_MERCURY.get());
         this.registerItemGenerated(itemModels, ItemRegistry.SAL_AMMONIAC_CRYSTAL.get());
         this.registerItemGenerated(itemModels, ItemRegistry.PURIFIED_GOLD.get());
         this.registerItemGenerated(itemModels, ItemRegistry.FERMENTATION_STARTER.get());

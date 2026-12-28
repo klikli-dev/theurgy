@@ -1,0 +1,16 @@
+{
+  "type": "theurgy:signature_incubation",
+  "category": "misc",
+  "result": {
+    "type": "theurgy:item",
+    "id": "minecraft:iron_ingot"
+  },
+  "signature": {
+    "aspects": {
+      "fixative": 3
+    },
+    "mercury": "crude",
+    "salt": "metallic"
+  },
+  "time": 120
+}

@@ -244,10 +244,10 @@ public class DistillationApparatusGameTests {
             insertIntoGrinder(helper, new ItemStack(Items.OAK_LOG, 2));
         });
         helper.succeedWhen(() -> {
-            helper.assertTrue(collectedCount(helper) >= 1, "Collector should receive mercury shard from distilled oak logs");
+            helper.assertTrue(collectedCount(helper) >= 1, "Collector should receive crude mercury from distilled oak logs");
             CollectorBlockEntity collector = helper.getBlockEntity(COLLECTOR_POS, CollectorBlockEntity.class);
-            helper.assertTrue(ItemUtil.getStack(collector.output, 0).is(ItemRegistry.MERCURY_SHARD.get()),
-                    "Output item should be mercury shard");
+            helper.assertTrue(ItemUtil.getStack(collector.output, 0).is(ItemRegistry.CRUDE_MERCURY.get()),
+                    "Output item should be principle crude mercury");
         });
     }
 
@@ -481,11 +481,11 @@ public class DistillationApparatusGameTests {
         buildFullMachine(helper, true);
         helper.runAfterDelay(2, () -> {
             GrinderBlockEntity grinder = helper.getBlockEntity(GRINDER_POS, GrinderBlockEntity.class);
-            var linkedReject = grinder.describeRejection(new ItemStack(Items.ARROW));
+            var linkedReject = grinder.describeRejection(new ItemStack(Items.TERRACOTTA));
             helper.assertTrue(linkedReject != null
                             && linkedReject.getContents() instanceof TranslatableContents tc
                             && tc.getKey().equals("theurgy.apparatus.grinder.rejected.linked_machine"),
-                    "Calcination-only item should report linked_machine rejection when linked to distiller");
+                    "Salt-only item (terracotta) should report linked_machine rejection when linked to distiller");
 
             var noRecipeReject = grinder.describeRejection(new ItemStack(Items.COMPASS));
             helper.assertTrue(noRecipeReject != null
@@ -496,7 +496,7 @@ public class DistillationApparatusGameTests {
             helper.assertTrue(grinder.describeRejection(new ItemStack(Items.OAK_LOG)) == null,
                     "Valid distillation ingredient should not be rejected");
 
-            insertIntoGrinder(helper, new ItemStack(Items.ARROW, 1));
+            insertIntoGrinder(helper, new ItemStack(Items.TERRACOTTA, 1));
             helper.assertTrue(grinder.hasIncompatibleItem(),
                     "Grinder should flag pre-inserted calcination-only item as incompatible");
 

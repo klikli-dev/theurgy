@@ -1,0 +1,21 @@
+{
+  "neoforge:conditions": [
+    {
+      "type": "neoforge:not",
+      "value": {
+        "type": "neoforge:tag_empty",
+        "tag": "c:crops"
+      }
+    }
+  ],
+  "type": "theurgy:salt_extraction",
+  "category": "misc",
+  "ingredient": {
+    "count": 1,
+    "ingredient": "#c:crops"
+  },
+  "result": {
+    "id": "theurgy:vegetal_salt"
+  },
+  "time": 100
+}

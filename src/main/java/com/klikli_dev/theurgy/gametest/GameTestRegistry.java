@@ -232,90 +232,59 @@ public class GameTestRegistry {
 
     // --- Incubator ---
 
-    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> INCUBATOR_FULL_MACHINE_VALID =
-            TEST_FUNCTIONS.register("incubator_full_machine_valid", () -> IncubatorGameTests::fullMachineIsValid);
-
-    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> INCUBATOR_MISSING_SULFUR_VESSEL_INVALID =
-            TEST_FUNCTIONS.register("incubator_missing_sulfur_vessel_invalid", () -> IncubatorGameTests::missingSulfurVesselNamesItsRole);
-
-    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> INCUBATOR_MISSING_HEATER_INVALID =
-            TEST_FUNCTIONS.register("incubator_missing_heater_invalid", () -> IncubatorGameTests::missingHeaterNamesItsRole);
-
-    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> INCUBATOR_VESSEL_NEEDS_PIPE =
-            TEST_FUNCTIONS.register("incubator_vessel_needs_pipe", () -> IncubatorGameTests::vesselWithoutPipeIsNotConnected);
-
-    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> INCUBATOR_UPPER_HALF_RESOLVES_TO_LOWER =
-            TEST_FUNCTIONS.register("incubator_upper_half_resolves_to_lower", () -> IncubatorGameTests::upperHalfResolvesToLowerAndIsNoNode);
-
-    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> INCUBATOR_VESSELS_ACCEPT_MATCHING_INSERT_ONLY =
-            TEST_FUNCTIONS.register("incubator_vessels_accept_matching_insert_only", () -> IncubatorGameTests::vesselsAcceptOnlyMatchingItemsAndInsertOnly);
-
-    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> INCUBATOR_HAPPY_PATH =
-            TEST_FUNCTIONS.register("incubator_happy_path_with_fuel", () -> IncubatorGameTests::happyPathWithFuelProducesResult);
-
-    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> INCUBATOR_NO_HEAT_NO_PROGRESS =
-            TEST_FUNCTIONS.register("incubator_no_heat_no_job", () -> IncubatorGameTests::noHeatMeansNoJobAndNoIngredientsUsed);
-
-    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> INCUBATOR_FUEL_ONLY_WHILE_PROGRESSING =
-            TEST_FUNCTIONS.register("incubator_fuel_only_while_progressing", () -> IncubatorGameTests::heaterBurnsFuelOnlyWhileTowerProgresses);
-
-    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> INCUBATOR_TWO_TOWERS_PARALLEL =
-            TEST_FUNCTIONS.register("incubator_two_towers_parallel", () -> IncubatorGameTests::twoTowersRunInParallelWithoutDuplication);
-
-    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> INCUBATOR_UNUSABLE_SULFUR_DOES_NOT_BLOCK =
-            TEST_FUNCTIONS.register("incubator_unusable_sulfur_does_not_block", () -> IncubatorGameTests::unusableSulfurVesselDoesNotBlockTheMatchingOne);
-
-    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> INCUBATOR_FULL_COLLECTOR_STALLS =
-            TEST_FUNCTIONS.register("incubator_full_collector_stalls", () -> IncubatorGameTests::fullCollectorStallsFinishedJob);
-
-    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> INCUBATOR_BELLOWS_SPEED_UP =
-            TEST_FUNCTIONS.register("incubator_bellows_speed_up", () -> IncubatorGameTests::bellowsSpeedUpIncubation);
-
-    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> INCUBATOR_JOB_SURVIVES_SAVE_LOAD =
-            TEST_FUNCTIONS.register("incubator_job_survives_save_load", () -> IncubatorGameTests::jobSurvivesSaveAndLoad);
-
-    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> INCUBATOR_BREAKING_TOWER_DROPS =
-            TEST_FUNCTIONS.register("incubator_breaking_tower_drops_ingredients", () -> IncubatorGameTests::breakingTowerDropsIngredients);
-
-    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> INCUBATOR_DIAGNOSTICS_EMPTY_VESSELS =
-            TEST_FUNCTIONS.register("incubator_diagnostics_empty_vessels", () -> IncubatorGameTests::diagnosticsReportEmptyVessels);
-
-    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> INCUBATOR_MISSING_SALT_VESSEL_INVALID =
-            TEST_FUNCTIONS.register("incubator_missing_salt_vessel_invalid", () -> IncubatorGameTests::missingSaltVesselNamesItsRole);
-    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> INCUBATOR_MISSING_MERCURY_VESSEL_INVALID =
-            TEST_FUNCTIONS.register("incubator_missing_mercury_vessel_invalid", () -> IncubatorGameTests::missingMercuryVesselNamesItsRole);
-    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> INCUBATOR_MISSING_COLLECTOR_INVALID =
-            TEST_FUNCTIONS.register("incubator_missing_collector_invalid", () -> IncubatorGameTests::missingCollectorNamesItsRole);
-    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> INCUBATOR_VESSEL_HUD_NEEDS_PIPE =
-            TEST_FUNCTIONS.register("incubator_vessel_hud_needs_pipe", () -> IncubatorGameTests::vesselWithoutPipeReportsNeedsPipe);
     public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> INCUBATOR_PLACEMENT =
             TEST_FUNCTIONS.register("incubator_placement", () -> IncubatorGameTests::placementCreatesTwoBlockStructure);
+
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> INCUBATOR_CONNECTION_STATES_DEFAULT_FALSE =
+            TEST_FUNCTIONS.register("incubator_connection_states_default_false", () -> IncubatorGameTests::connectionStatesDefaultFalse);
+
     public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> INCUBATOR_BREAK_LOWER_DESTROYS_UPPER =
             TEST_FUNCTIONS.register("incubator_break_lower_destroys_upper", () -> IncubatorGameTests::breakingLowerDestroysUpper);
+
     public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> INCUBATOR_BREAK_UPPER_DESTROYS_LOWER =
             TEST_FUNCTIONS.register("incubator_break_upper_destroys_lower", () -> IncubatorGameTests::breakingUpperDestroysLower);
-    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> INCUBATOR_COLD_TOWER_DOES_NOT_CLAIM =
-            TEST_FUNCTIONS.register("incubator_cold_tower_does_not_claim", () -> IncubatorGameTests::coldTowerDoesNotClaimIngredients);
-    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> INCUBATOR_TWO_TOWERS_ONE_SET =
-            TEST_FUNCTIONS.register("incubator_two_towers_one_set", () -> IncubatorGameTests::twoTowersWithOneIngredientSetMakeExactlyOneResult);
-    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> INCUBATOR_MERCURIAL_HEATER_HAPPY_PATH =
-            TEST_FUNCTIONS.register("incubator_mercurial_heater_happy_path", () -> IncubatorGameTests::mercurialHeaterHappyPath);
-    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> INCUBATOR_LEGACY_OUTPUT_SURVIVES =
-            TEST_FUNCTIONS.register("incubator_legacy_output_survives", () -> IncubatorGameTests::legacyOutputSurvivesSaveAndLoad);
-    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> INCUBATOR_BREAK_UPPER_MID_JOB_DROPS_ONCE =
-            TEST_FUNCTIONS.register("incubator_break_upper_mid_job_drops_once", () -> IncubatorGameTests::breakingUpperHalfMidJobDropsContentsOnce);
-    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> INCUBATOR_BREAK_FINISHED_DROPS_RESULT =
-            TEST_FUNCTIONS.register("incubator_break_finished_drops_result", () -> IncubatorGameTests::breakingFinishedTowerDropsResultNotIngredients);
-    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> INCUBATOR_BREAK_VESSEL_DROPS =
-            TEST_FUNCTIONS.register("incubator_break_vessel_drops", () -> IncubatorGameTests::breakingVesselDropsContents);
-    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> INCUBATOR_DIAGNOSTICS_MISSING_HEAT =
-            TEST_FUNCTIONS.register("incubator_diagnostics_missing_heat", () -> IncubatorGameTests::missingHeatIsReportedWhenIngredientsWait);
-    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> INCUBATOR_HUD_MISSING_FUEL =
-            TEST_FUNCTIONS.register("incubator_hud_missing_fuel", () -> IncubatorGameTests::hudReportsMissingFuelWithWaitingIngredients);
-    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> INCUBATOR_HUD_NO_RECIPE =
-            TEST_FUNCTIONS.register("incubator_hud_no_recipe", () -> IncubatorGameTests::hudReportsNoRecipeWithFuel);
-    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> INCUBATOR_HUD_EMPTY_VESSEL_KIND =
-            TEST_FUNCTIONS.register("incubator_hud_empty_vessel_kind", () -> IncubatorGameTests::hudReportsEmptyVesselKind);
+
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> INCUBATOR_MERCURY_VESSEL_CONNECTION =
+            TEST_FUNCTIONS.register("incubator_mercury_vessel_connection", () -> IncubatorGameTests::placingMercuryVesselUpdatesConnection);
+
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> INCUBATOR_SALT_VESSEL_CONNECTION =
+            TEST_FUNCTIONS.register("incubator_salt_vessel_connection", () -> IncubatorGameTests::placingSaltVesselUpdatesConnection);
+
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> INCUBATOR_SULFUR_VESSEL_CONNECTION =
+            TEST_FUNCTIONS.register("incubator_sulfur_vessel_connection", () -> IncubatorGameTests::placingSulfurVesselUpdatesConnection);
+
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> INCUBATOR_REMOVING_VESSEL_CONNECTION =
+            TEST_FUNCTIONS.register("incubator_removing_vessel_connection", () -> IncubatorGameTests::removingVesselUpdatesConnection);
+
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> INCUBATOR_VALID_MULTIBLOCK =
+            TEST_FUNCTIONS.register("incubator_valid_multiblock", () -> IncubatorGameTests::allThreeVesselsCreateValidMultiblock);
+
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> INCUBATOR_INSERT_MERCURY =
+            TEST_FUNCTIONS.register("incubator_insert_mercury", () -> IncubatorGameTests::insertMercuryItem);
+
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> INCUBATOR_INSERT_SALT =
+            TEST_FUNCTIONS.register("incubator_insert_salt", () -> IncubatorGameTests::insertSaltItem);
+
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> INCUBATOR_INSERT_SULFUR =
+            TEST_FUNCTIONS.register("incubator_insert_sulfur", () -> IncubatorGameTests::insertSulfurItem);
+
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> INCUBATOR_EXTRACT_ITEMS =
+            TEST_FUNCTIONS.register("incubator_extract_items", () -> IncubatorGameTests::extractItemsFromVessels);
+
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> INCUBATOR_PROCESSING_STARTS =
+            TEST_FUNCTIONS.register("incubator_processing_starts", () -> IncubatorGameTests::processingStartsWithHeatAndAllInputs);
+
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> INCUBATOR_INPUTS_CONSUMED_OUTPUT_PRODUCED =
+            TEST_FUNCTIONS.register("incubator_inputs_consumed_output_produced", () -> IncubatorGameTests::inputsConsumedAndOutputProduced);
+
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> INCUBATOR_BLOCKED_OUTPUT_DOES_NOT_CONSUME_VESSEL_INPUTS =
+            TEST_FUNCTIONS.register("incubator_blocked_output_does_not_consume_vessel_inputs", () -> IncubatorGameTests::blockedOutputDoesNotConsumeVesselInputs);
+
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> INCUBATOR_EXTRACT_OUTPUT =
+            TEST_FUNCTIONS.register("incubator_extract_output", () -> IncubatorGameTests::extractOutputFromIncubator);
+
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> INCUBATOR_STOPS_WITHOUT_HEAT =
+            TEST_FUNCTIONS.register("incubator_stops_without_heat", () -> IncubatorGameTests::processingStopsWhenHeatRemoved);
 
     // --- Fermentation Vat ---
 
@@ -716,6 +685,12 @@ public class GameTestRegistry {
     public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> LA_GRINDER_INCOMPATIBLE =
             TEST_FUNCTIONS.register("liquefaction_apparatus_grinder_incompatible", () -> LiquefactionApparatusGameTests::grinderAcceptsLiquefactionAndRejectsIncompatibleItems);
 
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> LA_MULTI_OUTPUT_STALL =
+            TEST_FUNCTIONS.register("liquefaction_apparatus_multi_output_stall", () -> LiquefactionApparatusGameTests::multiOutputPartialCollectorStallsAtomically);
+
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> LA_MULTI_OUTPUT_SAVE_LOAD =
+            TEST_FUNCTIONS.register("liquefaction_apparatus_multi_output_save_load", () -> LiquefactionApparatusGameTests::multiOutputSaveLoadAndLegacyFormat);
+
     // --- Sal Ammoniac Apparatus ---
 
     public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> SAA_FULL_VALID =
@@ -963,6 +938,8 @@ public class GameTestRegistry {
             TEST_FUNCTIONS.register("divination_rod_craft_abundant_copper_sulfur", () -> DivinationRodGameTests::craftSulfurAttunedAbundantRodWithCopper);
 
     public static void onRegisterGameTests(RegisterGameTestsEvent event) {
+        registerPrinciplesTests(event);
+        registerIncubationApparatusTests(event);
         registerMercuryCatalystTests(event);
         registerMercuryCapacitorTests(event);
         registerCalcinationOvenTests(event);
@@ -1089,42 +1066,26 @@ public class GameTestRegistry {
 
     private static void registerIncubatorTests(RegisterGameTestsEvent event) {
         var environment = event.registerEnvironment(Theurgy.loc("incubator"));
-        var structure = MotionTestSupport.MOTION_STRUCTURE;
+        var structure = Theurgy.loc("incubator_test");
 
-        registerTest(event, INCUBATOR_FULL_MACHINE_VALID, environment, structure, 40, 0);
-        registerTest(event, INCUBATOR_MISSING_SULFUR_VESSEL_INVALID, environment, structure, 40, 0);
-        registerTest(event, INCUBATOR_MISSING_SALT_VESSEL_INVALID, environment, structure, 40, 0);
-        registerTest(event, INCUBATOR_MISSING_MERCURY_VESSEL_INVALID, environment, structure, 40, 0);
-        registerTest(event, INCUBATOR_MISSING_COLLECTOR_INVALID, environment, structure, 40, 0);
-        registerTest(event, INCUBATOR_MISSING_HEATER_INVALID, environment, structure, 40, 0);
-        registerTest(event, INCUBATOR_VESSEL_NEEDS_PIPE, environment, structure, 40, 0);
-        registerTest(event, INCUBATOR_VESSEL_HUD_NEEDS_PIPE, environment, structure, 40, 0);
-        registerTest(event, INCUBATOR_UPPER_HALF_RESOLVES_TO_LOWER, environment, structure, 40, 0);
         registerTest(event, INCUBATOR_PLACEMENT, environment, structure, 40, 0);
+        registerTest(event, INCUBATOR_CONNECTION_STATES_DEFAULT_FALSE, environment, structure, 40, 0);
         registerTest(event, INCUBATOR_BREAK_LOWER_DESTROYS_UPPER, environment, structure, 40, 0);
         registerTest(event, INCUBATOR_BREAK_UPPER_DESTROYS_LOWER, environment, structure, 40, 0);
-        registerTest(event, INCUBATOR_VESSELS_ACCEPT_MATCHING_INSERT_ONLY, environment, structure, 40, 0);
-        registerTest(event, INCUBATOR_HAPPY_PATH, environment, structure, 400, 0);
-        registerTest(event, INCUBATOR_NO_HEAT_NO_PROGRESS, environment, structure, 300, 0);
-        registerTest(event, INCUBATOR_COLD_TOWER_DOES_NOT_CLAIM, environment, structure, 400, 0);
-        registerTest(event, INCUBATOR_FUEL_ONLY_WHILE_PROGRESSING, environment, structure, 80, 0);
-        registerTest(event, INCUBATOR_TWO_TOWERS_PARALLEL, environment, structure, 400, 0);
-        registerTest(event, INCUBATOR_TWO_TOWERS_ONE_SET, environment, structure, 400, 0);
-        registerTest(event, INCUBATOR_UNUSABLE_SULFUR_DOES_NOT_BLOCK, environment, structure, 400, 0);
-        registerTest(event, INCUBATOR_MERCURIAL_HEATER_HAPPY_PATH, environment, structure, 400, 0);
-        registerTest(event, INCUBATOR_FULL_COLLECTOR_STALLS, environment, structure, 600, 0);
-        registerTest(event, INCUBATOR_BELLOWS_SPEED_UP, environment, structure, 300, 0);
-        registerTest(event, INCUBATOR_JOB_SURVIVES_SAVE_LOAD, environment, structure, 400, 0);
-        registerTest(event, INCUBATOR_LEGACY_OUTPUT_SURVIVES, environment, structure, 40, 0);
-        registerTest(event, INCUBATOR_BREAK_UPPER_MID_JOB_DROPS_ONCE, environment, structure, 200, 0);
-        registerTest(event, INCUBATOR_BREAK_FINISHED_DROPS_RESULT, environment, structure, 300, 0);
-        registerTest(event, INCUBATOR_BREAKING_TOWER_DROPS, environment, structure, 300, 0);
-        registerTest(event, INCUBATOR_BREAK_VESSEL_DROPS, environment, structure, 40, 0);
-        registerTest(event, INCUBATOR_DIAGNOSTICS_EMPTY_VESSELS, environment, structure, 40, 0);
-        registerTest(event, INCUBATOR_DIAGNOSTICS_MISSING_HEAT, environment, structure, 40, 0);
-        registerTest(event, INCUBATOR_HUD_MISSING_FUEL, environment, structure, 40, 0);
-        registerTest(event, INCUBATOR_HUD_NO_RECIPE, environment, structure, 40, 0);
-        registerTest(event, INCUBATOR_HUD_EMPTY_VESSEL_KIND, environment, structure, 40, 0);
+        registerTest(event, INCUBATOR_MERCURY_VESSEL_CONNECTION, environment, structure, 40, 0);
+        registerTest(event, INCUBATOR_SALT_VESSEL_CONNECTION, environment, structure, 40, 0);
+        registerTest(event, INCUBATOR_SULFUR_VESSEL_CONNECTION, environment, structure, 40, 0);
+        registerTest(event, INCUBATOR_REMOVING_VESSEL_CONNECTION, environment, structure, 40, 0);
+        registerTest(event, INCUBATOR_VALID_MULTIBLOCK, environment, structure, 40, 0);
+        registerTest(event, INCUBATOR_INSERT_MERCURY, environment, structure, 40, 0);
+        registerTest(event, INCUBATOR_INSERT_SALT, environment, structure, 40, 0);
+        registerTest(event, INCUBATOR_INSERT_SULFUR, environment, structure, 40, 0);
+        registerTest(event, INCUBATOR_EXTRACT_ITEMS, environment, structure, 40, 0);
+        registerTest(event, INCUBATOR_PROCESSING_STARTS, environment, structure, 200, 0);
+        registerTest(event, INCUBATOR_INPUTS_CONSUMED_OUTPUT_PRODUCED, environment, structure, 300, 0);
+        registerTest(event, INCUBATOR_BLOCKED_OUTPUT_DOES_NOT_CONSUME_VESSEL_INPUTS, environment, structure, 100, 0);
+        registerTest(event, INCUBATOR_EXTRACT_OUTPUT, environment, structure, 40, 0);
+        registerTest(event, INCUBATOR_STOPS_WITHOUT_HEAT, environment, structure, 400, 0);
     }
 
     private static void registerFermentationVatTests(RegisterGameTestsEvent event) {
@@ -1231,6 +1192,8 @@ public class GameTestRegistry {
         registerTest(event, LA_BELLOWS, environment, structure, 500, 0);
         registerTest(event, LA_DROPS_ON_BREAK, environment, structure, 100, 0);
         registerTest(event, LA_GRINDER_INCOMPATIBLE, environment, structure, 40, 0);
+        registerTest(event, LA_MULTI_OUTPUT_STALL, environment, structure, 500, 0);
+        registerTest(event, LA_MULTI_OUTPUT_SAVE_LOAD, environment, structure, 40, 0);
     }
 
     private static void registerSalAmmoniacApparatusTests(RegisterGameTestsEvent event) {
@@ -1977,6 +1940,210 @@ public class GameTestRegistry {
         registerTest(event, MFC_EXPOSES_CAPABILITY, environment, structure, 40, 0);
         registerTest(event, MFC_FORWARDS_FLUX, environment, structure, 400, 0);
         registerTest(event, MFC_FORWARDS_TO_MULTIPLE, environment, structure, 400, 0);
+    }
+
+    // --- Principles ---
+
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> PR_SIGNATURE_EQUALITY =
+            TEST_FUNCTIONS.register("principles_signature_equality", () -> PrinciplesGameTests::signatureEqualityOrderAndNoReduction);
+
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> PR_CODEC_ROUND_TRIP =
+            TEST_FUNCTIONS.register("principles_codec_round_trip", () -> PrinciplesGameTests::signatureCodecRoundTripAndRejection);
+
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> PR_LOOKUP_HIT_MISS =
+            TEST_FUNCTIONS.register("principles_lookup_hit_miss", () -> PrinciplesGameTests::signatureLookupHitMissAndDuplicateDeterminism);
+
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> PR_RECIPES_UNIQUE =
+            TEST_FUNCTIONS.register("principles_recipes_unique", () -> PrinciplesGameTests::generatedRecipesUniqueAndComplete);
+
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> PR_ITEM_LOOKUP =
+            TEST_FUNCTIONS.register("principles_item_lookup", () -> PrinciplesGameTests::principleLookupFromItems);
+
+    private static void registerPrinciplesTests(RegisterGameTestsEvent event) {
+        var environment = event.registerEnvironment(Theurgy.loc("principles"));
+        var structure = Theurgy.loc("reformation_pedestal_test");
+
+        registerTest(event, PR_SIGNATURE_EQUALITY, environment, structure, 40, 0);
+        registerTest(event, PR_CODEC_ROUND_TRIP, environment, structure, 40, 0);
+        registerTest(event, PR_LOOKUP_HIT_MISS, environment, structure, 40, 0);
+        registerTest(event, PR_RECIPES_UNIQUE, environment, structure, 40, 0);
+        registerTest(event, PR_ITEM_LOOKUP, environment, structure, 40, 0);
+    }
+
+    // --- Incubation Apparatus ---
+
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> INC_ASSEMBLY =
+            TEST_FUNCTIONS.register("incubation_apparatus_assembly", () -> IncubationApparatusGameTests::assemblyAndMissingParts);
+
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> INC_MINIMAL_50 =
+            TEST_FUNCTIONS.register("incubation_apparatus_minimal_50", () -> IncubationApparatusGameTests::minimalYield50Percent);
+
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> INC_FULL_100 =
+            TEST_FUNCTIONS.register("incubation_apparatus_full_100", () -> IncubationApparatusGameTests::fullYield100Percent);
+
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> INC_MOLD_75 =
+            TEST_FUNCTIONS.register("incubation_apparatus_mold_75", () -> IncubationApparatusGameTests::moldAloneYield75Percent);
+
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> INC_DUPLICATE_ASPECT =
+            TEST_FUNCTIONS.register("incubation_apparatus_duplicate_aspect", () -> IncubationApparatusGameTests::duplicateAspectBlocks);
+
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> INC_DIAL_HIT =
+            TEST_FUNCTIONS.register("incubation_apparatus_dial_hit", () -> IncubationApparatusGameTests::dialHitAreaAllRotationsAndWraparound);
+
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> INC_LOCK_CAP =
+            TEST_FUNCTIONS.register("incubation_apparatus_lock_cap", () -> IncubationApparatusGameTests::lockAndCapabilityFilter);
+
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> INC_SUBLIMATED =
+            TEST_FUNCTIONS.register("incubation_apparatus_sublimated", () -> IncubationApparatusGameTests::sublimatedTierGateAndFluxPause);
+
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> INC_SAVE_LOAD =
+            TEST_FUNCTIONS.register("incubation_apparatus_save_load", () -> IncubationApparatusGameTests::saveLoadMidBatchWithRemainder);
+
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> INC_HUD_DIAG =
+            TEST_FUNCTIONS.register("incubation_apparatus_hud_diag", () -> IncubationApparatusGameTests::hudAndDiagnostics);
+
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> INC_REFINED_GATE =
+            TEST_FUNCTIONS.register("incubation_apparatus_refined_gate", () -> IncubationApparatusGameTests::refinedTierGate);
+
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> INC_SUBLIMATED_REQS =
+            TEST_FUNCTIONS.register("incubation_apparatus_sublimated_reqs", () -> IncubationApparatusGameTests::sublimatedGateRequirements);
+
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> INC_PELICAN_75 =
+            TEST_FUNCTIONS.register("incubation_apparatus_pelican_75", () -> IncubationApparatusGameTests::pelicanAloneYield75Percent);
+
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> INC_RATIOS_ORDER =
+            TEST_FUNCTIONS.register("incubation_apparatus_ratios_order", () -> IncubationApparatusGameTests::ratiosNotReducedAndOrderIndependent);
+
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> INC_MID_BATCH_CHANGE =
+            TEST_FUNCTIONS.register("incubation_apparatus_mid_batch_change", () -> IncubationApparatusGameTests::settingChangeMidBatch);
+
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> INC_PARALLEL_TOWERS =
+            TEST_FUNCTIONS.register("incubation_apparatus_parallel_towers", () -> IncubationApparatusGameTests::parallelTowersNoDuplication);
+
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> INC_STAGE_THROUGHPUT =
+            TEST_FUNCTIONS.register("incubation_apparatus_stage_throughput", () -> IncubationApparatusGameTests::stageThroughputTwoPelicans);
+
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> INC_FULL_COLLECTOR =
+            TEST_FUNCTIONS.register("incubation_apparatus_full_collector", () -> IncubationApparatusGameTests::fullCollectorStallAndResume);
+
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> INC_SAVE_LOAD_REAL =
+            TEST_FUNCTIONS.register("incubation_apparatus_save_load_real", () -> IncubationApparatusGameTests::saveLoadRealSerialization);
+
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> INC_INVALID_CONFIGS =
+            TEST_FUNCTIONS.register("incubation_apparatus_invalid_configs", () -> IncubationApparatusGameTests::invalidConfigurations);
+
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> INC_REAL_INTERACTIONS =
+            TEST_FUNCTIONS.register("incubation_apparatus_real_interactions", () -> IncubationApparatusGameTests::realPlayerInteractions);
+
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> INC_BREAKING_DROPS =
+            TEST_FUNCTIONS.register("incubation_apparatus_breaking_drops", () -> IncubationApparatusGameTests::breakingChamberDropsIngredients);
+
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> INC_BELLOWS_SPEED =
+            TEST_FUNCTIONS.register("incubation_apparatus_bellows_speed", () -> IncubationApparatusGameTests::bellowsSpeedsUpTower);
+
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> INC_BREAK_MOLD =
+            TEST_FUNCTIONS.register("incubation_apparatus_break_mold", () -> IncubationApparatusGameTests::breakingMoldMidBatchDropsOnce);
+
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> INC_BREAK_PELICAN =
+            TEST_FUNCTIONS.register("incubation_apparatus_break_pelican", () -> IncubationApparatusGameTests::breakingPelicanMidBatchDropsOnce);
+
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> INC_BREAK_VESSEL =
+            TEST_FUNCTIONS.register("incubation_apparatus_break_vessel", () -> IncubationApparatusGameTests::breakingVesselMidBatchDropsOnce);
+
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> INC_BREAK_MASTER =
+            TEST_FUNCTIONS.register("incubation_apparatus_break_master", () -> IncubationApparatusGameTests::breakingMasterHandsOverToSecondTower);
+
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> INC_TOO_MANY_REGULATORS =
+            TEST_FUNCTIONS.register("incubation_apparatus_too_many_regulators", () -> IncubationApparatusGameTests::moreThanThreeRegulatorsRejected);
+
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> INC_REG_FIVE_SIDES =
+            TEST_FUNCTIONS.register("incubation_apparatus_reg_five_sides", () -> IncubationApparatusGameTests::regulatorConnectsFiveSidesNotFront);
+
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> INC_REG_SOLE_LINK =
+            TEST_FUNCTIONS.register("incubation_apparatus_reg_sole_link", () -> IncubationApparatusGameTests::regulatorAsSoleLinkAndPipeReplace);
+
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> INC_REG_ADJACENT =
+            TEST_FUNCTIONS.register("incubation_apparatus_reg_adjacent", () -> IncubationApparatusGameTests::adjacentRegulatorsConnect);
+
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> INC_SULFUR_SPLIT =
+            TEST_FUNCTIONS.register("incubation_apparatus_sulfur_split", () -> IncubationApparatusGameTests::sulfurSplitAcrossTwoVessels);
+
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> INC_SIX_VESSELS =
+            TEST_FUNCTIONS.register("incubation_apparatus_six_vessels", () -> IncubationApparatusGameTests::sixVesselsSwitchByRegulator);
+
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> INC_MISSING_VESSEL =
+            TEST_FUNCTIONS.register("incubation_apparatus_missing_vessel", () -> IncubationApparatusGameTests::missingSulfurVesselMessage);
+
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> INC_OKLAB_MIX =
+            TEST_FUNCTIONS.register("incubation_apparatus_oklab_mix", () -> IncubationApparatusGameTests::oklabColorMixProperties);
+
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> INC_PELICAN_COLOR =
+            TEST_FUNCTIONS.register("incubation_apparatus_pelican_color", () -> IncubationApparatusGameTests::pelicanColorVisualSaveLoadAndClear);
+
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> INC_LEGACY_NBT =
+            TEST_FUNCTIONS.register("incubation_apparatus_legacy_nbt", () -> IncubationApparatusGameTests::oldRegulatorNbtLoadsSafely);
+
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> INC_BOOK_TEXT =
+            TEST_FUNCTIONS.register("incubation_apparatus_book_text", () -> IncubationApparatusGameTests::hermeticaIncubationTextClean);
+
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> INC_PELICAN_CLIENT =
+            TEST_FUNCTIONS.register("incubation_apparatus_pelican_client", () -> IncubationApparatusGameTests::pelicanClientProgressFollowsServer);
+
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> INC_PELICAN_CUT_OFF =
+            TEST_FUNCTIONS.register("incubation_apparatus_pelican_cut_off", () -> IncubationApparatusGameTests::pelicanCutOffClearsLiquid);
+
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> EXTRACTION_ECONOMY =
+            TEST_FUNCTIONS.register("extraction_economy_no_positive_loop", () -> ExtractionEconomyGameTests::economyNoPositiveLoop);
+
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> EXTRACTION_RAW_IRON_E2E =
+            TEST_FUNCTIONS.register("extraction_raw_iron_end_to_end", () -> ExtractionEconomyGameTests::rawIronEndToEndIncubation);
+
+    private static void registerIncubationApparatusTests(RegisterGameTestsEvent event) {
+        var environment = event.registerEnvironment(Theurgy.loc("incubation_apparatus"));
+        var structure = Theurgy.loc("sal_ammoniac_tank_test");
+
+        registerTest(event, INC_ASSEMBLY, environment, structure, 40, 0);
+        registerTest(event, INC_MINIMAL_50, environment, structure, 100, 0);
+        registerTest(event, INC_FULL_100, environment, structure, 100, 0);
+        registerTest(event, INC_MOLD_75, environment, structure, 100, 0);
+        registerTest(event, INC_DUPLICATE_ASPECT, environment, structure, 40, 0);
+        registerTest(event, INC_DIAL_HIT, environment, structure, 40, 0);
+        registerTest(event, INC_LOCK_CAP, environment, structure, 40, 0);
+        registerTest(event, INC_SUBLIMATED, environment, structure, 40, 0);
+        registerTest(event, INC_SAVE_LOAD, environment, structure, 40, 0);
+        registerTest(event, INC_HUD_DIAG, environment, structure, 40, 0);
+        registerTest(event, INC_REFINED_GATE, environment, structure, 40, 0);
+        registerTest(event, INC_SUBLIMATED_REQS, environment, structure, 40, 0);
+        registerTest(event, INC_PELICAN_75, environment, structure, 100, 0);
+        registerTest(event, INC_RATIOS_ORDER, environment, structure, 40, 0);
+        registerTest(event, INC_MID_BATCH_CHANGE, environment, structure, 40, 0);
+        registerTest(event, INC_PARALLEL_TOWERS, environment, structure, 40, 0);
+        registerTest(event, INC_STAGE_THROUGHPUT, environment, structure, 40, 0);
+        registerTest(event, INC_FULL_COLLECTOR, environment, structure, 40, 0);
+        registerTest(event, INC_SAVE_LOAD_REAL, environment, structure, 40, 0);
+        registerTest(event, INC_INVALID_CONFIGS, environment, structure, 40, 0);
+        registerTest(event, INC_REAL_INTERACTIONS, environment, structure, 40, 0);
+        registerTest(event, INC_BREAKING_DROPS, environment, structure, 40, 0);
+        registerTest(event, INC_BELLOWS_SPEED, environment, MotionTestSupport.MOTION_STRUCTURE, 100, 0);
+        registerTest(event, INC_BREAK_MOLD, environment, structure, 40, 0);
+        registerTest(event, INC_BREAK_PELICAN, environment, structure, 40, 0);
+        registerTest(event, INC_BREAK_VESSEL, environment, structure, 40, 0);
+        registerTest(event, INC_BREAK_MASTER, environment, structure, 100, 0);
+        registerTest(event, INC_TOO_MANY_REGULATORS, environment, structure, 40, 0);
+        registerTest(event, INC_REG_FIVE_SIDES, environment, structure, 40, 0);
+        registerTest(event, INC_REG_SOLE_LINK, environment, structure, 40, 0);
+        registerTest(event, INC_REG_ADJACENT, environment, structure, 40, 0);
+        registerTest(event, INC_SULFUR_SPLIT, environment, structure, 40, 0);
+        registerTest(event, INC_SIX_VESSELS, environment, structure, 40, 0);
+        registerTest(event, INC_MISSING_VESSEL, environment, structure, 40, 0);
+        registerTest(event, INC_OKLAB_MIX, environment, structure, 40, 0);
+        registerTest(event, INC_PELICAN_COLOR, environment, structure, 40, 0);
+        registerTest(event, INC_LEGACY_NBT, environment, structure, 40, 0);
+        registerTest(event, INC_BOOK_TEXT, environment, structure, 40, 0);
+        registerTest(event, INC_PELICAN_CLIENT, environment, structure, 260, 0);
+        registerTest(event, INC_PELICAN_CUT_OFF, environment, structure, 40, 0);
+        registerTest(event, EXTRACTION_ECONOMY, environment, structure, 40, 0);
+        registerTest(event, EXTRACTION_RAW_IRON_E2E, environment, structure, 100, 0);
     }
 
     private static void registerDivinationRodTests(RegisterGameTestsEvent event) {

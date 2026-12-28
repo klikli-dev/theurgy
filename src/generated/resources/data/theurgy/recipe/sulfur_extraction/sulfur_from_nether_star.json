@@ -1,0 +1,20 @@
+{
+  "type": "theurgy:sulfur_extraction",
+  "category": "misc",
+  "ingredient": "minecraft:nether_star",
+  "results": [
+    {
+      "count": 2,
+      "id": "theurgy:solar_sulfur"
+    },
+    {
+      "count": 2,
+      "id": "theurgy:umbral_sulfur"
+    }
+  ],
+  "solvent": {
+    "amount": 50,
+    "ingredient": "theurgy:sal_ammoniac"
+  },
+  "time": 100
+}

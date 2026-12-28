@@ -45,6 +45,24 @@ public class CreativeModeTabRegistry {
                 output.accept(ItemRegistry.MERCURY_SHARD.get());
                 output.accept(ItemRegistry.MERCURY_CRYSTAL.get());
 
+                output.accept(ItemRegistry.VEGETAL_SALT.get());
+                output.accept(ItemRegistry.ANIMUS_SALT.get());
+                output.accept(ItemRegistry.STRATA_SALT.get());
+                output.accept(ItemRegistry.METALLIC_SALT.get());
+                output.accept(ItemRegistry.CRYSTALLINE_SALT.get());
+                output.accept(ItemRegistry.AETHERIC_SALT.get());
+
+                output.accept(ItemRegistry.FERMENTATIVE_SULFUR.get());
+                output.accept(ItemRegistry.CALORIC_SULFUR.get());
+                output.accept(ItemRegistry.SOLAR_SULFUR.get());
+                output.accept(ItemRegistry.FIXATIVE_SULFUR.get());
+                output.accept(ItemRegistry.VITREOUS_SULFUR.get());
+                output.accept(ItemRegistry.UMBRAL_SULFUR.get());
+
+                output.accept(ItemRegistry.CRUDE_MERCURY.get());
+                output.accept(ItemRegistry.REFINED_MERCURY.get());
+                output.accept(ItemRegistry.SUBLIMATED_MERCURY.get());
+
                 output.accept(ItemRegistry.RAW_ZINC.get());
                 output.accept(ItemRegistry.ZINC_ORE.get());
                 output.accept(ItemRegistry.DEEPSLATE_ZINC_ORE.get());
@@ -76,6 +94,13 @@ public class CreativeModeTabRegistry {
                 output.accept(ItemRegistry.PELICAN_SIPHON.get());
                 output.accept(ItemRegistry.SAL_AMMONIAC_ACCUMULATOR.get());
                 output.accept(ItemRegistry.SAL_AMMONIAC_CONDENSER.get());
+                output.accept(ItemRegistry.INCUBATION_CHAMBER.get());
+                output.accept(ItemRegistry.SALT_VESSEL.get());
+                output.accept(ItemRegistry.MERCURY_VESSEL.get());
+                output.accept(ItemRegistry.SULFUR_VESSEL.get());
+                output.accept(ItemRegistry.SULFUR_REGULATOR.get());
+                output.accept(ItemRegistry.COAGULATION_MOLD.get());
+                output.accept(ItemRegistry.FLUX_COIL.get());
                 output.accept(ItemRegistry.CENTRIFUGE_MOTOR.get());
                 output.accept(ItemRegistry.CENTRIFUGE_CHAMBER.get());
                 output.accept(ItemRegistry.CENTRIFUGE_CAP.get());

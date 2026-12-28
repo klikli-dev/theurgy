@@ -1,0 +1,12 @@
+{
+  "type": "theurgy:mercury_extraction",
+  "category": "misc",
+  "ingredient": {
+    "count": 8,
+    "ingredient": "minecraft:soul_sand"
+  },
+  "result": {
+    "id": "theurgy:crude_mercury"
+  },
+  "time": 100
+}

@@ -36,7 +36,7 @@ import com.klikli_dev.theurgy.content.apparatus.multiblock.motion.MotionWork;
 import com.klikli_dev.theurgy.content.apparatus.multiblock.render.ApparatusAnimationHelper;
 import com.klikli_dev.theurgy.content.apparatus.multiblock.motion.MotionWork;
 import com.klikli_dev.theurgy.content.apparatus.multiblock.tank.TankBlockEntity;
-import com.klikli_dev.theurgy.content.recipe.CalcinationRecipe;
+import com.klikli_dev.theurgy.content.recipe.SaltExtractionRecipe;
 import com.klikli_dev.theurgy.content.storage.MonitoredItemStackHandler;
 import com.klikli_dev.theurgy.content.storage.PreventExtractWrapper;
 import com.klikli_dev.theurgy.content.storage.SettableItemStorage;
@@ -199,11 +199,11 @@ public class CalcinationKilnBlockEntity extends ApparatusControllerBlockEntity i
         return master != null && master.crystallization != null;
     }
 
-    public static Optional<RecipeHolder<CalcinationRecipe>> findRecipe(Level level, ItemStack stack) {
+    public static Optional<RecipeHolder<SaltExtractionRecipe>> findRecipe(Level level, ItemStack stack) {
         if (stack.isEmpty()) {
             return Optional.empty();
         }
-        return TheurgyRecipeManager.get().getRecipesByType(RecipeTypeRegistry.CALCINATION.get(), level).stream()
+        return TheurgyRecipeManager.get().getRecipesByType(RecipeTypeRegistry.SALT_EXTRACTION.get(), level).stream()
                 .filter(holder -> holder.value().sizedIngredient().ingredient().test(stack))
                 .findFirst();
     }
@@ -416,11 +416,11 @@ public class CalcinationKilnBlockEntity extends ApparatusControllerBlockEntity i
         if (this.level == null || inputStack.isEmpty()) {
             return Optional.empty();
         }
-        Optional<RecipeHolder<CalcinationRecipe>> holder = findRecipe(this.level, inputStack);
+        Optional<RecipeHolder<SaltExtractionRecipe>> holder = findRecipe(this.level, inputStack);
         if (holder.isEmpty()) {
             return Optional.empty();
         }
-        CalcinationRecipe recipe = holder.get().value();
+        SaltExtractionRecipe recipe = holder.get().value();
         int count = recipe.getIngredientCount();
         if (inputStack.getCount() < count) {
             return Optional.empty();
@@ -587,7 +587,7 @@ public class CalcinationKilnBlockEntity extends ApparatusControllerBlockEntity i
         ItemStack inputStack = ItemUtil.getStack(master.input, 0);
         int recipeTime = findRecipe(this.level, inputStack)
                 .map(holder -> holder.value().getTime())
-                .orElse(CalcinationRecipe.DEFAULT_TIME);
+                .orElse(SaltExtractionRecipe.DEFAULT_TIME);
         int calcinationBase = Math.max(1, (int) Math.round(recipeTime * CALCINATION_SHARE));
         int crystallizationBase = Math.max(1, recipeTime - calcinationBase);
 

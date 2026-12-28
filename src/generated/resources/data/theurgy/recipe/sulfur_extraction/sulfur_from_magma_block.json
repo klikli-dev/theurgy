@@ -1,0 +1,16 @@
+{
+  "type": "theurgy:sulfur_extraction",
+  "category": "misc",
+  "ingredient": "minecraft:magma_block",
+  "results": [
+    {
+      "count": 2,
+      "id": "theurgy:caloric_sulfur"
+    }
+  ],
+  "solvent": {
+    "amount": 15,
+    "ingredient": "theurgy:sal_ammoniac"
+  },
+  "time": 100
+}

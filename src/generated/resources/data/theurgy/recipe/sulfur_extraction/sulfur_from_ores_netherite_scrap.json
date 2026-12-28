@@ -1,0 +1,19 @@
+{
+  "type": "theurgy:sulfur_extraction",
+  "category": "misc",
+  "ingredient": "#c:ores/netherite_scrap",
+  "results": [
+    {
+      "id": "theurgy:caloric_sulfur"
+    },
+    {
+      "count": 2,
+      "id": "theurgy:umbral_sulfur"
+    }
+  ],
+  "solvent": {
+    "amount": 40,
+    "ingredient": "theurgy:sal_ammoniac"
+  },
+  "time": 100
+}

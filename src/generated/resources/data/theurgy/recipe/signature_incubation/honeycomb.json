@@ -1,0 +1,17 @@
+{
+  "type": "theurgy:signature_incubation",
+  "category": "misc",
+  "result": {
+    "type": "theurgy:item",
+    "id": "minecraft:honeycomb"
+  },
+  "signature": {
+    "aspects": {
+      "fermentative": 1,
+      "solar": 2
+    },
+    "mercury": "refined",
+    "salt": "vegetal"
+  },
+  "time": 120
+}

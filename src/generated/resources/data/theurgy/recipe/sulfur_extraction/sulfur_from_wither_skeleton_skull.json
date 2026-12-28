@@ -1,0 +1,16 @@
+{
+  "type": "theurgy:sulfur_extraction",
+  "category": "misc",
+  "ingredient": "minecraft:wither_skeleton_skull",
+  "results": [
+    {
+      "count": 2,
+      "id": "theurgy:umbral_sulfur"
+    }
+  ],
+  "solvent": {
+    "amount": 25,
+    "ingredient": "theurgy:sal_ammoniac"
+  },
+  "time": 100
+}

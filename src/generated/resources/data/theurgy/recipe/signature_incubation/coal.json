@@ -1,0 +1,17 @@
+{
+  "type": "theurgy:signature_incubation",
+  "category": "misc",
+  "result": {
+    "type": "theurgy:item",
+    "id": "minecraft:coal"
+  },
+  "signature": {
+    "aspects": {
+      "caloric": 1,
+      "fixative": 1
+    },
+    "mercury": "crude",
+    "salt": "strata"
+  },
+  "time": 100
+}

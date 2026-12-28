@@ -79,9 +79,13 @@ public class TheurgyConstants {
         public static class JEI {
             public static final String PREFIX = Theurgy.MODID + ".jei.";
             public static final String CALCINATION_CATEGORY = PREFIX + "category.calcination";
+            public static final String SALT_EXTRACTION_CATEGORY = PREFIX + "category.salt_extraction";
             public static final String LIQUEFACTION_CATEGORY = PREFIX + "category.liquefaction";
+            public static final String SULFUR_EXTRACTION_CATEGORY = PREFIX + "category.sulfur_extraction";
             public static final String DISTILLATION_CATEGORY = PREFIX + "category.distillation";
+            public static final String MERCURY_EXTRACTION_CATEGORY = PREFIX + "category.mercury_extraction";
             public static final String INCUBATION_CATEGORY = PREFIX + "category.incubation";
+            public static final String SIGNATURE_INCUBATION_CATEGORY = PREFIX + "category.signature_incubation";
             public static final String ACCUMULATION_CATEGORY = PREFIX + "category.accumulation";
             public static final String REFORMATION_CATEGORY = PREFIX + "category.reformation";
             public static final String FERMENTATION_CATEGORY = PREFIX + "category.fermentation";
@@ -90,6 +94,15 @@ public class TheurgyConstants {
             public static final String SOURCE_PEDESTAL_COUNT = PREFIX + "misc.source_pedestal_count";
 
             public static final String TARGET_SULFUR_TOOLTIP = PREFIX + "misc.source_sulfur.tooltip";
+
+            public static final String SIGNATURE_INCUBATION_DIAL = PREFIX + "signature_incubation.dial";
+            public static final String SIGNATURE_INCUBATION_HEAT_CRUDE = PREFIX + "signature_incubation.heat.crude";
+            public static final String SIGNATURE_INCUBATION_HEAT_REFINED = PREFIX + "signature_incubation.heat.refined";
+            public static final String SIGNATURE_INCUBATION_HEAT_SUBLIMATED = PREFIX + "signature_incubation.heat.sublimated";
+            public static final String SIGNATURE_INCUBATION_YIELD = PREFIX + "signature_incubation.yield";
+            public static final String SIGNATURE_INCUBATION_SLOT_SALT = PREFIX + "signature_incubation.slot.salt";
+            public static final String SIGNATURE_INCUBATION_SLOT_MERCURY = PREFIX + "signature_incubation.slot.mercury";
+            public static final String SIGNATURE_INCUBATION_SLOT_REGULATOR = PREFIX + "signature_incubation.slot.regulator";
         }
 
         public static class EMI {

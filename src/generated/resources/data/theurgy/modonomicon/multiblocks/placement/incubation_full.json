@@ -1,0 +1,100 @@
+{
+  "type": "modonomicon:dense",
+  "mapping": {
+    "*": {
+      "type": "modonomicon:display",
+      "display": "minecraft:basalt"
+    },
+    "+": {
+      "type": "modonomicon:display",
+      "display": "minecraft:stone"
+    },
+    "0": {
+      "type": "modonomicon:block",
+      "block": "theurgy:incubation_chamber",
+      "display": "theurgy:incubation_chamber[half=lower,facing=south]"
+    },
+    "C": {
+      "type": "modonomicon:block",
+      "block": "theurgy:collector"
+    },
+    "D": {
+      "type": "modonomicon:block",
+      "block": "theurgy:coagulation_mold"
+    },
+    "K": {
+      "type": "modonomicon:block",
+      "block": "theurgy:pelican_siphon",
+      "display": "theurgy:pelican_siphon[facing=north]"
+    },
+    "M": {
+      "type": "modonomicon:block",
+      "block": "theurgy:mercury_vessel"
+    },
+    "R": {
+      "type": "modonomicon:block",
+      "block": "theurgy:sulfur_regulator"
+    },
+    "S": {
+      "type": "modonomicon:block",
+      "block": "theurgy:salt_vessel"
+    },
+    "U": {
+      "type": "modonomicon:block",
+      "block": "theurgy:sulfur_vessel"
+    },
+    "V": {
+      "type": "modonomicon:block",
+      "block": "theurgy:pelican_vessel",
+      "display": "theurgy:pelican_vessel[facing=north]"
+    },
+    "f": {
+      "type": "modonomicon:block",
+      "block": "theurgy:flux_coil",
+      "display": "theurgy:flux_coil[facing=east]"
+    },
+    "h": {
+      "type": "modonomicon:block",
+      "block": "theurgy:mercurial_heater"
+    },
+    "p": {
+      "type": "modonomicon:block",
+      "block": "theurgy:brass_pipe"
+    },
+    "u": {
+      "type": "modonomicon:block",
+      "block": "theurgy:incubation_chamber",
+      "display": "theurgy:incubation_chamber[half=upper,facing=south]"
+    }
+  },
+  "pattern": [
+    [
+      "_______",
+      "_______",
+      "___u___",
+      "_______",
+      "_______"
+    ],
+    [
+      "_______",
+      "_SMUUU_",
+      "_Rf0pC_",
+      "_VKDpR_",
+      "_______"
+    ],
+    [
+      "_______",
+      "_______",
+      "___h___",
+      "_______",
+      "_______"
+    ],
+    [
+      "*+*+*+*",
+      "+*+*+*+",
+      "*+*+*+*",
+      "+*+*+*+",
+      "*+*+*+*"
+    ]
+  ]
+}

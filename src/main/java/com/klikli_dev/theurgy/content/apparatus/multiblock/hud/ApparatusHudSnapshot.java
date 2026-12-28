@@ -15,6 +15,9 @@ import com.klikli_dev.theurgy.content.apparatus.multiblock.calcinationkiln.Calci
 import com.klikli_dev.theurgy.content.apparatus.multiblock.centrifuge.CentrifugeMotorBlockEntity;
 import com.klikli_dev.theurgy.content.apparatus.multiblock.gearbox.GearboxBlock;
 import com.klikli_dev.theurgy.content.apparatus.multiblock.grinder.GrinderBlockEntity;
+import com.klikli_dev.theurgy.content.apparatus.multiblock.incubation.IncubationChamberBlockEntity;
+import com.klikli_dev.theurgy.content.apparatus.multiblock.incubation.PrincipleStorageBlockEntity;
+import com.klikli_dev.theurgy.content.apparatus.multiblock.incubation.SulfurRegulatorBlockEntity;
 import com.klikli_dev.theurgy.content.apparatus.multiblock.mercurialengine.MercurialEngineBlock;
 import com.klikli_dev.theurgy.content.apparatus.multiblock.mercurialengine.MercurialEngineBlockEntity;
 import com.klikli_dev.theurgy.content.apparatus.multiblock.mercurialengine.MercurialEnginePedestalBlock;
@@ -142,7 +145,7 @@ public record ApparatusHudSnapshot(
                 return pumpSnapshot(level, pump, network, blockName, contents);
             }
             Optional<Component> error = findLookedAtError(level, network, pos, null, false);
-            return new ApparatusHudSnapshot(blockName, false, false, false, -1.0F, error, contents, PartStatus.NONE);
+            return new ApparatusHudSnapshot(blockName, false, false, false, -1.0F, error, contents, regulatorPartStatus(level, pos));
         }
 
         var status = controller.evaluate(network);
@@ -151,12 +154,32 @@ public record ApparatusHudSnapshot(
                 blockName.copy().withStyle(ChatFormatting.GOLD));
         if (!status.valid()) {
             Optional<Component> error = findLookedAtError(level, network, pos, controller, false);
-            return new ApparatusHudSnapshot(title, true, false, false, -1.0F, error, contents, PartStatus.NONE);
+            return new ApparatusHudSnapshot(title, true, false, false, -1.0F, error, contents, regulatorPartStatus(level, pos));
         }
 
         float progress = controller.getOverallCraftingProgress(network);
         Optional<Component> blocker = findLookedAtError(level, network, pos, controller, true);
         PartStatus part = blocker.isEmpty() ? idleEnginePartStatus(level, pos) : PartStatus.NONE;
+        if (part == PartStatus.NONE && level.getBlockEntity(pos) instanceof PrincipleStorageBlockEntity<?> storage) {
+            part = new PartStatus(Optional.of(storage.getHudLabel()), Optional.empty(), Optional.empty());
+        } else if (part == PartStatus.NONE && level.getBlockEntity(pos) instanceof SulfurRegulatorBlockEntity regulator) {
+            part = new PartStatus(Optional.of(regulator.getHudLabel()), Optional.empty(), Optional.empty());
+        } else if (part == PartStatus.NONE && level.getBlockEntity(pos) instanceof IncubationChamberBlockEntity chamber) {
+            IncubationChamberBlockEntity master = chamber.getMasterChamber();
+            if (master == null) {
+                master = chamber;
+            }
+            var profile = master.getCachedProfile(network);
+            if (profile != null) {
+                Component statusLine = profile.recipe() != null && level instanceof Level lvl
+                        ? Component.translatable("theurgy.apparatus.incubation.diagnostic.target",
+                                profile.recipe().value().getResultItem(lvl.registryAccess()).getHoverName(),
+                                profile.yieldPercent())
+                        : Component.translatable("theurgy.apparatus.incubation.diagnostic.no_recipe_yield",
+                                profile.yieldPercent());
+                part = new PartStatus(Optional.of(statusLine), Optional.empty(), Optional.empty());
+            }
+        }
         return new ApparatusHudSnapshot(title, true, false, true, progress, blocker, contents, part);
     }
 
@@ -194,6 +217,13 @@ public record ApparatusHudSnapshot(
      * The HUD of a pulley or gearbox: its own name, and the cause if its belts give it no motion. A gearbox's cause is that of
      * its relay.
      */
+    private static PartStatus regulatorPartStatus(LevelReader level, BlockPos pos) {
+        if (level.getBlockEntity(pos) instanceof SulfurRegulatorBlockEntity regulator) {
+            return new PartStatus(Optional.of(regulator.getHudLabel()), Optional.empty(), Optional.empty());
+        }
+        return PartStatus.NONE;
+    }
+
     private static ApparatusHudSnapshot endpointSnapshot(LevelReader level, BlockPos pos) {
         Component blockName = level.getBlockState(pos).getBlock().getName();
         BlockContents contents = gatherBlockContents(level, pos);
@@ -353,6 +383,8 @@ public record ApparatusHudSnapshot(
             } else {
                 addMergedItem(items, ItemUtil.getStack(kiln.input, 0));
             }
+        } else if (be instanceof PrincipleStorageBlockEntity<?> principleStorage) {
+            addMergedItem(items, principleStorage.getStoredStack());
         } else {
             var itemHandler = level.getCapability(CapabilityRegistry.ITEM_HANDLER, pos, state, be, null);
             if (itemHandler != null) {

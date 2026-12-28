@@ -1,0 +1,13 @@
+{
+  "type": "theurgy:salt_extraction",
+  "category": "misc",
+  "ingredient": {
+    "count": 1,
+    "ingredient": "minecraft:blue_ice"
+  },
+  "result": {
+    "count": 9,
+    "id": "theurgy:strata_salt"
+  },
+  "time": 100
+}

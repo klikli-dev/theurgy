@@ -1,0 +1,21 @@
+{
+  "neoforge:conditions": [
+    {
+      "type": "neoforge:not",
+      "value": {
+        "type": "neoforge:tag_empty",
+        "tag": "minecraft:planks"
+      }
+    }
+  ],
+  "type": "theurgy:salt_extraction",
+  "category": "misc",
+  "ingredient": {
+    "count": 4,
+    "ingredient": "#minecraft:planks"
+  },
+  "result": {
+    "id": "theurgy:vegetal_salt"
+  },
+  "time": 100
+}

@@ -16,10 +16,14 @@ public class RecipeTypeRegistry {
     public static final DeferredRegister<RecipeType<?>> RECIPE_TYPES = DeferredRegister.create(
             BuiltInRegistries.RECIPE_TYPE, Theurgy.MODID);
     public static final DeferredHolder<RecipeType<?>, RecipeType<CalcinationRecipe>> CALCINATION = register("calcination");
+    public static final DeferredHolder<RecipeType<?>, RecipeType<SaltExtractionRecipe>> SALT_EXTRACTION = register("salt_extraction");
     public static final DeferredHolder<RecipeType<?>, RecipeType<LiquefactionRecipe>> LIQUEFACTION = register("liquefaction");
+    public static final DeferredHolder<RecipeType<?>, RecipeType<SulfurExtractionRecipe>> SULFUR_EXTRACTION = register("sulfur_extraction");
     public static final DeferredHolder<RecipeType<?>, RecipeType<DistillationRecipe>> DISTILLATION = register("distillation");
+    public static final DeferredHolder<RecipeType<?>, RecipeType<MercuryExtractionRecipe>> MERCURY_EXTRACTION = register("mercury_extraction");
     public static final DeferredHolder<RecipeType<?>, RecipeType<DistillationRecipe>> PYROMANTIC_BRAZIER = register("pyromantic_brazier");
     public static final DeferredHolder<RecipeType<?>, RecipeType<IncubationRecipe>> INCUBATION = register("incubation");
+    public static final DeferredHolder<RecipeType<?>, RecipeType<SignatureIncubationRecipe>> SIGNATURE_INCUBATION = register("signature_incubation");
     public static final DeferredHolder<RecipeType<?>, RecipeType<AccumulationRecipe>> ACCUMULATION = register("accumulation");
     public static final DeferredHolder<RecipeType<?>, RecipeType<CatalysationRecipe>> CATALYSATION = register("catalysation");
     public static final DeferredHolder<RecipeType<?>, RecipeType<ReformationRecipe>> REFORMATION = register("reformation");

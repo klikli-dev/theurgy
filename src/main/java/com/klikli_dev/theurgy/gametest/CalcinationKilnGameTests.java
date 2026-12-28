@@ -19,9 +19,10 @@ import com.klikli_dev.theurgy.content.apparatus.multiblock.hud.ApparatusHudSnaps
 import com.klikli_dev.theurgy.content.apparatus.multiblock.pipe.BrassPipeBlock;
 import com.klikli_dev.theurgy.content.apparatus.multiblock.pipe.PipeLane;
 import com.klikli_dev.theurgy.content.apparatus.multiblock.tank.TankBlockEntity;
-import com.klikli_dev.theurgy.content.recipe.CalcinationRecipe;
+import com.klikli_dev.theurgy.content.recipe.SaltExtractionRecipe;
 import com.klikli_dev.theurgy.registry.BlockRegistry;
 import com.klikli_dev.theurgy.registry.FluidRegistry;
+import com.klikli_dev.theurgy.registry.ItemRegistry;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.gametest.framework.GameTestHelper;
@@ -121,7 +122,7 @@ public class CalcinationKilnGameTests {
     private static int recipeTime(GameTestHelper helper) {
         return CalcinationKilnBlockEntity.findRecipe(helper.getLevel(), new ItemStack(Items.COBBLESTONE))
                 .map(holder -> holder.value().getTime())
-                .orElse(CalcinationRecipe.DEFAULT_TIME);
+                .orElse(SaltExtractionRecipe.DEFAULT_TIME);
     }
 
     private static int resultCount(GameTestHelper helper) {
@@ -287,6 +288,9 @@ public class CalcinationKilnGameTests {
         });
         helper.runAfterDelay(recipeTime(helper) * 3, () -> {
             helper.assertTrue(collectedCount(helper) >= 1, "Stone should be calcined and crystallized into the collector");
+            CollectorBlockEntity collector = helper.getBlockEntity(COLLECTOR_POS, CollectorBlockEntity.class);
+            helper.assertTrue(ItemUtil.getStack(collector.output, 0).is(ItemRegistry.STRATA_SALT.get()),
+                    "Output item should be strata principle salt");
             CalcinationKilnBlockEntity kiln = helper.getBlockEntity(KILN_POS, CalcinationKilnBlockEntity.class);
             helper.assertTrue(!kiln.hasCalcinatingItem() && !kiln.hasCrystallizingItem(), "The machine should be empty again");
             helper.succeed();

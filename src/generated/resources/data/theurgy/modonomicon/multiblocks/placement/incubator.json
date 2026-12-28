@@ -11,11 +11,8 @@
     },
     "0": {
       "type": "modonomicon:block",
-      "block": "theurgy:incubator"
-    },
-    "C": {
-      "type": "modonomicon:block",
-      "block": "theurgy:collector"
+      "block": "theurgy:incubator",
+      "display": "theurgy:incubator[north=true,east=false,south=true,west=true]"
     },
     "M": {
       "type": "modonomicon:block",
@@ -25,13 +22,9 @@
       "type": "modonomicon:block",
       "block": "theurgy:incubator_salt_vessel"
     },
-    "h": {
+    "b": {
       "type": "modonomicon:block",
-      "block": "theurgy:heater"
-    },
-    "p": {
-      "type": "modonomicon:block",
-      "block": "theurgy:brass_pipe"
+      "block": "theurgy:pyromantic_brazier"
     },
     "s": {
       "type": "modonomicon:block",
@@ -41,15 +34,15 @@
   "pattern": [
     [
       "_____",
-      "_SpM_",
-      "__0__",
-      "_spC_",
+      "__M__",
+      "_S0s_",
+      "_____",
       "_____"
     ],
     [
       "_____",
       "_____",
-      "__h__",
+      "__b__",
       "_____",
       "_____"
     ],

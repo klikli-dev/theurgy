@@ -1,0 +1,12 @@
+{
+  "type": "theurgy:mercury_extraction",
+  "category": "misc",
+  "ingredient": {
+    "count": 4,
+    "ingredient": "minecraft:end_stone"
+  },
+  "result": {
+    "id": "theurgy:crude_mercury"
+  },
+  "time": 100
+}

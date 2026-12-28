@@ -1,0 +1,18 @@
+{
+  "type": "theurgy:sulfur_extraction",
+  "category": "misc",
+  "ingredient": "minecraft:honeycomb",
+  "results": [
+    {
+      "id": "theurgy:fermentative_sulfur"
+    },
+    {
+      "id": "theurgy:solar_sulfur"
+    }
+  ],
+  "solvent": {
+    "amount": 10,
+    "ingredient": "theurgy:sal_ammoniac"
+  },
+  "time": 100
+}

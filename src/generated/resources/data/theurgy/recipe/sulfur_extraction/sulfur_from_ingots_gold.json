@@ -1,0 +1,18 @@
+{
+  "type": "theurgy:sulfur_extraction",
+  "category": "misc",
+  "ingredient": "#c:ingots/gold",
+  "results": [
+    {
+      "id": "theurgy:solar_sulfur"
+    },
+    {
+      "id": "theurgy:fixative_sulfur"
+    }
+  ],
+  "solvent": {
+    "amount": 15,
+    "ingredient": "theurgy:sal_ammoniac"
+  },
+  "time": 100
+}

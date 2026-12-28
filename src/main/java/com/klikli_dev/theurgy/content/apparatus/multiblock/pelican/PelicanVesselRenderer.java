@@ -14,6 +14,7 @@ import com.klikli_dev.theurgy.content.apparatus.multiblock.render.ApparatusGlass
 import com.klikli_dev.theurgy.content.render.FluidRenderer;
 import com.klikli_dev.theurgy.content.render.RenderTypes;
 import com.klikli_dev.theurgy.content.render.TiledFluidBox;
+import com.klikli_dev.theurgy.registry.FluidRegistry;
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.math.Axis;
 import net.minecraft.client.multiplayer.ClientLevel;
@@ -75,18 +76,24 @@ public class PelicanVesselRenderer extends GeoBlockRenderer<PelicanVesselBlockEn
 
         ClientLevel level = blockEntity.getLevel() instanceof ClientLevel clientLevel ? clientLevel : null;
 
-        boolean hasJob = blockEntity.hasVisualJob() && !blockEntity.getVisualResult().isEmpty();
+        boolean hasFluidJob = blockEntity.hasVisualJob() && !blockEntity.getVisualResult().isEmpty();
+        boolean hasColorJob = blockEntity.hasColorVisual();
+        boolean hasJob = hasFluidJob || hasColorJob;
         float jobLevelPx = 0.0F;
         float jobShift = 1.0F;
+        float normalizedProgress = 0.0F;
         if (hasJob) {
             double progress = blockEntity.interpolatedProgress(partialTick);
             int circulationTicks = blockEntity.getVisualCirculationTicks();
-            boolean hasEvaporant = !blockEntity.getVisualEvaporant().isEmpty();
+            normalizedProgress = PelicanVisual.normalizedProgress(progress, circulationTicks);
+            boolean hasEvaporant = hasFluidJob && !blockEntity.getVisualEvaporant().isEmpty();
             jobLevelPx = PelicanVisual.vesselLevelPx(progress, circulationTicks, hasEvaporant);
             jobShift = PelicanVisual.colourShift(progress, circulationTicks, hasEvaporant);
         }
 
-        boolean hasDrain = blockEntity.isDraining() && !blockEntity.getDrainResult().isEmpty();
+        boolean hasFluidDrain = blockEntity.isDraining() && !blockEntity.getDrainResult().isEmpty();
+        boolean hasColorDrain = blockEntity.hasColorDrain();
+        boolean hasDrain = hasFluidDrain || hasColorDrain;
         float drainLevelPx = 0.0F;
         float drainAlpha = 0.0F;
         if (hasDrain) {
@@ -100,6 +107,25 @@ public class PelicanVesselRenderer extends GeoBlockRenderer<PelicanVesselBlockEn
         if (!useDrain && !hasJob) {
             return;
         }
+        if ((useDrain && hasColorDrain) || (!useDrain && hasColorJob)) {
+            // Use the bright neutral steam still sprite rendered opaque so computed aspect colours
+            // read accurately without the grey tint or translucency bleed-through of vanilla water.
+            FluidStack neutralLiquid = new FluidStack(FluidRegistry.STEAM.get(), 1);
+            int color = useDrain
+                    ? blockEntity.getDrainColor()
+                    : PelicanVisual.aspectLiquidColor(blockEntity.getVisualColors(), blockEntity.getVisualWeights(), normalizedProgress);
+            int blockLightIn = (state.lightCoords >> 4) & 0xF;
+            int luminosity = Math.max(blockLightIn, 6);
+            state.visible = true;
+            state.colorOnly = true;
+            state.top = (useDrain ? drainLevelPx : jobLevelPx) / 16.0F;
+            state.light = (state.lightCoords & 0xF00000) | (luminosity << 4);
+            state.resultSprite = FluidRenderer.getFluidTexture(neutralLiquid, FluidRenderer.FluidTextureType.STILL);
+            state.resultColor = PelicanVisual.layerColor(color, 1.0F);
+            state.evaporantSprite = null;
+            return;
+        }
+        state.colorOnly = false;
         FluidStack fluid = useDrain ? blockEntity.getDrainResult() : blockEntity.getVisualResult();
         state.visible = true;
         state.top = (useDrain ? drainLevelPx : jobLevelPx) / 16.0F;
@@ -145,8 +171,9 @@ public class PelicanVesselRenderer extends GeoBlockRenderer<PelicanVesselBlockEn
         poseStack.pushPose();
         rotateByFacing(poseStack, state.facing);
         // Explicit order buckets: opaque result layer first, evaporant crossfade layer on top,
-        // both with identical geometry.
-        submitNodeCollector.order(0).submitCustomGeometry(poseStack, RenderTypes.fluid(), (pose, builder) ->
+        // both with identical geometry. Colour-only incubation liquids use an opaque render type.
+        RenderType baseType = state.colorOnly ? RenderTypes.fluidOpaque() : RenderTypes.fluid();
+        submitNodeCollector.order(0).submitCustomGeometry(poseStack, baseType, (pose, builder) ->
                 TiledFluidBox.renderTopAndSides(builder, pose, BELLY_MIN, BELLY_BOTTOM, BELLY_MIN, BELLY_MAX,
                         state.top, BELLY_MAX, state.resultSprite, state.resultColor, state.light));
         if (state.evaporantSprite != null) {
@@ -175,6 +202,7 @@ public class PelicanVesselRenderer extends GeoBlockRenderer<PelicanVesselBlockEn
     public static class RenderState extends BlockEntityRenderState implements GeoRenderState {
         private final Map<DataTicket<?>, Object> dataMap = new HashMap<>();
         public boolean visible;
+        public boolean colorOnly;
         public Direction facing = Direction.NORTH;
         public float top;
         public TextureAtlasSprite resultSprite;

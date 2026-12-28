@@ -1,0 +1,17 @@
+{
+  "type": "theurgy:signature_incubation",
+  "category": "misc",
+  "result": {
+    "type": "theurgy:item",
+    "id": "minecraft:ender_pearl"
+  },
+  "signature": {
+    "aspects": {
+      "umbral": 2,
+      "vitreous": 1
+    },
+    "mercury": "refined",
+    "salt": "animus"
+  },
+  "time": 140
+}

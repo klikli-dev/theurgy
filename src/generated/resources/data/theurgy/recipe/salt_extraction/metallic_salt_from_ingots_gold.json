@@ -1,0 +1,12 @@
+{
+  "type": "theurgy:salt_extraction",
+  "category": "misc",
+  "ingredient": {
+    "count": 1,
+    "ingredient": "#c:ingots/gold"
+  },
+  "result": {
+    "id": "theurgy:metallic_salt"
+  },
+  "time": 100
+}

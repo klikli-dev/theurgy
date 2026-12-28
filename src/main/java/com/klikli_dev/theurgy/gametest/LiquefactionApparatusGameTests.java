@@ -19,7 +19,11 @@ import com.klikli_dev.theurgy.content.apparatus.multiblock.mercurialengine.Mercu
 import com.klikli_dev.theurgy.content.apparatus.multiblock.tank.TankBlockEntity;
 import com.klikli_dev.theurgy.registry.BlockRegistry;
 import com.klikli_dev.theurgy.registry.FluidRegistry;
-import com.klikli_dev.theurgy.registry.SulfurRegistry;
+import com.klikli_dev.theurgy.registry.ItemRegistry;
+import net.minecraft.nbt.CompoundTag;
+import net.minecraft.util.ProblemReporter;
+import net.minecraft.world.level.storage.TagValueInput;
+import net.minecraft.world.level.storage.TagValueOutput;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.gametest.framework.GameTestHelper;
@@ -283,10 +287,12 @@ public class LiquefactionApparatusGameTests {
             insertIntoGrinder(helper, new ItemStack(Items.IRON_INGOT, 1));
         });
         helper.succeedWhen(() -> {
-            helper.assertTrue(collectedCount(helper) >= 1, "Collector should receive iron sulfur from liquefied iron ingot");
+            helper.assertTrue(collectedCount(helper) >= 2, "Collector should receive 2 fixative sulfur from macerated iron ingot");
             CollectorBlockEntity collector = helper.getBlockEntity(COLLECTOR_POS, CollectorBlockEntity.class);
-            helper.assertTrue(ItemUtil.getStack(collector.output, 0).is(SulfurRegistry.IRON.get()),
-                    "Output item should be alchemical iron sulfur");
+            helper.assertTrue(ItemUtil.getStack(collector.output, 0).is(ItemRegistry.FIXATIVE_SULFUR.get()),
+                    "Output item should be principle fixative sulfur");
+            helper.assertTrue(ItemUtil.getStack(collector.output, 0).getCount() == 2,
+                    "Expected 2 fixative sulfur, got " + ItemUtil.getStack(collector.output, 0).getCount());
             TankBlockEntity tank = helper.getBlockEntity(TANK_POS, TankBlockEntity.class);
             helper.assertTrue(tank.tank.getFluidAmount() == 990,
                     "Tank should have 990 mB remaining after consuming 10 mB sal ammoniac, got " + tank.tank.getFluidAmount());
@@ -421,8 +427,8 @@ public class LiquefactionApparatusGameTests {
             insertIntoGrinder(helper, new ItemStack(Items.IRON_INGOT, 2));
         });
         helper.succeedWhen(() -> {
-            helper.assertTrue(collectedCount(helper) >= 2,
-                    "Two maceration vessel towers should process 2 iron ingots");
+            helper.assertTrue(collectedCount(helper) >= 4,
+                    "Two maceration vessel towers should process 2 iron ingots into 4 fixative sulfur");
         });
     }
 
@@ -506,13 +512,13 @@ public class LiquefactionApparatusGameTests {
             GrinderBlockEntity grinder = helper.getBlockEntity(GRINDER_POS, GrinderBlockEntity.class);
 
             helper.assertTrue(grinder.describeRejection(new ItemStack(Items.IRON_INGOT)) == null,
-                    "Valid liquefaction ingredient (iron ingot) should not be rejected");
+                    "Valid sulfur extraction ingredient (iron ingot) should not be rejected");
 
-            var linkedReject = grinder.describeRejection(new ItemStack(Items.COOKED_BEEF));
+            var linkedReject = grinder.describeRejection(new ItemStack(Items.RED_DYE));
             helper.assertTrue(linkedReject != null
                             && linkedReject.getContents() instanceof TranslatableContents tc
                             && tc.getKey().equals("theurgy.apparatus.grinder.rejected.linked_machine"),
-                    "Distillation-only item should report linked_machine rejection when linked to liquefaction");
+                    "Distillation-only item (red dye) should report linked_machine rejection when linked to maceration");
 
             var noRecipeReject = grinder.describeRejection(new ItemStack(Items.COMPASS));
             helper.assertTrue(noRecipeReject != null
@@ -520,6 +526,88 @@ public class LiquefactionApparatusGameTests {
                             && tc.getKey().equals("theurgy.apparatus.grinder.rejected.no_recipe"),
                     "Ungrindable item should report no_recipe rejection");
 
+            helper.succeed();
+        });
+    }
+
+    public static void multiOutputPartialCollectorStallsAtomically(GameTestHelper helper) {
+        buildFullMachine(helper, true);
+        helper.runAfterDelay(1, () -> {
+            fuelHeater(helper, HEATER_POS, 4);
+            fillEngineFlux(helper, 20000);
+            fillTank(helper, TANK_POS, new FluidStack(FluidRegistry.SAL_AMMONIAC.get(), 1000));
+            CollectorBlockEntity collector = helper.getBlockEntity(COLLECTOR_POS, CollectorBlockEntity.class);
+            // Fill 8 slots completely; leave slot 8 with 63 fermentative sulfur so output #1 fits but output #2 (caloric) does NOT
+            for (int i = 0; i < collector.output.size() - 1; i++) {
+                collector.output.set(i, ItemResource.of(new ItemStack(Items.COBBLESTONE, 64)), 64);
+            }
+            collector.output.set(collector.output.size() - 1,
+                    ItemResource.of(new ItemStack(ItemRegistry.FERMENTATIVE_SULFUR.get(), 63)), 63);
+            insertIntoGrinder(helper, new ItemStack(Items.BREAD, 1));
+        });
+        helper.runAfterDelay(180, () -> {
+            MacerationVesselBlockEntity vessel = helper.getBlockEntity(VESSEL_POS, MacerationVesselBlockEntity.class);
+            CollectorBlockEntity collector = helper.getBlockEntity(COLLECTOR_POS, CollectorBlockEntity.class);
+            helper.assertTrue(vessel.hasSeparatingItem(),
+                    "Multi-output separation must stall when only one of the outputs fits");
+            ItemStack lastSlot = ItemUtil.getStack(collector.output, collector.output.size() - 1);
+            helper.assertTrue(lastSlot.is(ItemRegistry.FERMENTATIVE_SULFUR.get()) && lastSlot.getCount() == 63,
+                    "Partial insertion must roll back atomically (expected 63 fermentative, got " + lastSlot.getCount() + ")");
+            // Now free slot 0 and confirm BOTH outputs land
+            collector.output.set(0, ItemResource.EMPTY, 0);
+        });
+        helper.succeedWhen(() -> {
+            CollectorBlockEntity collector = helper.getBlockEntity(COLLECTOR_POS, CollectorBlockEntity.class);
+            int ferm = 0;
+            int cal = 0;
+            for (int i = 0; i < collector.output.size(); i++) {
+                ItemStack s = ItemUtil.getStack(collector.output, i);
+                if (s.is(ItemRegistry.FERMENTATIVE_SULFUR.get())) {
+                    ferm += s.getCount();
+                } else if (s.is(ItemRegistry.CALORIC_SULFUR.get())) {
+                    cal += s.getCount();
+                }
+            }
+            helper.assertTrue(ferm == 64 && cal == 1,
+                    "After freeing space, both outputs must arrive atomically (expected ferm=64, cal=1; got ferm=" + ferm + ", cal=" + cal + ")");
+        });
+    }
+
+    public static void multiOutputSaveLoadAndLegacyFormat(GameTestHelper helper) {
+        buildFullMachine(helper, false);
+        helper.runAfterDelay(2, () -> {
+            MacerationVesselBlockEntity vessel = helper.getBlockEntity(VESSEL_POS, MacerationVesselBlockEntity.class);
+            // 1. Round-trip multi-output job
+            TagValueOutput out = TagValueOutput.createWithContext(ProblemReporter.DISCARDING, helper.getLevel().registryAccess());
+            var sepOut = out.child("separation");
+            sepOut.store("ingredient", ItemStack.CODEC, new ItemStack(Items.BREAD, 1));
+            sepOut.store("results", ItemStack.CODEC.listOf(), List.of(
+                    new ItemStack(ItemRegistry.FERMENTATIVE_SULFUR.get(), 1),
+                    new ItemStack(ItemRegistry.CALORIC_SULFUR.get(), 1)));
+            sepOut.putInt("macerationTicks", 60);
+            sepOut.putInt("separationTicks", 40);
+            sepOut.putDouble("progress", 12.5);
+            sepOut.putBoolean("macerated", true);
+            sepOut.putBoolean("separated", false);
+            CompoundTag multiTag = out.buildResult();
+
+            vessel.loadAdditional(TagValueInput.create(ProblemReporter.DISCARDING, helper.getLevel().registryAccess(), multiTag));
+            helper.assertTrue(vessel.hasSeparatingItem(), "Multi-output separation job should reload");
+
+            // 2. Load legacy single-"result" NBT format without crashing
+            TagValueOutput legacyOut = TagValueOutput.createWithContext(ProblemReporter.DISCARDING, helper.getLevel().registryAccess());
+            var legacySep = legacyOut.child("separation");
+            legacySep.store("ingredient", ItemStack.CODEC, new ItemStack(Items.IRON_INGOT, 1));
+            legacySep.store("result", ItemStack.CODEC, new ItemStack(ItemRegistry.FIXATIVE_SULFUR.get(), 2));
+            legacySep.putInt("macerationTicks", 60);
+            legacySep.putInt("separationTicks", 40);
+            legacySep.putDouble("progress", 5.0);
+            legacySep.putBoolean("macerated", true);
+            legacySep.putBoolean("separated", false);
+            CompoundTag legacyTag = legacyOut.buildResult();
+
+            vessel.loadAdditional(TagValueInput.create(ProblemReporter.DISCARDING, helper.getLevel().registryAccess(), legacyTag));
+            helper.assertTrue(vessel.hasSeparatingItem(), "Legacy single-result separation job must load without crashing");
             helper.succeed();
         });
     }

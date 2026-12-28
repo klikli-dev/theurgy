@@ -1,0 +1,15 @@
+{
+  "type": "theurgy:sulfur_extraction",
+  "category": "misc",
+  "ingredient": "minecraft:snowball",
+  "results": [
+    {
+      "id": "theurgy:vitreous_sulfur"
+    }
+  ],
+  "solvent": {
+    "amount": 5,
+    "ingredient": "theurgy:sal_ammoniac"
+  },
+  "time": 100
+}

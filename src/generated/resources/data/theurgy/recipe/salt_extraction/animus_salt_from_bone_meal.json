@@ -1,0 +1,12 @@
+{
+  "type": "theurgy:salt_extraction",
+  "category": "misc",
+  "ingredient": {
+    "count": 3,
+    "ingredient": "minecraft:bone_meal"
+  },
+  "result": {
+    "id": "theurgy:animus_salt"
+  },
+  "time": 100
+}

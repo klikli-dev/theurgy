@@ -1,0 +1,29 @@
+{
+  "neoforge:conditions": [
+    {
+      "type": "neoforge:not",
+      "value": {
+        "type": "neoforge:tag_empty",
+        "tag": "c:raw_materials/zinc"
+      }
+    }
+  ],
+  "type": "theurgy:sulfur_extraction",
+  "category": "misc",
+  "ingredient": "#c:raw_materials/zinc",
+  "results": [
+    {
+      "count": 3,
+      "id": "theurgy:fixative_sulfur"
+    },
+    {
+      "count": 3,
+      "id": "theurgy:vitreous_sulfur"
+    }
+  ],
+  "solvent": {
+    "amount": 15,
+    "ingredient": "theurgy:sal_ammoniac"
+  },
+  "time": 100
+}

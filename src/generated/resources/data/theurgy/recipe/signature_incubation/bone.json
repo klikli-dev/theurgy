@@ -1,0 +1,16 @@
+{
+  "type": "theurgy:signature_incubation",
+  "category": "misc",
+  "result": {
+    "type": "theurgy:item",
+    "id": "minecraft:bone"
+  },
+  "signature": {
+    "aspects": {
+      "umbral": 1
+    },
+    "mercury": "crude",
+    "salt": "animus"
+  },
+  "time": 80
+}

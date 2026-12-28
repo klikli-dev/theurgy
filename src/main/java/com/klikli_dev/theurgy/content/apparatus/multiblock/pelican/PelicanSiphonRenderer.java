@@ -74,6 +74,38 @@ public class PelicanSiphonRenderer extends GeoBlockRenderer<PelicanSiphonBlockEn
 
         ClientLevel level = vessel.getLevel() instanceof ClientLevel clientLevel ? clientLevel : null;
 
+        if (vessel.hasColorVisual() || vessel.hasColorDrain()) {
+            float cJobDensity = 0.0F;
+            int cJobGas = 0;
+            if (vessel.hasColorVisual()) {
+                double progress = vessel.interpolatedProgress(partialTick);
+                int circulationTicks = vessel.getVisualCirculationTicks();
+                cJobDensity = PelicanVisual.gasDensity(progress, circulationTicks, vessel.isVisualCirculated());
+                float norm = PelicanVisual.normalizedProgress(progress, circulationTicks);
+                int c = PelicanVisual.aspectLiquidColor(vessel.getVisualColors(), vessel.getVisualWeights(), norm);
+                cJobGas = PelicanVisual.gasColor(c, c, 0.0F, false);
+            }
+            float cDrainDensity = 0.0F;
+            int cDrainGas = 0;
+            if (vessel.hasColorDrain()) {
+                cDrainDensity = vessel.drainAlpha(partialTick);
+                int c = vessel.getDrainColor();
+                cDrainGas = PelicanVisual.gasColor(c, c, 0.0F, false);
+            }
+            float density = PelicanVisual.combinedGasDensity(cJobDensity, cDrainDensity);
+            int alpha = Math.round(255.0F * density * 0.85F);
+            if (density > 0.0F && alpha > 0) {
+                int gas = PelicanVisual.combinedGasColor(cJobDensity, cJobGas, cDrainDensity, cDrainGas);
+                state.visible = true;
+                state.gasDensity = density;
+                state.gasColor = (alpha << 24) | (gas & 0x00FFFFFF);
+                FluidStack steamStack = new FluidStack(FluidRegistry.STEAM.get(), 1);
+                state.gasSprite = FluidRenderer.getFluidTexture(steamStack, FluidRenderer.FluidTextureType.STILL);
+                state.gasLight = state.lightCoords;
+            }
+            return;
+        }
+
         // Job and draining gas overlap at hand-over: combine them, higher density wins with its
         // colour, so a fresh job starting with empty gas does not drop the draining gas at once.
         float jobDensity = 0.0F;

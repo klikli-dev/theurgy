@@ -1,0 +1,19 @@
+{
+  "type": "theurgy:sulfur_extraction",
+  "category": "misc",
+  "ingredient": "minecraft:crying_obsidian",
+  "results": [
+    {
+      "id": "theurgy:fixative_sulfur"
+    },
+    {
+      "count": 2,
+      "id": "theurgy:umbral_sulfur"
+    }
+  ],
+  "solvent": {
+    "amount": 20,
+    "ingredient": "theurgy:sal_ammoniac"
+  },
+  "time": 100
+}

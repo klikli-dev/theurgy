@@ -1,0 +1,17 @@
+{
+  "type": "theurgy:signature_incubation",
+  "category": "misc",
+  "result": {
+    "type": "theurgy:item",
+    "id": "minecraft:emerald"
+  },
+  "signature": {
+    "aspects": {
+      "fermentative": 1,
+      "vitreous": 2
+    },
+    "mercury": "refined",
+    "salt": "crystalline"
+  },
+  "time": 140
+}

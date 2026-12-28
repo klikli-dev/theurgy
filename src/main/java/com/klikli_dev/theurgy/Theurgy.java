@@ -22,6 +22,15 @@ import com.klikli_dev.theurgy.content.apparatus.multiblock.heater.HeaterBlockEnt
 import com.klikli_dev.theurgy.content.apparatus.multiblock.heater.MercurialHeaterBlockEntity;
 import com.klikli_dev.theurgy.content.apparatus.multiblock.hud.ApparatusHud;
 import com.klikli_dev.theurgy.content.apparatus.multiblock.pelican.PelicanSiphonRenderer;
+import com.klikli_dev.theurgy.content.apparatus.multiblock.incubation.CoagulationMoldBlock;
+import com.klikli_dev.theurgy.content.apparatus.multiblock.incubation.CoagulationMoldBlockEntity;
+import com.klikli_dev.theurgy.content.apparatus.multiblock.incubation.FluxCoilBlock;
+import com.klikli_dev.theurgy.content.apparatus.multiblock.incubation.FluxCoilBlockEntity;
+import com.klikli_dev.theurgy.content.apparatus.multiblock.incubation.IncubationChamberRenderer;
+import com.klikli_dev.theurgy.content.apparatus.multiblock.incubation.MercuryVesselRenderer;
+import com.klikli_dev.theurgy.content.apparatus.multiblock.incubation.SulfurVesselRenderer;
+import com.klikli_dev.theurgy.content.apparatus.multiblock.incubation.SaltVesselRenderer;
+import com.klikli_dev.theurgy.content.apparatus.multiblock.incubation.SulfurRegulatorRenderer;
 import com.klikli_dev.theurgy.content.apparatus.multiblock.pelican.PelicanVesselRenderer;
 import com.klikli_dev.theurgy.content.apparatus.multiblock.pipe.render.BrassPipeRenderer;
 import com.klikli_dev.theurgy.content.apparatus.multiblock.pulley.PulleyRenderer;
@@ -350,6 +359,17 @@ public class Theurgy {
             event.registerBlockEntityRenderer(BlockEntityRegistry.PELICAN_VESSEL.get(), PelicanVesselRenderer::new);
             event.registerBlockEntityRenderer(BlockEntityRegistry.PELICAN_SIPHON.get(), PelicanSiphonRenderer::new);
             event.registerBlockEntityRenderer(BlockEntityRegistry.SAL_AMMONIAC_CONDENSER.get(), SalAmmoniacCondenserRenderer::new);
+            event.registerBlockEntityRenderer(BlockEntityRegistry.INCUBATION_CHAMBER.get(), IncubationChamberRenderer::new);
+            event.registerBlockEntityRenderer(BlockEntityRegistry.SALT_VESSEL.get(), SaltVesselRenderer::new);
+            event.registerBlockEntityRenderer(BlockEntityRegistry.MERCURY_VESSEL.get(), MercuryVesselRenderer::new);
+            event.registerBlockEntityRenderer(BlockEntityRegistry.SULFUR_VESSEL.get(), SulfurVesselRenderer::new);
+            event.registerBlockEntityRenderer(BlockEntityRegistry.SULFUR_REGULATOR.get(), SulfurRegulatorRenderer::new);
+            event.registerBlockEntityRenderer(BlockEntityRegistry.COAGULATION_MOLD.get(), ctx -> new ApparatusGeoBlockRenderer<CoagulationMoldBlockEntity>(
+                    ctx, ApparatusGeoModel.single("coagulation_mold"),
+                    be -> be.getBlockState().getValue(CoagulationMoldBlock.ACTIVE), false, false, false));
+            event.registerBlockEntityRenderer(BlockEntityRegistry.FLUX_COIL.get(), ctx -> new ApparatusGeoBlockRenderer<FluxCoilBlockEntity>(
+                    ctx, ApparatusGeoModel.activeTexture("flux_coil", "flux_coil_active"),
+                    be -> be.getBlockState().getValue(FluxCoilBlock.ACTIVE), true, false, false));
             event.registerBlockEntityRenderer(BlockEntityRegistry.CENTRIFUGE_MOTOR.get(), ctx -> ApparatusGeoBlockRenderer.simple(ctx, "centrifuge_motor"));
             event.registerBlockEntityRenderer(BlockEntityRegistry.CENTRIFUGE_CHAMBER.get(), ctx -> ApparatusGeoBlockRenderer.simple(ctx, "centrifuge_chamber"));
             event.registerBlockEntityRenderer(BlockEntityRegistry.CENTRIFUGE_CAP.get(), ctx -> ApparatusGeoBlockRenderer.simple(ctx, "centrifuge_cap"));

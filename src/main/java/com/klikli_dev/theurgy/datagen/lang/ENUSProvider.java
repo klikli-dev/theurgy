@@ -14,6 +14,9 @@ import com.klikli_dev.theurgy.content.item.niter.AlchemicalNiterItem;
 import com.klikli_dev.theurgy.content.item.salt.AlchemicalSaltItem;
 import com.klikli_dev.theurgy.content.item.sulfur.AlchemicalSulfurItem;
 import com.klikli_dev.theurgy.content.item.sulfur.AlchemicalSulfurType;
+import com.klikli_dev.theurgy.content.principle.MercuryTier;
+import com.klikli_dev.theurgy.content.principle.SaltDomain;
+import com.klikli_dev.theurgy.content.principle.SulfurAspect;
 import com.klikli_dev.theurgy.registry.*;
 import net.minecraft.ChatFormatting;
 import net.minecraft.core.registries.BuiltInRegistries;
@@ -153,9 +156,13 @@ public class ENUSProvider extends AbstractModonomiconLanguageProvider implements
 
     private void addIntegrations() {
         this.add(TheurgyConstants.I18n.JEI.CALCINATION_CATEGORY, "Calcination");
+        this.add(TheurgyConstants.I18n.JEI.SALT_EXTRACTION_CATEGORY, "Salt Extraction");
         this.add(TheurgyConstants.I18n.JEI.LIQUEFACTION_CATEGORY, "Liquefaction");
+        this.add(TheurgyConstants.I18n.JEI.SULFUR_EXTRACTION_CATEGORY, "Sulfur Extraction");
         this.add(TheurgyConstants.I18n.JEI.DISTILLATION_CATEGORY, "Alchemical Distillation");
-        this.add(TheurgyConstants.I18n.JEI.INCUBATION_CATEGORY, "Incubation");
+        this.add(TheurgyConstants.I18n.JEI.MERCURY_EXTRACTION_CATEGORY, "Mercury Extraction");
+        this.add(TheurgyConstants.I18n.JEI.INCUBATION_CATEGORY, "Incubation (Legacy)");
+        this.add(TheurgyConstants.I18n.JEI.SIGNATURE_INCUBATION_CATEGORY, "Incubation");
         this.add(TheurgyConstants.I18n.JEI.ACCUMULATION_CATEGORY, "Accumulation");
         this.add(TheurgyConstants.I18n.JEI.REFORMATION_CATEGORY, "Reformation");
         this.add(TheurgyConstants.I18n.JEI.FERMENTATION_CATEGORY, "Alchemical Fermentation");
@@ -163,6 +170,14 @@ public class ENUSProvider extends AbstractModonomiconLanguageProvider implements
         this.add(TheurgyConstants.I18n.JEI.MERCURY_FLUX, "Mercury Flux: %s");
         this.add(TheurgyConstants.I18n.JEI.SOURCE_PEDESTAL_COUNT, "%sx");
         this.add(TheurgyConstants.I18n.JEI.TARGET_SULFUR_TOOLTIP, "The Target Sulfur will not be consumed!\nYou can retrieve it after crafting is complete.");
+        this.add(TheurgyConstants.I18n.JEI.SIGNATURE_INCUBATION_DIAL, "Dial %s");
+        this.add(TheurgyConstants.I18n.JEI.SIGNATURE_INCUBATION_HEAT_CRUDE, "Heat: any heater");
+        this.add(TheurgyConstants.I18n.JEI.SIGNATURE_INCUBATION_HEAT_REFINED, "Heat: bellows or Mercurial Heater");
+        this.add(TheurgyConstants.I18n.JEI.SIGNATURE_INCUBATION_HEAT_SUBLIMATED, "Heat: Mercurial Heater + Flux Coil");
+        this.add(TheurgyConstants.I18n.JEI.SIGNATURE_INCUBATION_YIELD, "%s%% base, +%s%% Pelican, +%s%% Mold");
+        this.add(TheurgyConstants.I18n.JEI.SIGNATURE_INCUBATION_SLOT_SALT, "Salt Vessel");
+        this.add(TheurgyConstants.I18n.JEI.SIGNATURE_INCUBATION_SLOT_MERCURY, "Mercury Vessel");
+        this.add(TheurgyConstants.I18n.JEI.SIGNATURE_INCUBATION_SLOT_REGULATOR, "Regulator: %s, dial %s (sulfur goes in a Sulfur Vessel)");
 
         this.add("config.jade.plugin_theurgy.mercury_flux", "Theurgy Mercury Flux");
 
@@ -204,15 +219,6 @@ public class ENUSProvider extends AbstractModonomiconLanguageProvider implements
         this.add("theurgy.apparatus.kiln.stage_grinding", "Grinding: %s ticks per item, %s grinder(s)");
         this.add("theurgy.apparatus.kiln.stage.grinding", "grinding");
         this.add("theurgy.apparatus.role.collector", "Collector");
-        this.add("theurgy.apparatus.role.incubator", "Incubator");
-        this.add("theurgy.apparatus.role.incubator_salt_vessel", "Salt Vessel");
-        this.add("theurgy.apparatus.role.incubator_mercury_vessel", "Mercury Vessel");
-        this.add("theurgy.apparatus.role.incubator_sulfur_vessel", "Sulfur Vessel");
-        this.add("theurgy.apparatus.incubator.towers", "Towers: %s");
-        this.add("theurgy.apparatus.incubator.blocked.not_running", "Not running: needs all parts, and a heater directly below an incubator.");
-        this.add("theurgy.apparatus.incubator.blocked.vessel_empty", "No matching item in any %s.");
-        this.add("theurgy.apparatus.incubator.blocked.no_recipe", "No recipe matches the items in the vessels.");
-        this.add("theurgy.apparatus.incubator.blocked.collector_full", "Finished items wait, because the collectors are full.");
         this.add("theurgy.apparatus.role.distillation_chamber", "Distillation Chamber");
         this.add("theurgy.apparatus.role.centrifuge_motor", "Centrifuge Motor");
         this.add("theurgy.apparatus.role.centrifuge_chamber", "Centrifuge Chamber");
@@ -246,7 +252,43 @@ public class ENUSProvider extends AbstractModonomiconLanguageProvider implements
         this.add("theurgy.apparatus.role.pelican_siphon", "Pelican Siphon");
         this.add("theurgy.apparatus.role.sal_ammoniac_accumulator", "Sal Ammoniac Accumulator");
         this.add("theurgy.apparatus.role.sal_ammoniac_condenser", "Sal Ammoniac Condenser");
+        this.add("theurgy.apparatus.role.incubation_chamber", "Incubation Chamber");
+        this.add("theurgy.apparatus.role.salt_vessel", "Salt Vessel");
+        this.add("theurgy.apparatus.role.mercury_vessel", "Mercury Vessel");
+        this.add("theurgy.apparatus.role.sulfur_vessel", "Sulfur Vessel");
+        this.add("theurgy.apparatus.role.sulfur_regulator", "Sulfur Regulator");
+        this.add("theurgy.apparatus.role.coagulation_mold", "Coagulation Mold");
+        this.add("theurgy.apparatus.role.flux_coil", "Flux Coil");
         this.add("theurgy.apparatus.machine.sal_ammoniac_accumulator", "Sal Ammoniac Apparatus");
+        this.add("theurgy.apparatus.machine.incubation_chamber", "Incubation Apparatus");
+        this.add("theurgy.apparatus.incubation.hud.unset", "Unset");
+        this.add("theurgy.apparatus.incubation.hud.regulator_unset", "No sulfur type set");
+        this.add("theurgy.apparatus.incubation.hud.vessel", "%s, %s stored");
+        this.add("theurgy.apparatus.incubation.hud.regulator", "%s × %s");
+        this.add("theurgy.apparatus.incubation.hud.regulator_hint.set", "Right-click with sulfur: set type");
+        this.add("theurgy.apparatus.incubation.hud.regulator_hint.dial", "Right-click front with empty hand: change parts");
+        this.add("theurgy.apparatus.incubation.hud.regulator_hint.clear", "Sneak + right-click with empty hand: clear type");
+        this.add("theurgy.apparatus.incubation.hud.regulator_hint.debug", "Right-click side with empty hand: debug");
+        this.add("theurgy.apparatus.incubation.diagnostic.target", "Target: %s (%s%% yield)");
+        this.add("theurgy.apparatus.incubation.diagnostic.no_recipe_yield", "Nothing has this signature (%s%% yield)");
+        this.add("theurgy.apparatus.incubation.hint.pelican", "Tip: Add a pelican pair for +%s%% yield.");
+        this.add("theurgy.apparatus.incubation.hint.mold", "Tip: Add a coagulation mold for +%s%% yield.");
+        this.add("theurgy.apparatus.incubation.blocked.too_many_salt_vessels", "Too many salt vessels (%s, expected 1).");
+        this.add("theurgy.apparatus.incubation.blocked.too_many_mercury_vessels", "Too many mercury vessels (%s, expected 1).");
+        this.add("theurgy.apparatus.incubation.blocked.too_many_regulators", "Too many sulfur regulators (%s, max %s).");
+        this.add("theurgy.apparatus.incubation.blocked.salt_unset", "Salt vessel is unset.");
+        this.add("theurgy.apparatus.incubation.blocked.mercury_unset", "Mercury vessel is unset.");
+        this.add("theurgy.apparatus.incubation.blocked.no_regulators", "Missing sulfur regulator.");
+        this.add("theurgy.apparatus.incubation.blocked.no_sulfur_vessel", "No sulfur vessel for %s.");
+        this.add("theurgy.apparatus.incubation.blocked.regulator_unset", "A sulfur regulator is unset.");
+        this.add("theurgy.apparatus.incubation.blocked.duplicate_aspect", "Duplicate sulfur aspect: %s.");
+        this.add("theurgy.apparatus.incubation.blocked.no_recipe", "Nothing has this signature.");
+        this.add("theurgy.apparatus.incubation.blocked.collector_full", "Collector is full.");
+        this.add("theurgy.apparatus.incubation.blocked.not_enough", "Not enough %s.");
+        this.add("theurgy.apparatus.incubation.blocked.cold", "Heater is cold.");
+        this.add("theurgy.apparatus.incubation.blocked.needs_heat_tier", "Needs higher heat for %s mercury.");
+        this.add("theurgy.apparatus.incubation.blocked.needs_flux_coil", "Needs an adjacent flux coil.");
+        this.add("theurgy.apparatus.incubation.blocked.needs_flux", "Flux coil is out of mercury flux.");
         this.add("theurgy.apparatus.machine.power_plant", "Power Plant");
         this.add("theurgy.apparatus.sal_ammoniac.stage_circulation", "Circulation: %s ticks per item, %s pelican(s)");
         this.add("theurgy.apparatus.sal_ammoniac.stage_separation", "Separation: %s ticks per item, %s centrifuge(s)");
@@ -261,7 +303,6 @@ public class ENUSProvider extends AbstractModonomiconLanguageProvider implements
         this.add("theurgy.apparatus.pelican.rejected.no_recipe", "%s cannot be circulated in the Pelican.");
         this.add("theurgy.apparatus.motion.centrifuge_motor.no_motion", "Centrifuge Motor at (%s) has no motion (needs a Steam or Mercurial Engine).");
         this.add("theurgy.apparatus.machine.calcination_kiln", "Calcination Kiln Apparatus");
-        this.add("theurgy.apparatus.machine.incubator", "Incubator Apparatus");
         this.add("theurgy.apparatus.kiln.stage_calcination", "Calcination: %s ticks per item, %s tower(s)");
         this.add("theurgy.apparatus.kiln.stage_crystallization", "Crystallization: %s ticks per item, %s crystallizer(s)");
         this.add("theurgy.apparatus.kiln.bottleneck", "Bottleneck: %s");
@@ -438,12 +479,16 @@ public class ENUSProvider extends AbstractModonomiconLanguageProvider implements
         this.addFluidTag(FluidTagRegistry.SOLVENT, "Solvent");
 
         this.add("emi.category.theurgy.calcination", "Calcination");
+        this.add("emi.category.theurgy.salt_extraction", "Salt Extraction");
         this.add("emi.category.theurgy.accumulation", "Accumulation");
         this.add("emi.category.theurgy.digestion", "Digestion");
         this.add("emi.category.theurgy.distillation", "Distillation");
+        this.add("emi.category.theurgy.mercury_extraction", "Mercury Extraction");
         this.add("emi.category.theurgy.fermentation", "Fermentation");
-        this.add("emi.category.theurgy.incubation", "Incubation");
+        this.add("emi.category.theurgy.incubation", "Incubation (Legacy)");
+        this.add("emi.category.theurgy.signature_incubation", "Incubation");
         this.add("emi.category.theurgy.liquefaction", "Liquefaction");
+        this.add("emi.category.theurgy.sulfur_extraction", "Sulfur Extraction");
         this.add("emi.category.theurgy.reformation", "Reformation");
 
         this.add(TheurgyConstants.I18n.EMI.HEADER, "Theurgy");
@@ -517,8 +562,8 @@ public class ENUSProvider extends AbstractModonomiconLanguageProvider implements
                 "A device to recombine Alchemical Sulfur, Salt and Mercury into items.",
                 null,
                 """
-                        Place this on top of a heater.
-                        Needs a Salt, a Mercury and a Sulfur Vessel, and a Collector, all connected through brass pipes.
+                        Place this on top of a heating device such as a Pyromantic Brazier.
+                        Needs Incubator Vessels for all three ingredient types adjacent horizontally to the incubator.
                         """);
 
         this.addBlock(BlockRegistry.INCUBATOR_MERCURY_VESSEL, "Incubator Mercury Vessel");
@@ -526,7 +571,7 @@ public class ENUSProvider extends AbstractModonomiconLanguageProvider implements
                 "A vessel to hold Mercury for the Incubator.",
                 null,
                 this.f("""
-                                Connect it to the incubator with a brass pipe.
+                                Place horizontally next to the incubator.
                                 {0} with Alchemical Mercury to fill the vessel to allow the Incubator to process it.
                                 """,
                         this.green("Right-Click")));
@@ -535,7 +580,7 @@ public class ENUSProvider extends AbstractModonomiconLanguageProvider implements
                 "A vessel to hold Salt for the Incubator.",
                 null,
                 this.f("""
-                                Connect it to the incubator with a brass pipe.
+                                Place horizontally next to the incubator.
                                 {0} with Alchemical Salt to fill the vessel to allow the Incubator to process it.
                                 """,
                         this.green("Right-Click")));
@@ -544,7 +589,7 @@ public class ENUSProvider extends AbstractModonomiconLanguageProvider implements
                 "A vessel to hold Sulfur for the Incubator.",
                 null,
                 this.f("""
-                                Connect it to the incubator with a brass pipe.
+                                Place horizontally next to the incubator.
                                 {0} with Alchemical Sulfur to fill the vessel to allow the Incubator to process it.
                                 """,
                         this.green("Right-Click")));
@@ -560,6 +605,13 @@ public class ENUSProvider extends AbstractModonomiconLanguageProvider implements
                         this.green("Right-Click")));
 
         this.addBlock(BlockRegistry.SAL_AMMONIAC_CONDENSER, "Sal Ammoniac Condenser");
+        this.addBlock(BlockRegistry.INCUBATION_CHAMBER, "Incubation Chamber");
+        this.addBlock(BlockRegistry.SALT_VESSEL, "Salt Vessel");
+        this.addBlock(BlockRegistry.MERCURY_VESSEL, "Mercury Vessel");
+        this.addBlock(BlockRegistry.SULFUR_VESSEL, "Sulfur Vessel");
+        this.addBlock(BlockRegistry.SULFUR_REGULATOR, "Sulfur Regulator");
+        this.addBlock(BlockRegistry.COAGULATION_MOLD, "Coagulation Mold");
+        this.addBlock(BlockRegistry.FLUX_COIL, "Flux Coil");
         this.addTooltip(BlockRegistry.SAL_AMMONIAC_CONDENSER.get()::asItem,
                 "Upper condensing dome of the Sal Ammoniac Accumulator.",
                 null,
@@ -1608,6 +1660,63 @@ public class ENUSProvider extends AbstractModonomiconLanguageProvider implements
     }
 
 
+    private void addPrinciples() {
+        this.add(SaltDomain.VEGETAL.translationKey(), "Vegetal");
+        this.add(SaltDomain.ANIMUS.translationKey(), "Animus");
+        this.add(SaltDomain.STRATA.translationKey(), "Strata");
+        this.add(SaltDomain.METALLIC.translationKey(), "Metallic");
+        this.add(SaltDomain.CRYSTALLINE.translationKey(), "Crystalline");
+        this.add(SaltDomain.AETHERIC.translationKey(), "Aetheric");
+
+        this.add(SulfurAspect.FERMENTATIVE.translationKey(), "Fermentative");
+        this.add(SulfurAspect.CALORIC.translationKey(), "Caloric");
+        this.add(SulfurAspect.SOLAR.translationKey(), "Solar");
+        this.add(SulfurAspect.FIXATIVE.translationKey(), "Fixative");
+        this.add(SulfurAspect.VITREOUS.translationKey(), "Vitreous");
+        this.add(SulfurAspect.UMBRAL.translationKey(), "Umbral");
+
+        this.add(MercuryTier.CRUDE.translationKey(), "Crude");
+        this.add(MercuryTier.REFINED.translationKey(), "Refined");
+        this.add(MercuryTier.SUBLIMATED.translationKey(), "Sublimated");
+
+        this.addItemTag(ItemTagRegistry.PRINCIPLE_SALTS, "Principle Salts");
+        this.addItemTag(ItemTagRegistry.PRINCIPLE_SULFURS, "Principle Sulfurs");
+        this.addItemTag(ItemTagRegistry.PRINCIPLE_MERCURIES, "Principle Mercuries");
+
+        this.addItem(ItemRegistry.VEGETAL_SALT, "Vegetal Salt");
+        this.addTooltip(ItemRegistry.VEGETAL_SALT, "Tier 1 salt domain of wood, crops, and living flora.");
+        this.addItem(ItemRegistry.ANIMUS_SALT, "Animus Salt");
+        this.addTooltip(ItemRegistry.ANIMUS_SALT, "Tier 1 salt domain of creatures, flesh, and dropped relics.");
+        this.addItem(ItemRegistry.STRATA_SALT, "Strata Salt");
+        this.addTooltip(ItemRegistry.STRATA_SALT, "Tier 2 salt domain of stone, earth, and mineral dust.");
+        this.addItem(ItemRegistry.METALLIC_SALT, "Metallic Salt");
+        this.addTooltip(ItemRegistry.METALLIC_SALT, "Tier 3 salt domain of forged ores and base metals.");
+        this.addItem(ItemRegistry.CRYSTALLINE_SALT, "Crystalline Salt");
+        this.addTooltip(ItemRegistry.CRYSTALLINE_SALT, "Tier 3 salt domain of gems, shards, and ordered lattices.");
+        this.addItem(ItemRegistry.AETHERIC_SALT, "Aetheric Salt");
+        this.addTooltip(ItemRegistry.AETHERIC_SALT, "Tier 4 salt domain of netherite and transcendent matter.");
+
+        this.addItem(ItemRegistry.FERMENTATIVE_SULFUR, "Fermentative Sulfur");
+        this.addTooltip(ItemRegistry.FERMENTATIVE_SULFUR, "Sulfur aspect of life, growth, crops, wood, and food.");
+        this.addItem(ItemRegistry.CALORIC_SULFUR, "Caloric Sulfur");
+        this.addTooltip(ItemRegistry.CALORIC_SULFUR, "Sulfur aspect of fuel, heat, redstone, and blaze.");
+        this.addItem(ItemRegistry.SOLAR_SULFUR, "Solar Sulfur");
+        this.addTooltip(ItemRegistry.SOLAR_SULFUR, "Sulfur aspect of gold, glowstone, honey, and radiance.");
+        this.addItem(ItemRegistry.FIXATIVE_SULFUR, "Fixative Sulfur");
+        this.addTooltip(ItemRegistry.FIXATIVE_SULFUR, "Sulfur aspect of iron, copper, zinc, stone, and obsidian.");
+        this.addItem(ItemRegistry.VITREOUS_SULFUR, "Vitreous Sulfur");
+        this.addTooltip(ItemRegistry.VITREOUS_SULFUR, "Sulfur aspect of gems, quartz, lapis, glass, and ice.");
+        this.addItem(ItemRegistry.UMBRAL_SULFUR, "Umbral Sulfur");
+        this.addTooltip(ItemRegistry.UMBRAL_SULFUR, "Sulfur aspect of void, decay, bones, ender, and netherite.");
+
+        this.addItem(ItemRegistry.CRUDE_MERCURY, "Crude Mercury");
+        this.addTooltip(ItemRegistry.CRUDE_MERCURY, "Tier 1 mercury purity for common matter.");
+        this.addItem(ItemRegistry.REFINED_MERCURY, "Refined Mercury");
+        this.addTooltip(ItemRegistry.REFINED_MERCURY, "Tier 2 mercury purity for noble and volatile matter.");
+        this.addItem(ItemRegistry.SUBLIMATED_MERCURY, "Sublimated Mercury");
+        this.addTooltip(ItemRegistry.SUBLIMATED_MERCURY, "Tier 3 mercury purity for precious and aetheric matter.");
+    }
+
     @Override
     protected void addTranslations() {
         this.addMisc();
@@ -1615,6 +1724,7 @@ public class ENUSProvider extends AbstractModonomiconLanguageProvider implements
         this.addSubtitles();
         this.addMessages();
         this.addItems();
+        this.addPrinciples();
         this.addBlocks();
         this.addFluids();
         this.addIntegrations();

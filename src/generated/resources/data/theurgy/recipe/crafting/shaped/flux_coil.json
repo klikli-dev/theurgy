@@ -1,0 +1,18 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "key": {
+    "B": "#c:ingots/brass",
+    "C": "#c:ingots/copper",
+    "M": "theurgy:mercury_crystal",
+    "R": "#c:dusts/redstone"
+  },
+  "pattern": [
+    "BMB",
+    "CMC",
+    "BRB"
+  ],
+  "result": {
+    "id": "theurgy:flux_coil"
+  }
+}

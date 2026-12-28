@@ -1,0 +1,12 @@
+{
+  "type": "theurgy:salt_extraction",
+  "category": "misc",
+  "ingredient": {
+    "count": 2,
+    "ingredient": "minecraft:blaze_powder"
+  },
+  "result": {
+    "id": "theurgy:animus_salt"
+  },
+  "time": 100
+}

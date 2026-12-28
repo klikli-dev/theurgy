@@ -34,6 +34,13 @@ import com.klikli_dev.theurgy.content.apparatus.multiblock.centrifuge.Centrifuge
 import com.klikli_dev.theurgy.content.apparatus.multiblock.centrifuge.CentrifugeMotorBlock;
 import com.klikli_dev.theurgy.content.apparatus.multiblock.macerationvessel.MacerationVesselBlock;
 import com.klikli_dev.theurgy.content.apparatus.multiblock.distillationchamber.DistillationChamberBlock;
+import com.klikli_dev.theurgy.content.apparatus.multiblock.incubation.CoagulationMoldBlock;
+import com.klikli_dev.theurgy.content.apparatus.multiblock.incubation.FluxCoilBlock;
+import com.klikli_dev.theurgy.content.apparatus.multiblock.incubation.IncubationChamberBlock;
+import com.klikli_dev.theurgy.content.apparatus.multiblock.incubation.MercuryVesselBlock;
+import com.klikli_dev.theurgy.content.apparatus.multiblock.incubation.SulfurVesselBlock;
+import com.klikli_dev.theurgy.content.apparatus.multiblock.incubation.SaltVesselBlock;
+import com.klikli_dev.theurgy.content.apparatus.multiblock.incubation.SulfurRegulatorBlock;
 import com.klikli_dev.theurgy.content.apparatus.multiblock.pelican.PelicanSiphonBlock;
 import com.klikli_dev.theurgy.content.apparatus.multiblock.pelican.PelicanVesselBlock;
 import com.klikli_dev.theurgy.content.apparatus.multiblock.salammoniacaccumulator.SalAmmoniacAccumulatorBlock;
@@ -521,4 +528,60 @@ public class BlockRegistry {
                     .requiresCorrectToolForDrops()
                     .strength(1.0f, 6.0f)
                     .sound(SoundType.GLASS));
+
+    public static final DeferredBlock<IncubationChamberBlock> INCUBATION_CHAMBER =
+            BLOCKS.registerBlock("incubation_chamber", IncubationChamberBlock::new, () -> BlockBehaviour.Properties.of()
+                    .mapColor(MapColor.METAL)
+                    .noOcclusion()
+                    .requiresCorrectToolForDrops()
+                    .strength(1.0f, 6.0f)
+                    .sound(SoundType.COPPER));
+
+    public static final DeferredBlock<SaltVesselBlock> SALT_VESSEL =
+            BLOCKS.registerBlock("salt_vessel", SaltVesselBlock::new, () -> BlockBehaviour.Properties.of()
+                    .mapColor(MapColor.METAL)
+                    .noOcclusion()
+                    .requiresCorrectToolForDrops()
+                    .strength(1.0f, 6.0f)
+                    .sound(SoundType.GLASS));
+
+    public static final DeferredBlock<MercuryVesselBlock> MERCURY_VESSEL =
+            BLOCKS.registerBlock("mercury_vessel", MercuryVesselBlock::new, () -> BlockBehaviour.Properties.of()
+                    .mapColor(MapColor.METAL)
+                    .noOcclusion()
+                    .requiresCorrectToolForDrops()
+                    .strength(1.0f, 6.0f)
+                    .sound(SoundType.GLASS));
+
+    public static final DeferredBlock<SulfurVesselBlock> SULFUR_VESSEL =
+            BLOCKS.registerBlock("sulfur_vessel", SulfurVesselBlock::new, () -> BlockBehaviour.Properties.of()
+                    .mapColor(MapColor.METAL)
+                    .noOcclusion()
+                    .requiresCorrectToolForDrops()
+                    .strength(1.0f, 6.0f)
+                    .sound(SoundType.GLASS));
+
+    public static final DeferredBlock<SulfurRegulatorBlock> SULFUR_REGULATOR =
+            BLOCKS.registerBlock("sulfur_regulator", SulfurRegulatorBlock::new, () -> BlockBehaviour.Properties.of()
+                    .mapColor(MapColor.METAL)
+                    .noOcclusion()
+                    .requiresCorrectToolForDrops()
+                    .strength(1.0f, 6.0f)
+                    .sound(SoundType.COPPER));
+
+    public static final DeferredBlock<CoagulationMoldBlock> COAGULATION_MOLD =
+            BLOCKS.registerBlock("coagulation_mold", CoagulationMoldBlock::new, () -> BlockBehaviour.Properties.of()
+                    .mapColor(MapColor.METAL)
+                    .noOcclusion()
+                    .requiresCorrectToolForDrops()
+                    .strength(1.0f, 6.0f)
+                    .sound(SoundType.COPPER));
+
+    public static final DeferredBlock<FluxCoilBlock> FLUX_COIL =
+            BLOCKS.registerBlock("flux_coil", FluxCoilBlock::new, () -> BlockBehaviour.Properties.of()
+                    .mapColor(MapColor.METAL)
+                    .noOcclusion()
+                    .requiresCorrectToolForDrops()
+                    .strength(1.0f, 6.0f)
+                    .sound(SoundType.COPPER));
 }

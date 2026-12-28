@@ -105,6 +105,11 @@ public class ItemTagRegistry {
     public static final TagKey<Item> ALCHEMICAL_SALTS = tag("alchemical_salts");
     public static final TagKey<Item> ALCHEMICAL_MERCURIES = tag("alchemical_mercuries");
 
+    // Principle tags for the multiblock alchemy system (distinct from legacy alchemical_* tags)
+    public static final TagKey<Item> PRINCIPLE_SALTS = tag("principle_salts");
+    public static final TagKey<Item> PRINCIPLE_SULFURS = tag("principle_sulfurs");
+    public static final TagKey<Item> PRINCIPLE_MERCURIES = tag("principle_mercuries");
+
     public static final TagKey<Item> LOW_MERCURY_ORES = tag("ores/mercury/low");
     public static final TagKey<Item> MEDIUM_MERCURY_ORES = tag("ores/mercury/medium");
     public static final TagKey<Item> HIGH_MERCURY_ORES = tag("ores/mercury/high");

@@ -27,6 +27,13 @@
     "theurgy:pelican_siphon",
     "theurgy:sal_ammoniac_accumulator",
     "theurgy:sal_ammoniac_condenser",
+    "theurgy:incubation_chamber",
+    "theurgy:salt_vessel",
+    "theurgy:mercury_vessel",
+    "theurgy:sulfur_vessel",
+    "theurgy:sulfur_regulator",
+    "theurgy:coagulation_mold",
+    "theurgy:flux_coil",
     "theurgy:centrifuge_motor",
     "theurgy:centrifuge_chamber",
     "theurgy:centrifuge_cap"

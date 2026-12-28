@@ -1,0 +1,18 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "key": {
+    "B": "#c:ingots/brass",
+    "G": "#c:glass_blocks",
+    "I": "#c:ingots/iron",
+    "S": "#c:stones"
+  },
+  "pattern": [
+    "BGB",
+    "IGI",
+    "SSS"
+  ],
+  "result": {
+    "id": "theurgy:mercury_vessel"
+  }
+}

@@ -1,0 +1,29 @@
+{
+  "neoforge:conditions": [
+    {
+      "type": "neoforge:not",
+      "value": {
+        "type": "neoforge:tag_empty",
+        "tag": "c:storage_blocks/gold"
+      }
+    }
+  ],
+  "type": "theurgy:sulfur_extraction",
+  "category": "misc",
+  "ingredient": "#c:storage_blocks/gold",
+  "results": [
+    {
+      "count": 9,
+      "id": "theurgy:solar_sulfur"
+    },
+    {
+      "count": 9,
+      "id": "theurgy:fixative_sulfur"
+    }
+  ],
+  "solvent": {
+    "amount": 60,
+    "ingredient": "theurgy:sal_ammoniac"
+  },
+  "time": 100
+}

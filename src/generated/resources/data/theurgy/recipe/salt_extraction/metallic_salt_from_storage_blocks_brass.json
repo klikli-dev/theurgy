@@ -1,0 +1,22 @@
+{
+  "neoforge:conditions": [
+    {
+      "type": "neoforge:not",
+      "value": {
+        "type": "neoforge:tag_empty",
+        "tag": "c:storage_blocks/brass"
+      }
+    }
+  ],
+  "type": "theurgy:salt_extraction",
+  "category": "misc",
+  "ingredient": {
+    "count": 1,
+    "ingredient": "#c:storage_blocks/brass"
+  },
+  "result": {
+    "count": 9,
+    "id": "theurgy:metallic_salt"
+  },
+  "time": 100
+}

@@ -5,7 +5,7 @@
 package com.klikli_dev.theurgy.content.apparatus.multiblock;
 
 import com.klikli_dev.theurgy.content.apparatus.multiblock.motion.MotionPlants;
-import com.klikli_dev.theurgy.content.apparatus.multiblock.pipe.BrassPipeBlock;
+import com.klikli_dev.theurgy.content.apparatus.multiblock.pipe.ApparatusPipe;
 import com.klikli_dev.theurgy.content.apparatus.multiblock.pump.PumpBlockEntity;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
@@ -36,7 +36,7 @@ import java.util.Set;
  *     <li>Apparatus block to apparatus block: only when both blocks explicitly couple via
  *     {@link ApparatusBlock#connectsDirectlyTo} (e.g. stacked kiln/heater, boiler/heater, bellows/heater, engine/pedestal).</li>
  * </ul>
- * The connection bits are maintained by {@link BrassPipeBlock}, so the scan only reads block states.
+ * The connection bits are maintained by {@link ApparatusPipe} implementations, so the scan only reads block states.
  * <p>
  * Unloaded chunks are treated as a boundary: the scan is then marked {@link Status#NOT_LOADED} and must not be trusted.
  */
@@ -111,7 +111,7 @@ public final class ApparatusNetwork {
             }
 
             BlockState state = level.getBlockState(pos);
-            boolean isPipe = state.getBlock() instanceof BrassPipeBlock;
+            boolean isPipe = state.getBlock() instanceof ApparatusPipe;
             boolean isApparatus = !isPipe && state.getBlock() instanceof ApparatusBlock node && node.isNetworkNode(state);
             if (!isPipe && !isApparatus) {
                 continue;
@@ -167,7 +167,7 @@ public final class ApparatusNetwork {
      * Neighbours in unloaded chunks count as linked, so they get visited and mark the scan as not loaded.
      */
     private static boolean isLinked(LevelReader level, BlockPos pos, BlockState state, boolean fromPipe, Direction direction) {
-        if (fromPipe && !BrassPipeBlock.isConnected(state, direction)) {
+        if (fromPipe && !ApparatusPipe.isConnected(state, direction)) {
             return false;
         }
 
@@ -177,6 +177,10 @@ public final class ApparatusNetwork {
         }
 
         BlockState neighbour = level.getBlockState(neighbourPos);
+        if (neighbour.getBlock() instanceof ApparatusPipe) {
+            //pipe to pipe, or apparatus to pipe (including pipe-mounted parts): the pipe must point back at us
+            return ApparatusPipe.isConnected(neighbour, direction.getOpposite());
+        }
         if (neighbour.getBlock() instanceof ApparatusBlock neighbourApparatus) {
             if (!neighbourApparatus.isNetworkNode(neighbour)) {
                 return false;
@@ -188,10 +192,6 @@ public final class ApparatusNetwork {
             return state.getBlock() instanceof ApparatusBlock selfApparatus
                     && selfApparatus.connectsDirectlyTo(state, direction, neighbour)
                     && neighbourApparatus.connectsDirectlyTo(neighbour, direction.getOpposite(), state);
-        }
-        if (neighbour.getBlock() instanceof BrassPipeBlock) {
-            //pipe to pipe, or apparatus to pipe: the pipe must point back at us
-            return BrassPipeBlock.isConnected(neighbour, direction.getOpposite());
         }
         return false;
     }
@@ -279,7 +279,7 @@ public final class ApparatusNetwork {
     }
 
     /**
-     * @return true if {@code pos} has at least one neighbouring {@link BrassPipeBlock} connected to it.
+     * @return true if {@code pos} has at least one neighbouring {@link ApparatusPipe} connected to it.
      */
     public static boolean hasDirectPipe(LevelReader level, BlockPos pos) {
         for (Direction direction : Direction.values()) {
@@ -288,8 +288,8 @@ public final class ApparatusNetwork {
                 continue;
             }
             BlockState neighbour = level.getBlockState(neighbourPos);
-            if (neighbour.getBlock() instanceof BrassPipeBlock
-                    && BrassPipeBlock.isConnected(neighbour, direction.getOpposite())) {
+            if (neighbour.getBlock() instanceof ApparatusPipe
+                    && ApparatusPipe.isConnected(neighbour, direction.getOpposite())) {
                 return true;
             }
         }

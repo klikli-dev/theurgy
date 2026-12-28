@@ -1,0 +1,17 @@
+{
+  "type": "theurgy:signature_incubation",
+  "category": "misc",
+  "result": {
+    "type": "theurgy:item",
+    "id": "minecraft:glowstone_dust"
+  },
+  "signature": {
+    "aspects": {
+      "caloric": 1,
+      "solar": 2
+    },
+    "mercury": "refined",
+    "salt": "strata"
+  },
+  "time": 120
+}

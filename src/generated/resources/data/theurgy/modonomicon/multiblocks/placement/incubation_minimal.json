@@ -1,0 +1,81 @@
+{
+  "type": "modonomicon:dense",
+  "mapping": {
+    "*": {
+      "type": "modonomicon:display",
+      "display": "minecraft:basalt"
+    },
+    "+": {
+      "type": "modonomicon:display",
+      "display": "minecraft:stone"
+    },
+    "0": {
+      "type": "modonomicon:block",
+      "block": "theurgy:incubation_chamber",
+      "display": "theurgy:incubation_chamber[half=lower,facing=south]"
+    },
+    "C": {
+      "type": "modonomicon:block",
+      "block": "theurgy:collector"
+    },
+    "M": {
+      "type": "modonomicon:block",
+      "block": "theurgy:mercury_vessel"
+    },
+    "R": {
+      "type": "modonomicon:block",
+      "block": "theurgy:sulfur_regulator"
+    },
+    "S": {
+      "type": "modonomicon:block",
+      "block": "theurgy:salt_vessel"
+    },
+    "U": {
+      "type": "modonomicon:block",
+      "block": "theurgy:sulfur_vessel"
+    },
+    "h": {
+      "type": "modonomicon:block",
+      "block": "theurgy:heater"
+    },
+    "p": {
+      "type": "modonomicon:block",
+      "block": "theurgy:brass_pipe"
+    },
+    "u": {
+      "type": "modonomicon:block",
+      "block": "theurgy:incubation_chamber",
+      "display": "theurgy:incubation_chamber[half=upper,facing=south]"
+    }
+  },
+  "pattern": [
+    [
+      "_____",
+      "_____",
+      "__u__",
+      "_____",
+      "_____"
+    ],
+    [
+      "_____",
+      "_SMU_",
+      "_R0p_",
+      "_pCp_",
+      "_____"
+    ],
+    [
+      "_____",
+      "_____",
+      "__h__",
+      "_____",
+      "_____"
+    ],
+    [
+      "*+*+*",
+      "+*+*+",
+      "*+*+*",
+      "+*+*+",
+      "*+*+*"
+    ]
+  ]
+}

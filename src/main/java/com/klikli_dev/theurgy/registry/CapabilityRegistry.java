@@ -7,6 +7,7 @@ package com.klikli_dev.theurgy.registry;
 import com.klikli_dev.theurgy.Theurgy;
 import com.klikli_dev.theurgy.content.apparatus.calcinationoven.CalcinationOvenBlockEntity;
 import com.klikli_dev.theurgy.content.apparatus.distiller.DistillerBlockEntity;
+import com.klikli_dev.theurgy.content.apparatus.incubator.IncubatorBlockEntity;
 import com.klikli_dev.theurgy.content.apparatus.liquefactioncauldron.LiquefactionCauldronBlockEntity;
 import com.klikli_dev.theurgy.content.apparatus.multiblock.boiler.BoilerBlockEntity;
 import com.klikli_dev.theurgy.content.apparatus.multiblock.grinder.GrinderBlockEntity;
@@ -185,21 +186,34 @@ public class CapabilityRegistry {
     }
 
     public static void registerIncubator(RegisterCapabilitiesEvent event) {
-        //the incubator controller exposes nothing: its vessels are the item interface, and the heater couples to it directly
+        event.registerBlock(
+                ITEM_HANDLER,
+                (level, pos, state, be, context) ->
+                        doubleBlockCapability(level, pos, be, context, IncubatorBlockEntity.class,
+                                (blockEntity, side) -> blockEntity.outputInventoryTakeOnlyWrapper
+                        ),
+                BlockRegistry.INCUBATOR.get()
+        );
+
+        event.registerBlockEntity(
+                HEAT_RECEIVER,
+                BlockEntityRegistry.INCUBATOR.get(),
+                (blockEntity, side) -> blockEntity.heatReceiver);
+
         event.registerBlockEntity(
                 ITEM_HANDLER,
                 BlockEntityRegistry.INCUBATOR_SULFUR_VESSEL.get(),
-                (blockEntity, side) -> blockEntity.inputInsertOnly);
+                (blockEntity, side) -> blockEntity.inputInventory);
 
         event.registerBlockEntity(
                 ITEM_HANDLER,
                 BlockEntityRegistry.INCUBATOR_SALT_VESSEL.get(),
-                (blockEntity, side) -> blockEntity.inputInsertOnly);
+                (blockEntity, side) -> blockEntity.inputInventory);
 
         event.registerBlockEntity(
                 ITEM_HANDLER,
                 BlockEntityRegistry.INCUBATOR_MERCURY_VESSEL.get(),
-                (blockEntity, side) -> blockEntity.inputInsertOnly);
+                (blockEntity, side) -> blockEntity.inputInventory);
     }
 
     public static void registerApparatusParts(RegisterCapabilitiesEvent event) {
@@ -232,6 +246,26 @@ public class CapabilityRegistry {
                 FLUID_HANDLER,
                 BlockEntityRegistry.SAL_AMMONIAC_ACCUMULATOR.get(),
                 (blockEntity, side) -> blockEntity.tank);
+
+        event.registerBlockEntity(
+                ITEM_HANDLER,
+                BlockEntityRegistry.SALT_VESSEL.get(),
+                (blockEntity, side) -> blockEntity.insertOnly);
+
+        event.registerBlockEntity(
+                ITEM_HANDLER,
+                BlockEntityRegistry.MERCURY_VESSEL.get(),
+                (blockEntity, side) -> blockEntity.insertOnly);
+
+        event.registerBlockEntity(
+                ITEM_HANDLER,
+                BlockEntityRegistry.SULFUR_VESSEL.get(),
+                (blockEntity, side) -> blockEntity.insertOnly);
+
+        event.registerBlockEntity(
+                MERCURY_FLUX_HANDLER,
+                BlockEntityRegistry.FLUX_COIL.get(),
+                (blockEntity, side) -> blockEntity.mercuryFlux);
     }
 
     public static void registerBoiler(RegisterCapabilitiesEvent event) {

@@ -1,0 +1,21 @@
+{
+  "neoforge:conditions": [
+    {
+      "type": "neoforge:not",
+      "value": {
+        "type": "neoforge:tag_empty",
+        "tag": "c:nuggets/brass"
+      }
+    }
+  ],
+  "type": "theurgy:salt_extraction",
+  "category": "misc",
+  "ingredient": {
+    "count": 9,
+    "ingredient": "#c:nuggets/brass"
+  },
+  "result": {
+    "id": "theurgy:metallic_salt"
+  },
+  "time": 100
+}

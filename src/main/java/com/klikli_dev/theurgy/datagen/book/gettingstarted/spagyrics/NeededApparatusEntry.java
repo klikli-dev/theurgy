@@ -102,7 +102,7 @@ public class NeededApparatusEntry extends EntryProvider {
         this.pageText(
                 """
                         The Incubator recombines the Salt, Sulfur, and Mercury into the refined item, {4} in our case.
-                        It needs one each of {0}, {1}, {2} to hold the input materials, a Collector for the results, all connected with brass pipes, and a heater below it.
+                        It needs one each of {0}, {1}, {2} to hold the input materials.
                         """,
                 this.itemLink("Salt Vessel", ItemRegistry.INCUBATOR_SALT_VESSEL.get()),
                 this.itemLink("Mercury Vessel", ItemRegistry.INCUBATOR_MERCURY_VESSEL.get()),

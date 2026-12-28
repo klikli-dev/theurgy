@@ -1,0 +1,21 @@
+{
+  "neoforge:conditions": [
+    {
+      "type": "neoforge:not",
+      "value": {
+        "type": "neoforge:tag_empty",
+        "tag": "c:nuggets/zinc"
+      }
+    }
+  ],
+  "type": "theurgy:salt_extraction",
+  "category": "misc",
+  "ingredient": {
+    "count": 9,
+    "ingredient": "#c:nuggets/zinc"
+  },
+  "result": {
+    "id": "theurgy:metallic_salt"
+  },
+  "time": 100
+}

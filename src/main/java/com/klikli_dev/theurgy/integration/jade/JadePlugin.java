@@ -4,10 +4,6 @@
 
 package com.klikli_dev.theurgy.integration.jade;
 
-import com.klikli_dev.theurgy.content.apparatus.incubator.IncubatorBlock;
-import com.klikli_dev.theurgy.content.apparatus.incubator.IncubatorMercuryVesselBlock;
-import com.klikli_dev.theurgy.content.apparatus.incubator.IncubatorSaltVesselBlock;
-import com.klikli_dev.theurgy.content.apparatus.incubator.IncubatorSulfurVesselBlock;
 import com.klikli_dev.theurgy.content.apparatus.multiblock.bellows.BellowsBlock;
 import com.klikli_dev.theurgy.content.apparatus.multiblock.gearbox.GearboxBlock;
 import com.klikli_dev.theurgy.content.apparatus.multiblock.pulley.PulleyBlock;
@@ -21,6 +17,12 @@ import com.klikli_dev.theurgy.content.apparatus.multiblock.crystallizer.Crystall
 import com.klikli_dev.theurgy.content.apparatus.multiblock.macerationvessel.MacerationVesselBlock;
 import com.klikli_dev.theurgy.content.apparatus.multiblock.distillationchamber.DistillationChamberBlock;
 import com.klikli_dev.theurgy.content.apparatus.multiblock.grinder.GrinderBlock;
+import com.klikli_dev.theurgy.content.apparatus.multiblock.incubation.CoagulationMoldBlock;
+import com.klikli_dev.theurgy.content.apparatus.multiblock.incubation.FluxCoilBlock;
+import com.klikli_dev.theurgy.content.apparatus.multiblock.incubation.IncubationChamberBlock;
+import com.klikli_dev.theurgy.content.apparatus.multiblock.incubation.MercuryVesselBlock;
+import com.klikli_dev.theurgy.content.apparatus.multiblock.incubation.SaltVesselBlock;
+import com.klikli_dev.theurgy.content.apparatus.multiblock.incubation.SulfurRegulatorBlock;
 import com.klikli_dev.theurgy.content.apparatus.multiblock.heater.HeaterBlock;
 import com.klikli_dev.theurgy.content.apparatus.multiblock.heater.MercurialHeaterBlock;
 import com.klikli_dev.theurgy.content.apparatus.multiblock.mercurialengine.MercurialEngineBlock;
@@ -70,10 +72,12 @@ public class JadePlugin implements IWailaPlugin {
             PelicanSiphonBlock.class,
             SalAmmoniacAccumulatorBlock.class,
             SalAmmoniacCondenserBlock.class,
-            IncubatorBlock.class,
-            IncubatorSaltVesselBlock.class,
-            IncubatorMercuryVesselBlock.class,
-            IncubatorSulfurVesselBlock.class
+            IncubationChamberBlock.class,
+            SaltVesselBlock.class,
+            MercuryVesselBlock.class,
+            SulfurRegulatorBlock.class,
+            CoagulationMoldBlock.class,
+            FluxCoilBlock.class
     );
 
     @Override

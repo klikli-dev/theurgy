@@ -63,9 +63,13 @@ public class TheurgyDataGenerators {
         generator.addProvider(true, new ShapelessRecipeProvider(generator.getPackOutput(), event.getLookupProvider()));
         generator.addProvider(true, new SmeltingRecipeProvider(generator.getPackOutput(), event.getLookupProvider()));
         generator.addProvider(true, new CalcinationRecipeProvider(generator.getPackOutput(), event.getLookupProvider()));
+        generator.addProvider(true, new SaltExtractionRecipeProvider(generator.getPackOutput(), event.getLookupProvider()));
         generator.addProvider(true, new LiquefactionRecipeProvider(generator.getPackOutput(), event.getLookupProvider()));
+        generator.addProvider(true, new SulfurExtractionRecipeProvider(generator.getPackOutput(), event.getLookupProvider()));
         generator.addProvider(true, new DistillationRecipeProvider(generator.getPackOutput(), event.getLookupProvider()));
+        generator.addProvider(true, new MercuryExtractionRecipeProvider(generator.getPackOutput(), event.getLookupProvider()));
         generator.addProvider(true, new IncubationRecipeProvider(generator.getPackOutput(), event.getLookupProvider()));
+        generator.addProvider(true, new SignatureIncubationRecipeProvider(generator.getPackOutput(), event.getLookupProvider()));
         generator.addProvider(true, new AccumulationRecipeProvider(generator.getPackOutput(), event.getLookupProvider()));
         generator.addProvider(true, new CatalysationRecipeProvider(generator.getPackOutput(), event.getLookupProvider()));
         generator.addProvider(true, new ReformationRecipeProvider(generator.getPackOutput(), event.getLookupProvider()));

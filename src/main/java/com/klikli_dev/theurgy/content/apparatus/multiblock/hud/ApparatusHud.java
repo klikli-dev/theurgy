@@ -7,7 +7,8 @@ package com.klikli_dev.theurgy.content.apparatus.multiblock.hud;
 import com.klikli_dev.theurgy.config.ClientConfig;
 import com.klikli_dev.theurgy.content.apparatus.multiblock.ApparatusBlock;
 import com.klikli_dev.theurgy.content.apparatus.multiblock.gearbox.GearboxBlock;
-import com.klikli_dev.theurgy.content.apparatus.multiblock.pipe.BrassPipeBlock;
+import com.klikli_dev.theurgy.content.apparatus.multiblock.incubation.SulfurRegulatorBlock;
+import com.klikli_dev.theurgy.content.apparatus.multiblock.pipe.ApparatusPipe;
 import com.klikli_dev.theurgy.content.apparatus.multiblock.pulley.PulleyBlock;
 import com.klikli_dev.theurgy.content.render.FluidRenderer;
 import com.klikli_dev.theurgy.network.Networking;
@@ -53,7 +54,7 @@ public class ApparatusHud implements GuiLayer {
     }
 
     public static boolean isApparatusTarget(Block block) {
-        return block instanceof ApparatusBlock || block instanceof BrassPipeBlock
+        return block instanceof ApparatusBlock || block instanceof ApparatusPipe
                 || block instanceof PulleyBlock || block instanceof GearboxBlock;
     }
 
@@ -116,16 +117,27 @@ public class ApparatusHud implements GuiLayer {
             part.extra().ifPresent(extra -> rows.add(ApparatusInfoRow.colored(extra, ApparatusInfoRow.NEUTRAL_COLOR)));
             rows.add(ApparatusInfoRow.colored(Component.translatable("theurgy.apparatus.hud.debug_hint"), ApparatusInfoRow.NEUTRAL_COLOR));
         } else if (!snapshot.hasController()) {
+            boolean isRegulator = isRegulator(level, pos);
             rows.add(ApparatusInfoRow.colored(Component.translatable("theurgy.apparatus.hud.not_connected"), ApparatusInfoRow.WARNING_COLOR));
             snapshot.blocker().ifPresent(blocker ->
                     rows.add(ApparatusInfoRow.colored(blocker, ApparatusInfoRow.WARNING_COLOR)));
-            rows.add(ApparatusInfoRow.colored(Component.translatable("theurgy.apparatus.hud.debug_hint"), ApparatusInfoRow.NEUTRAL_COLOR));
+            if (isRegulator) {
+                addRegulatorStatusAndHints(rows, snapshot, true);
+            } else {
+                rows.add(ApparatusInfoRow.colored(Component.translatable("theurgy.apparatus.hud.debug_hint"), ApparatusInfoRow.NEUTRAL_COLOR));
+            }
         } else if (!snapshot.valid()) {
+            boolean isRegulator = isRegulator(level, pos);
             rows.add(ApparatusInfoRow.colored(Component.translatable("theurgy.apparatus.hud.invalid"), ApparatusInfoRow.PROBLEM_COLOR));
             snapshot.blocker().ifPresent(blocker ->
                     rows.add(ApparatusInfoRow.colored(blocker, ApparatusInfoRow.PROBLEM_COLOR)));
-            rows.add(ApparatusInfoRow.colored(Component.translatable("theurgy.apparatus.hud.debug_hint"), ApparatusInfoRow.NEUTRAL_COLOR));
+            if (isRegulator) {
+                addRegulatorStatusAndHints(rows, snapshot, true);
+            } else {
+                rows.add(ApparatusInfoRow.colored(Component.translatable("theurgy.apparatus.hud.debug_hint"), ApparatusInfoRow.NEUTRAL_COLOR));
+            }
         } else {
+            boolean isRegulator = isRegulator(level, pos);
             rows.add(ApparatusInfoRow.colored(Component.translatable("theurgy.apparatus.hud.valid"), ApparatusInfoRow.VALID_COLOR));
             if (snapshot.progress() >= 0.0F) {
                 int percent = Math.round(snapshot.progress() * 100.0F);
@@ -135,8 +147,12 @@ public class ApparatusHud implements GuiLayer {
                         ApparatusInfoRow.PROGRESS_COLOR
                 ));
             }
-            snapshot.part().status().ifPresent(status ->
-                    rows.add(ApparatusInfoRow.colored(status, ApparatusInfoRow.NEUTRAL_COLOR)));
+            if (isRegulator) {
+                addRegulatorStatusAndHints(rows, snapshot, false);
+            } else {
+                snapshot.part().status().ifPresent(status ->
+                        rows.add(ApparatusInfoRow.colored(status, ApparatusInfoRow.NEUTRAL_COLOR)));
+            }
             snapshot.blocker().ifPresent(blocker ->
                     rows.add(ApparatusInfoRow.colored(blocker, ApparatusInfoRow.WARNING_COLOR)));
         }
@@ -180,6 +196,29 @@ public class ApparatusHud implements GuiLayer {
         }
 
         return rows;
+    }
+
+    private static boolean isRegulator(@Nullable Level level, @Nullable BlockPos pos) {
+        return level != null && pos != null && level.getBlockState(pos).getBlock() instanceof SulfurRegulatorBlock;
+    }
+
+    private static void addRegulatorStatusAndHints(List<ApparatusInfoRow> rows, ApparatusHudSnapshot snapshot, boolean includeDebugHint) {
+        snapshot.part().status().ifPresent(status ->
+                rows.add(ApparatusInfoRow.colored(status, ApparatusInfoRow.TEXT_COLOR)));
+        rows.add(ApparatusInfoRow.colored(
+                Component.translatable("theurgy.apparatus.incubation.hud.regulator_hint.set"),
+                ApparatusInfoRow.HINT_COLOR));
+        rows.add(ApparatusInfoRow.colored(
+                Component.translatable("theurgy.apparatus.incubation.hud.regulator_hint.dial"),
+                ApparatusInfoRow.HINT_COLOR));
+        rows.add(ApparatusInfoRow.colored(
+                Component.translatable("theurgy.apparatus.incubation.hud.regulator_hint.clear"),
+                ApparatusInfoRow.HINT_COLOR));
+        if (includeDebugHint) {
+            rows.add(ApparatusInfoRow.colored(
+                    Component.translatable("theurgy.apparatus.incubation.hud.regulator_hint.debug"),
+                    ApparatusInfoRow.HINT_COLOR));
+        }
     }
 
     private static int resolveFluidBarColor(FluidStack fluid, @Nullable Level level, @Nullable BlockPos pos) {

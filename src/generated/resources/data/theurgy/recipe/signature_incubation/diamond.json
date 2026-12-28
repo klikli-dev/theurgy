@@ -1,0 +1,17 @@
+{
+  "type": "theurgy:signature_incubation",
+  "category": "misc",
+  "result": {
+    "type": "theurgy:item",
+    "id": "minecraft:diamond"
+  },
+  "signature": {
+    "aspects": {
+      "fixative": 2,
+      "vitreous": 3
+    },
+    "mercury": "sublimated",
+    "salt": "crystalline"
+  },
+  "time": 200
+}

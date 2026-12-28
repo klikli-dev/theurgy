@@ -5,7 +5,7 @@
 package com.klikli_dev.theurgy.content.apparatus.multiblock.pipe.render;
 
 import com.klikli_dev.theurgy.Theurgy;
-import com.klikli_dev.theurgy.content.apparatus.multiblock.pipe.BrassPipeBlock;
+import com.klikli_dev.theurgy.content.apparatus.multiblock.pipe.ApparatusPipe;
 import com.klikli_dev.theurgy.content.apparatus.multiblock.pipe.BrassPipeBlockEntity;
 import com.klikli_dev.theurgy.content.apparatus.multiblock.pipe.BrassPipeGeometry;
 import com.klikli_dev.theurgy.content.apparatus.multiblock.pipe.PipeLane;
@@ -21,6 +21,7 @@ import net.minecraft.client.renderer.rendertype.RenderTypes;
 import net.minecraft.client.renderer.state.level.CameraRenderState;
 import net.minecraft.client.renderer.texture.OverlayTexture;
 import net.minecraft.client.resources.model.ModelBakery;
+import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.Vec3i;
 import net.minecraft.resources.Identifier;
@@ -67,39 +68,56 @@ public class BrassPipeRenderer implements BlockEntityRenderer<BrassPipeBlockEnti
         }
 
         BlockState blockState = blockEntity.getBlockState();
-        int connMask = BrassPipeBlock.connectionMask(blockState);
-        addHubBoxes(state.boxes, BrassPipeGeometry.hubKind(blockState), connMask);
+        extractPipeBoxes(level, blockEntity.getBlockPos(), blockState, state.boxes);
+    }
+
+    /**
+     * Extracts all procedural hub and arm boxes for any {@link ApparatusPipe} block state into {@code out}.
+     * Shared by {@link BrassPipeRenderer} and pipe-mounted apparatus renderers (such as the sulfur regulator).
+     */
+    public static void extractPipeBoxes(Level level, BlockPos pos, BlockState blockState, List<QuadBox> out) {
+        out.clear();
+        int connMask = ApparatusPipe.connectionMask(blockState);
+        addHubBoxes(out, BrassPipeGeometry.hubKind(blockState), connMask);
 
         for (Direction dir : Direction.values()) {
-            if (!BrassPipeBlock.isConnected(blockState, dir)) {
+            if (!ApparatusPipe.isConnected(blockState, dir)) {
                 continue;
             }
-            PipeLane anchor = BrassPipeGeometry.partnerAnchor(level, blockEntity.getBlockPos(), dir);
+            PipeLane anchor = BrassPipeGeometry.partnerAnchor(level, pos, dir);
             for (BrassPipeGeometry.Segment seg : BrassPipeGeometry.armSegments(dir, anchor)) {
-                addSegmentBox(state.boxes, seg);
+                addSegmentBox(out, seg);
             }
         }
     }
 
     @Override
     public void submit(RenderState state, PoseStack poseStack, SubmitNodeCollector submitNodeCollector, CameraRenderState camera) {
-        if (state.boxes.isEmpty()) {
+        submitPipeBoxes(state.boxes, poseStack, submitNodeCollector, state.lightCoords, state.breakProgress);
+    }
+
+    /**
+     * Submits procedural pipe geometry (and optional block-crumbling overlay) using the brass pipe atlas.
+     */
+    public static void submitPipeBoxes(List<QuadBox> boxes, PoseStack poseStack, SubmitNodeCollector submitNodeCollector,
+                                       int lightCoords, ModelFeatureRenderer.@Nullable CrumblingOverlay breakProgress) {
+        if (boxes.isEmpty()) {
             return;
         }
 
         submitNodeCollector.submitCustomGeometry(poseStack, RenderTypes.entitySolid(TEXTURE), (pose, builder) -> {
-            for (QuadBox box : state.boxes) {
-                putBox(builder, pose, box, state.lightCoords);
+            for (QuadBox box : boxes) {
+                putBox(builder, pose, box, lightCoords);
             }
         });
 
-        if (state.breakProgress != null) {
-            var destroyType = ModelBakery.DESTROY_TYPES.get(state.breakProgress.progress());
-            var cameraPose = state.breakProgress.cameraPose();
+        if (breakProgress != null) {
+            var destroyType = ModelBakery.DESTROY_TYPES.get(breakProgress.progress());
+            var cameraPose = breakProgress.cameraPose();
             submitNodeCollector.submitCustomGeometry(poseStack, destroyType, (pose, builder) -> {
                 VertexConsumer breakingBuffer = new SheetedDecalTextureGenerator(builder, cameraPose, 1.0F);
-                for (QuadBox box : state.boxes) {
-                    putBox(breakingBuffer, pose, box, state.lightCoords);
+                for (QuadBox box : boxes) {
+                    putBox(breakingBuffer, pose, box, lightCoords);
                 }
             });
         }

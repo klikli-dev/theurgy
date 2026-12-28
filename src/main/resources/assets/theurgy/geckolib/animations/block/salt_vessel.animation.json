@@ -1,0 +1,25 @@
+{
+  "format_version": "1.8.0",
+  "animations": {
+    "animation.salt_vessel.off": {
+      "loop": true,
+      "animation_length": 1.0,
+      "bones": {}
+    },
+    "animation.salt_vessel.start": {
+      "loop": "hold_on_last_frame",
+      "animation_length": 0.4,
+      "bones": {}
+    },
+    "animation.salt_vessel.on": {
+      "loop": true,
+      "animation_length": 2.0,
+      "bones": {}
+    },
+    "animation.salt_vessel.stop": {
+      "loop": "hold_on_last_frame",
+      "animation_length": 0.4,
+      "bones": {}
+    }
+  }
+}

@@ -44,6 +44,11 @@ public class TheurgyBlockTagsProvider extends BlockTagsProvider {
                 .addTag(BlockTagRegistry.DIVINATION_ROD_T3_ALLOWED_BLOCKS);
         this.tag(BlockTagRegistry.DIVINATION_ROD_T4_DISALLOWED_BLOCKS);
 
+        this.tag(BlockTagRegistry.INCUBATOR_VESSELS)
+                .add(BlockRegistry.INCUBATOR_MERCURY_VESSEL.get())
+                .add(BlockRegistry.INCUBATOR_SALT_VESSEL.get())
+                .add(BlockRegistry.INCUBATOR_SULFUR_VESSEL.get());
+
         this.tag(BlockTagRegistry.REFORMATION_SOURCE_PEDESTALS)
                 .add(BlockRegistry.REFORMATION_SOURCE_PEDESTAL.get());
 
@@ -144,6 +149,13 @@ public class TheurgyBlockTagsProvider extends BlockTagsProvider {
                 .add(BlockRegistry.PELICAN_SIPHON.get())
                 .add(BlockRegistry.SAL_AMMONIAC_ACCUMULATOR.get())
                 .add(BlockRegistry.SAL_AMMONIAC_CONDENSER.get())
+                .add(BlockRegistry.INCUBATION_CHAMBER.get())
+                .add(BlockRegistry.SALT_VESSEL.get())
+                .add(BlockRegistry.MERCURY_VESSEL.get())
+                .add(BlockRegistry.SULFUR_VESSEL.get())
+                .add(BlockRegistry.SULFUR_REGULATOR.get())
+                .add(BlockRegistry.COAGULATION_MOLD.get())
+                .add(BlockRegistry.FLUX_COIL.get())
                 .add(BlockRegistry.CENTRIFUGE_MOTOR.get())
                 .add(BlockRegistry.CENTRIFUGE_CHAMBER.get())
                 .add(BlockRegistry.CENTRIFUGE_CAP.get());
@@ -174,6 +186,13 @@ public class TheurgyBlockTagsProvider extends BlockTagsProvider {
                 .add(BlockRegistry.PELICAN_SIPHON.get())
                 .add(BlockRegistry.SAL_AMMONIAC_ACCUMULATOR.get())
                 .add(BlockRegistry.SAL_AMMONIAC_CONDENSER.get())
+                .add(BlockRegistry.INCUBATION_CHAMBER.get())
+                .add(BlockRegistry.SALT_VESSEL.get())
+                .add(BlockRegistry.MERCURY_VESSEL.get())
+                .add(BlockRegistry.SULFUR_VESSEL.get())
+                .add(BlockRegistry.SULFUR_REGULATOR.get())
+                .add(BlockRegistry.COAGULATION_MOLD.get())
+                .add(BlockRegistry.FLUX_COIL.get())
                 .add(BlockRegistry.CENTRIFUGE_MOTOR.get())
                 .add(BlockRegistry.CENTRIFUGE_CHAMBER.get())
                 .add(BlockRegistry.CENTRIFUGE_CAP.get());

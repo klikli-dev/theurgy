@@ -1,0 +1,20 @@
+{
+  "type": "theurgy:sulfur_extraction",
+  "category": "misc",
+  "ingredient": "#c:ores/emerald",
+  "results": [
+    {
+      "count": 2,
+      "id": "theurgy:fermentative_sulfur"
+    },
+    {
+      "count": 3,
+      "id": "theurgy:vitreous_sulfur"
+    }
+  ],
+  "solvent": {
+    "amount": 30,
+    "ingredient": "theurgy:sal_ammoniac"
+  },
+  "time": 100
+}

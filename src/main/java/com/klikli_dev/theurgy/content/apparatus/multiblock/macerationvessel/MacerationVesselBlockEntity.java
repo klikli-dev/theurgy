@@ -40,7 +40,7 @@ import com.klikli_dev.theurgy.content.apparatus.multiblock.motion.MotionWork;
 import com.klikli_dev.theurgy.content.apparatus.multiblock.render.ApparatusAnimationHelper;
 import com.klikli_dev.theurgy.content.apparatus.multiblock.motion.MotionWork;
 import com.klikli_dev.theurgy.content.apparatus.multiblock.tank.TankBlockEntity;
-import com.klikli_dev.theurgy.content.recipe.LiquefactionRecipe;
+import com.klikli_dev.theurgy.content.recipe.SulfurExtractionRecipe;
 import com.klikli_dev.theurgy.recipe.TheurgyRecipeManager;
 import com.klikli_dev.theurgy.registry.BlockEntityRegistry;
 import com.klikli_dev.theurgy.registry.RecipeTypeRegistry;
@@ -71,6 +71,7 @@ import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.List;
 import java.util.Optional;
+import java.util.Set;
 
 /**
  * Controller of the liquefaction apparatus.
@@ -171,20 +172,20 @@ public class MacerationVesselBlockEntity extends ApparatusControllerBlockEntity 
         return master != null && master.separation != null && !master.separation.separated;
     }
 
-    public static Optional<RecipeHolder<LiquefactionRecipe>> findRecipe(Level level, ItemStack stack) {
+    public static Optional<RecipeHolder<SulfurExtractionRecipe>> findRecipe(Level level, ItemStack stack) {
         if (stack.isEmpty()) {
             return Optional.empty();
         }
-        return TheurgyRecipeManager.get().getRecipesByType(RecipeTypeRegistry.LIQUEFACTION.get(), level).stream()
+        return TheurgyRecipeManager.get().getRecipesByType(RecipeTypeRegistry.SULFUR_EXTRACTION.get(), level).stream()
                 .filter(holder -> holder.value().getIngredient().test(stack))
                 .findFirst();
     }
 
-    public static List<RecipeHolder<LiquefactionRecipe>> findMatchingRecipes(Level level, ItemStack stack) {
+    public static List<RecipeHolder<SulfurExtractionRecipe>> findMatchingRecipes(Level level, ItemStack stack) {
         if (stack.isEmpty()) {
             return List.of();
         }
-        return TheurgyRecipeManager.get().getRecipesByType(RecipeTypeRegistry.LIQUEFACTION.get(), level).stream()
+        return TheurgyRecipeManager.get().getRecipesByType(RecipeTypeRegistry.SULFUR_EXTRACTION.get(), level).stream()
                 .filter(holder -> holder.value().getIngredient().test(stack))
                 .toList();
     }
@@ -249,7 +250,7 @@ public class MacerationVesselBlockEntity extends ApparatusControllerBlockEntity 
                     sep.separated = true;
                 }
             }
-            if (sep.separated && this.insertIntoCollectors(scan, sep.result, false)) {
+            if (sep.separated && this.insertIntoCollectors(scan, sep.results, false)) {
                 this.separation = null;
                 this.setChanged();
             }
@@ -329,8 +330,8 @@ public class MacerationVesselBlockEntity extends ApparatusControllerBlockEntity 
         for (BlockPos pos : scan.getPartsWithRole(ApparatusRole.GRINDER).stream().sorted().toList()) {
             if (this.level.getBlockEntity(pos) instanceof GrinderBlockEntity grinder && !grinder.getGround().isEmpty()) {
                 ItemStack ground = grinder.getGround();
-                for (RecipeHolder<LiquefactionRecipe> holder : findMatchingRecipes(this.level, ground)) {
-                    LiquefactionRecipe recipe = holder.value();
+                for (RecipeHolder<SulfurExtractionRecipe> holder : findMatchingRecipes(this.level, ground)) {
+                    SulfurExtractionRecipe recipe = holder.value();
                     if (this.drainSolvent(scan, recipe.getSolvent())) {
                         tower.maceration = this.createJob(ground, recipe);
                         grinder.takeGround(1);
@@ -343,11 +344,11 @@ public class MacerationVesselBlockEntity extends ApparatusControllerBlockEntity 
         }
     }
 
-    private Job createJob(ItemStack inputStack, LiquefactionRecipe recipe) {
+    private Job createJob(ItemStack inputStack, SulfurExtractionRecipe recipe) {
         int macerationTicks = Math.max(1, (int) Math.round(recipe.getTime() * MACERATION_SHARE));
         int separationTicks = Math.max(1, recipe.getTime() - macerationTicks);
-        ItemStack result = recipe.getResultItem(this.level.registryAccess()).copy();
-        return new Job(inputStack.copyWithCount(1), result, macerationTicks, separationTicks);
+        List<ItemStack> results = recipe.getResultItems(this.level.registryAccess());
+        return new Job(inputStack.copyWithCount(1), results, macerationTicks, separationTicks);
     }
 
     private boolean progressMaceration() {
@@ -436,7 +437,7 @@ public class MacerationVesselBlockEntity extends ApparatusControllerBlockEntity 
             if (this.level.getBlockEntity(pos) instanceof GrinderBlockEntity grinder) {
                 ItemStack candidate = !grinder.getGround().isEmpty() ? grinder.getGround() : ItemUtil.getStack(grinder.input, 0);
                 if (!candidate.isEmpty()) {
-                    List<RecipeHolder<LiquefactionRecipe>> matches = findMatchingRecipes(this.level, candidate);
+                    List<RecipeHolder<SulfurExtractionRecipe>> matches = findMatchingRecipes(this.level, candidate);
                     if (!matches.isEmpty() && matches.stream().noneMatch(h -> this.hasSolvent(scan, h.value().getSolvent()))) {
                         return Optional.of(matches.get(0).value().getSolvent());
                     }
@@ -446,36 +447,65 @@ public class MacerationVesselBlockEntity extends ApparatusControllerBlockEntity 
         return Optional.empty();
     }
 
-    private boolean insertIntoCollectors(ApparatusNetwork scan, ItemStack stack, boolean simulate) {
+    private boolean insertIntoCollectors(ApparatusNetwork scan, List<ItemStack> stacks, boolean simulate) {
         if (this.level == null) {
             return false;
         }
         try (var tx = Transaction.openRoot()) {
-            ItemStack remaining = stack.copy();
             BlockPos depositedPos = null;
-            for (BlockPos pos : scan.getPartsWithRole(ApparatusRole.COLLECTOR)) {
-                if (remaining.isEmpty()) {
-                    break;
+            Set<BlockPos> collectors = scan.getPartsWithRole(ApparatusRole.COLLECTOR);
+            for (ItemStack stack : stacks) {
+                if (stack.isEmpty()) {
+                    continue;
                 }
-                if (this.level.getBlockEntity(pos) instanceof CollectorBlockEntity collector) {
-                    int before = remaining.getCount();
-                    for (int slot = 0; slot < collector.output.size() && !remaining.isEmpty(); slot++) {
-                        remaining = ItemUtil.insertItemReturnRemaining(collector.output, slot, remaining, false, tx);
+                ItemStack remaining = stack.copy();
+                // Pass 1: merge into existing matching stacks first so an empty slot isn't wasted before a partial stack.
+                for (BlockPos pos : collectors) {
+                    if (remaining.isEmpty()) {
+                        break;
                     }
-                    if (remaining.getCount() < before && depositedPos == null) {
-                        depositedPos = pos;
+                    if (this.level.getBlockEntity(pos) instanceof CollectorBlockEntity collector) {
+                        int before = remaining.getCount();
+                        for (int slot = 0; slot < collector.output.size() && !remaining.isEmpty(); slot++) {
+                            ItemStack existing = ItemUtil.getStack(collector.output, slot);
+                            if (!existing.isEmpty() && ItemStack.isSameItemSameComponents(existing, remaining)) {
+                                remaining = ItemUtil.insertItemReturnRemaining(collector.output, slot, remaining, false, tx);
+                            }
+                        }
+                        if (remaining.getCount() < before && depositedPos == null) {
+                            depositedPos = pos;
+                        }
                     }
+                }
+                // Pass 2: place any remainder into empty slots.
+                for (BlockPos pos : collectors) {
+                    if (remaining.isEmpty()) {
+                        break;
+                    }
+                    if (this.level.getBlockEntity(pos) instanceof CollectorBlockEntity collector) {
+                        int before = remaining.getCount();
+                        for (int slot = 0; slot < collector.output.size() && !remaining.isEmpty(); slot++) {
+                            if (ItemUtil.getStack(collector.output, slot).isEmpty()) {
+                                remaining = ItemUtil.insertItemReturnRemaining(collector.output, slot, remaining, false, tx);
+                            }
+                        }
+                        if (remaining.getCount() < before && depositedPos == null) {
+                            depositedPos = pos;
+                        }
+                    }
+                }
+                if (!remaining.isEmpty()) {
+                    return false;
                 }
             }
-            if (remaining.isEmpty() && !simulate) {
+            if (!simulate) {
                 tx.commit();
                 if (depositedPos != null) {
                     this.level.playSound(null, depositedPos, SoundRegistry.APPARATUS_COLLECTOR_DEPOSIT.get(),
                             SoundSource.BLOCKS, 0.5F, 0.95F + this.level.getRandom().nextFloat() * 0.1F);
                 }
-                return true;
             }
-            return remaining.isEmpty();
+            return true;
         }
     }
 
@@ -523,12 +553,12 @@ public class MacerationVesselBlockEntity extends ApparatusControllerBlockEntity 
         List<CentrifugeMotorBlockEntity> centrifuges = this.validCentrifuges(network);
         int grinders = network.getPartsWithRole(ApparatusRole.GRINDER).size();
 
-        int recipeTime = LiquefactionRecipe.DEFAULT_TIME;
+        int recipeTime = SulfurExtractionRecipe.DEFAULT_TIME;
         for (BlockPos pos : network.getPartsWithRole(ApparatusRole.GRINDER)) {
             if (this.level.getBlockEntity(pos) instanceof GrinderBlockEntity grinder) {
                 ItemStack candidate = !grinder.getGround().isEmpty() ? grinder.getGround() : ItemUtil.getStack(grinder.input, 0);
                 if (!candidate.isEmpty()) {
-                    recipeTime = findRecipe(this.level, candidate).map(h -> h.value().getTime()).orElse(LiquefactionRecipe.DEFAULT_TIME);
+                    recipeTime = findRecipe(this.level, candidate).map(h -> h.value().getTime()).orElse(SulfurExtractionRecipe.DEFAULT_TIME);
                     break;
                 }
             }
@@ -581,7 +611,7 @@ public class MacerationVesselBlockEntity extends ApparatusControllerBlockEntity 
             lines.add(Component.translatable("theurgy.apparatus.liquefaction.blocked.no_motion").withStyle(ChatFormatting.YELLOW));
         }
         if (master.separation != null && master.separation.separated
-                && !this.insertIntoCollectors(network, master.separation.result, true)) {
+                && !this.insertIntoCollectors(network, master.separation.results, true)) {
             lines.add(Component.translatable("theurgy.apparatus.liquefaction.blocked.collector_full").withStyle(ChatFormatting.YELLOW));
         }
         return lines;
@@ -653,7 +683,7 @@ public class MacerationVesselBlockEntity extends ApparatusControllerBlockEntity 
         }
         if (lookedAtBe instanceof CollectorBlockEntity) {
             if (master.separation != null && master.separation.separated
-                    && !master.insertIntoCollectors(network, master.separation.result, true)) {
+                    && !master.insertIntoCollectors(network, master.separation.results, true)) {
                 return Optional.of(Component.translatable("theurgy.apparatus.liquefaction.blocked.collector_full"));
             }
             return Optional.empty();
@@ -723,7 +753,7 @@ public class MacerationVesselBlockEntity extends ApparatusControllerBlockEntity 
         }
         ValueOutput jobOutput = output.child(key);
         jobOutput.store("ingredient", ItemStack.CODEC, job.ingredient);
-        jobOutput.store("result", ItemStack.CODEC, job.result);
+        jobOutput.store("results", ItemStack.CODEC.listOf(), job.results);
         jobOutput.putInt("macerationTicks", job.macerationTicks);
         jobOutput.putInt("separationTicks", job.separationTicks);
         jobOutput.putDouble("progress", job.progress);
@@ -734,11 +764,16 @@ public class MacerationVesselBlockEntity extends ApparatusControllerBlockEntity 
     private static @Nullable Job loadJob(ValueInput input, String key) {
         return input.child(key).flatMap(jobInput -> {
             Optional<ItemStack> ingredient = jobInput.read("ingredient", ItemStack.CODEC);
-            Optional<ItemStack> result = jobInput.read("result", ItemStack.CODEC);
-            if (ingredient.isEmpty() || result.isEmpty()) {
+            if (ingredient.isEmpty()) {
                 return Optional.empty();
             }
-            Job job = new Job(ingredient.get(), result.get(),
+            List<ItemStack> results = jobInput.read("results", ItemStack.CODEC.listOf())
+                    .or(() -> jobInput.read("result", ItemStack.CODEC).map(List::of))
+                    .orElse(List.of());
+            if (results.isEmpty()) {
+                return Optional.empty();
+            }
+            Job job = new Job(ingredient.get(), results,
                     jobInput.getIntOr("macerationTicks", 1), jobInput.getIntOr("separationTicks", 1));
             job.progress = jobInput.getDoubleOr("progress", 0);
             job.macerated = jobInput.getBooleanOr("macerated", false);
@@ -749,16 +784,16 @@ public class MacerationVesselBlockEntity extends ApparatusControllerBlockEntity 
 
     public static class Job {
         final ItemStack ingredient;
-        final ItemStack result;
+        final List<ItemStack> results;
         final int macerationTicks;
         final int separationTicks;
         double progress = 0;
         boolean macerated = false;
         boolean separated = false;
 
-        Job(ItemStack ingredient, ItemStack result, int macerationTicks, int separationTicks) {
+        Job(ItemStack ingredient, List<ItemStack> results, int macerationTicks, int separationTicks) {
             this.ingredient = ingredient;
-            this.result = result;
+            this.results = List.copyOf(results);
             this.macerationTicks = macerationTicks;
             this.separationTicks = separationTicks;
         }

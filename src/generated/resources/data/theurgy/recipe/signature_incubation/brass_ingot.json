@@ -1,0 +1,18 @@
+{
+  "type": "theurgy:signature_incubation",
+  "category": "misc",
+  "result": {
+    "type": "theurgy:item",
+    "id": "theurgy:brass_ingot"
+  },
+  "signature": {
+    "aspects": {
+      "caloric": 1,
+      "fixative": 1,
+      "solar": 1
+    },
+    "mercury": "refined",
+    "salt": "metallic"
+  },
+  "time": 160
+}

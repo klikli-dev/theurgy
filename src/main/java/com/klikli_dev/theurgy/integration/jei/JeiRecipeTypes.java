@@ -13,9 +13,13 @@ import net.minecraft.world.item.crafting.RecipeHolder;
 
 public class JeiRecipeTypes {
     public static final IRecipeType<RecipeHolder<CalcinationRecipe>> CALCINATION = create(Theurgy.MODID, "calcination", CalcinationRecipe.class);
+    public static final IRecipeType<RecipeHolder<SaltExtractionRecipe>> SALT_EXTRACTION = create(Theurgy.MODID, "salt_extraction", SaltExtractionRecipe.class);
     public static final IRecipeType<RecipeHolder<LiquefactionRecipe>> LIQUEFACTION = create(Theurgy.MODID, "liquefaction", LiquefactionRecipe.class);
+    public static final IRecipeType<RecipeHolder<SulfurExtractionRecipe>> SULFUR_EXTRACTION = create(Theurgy.MODID, "sulfur_extraction", SulfurExtractionRecipe.class);
     public static final IRecipeType<RecipeHolder<DistillationRecipe>> DISTILLATION = create(Theurgy.MODID, "distillation", DistillationRecipe.class);
+    public static final IRecipeType<RecipeHolder<MercuryExtractionRecipe>> MERCURY_EXTRACTION = create(Theurgy.MODID, "mercury_extraction", MercuryExtractionRecipe.class);
     public static final IRecipeType<RecipeHolder<IncubationRecipe>> INCUBATION = create(Theurgy.MODID, "incubation", IncubationRecipe.class);
+    public static final IRecipeType<RecipeHolder<SignatureIncubationRecipe>> SIGNATURE_INCUBATION = create(Theurgy.MODID, "signature_incubation", SignatureIncubationRecipe.class);
     public static final IRecipeType<RecipeHolder<AccumulationRecipe>> ACCUMULATION = create(Theurgy.MODID, "accumulation", AccumulationRecipe.class);
     public static final IRecipeType<RecipeHolder<ReformationRecipe>> REFORMATION = create(Theurgy.MODID, "reformation", ReformationRecipe.class);
     public static final IRecipeType<RecipeHolder<FermentationRecipe>> FERMENTATION = create(Theurgy.MODID, "fermentation", FermentationRecipe.class);

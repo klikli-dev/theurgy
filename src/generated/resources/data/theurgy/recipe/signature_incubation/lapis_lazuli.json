@@ -1,0 +1,16 @@
+{
+  "type": "theurgy:signature_incubation",
+  "category": "misc",
+  "result": {
+    "type": "theurgy:item",
+    "id": "minecraft:lapis_lazuli"
+  },
+  "signature": {
+    "aspects": {
+      "vitreous": 2
+    },
+    "mercury": "crude",
+    "salt": "crystalline"
+  },
+  "time": 100
+}

@@ -1,0 +1,17 @@
+{
+  "type": "theurgy:signature_incubation",
+  "category": "misc",
+  "result": {
+    "type": "theurgy:item",
+    "id": "minecraft:gold_ingot"
+  },
+  "signature": {
+    "aspects": {
+      "fixative": 1,
+      "solar": 2
+    },
+    "mercury": "refined",
+    "salt": "metallic"
+  },
+  "time": 140
+}

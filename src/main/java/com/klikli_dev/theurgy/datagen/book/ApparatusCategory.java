@@ -145,6 +145,15 @@ public class ApparatusCategory extends CategoryProvider {
         var basicVatAutomationEntry = this.add(new BasicVatAutomationEntry(this).generate());
         basicVatAutomationEntry.addParent(this.parent(vatRedstoneEntry));
         this.layout().entry(basicVatAutomationEntry).below(vatRedstoneEntry, 2);
+
+        // Multiblock spagyrics entries (appended last to preserve existing sort numbers)
+        var principlesEntry = this.add(new PrinciplesEntry(this).generate());
+        principlesEntry.addParent(this.parent(spagyricsEntry));
+        this.layout().entry(principlesEntry).leftOf(spagyricsEntry, 2).above(2);
+
+        var incubationApparatusEntry = this.add(new IncubationApparatusEntry(this).generate());
+        incubationApparatusEntry.addParent(this.parent(principlesEntry));
+        this.layout().entry(incubationApparatusEntry).above(incubatorEntry, 2);
     }
 
     @Override

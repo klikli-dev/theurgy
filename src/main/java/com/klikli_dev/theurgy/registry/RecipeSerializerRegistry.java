@@ -25,14 +25,26 @@ public class RecipeSerializerRegistry {
     public static final Supplier<RecipeSerializer<CalcinationRecipe>> CALCINATION = RECIPE_SERIALIZERS.register("calcination",
             () -> CalcinationRecipe.SERIALIZER);
 
+    public static final Supplier<RecipeSerializer<SaltExtractionRecipe>> SALT_EXTRACTION = RECIPE_SERIALIZERS.register("salt_extraction",
+            () -> SaltExtractionRecipe.SERIALIZER);
+
     public static final Supplier<RecipeSerializer<LiquefactionRecipe>> LIQUEFACTION = RECIPE_SERIALIZERS.register("liquefaction",
             () -> LiquefactionRecipe.SERIALIZER);
+
+    public static final Supplier<RecipeSerializer<SulfurExtractionRecipe>> SULFUR_EXTRACTION = RECIPE_SERIALIZERS.register("sulfur_extraction",
+            () -> SulfurExtractionRecipe.SERIALIZER);
 
     public static final Supplier<RecipeSerializer<DistillationRecipe>> DISTILLATION = RECIPE_SERIALIZERS.register("distillation",
             () -> DistillationRecipe.SERIALIZER);
 
+    public static final Supplier<RecipeSerializer<MercuryExtractionRecipe>> MERCURY_EXTRACTION = RECIPE_SERIALIZERS.register("mercury_extraction",
+            () -> MercuryExtractionRecipe.SERIALIZER);
+
     public static final Supplier<RecipeSerializer<IncubationRecipe>> INCUBATION = RECIPE_SERIALIZERS.register("incubation",
             () -> IncubationRecipe.SERIALIZER);
+
+    public static final Supplier<RecipeSerializer<SignatureIncubationRecipe>> SIGNATURE_INCUBATION = RECIPE_SERIALIZERS.register("signature_incubation",
+            () -> SignatureIncubationRecipe.SERIALIZER);
 
     public static final Supplier<RecipeSerializer<AccumulationRecipe>> ACCUMULATION = RECIPE_SERIALIZERS.register("accumulation",
             () -> AccumulationRecipe.SERIALIZER);

@@ -54,22 +54,20 @@ public class TheurgyMultiblockProvider extends MultiblockProvider {
         this.add(this.modLoc("placement/incubator"),
                 new DenseMultiblockBuilder()
                         .layer(
-                                "SpM", // salt vessel, pipe to the incubator, mercury vessel
-                                " 0 ", // incubator
-                                "spC"  // sulfur vessel, pipe to the incubator, collector
+                                " M ", // West
+                                "S0s", //South INCUBATOR North
+                                "   "  //East
                         )
                         .layer(
                                 "   ",
-                                " h ", // heater below the incubator
+                                " b ",
                                 "   "
                         )
-                        .block('0', BlockRegistry.INCUBATOR)
-                        .block('p', BlockRegistry.BRASS_PIPE)
-                        .block('h', BlockRegistry.HEATER)
+                        .block('b', BlockRegistry.PYROMANTIC_BRAZIER)
+                        .block('0', BlockRegistry.INCUBATOR, BlockRegistry.INCUBATOR, "[north=true,east=false,south=true,west=true]")
                         .block('M', BlockRegistry.INCUBATOR_MERCURY_VESSEL)
                         .block('S', BlockRegistry.INCUBATOR_SALT_VESSEL)
                         .block('s', BlockRegistry.INCUBATOR_SULFUR_VESSEL)
-                        .block('C', BlockRegistry.COLLECTOR)
                         .build()
         );
 
@@ -79,6 +77,68 @@ public class TheurgyMultiblockProvider extends MultiblockProvider {
                         .layer("b")
                         .block('b', BlockRegistry.SAL_AMMONIAC_ACCUMULATOR)
                         .block('0', BlockRegistry.SAL_AMMONIAC_CONDENSER)
+                        .build()
+        );
+
+        this.add(this.modLoc("placement/incubation_minimal"),
+                new DenseMultiblockBuilder()
+                        .layer(
+                                "   ",
+                                " u ",
+                                "   "
+                        )
+                        .layer(
+                                "SMU",
+                                "R0p",
+                                "pCp"
+                        )
+                        .layer(
+                                "   ",
+                                " h ",
+                                "   "
+                        )
+                        .block('h', BlockRegistry.HEATER)
+                        .block('0', BlockRegistry.INCUBATION_CHAMBER, BlockRegistry.INCUBATION_CHAMBER, "[half=lower,facing=south]")
+                        .block('u', BlockRegistry.INCUBATION_CHAMBER, BlockRegistry.INCUBATION_CHAMBER, "[half=upper,facing=south]")
+                        .block('S', BlockRegistry.SALT_VESSEL)
+                        .block('M', BlockRegistry.MERCURY_VESSEL)
+                        .block('U', BlockRegistry.SULFUR_VESSEL)
+                        .block('R', BlockRegistry.SULFUR_REGULATOR)
+                        .block('C', BlockRegistry.COLLECTOR)
+                        .block('p', BlockRegistry.BRASS_PIPE)
+                        .build()
+        );
+
+        this.add(this.modLoc("placement/incubation_full"),
+                new DenseMultiblockBuilder()
+                        .layer(
+                                "     ",
+                                "  u  ",
+                                "     "
+                        )
+                        .layer(
+                                "SMUUU",
+                                "Rf0pC",
+                                "VKDpR"
+                        )
+                        .layer(
+                                "     ",
+                                "  h  ",
+                                "     "
+                        )
+                        .block('h', BlockRegistry.MERCURIAL_HEATER)
+                        .block('f', BlockRegistry.FLUX_COIL, BlockRegistry.FLUX_COIL, "[facing=east]")
+                        .block('0', BlockRegistry.INCUBATION_CHAMBER, BlockRegistry.INCUBATION_CHAMBER, "[half=lower,facing=south]")
+                        .block('u', BlockRegistry.INCUBATION_CHAMBER, BlockRegistry.INCUBATION_CHAMBER, "[half=upper,facing=south]")
+                        .block('S', BlockRegistry.SALT_VESSEL)
+                        .block('M', BlockRegistry.MERCURY_VESSEL)
+                        .block('U', BlockRegistry.SULFUR_VESSEL)
+                        .block('R', BlockRegistry.SULFUR_REGULATOR)
+                        .block('C', BlockRegistry.COLLECTOR)
+                        .block('V', BlockRegistry.PELICAN_VESSEL, BlockRegistry.PELICAN_VESSEL, "[facing=north]")
+                        .block('K', BlockRegistry.PELICAN_SIPHON, BlockRegistry.PELICAN_SIPHON, "[facing=north]")
+                        .block('D', BlockRegistry.COAGULATION_MOLD)
+                        .block('p', BlockRegistry.BRASS_PIPE)
                         .build()
         );
 

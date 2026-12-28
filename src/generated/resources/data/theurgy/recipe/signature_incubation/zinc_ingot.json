@@ -1,0 +1,17 @@
+{
+  "type": "theurgy:signature_incubation",
+  "category": "misc",
+  "result": {
+    "type": "theurgy:item",
+    "id": "theurgy:zinc_ingot"
+  },
+  "signature": {
+    "aspects": {
+      "fixative": 1,
+      "vitreous": 1
+    },
+    "mercury": "crude",
+    "salt": "metallic"
+  },
+  "time": 100
+}

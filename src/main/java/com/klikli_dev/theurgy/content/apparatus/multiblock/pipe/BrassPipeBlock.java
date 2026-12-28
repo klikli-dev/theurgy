@@ -43,76 +43,43 @@ import java.util.Map;
  * apparatus ports they attach to. When adjacent to an {@link ApparatusBlock} with a port anchor on the touching face,
  * the pipe connects and dynamically routes its arm to the exact port offset.
  */
-public class BrassPipeBlock extends Block implements EntityBlock {
+public class BrassPipeBlock extends Block implements EntityBlock, ApparatusPipe {
 
-    public static final Map<Direction, BooleanProperty> CONNECTIONS = Map.of(
-            Direction.DOWN, BlockStateProperties.DOWN,
-            Direction.UP, BlockStateProperties.UP,
-            Direction.NORTH, BlockStateProperties.NORTH,
-            Direction.SOUTH, BlockStateProperties.SOUTH,
-            Direction.WEST, BlockStateProperties.WEST,
-            Direction.EAST, BlockStateProperties.EAST
-    );
+    public static final Map<Direction, BooleanProperty> CONNECTIONS = ApparatusPipe.CONNECTIONS;
 
     public BrassPipeBlock(BlockBehaviour.Properties properties) {
         super(properties);
-        BlockState defaultState = this.defaultBlockState();
-        for (BooleanProperty connection : CONNECTIONS.values()) {
-            defaultState = defaultState.setValue(connection, false);
-        }
-        this.registerDefaultState(defaultState);
+        this.registerDefaultState(ApparatusPipe.withNoConnections(this.defaultBlockState()));
     }
 
     @Override
     protected void createBlockStateDefinition(StateDefinition.Builder<Block, BlockState> builder) {
-        builder.add(
-                BlockStateProperties.DOWN, BlockStateProperties.UP,
-                BlockStateProperties.NORTH, BlockStateProperties.SOUTH,
-                BlockStateProperties.WEST, BlockStateProperties.EAST);
+        ApparatusPipe.addConnectionProperties(builder);
     }
 
     public static boolean isConnected(BlockState state, Direction direction) {
-        return state.getValue(CONNECTIONS.get(direction));
+        return ApparatusPipe.isConnected(state, direction);
     }
 
     /**
      * @return bit mask of connected directions, bit i is set for the direction with ordinal i
      */
     public static int connectionMask(BlockState state) {
-        int mask = 0;
-        for (Direction direction : Direction.values()) {
-            if (isConnected(state, direction)) {
-                mask |= 1 << direction.ordinal();
-            }
-        }
-        return mask;
+        return ApparatusPipe.connectionMask(state);
     }
 
     /**
      * @return whether a pipe connects across the face in the given direction to the neighbour.
      */
     public static boolean canConnect(Direction direction, BlockState neighbour) {
-        Block block = neighbour.getBlock();
-        if (block instanceof BrassPipeBlock) {
-            return true;
-        }
-        if (block instanceof ApparatusBlock apparatus) {
-            return !apparatus.getPipeAnchors(neighbour, direction.getOpposite()).isEmpty();
-        }
-        return false;
+        return ApparatusPipe.canConnectFromPipe(direction, neighbour);
     }
 
     /**
      * @return the default state with connections computed from the current neighbours.
      */
     private BlockState buildState(LevelReader level, BlockPos pos) {
-        BlockState state = this.defaultBlockState();
-        for (Direction direction : Direction.values()) {
-            BlockPos neighbourPos = pos.relative(direction);
-            boolean connected = level.hasChunkAt(neighbourPos) && canConnect(direction, level.getBlockState(neighbourPos));
-            state = state.setValue(CONNECTIONS.get(direction), connected);
-        }
-        return state;
+        return ApparatusPipe.computeConnections(this.defaultBlockState(), level, pos);
     }
 
     @Override
@@ -122,7 +89,7 @@ public class BrassPipeBlock extends Block implements EntityBlock {
 
     @Override
     protected BlockState updateShape(BlockState state, LevelReader level, ScheduledTickAccess ticks, BlockPos pos, Direction directionToNeighbour, BlockPos neighbourPos, BlockState neighbourState, RandomSource random) {
-        boolean connected = canConnect(directionToNeighbour, neighbourState);
+        boolean connected = ApparatusPipe.canConnect(state, directionToNeighbour, neighbourState);
         BlockState updated = state.setValue(CONNECTIONS.get(directionToNeighbour), connected);
         if (updated != state) {
             ApparatusNetwork.onChanged(level, pos);

@@ -1,0 +1,18 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "key": {
+    "C": "#c:ingots/copper",
+    "G": "#c:glass_blocks",
+    "I": "#c:ingots/iron",
+    "S": "#c:stones"
+  },
+  "pattern": [
+    "CGC",
+    "SGS",
+    "III"
+  ],
+  "result": {
+    "id": "theurgy:sulfur_vessel"
+  }
+}

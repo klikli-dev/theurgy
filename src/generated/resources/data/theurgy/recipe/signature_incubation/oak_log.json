@@ -1,0 +1,16 @@
+{
+  "type": "theurgy:signature_incubation",
+  "category": "misc",
+  "result": {
+    "type": "theurgy:item",
+    "id": "minecraft:oak_log"
+  },
+  "signature": {
+    "aspects": {
+      "fermentative": 1
+    },
+    "mercury": "crude",
+    "salt": "vegetal"
+  },
+  "time": 80
+}

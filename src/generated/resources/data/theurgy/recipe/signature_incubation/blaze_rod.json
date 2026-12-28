@@ -1,0 +1,17 @@
+{
+  "type": "theurgy:signature_incubation",
+  "category": "misc",
+  "result": {
+    "type": "theurgy:item",
+    "id": "minecraft:blaze_rod"
+  },
+  "signature": {
+    "aspects": {
+      "caloric": 2,
+      "solar": 1
+    },
+    "mercury": "refined",
+    "salt": "animus"
+  },
+  "time": 140
+}

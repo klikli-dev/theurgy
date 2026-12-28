@@ -31,7 +31,13 @@ import com.klikli_dev.theurgy.content.item.filter.FilterUiStyles;
 import com.klikli_dev.theurgy.content.item.mercurialwand.MercurialWandItem;
 import com.klikli_dev.theurgy.content.item.mercurialwand.mode.MercurialWandItemMode;
 import com.klikli_dev.theurgy.content.item.belt.DriveBeltItem;
+import com.klikli_dev.theurgy.content.item.principle.PrincipleMercuryItem;
+import com.klikli_dev.theurgy.content.item.principle.PrincipleSaltItem;
+import com.klikli_dev.theurgy.content.item.principle.PrincipleSulfurItem;
 import com.klikli_dev.theurgy.content.item.wire.WireItem;
+import com.klikli_dev.theurgy.content.principle.MercuryTier;
+import com.klikli_dev.theurgy.content.principle.SaltDomain;
+import com.klikli_dev.theurgy.content.principle.SulfurAspect;
 import net.minecraft.world.item.*;
 import net.neoforged.neoforge.registries.DeferredItem;
 import net.neoforged.neoforge.registries.DeferredRegister;
@@ -277,6 +283,27 @@ public class ItemRegistry {
     public static final DeferredItem<BlockItem> SAL_AMMONIAC_CONDENSER =
             ITEMS.registerItem("sal_ammoniac_condenser", p -> ApparatusGeoBlockItem.withGlass(
                     BlockRegistry.SAL_AMMONIAC_CONDENSER.get(), p.useBlockDescriptionPrefix(), "sal_ammoniac_condenser"));
+    public static final DeferredItem<BlockItem> INCUBATION_CHAMBER =
+            ITEMS.registerItem("incubation_chamber", p -> ApparatusGeoBlockItem.withGlass(
+                    BlockRegistry.INCUBATION_CHAMBER.get(), p.useBlockDescriptionPrefix(), "incubation_chamber"));
+    public static final DeferredItem<BlockItem> SALT_VESSEL =
+            ITEMS.registerItem("salt_vessel", p -> ApparatusGeoBlockItem.withGlass(
+                    BlockRegistry.SALT_VESSEL.get(), p.useBlockDescriptionPrefix(), "salt_vessel"));
+    public static final DeferredItem<BlockItem> MERCURY_VESSEL =
+            ITEMS.registerItem("mercury_vessel", p -> ApparatusGeoBlockItem.withGlass(
+                    BlockRegistry.MERCURY_VESSEL.get(), p.useBlockDescriptionPrefix(), "mercury_vessel"));
+    public static final DeferredItem<BlockItem> SULFUR_VESSEL =
+            ITEMS.registerItem("sulfur_vessel", p -> ApparatusGeoBlockItem.withGlass(
+                    BlockRegistry.SULFUR_VESSEL.get(), p.useBlockDescriptionPrefix(), "sulfur_vessel"));
+    public static final DeferredItem<BlockItem> SULFUR_REGULATOR =
+            ITEMS.registerItem("sulfur_regulator", p -> ApparatusGeoBlockItem.simple(
+                    BlockRegistry.SULFUR_REGULATOR.get(), p.useBlockDescriptionPrefix(), "sulfur_regulator"));
+    public static final DeferredItem<BlockItem> COAGULATION_MOLD =
+            ITEMS.registerItem("coagulation_mold", p -> ApparatusGeoBlockItem.simple(
+                    BlockRegistry.COAGULATION_MOLD.get(), p.useBlockDescriptionPrefix(), "coagulation_mold"));
+    public static final DeferredItem<BlockItem> FLUX_COIL =
+            ITEMS.registerItem("flux_coil", p -> ApparatusGeoBlockItem.simple(
+                    BlockRegistry.FLUX_COIL.get(), p.useBlockDescriptionPrefix(), "flux_coil"));
 
     public static final DeferredItem<BlockItem> SAL_AMMONIAC_ORE =
             ITEMS.registerItem("sal_ammoniac_ore", p -> new BlockItem(BlockRegistry.SAL_AMMONIAC_ORE.get(), p.useBlockDescriptionPrefix()));
@@ -350,4 +377,40 @@ public class ItemRegistry {
 
     public static final DeferredItem<BlockItem> LOGISTICS_CAPABILITY_PROXY =
             ITEMS.registerItem(BlockRegistry.LOGISTICS_CAPABILITY_PROXY.getId().getPath(), p -> new BlockItem(BlockRegistry.LOGISTICS_CAPABILITY_PROXY.get(), p.useBlockDescriptionPrefix()));
+
+    //Principle salts (multiblock alchemy)
+    public static final DeferredItem<PrincipleSaltItem> VEGETAL_SALT =
+            ITEMS.registerItem("vegetal_salt", p -> new PrincipleSaltItem(p, SaltDomain.VEGETAL));
+    public static final DeferredItem<PrincipleSaltItem> ANIMUS_SALT =
+            ITEMS.registerItem("animus_salt", p -> new PrincipleSaltItem(p, SaltDomain.ANIMUS));
+    public static final DeferredItem<PrincipleSaltItem> STRATA_SALT =
+            ITEMS.registerItem("strata_salt", p -> new PrincipleSaltItem(p, SaltDomain.STRATA));
+    public static final DeferredItem<PrincipleSaltItem> METALLIC_SALT =
+            ITEMS.registerItem("metallic_salt", p -> new PrincipleSaltItem(p, SaltDomain.METALLIC));
+    public static final DeferredItem<PrincipleSaltItem> CRYSTALLINE_SALT =
+            ITEMS.registerItem("crystalline_salt", p -> new PrincipleSaltItem(p, SaltDomain.CRYSTALLINE));
+    public static final DeferredItem<PrincipleSaltItem> AETHERIC_SALT =
+            ITEMS.registerItem("aetheric_salt", p -> new PrincipleSaltItem(p, SaltDomain.AETHERIC));
+
+    //Principle sulfurs (wheel order)
+    public static final DeferredItem<PrincipleSulfurItem> FERMENTATIVE_SULFUR =
+            ITEMS.registerItem("fermentative_sulfur", p -> new PrincipleSulfurItem(p, SulfurAspect.FERMENTATIVE));
+    public static final DeferredItem<PrincipleSulfurItem> CALORIC_SULFUR =
+            ITEMS.registerItem("caloric_sulfur", p -> new PrincipleSulfurItem(p, SulfurAspect.CALORIC));
+    public static final DeferredItem<PrincipleSulfurItem> SOLAR_SULFUR =
+            ITEMS.registerItem("solar_sulfur", p -> new PrincipleSulfurItem(p, SulfurAspect.SOLAR));
+    public static final DeferredItem<PrincipleSulfurItem> FIXATIVE_SULFUR =
+            ITEMS.registerItem("fixative_sulfur", p -> new PrincipleSulfurItem(p, SulfurAspect.FIXATIVE));
+    public static final DeferredItem<PrincipleSulfurItem> VITREOUS_SULFUR =
+            ITEMS.registerItem("vitreous_sulfur", p -> new PrincipleSulfurItem(p, SulfurAspect.VITREOUS));
+    public static final DeferredItem<PrincipleSulfurItem> UMBRAL_SULFUR =
+            ITEMS.registerItem("umbral_sulfur", p -> new PrincipleSulfurItem(p, SulfurAspect.UMBRAL));
+
+    //Principle mercuries (ordered purity tiers)
+    public static final DeferredItem<PrincipleMercuryItem> CRUDE_MERCURY =
+            ITEMS.registerItem("crude_mercury", p -> new PrincipleMercuryItem(p, MercuryTier.CRUDE));
+    public static final DeferredItem<PrincipleMercuryItem> REFINED_MERCURY =
+            ITEMS.registerItem("refined_mercury", p -> new PrincipleMercuryItem(p, MercuryTier.REFINED));
+    public static final DeferredItem<PrincipleMercuryItem> SUBLIMATED_MERCURY =
+            ITEMS.registerItem("sublimated_mercury", p -> new PrincipleMercuryItem(p, MercuryTier.SUBLIMATED));
 }

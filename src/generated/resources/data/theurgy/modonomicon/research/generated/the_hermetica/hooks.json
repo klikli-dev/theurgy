@@ -270,6 +270,12 @@
     "trigger_type": "modonomicon:entry_viewed_once"
   },
   {
+    "fact_id": "theurgy:generated/the_hermetica/facts/entry_viewed_once/apparatus_principles",
+    "id": "theurgy:generated/the_hermetica/facts/entry_viewed_once/apparatus_principles_hook",
+    "trigger_target": "theurgy:apparatus/principles",
+    "trigger_type": "modonomicon:entry_viewed_once"
+  },
+  {
     "fact_id": "theurgy:generated/the_hermetica/facts/entry_viewed_once/logistics_intro",
     "id": "theurgy:generated/the_hermetica/facts/entry_viewed_once/logistics_intro_hook",
     "trigger_target": "theurgy:logistics/intro",

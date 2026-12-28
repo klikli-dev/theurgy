@@ -449,6 +449,82 @@ public class ShapedRecipeProvider extends JsonRecipeProvider {
                 .define('S', Tags.Items.STONES)
         );
 
+        // Incubation multiblock (minimal set is affordable early: no gold, nether, or mercurial materials)
+        this.makeRecipe(new ShapedRecipeBuilder(
+                ItemRegistry.INCUBATION_CHAMBER.get(), 1)
+                .pattern("BGB")
+                .pattern("CGC")
+                .pattern("ISI")
+                .define('B', ItemTagRegistry.INGOTS_BRASS)
+                .define('C', Tags.Items.INGOTS_COPPER)
+                .define('G', Tags.Items.GLASS_BLOCKS)
+                .define('I', Tags.Items.INGOTS_IRON)
+                .define('S', Tags.Items.STONES)
+        );
+        this.makeRecipe(new ShapedRecipeBuilder(
+                ItemRegistry.SALT_VESSEL.get(), 1)
+                .pattern("CGC")
+                .pattern("IGI")
+                .pattern("SSS")
+                .define('C', Tags.Items.INGOTS_COPPER)
+                .define('G', Tags.Items.GLASS_BLOCKS)
+                .define('I', Tags.Items.INGOTS_IRON)
+                .define('S', Tags.Items.STONES)
+        );
+        this.makeRecipe(new ShapedRecipeBuilder(
+                ItemRegistry.MERCURY_VESSEL.get(), 1)
+                .pattern("BGB")
+                .pattern("IGI")
+                .pattern("SSS")
+                .define('B', ItemTagRegistry.INGOTS_BRASS)
+                .define('G', Tags.Items.GLASS_BLOCKS)
+                .define('I', Tags.Items.INGOTS_IRON)
+                .define('S', Tags.Items.STONES)
+        );
+        this.makeRecipe(new ShapedRecipeBuilder(
+                ItemRegistry.SULFUR_VESSEL.get(), 1)
+                .pattern("CGC")
+                .pattern("SGS")
+                .pattern("III")
+                .define('C', Tags.Items.INGOTS_COPPER)
+                .define('G', Tags.Items.GLASS_BLOCKS)
+                .define('I', Tags.Items.INGOTS_IRON)
+                .define('S', Tags.Items.STONES)
+        );
+        this.makeRecipe(new ShapedRecipeBuilder(
+                ItemRegistry.SULFUR_REGULATOR.get(), 1)
+                .pattern("BRB")
+                .pattern("CPC")
+                .pattern("IRI")
+                .define('B', ItemTagRegistry.INGOTS_BRASS)
+                .define('C', Tags.Items.INGOTS_COPPER)
+                .define('P', ItemRegistry.BRASS_PIPE.get())
+                .define('I', Tags.Items.INGOTS_IRON)
+                .define('R', Tags.Items.DUSTS_REDSTONE)
+        );
+        // Mid-tier optional stage
+        this.makeRecipe(new ShapedRecipeBuilder(
+                ItemRegistry.COAGULATION_MOLD.get(), 1)
+                .pattern("BGB")
+                .pattern("IGI")
+                .pattern("SSS")
+                .define('B', ItemTagRegistry.INGOTS_BRASS)
+                .define('G', Tags.Items.INGOTS_GOLD)
+                .define('I', Tags.Items.INGOTS_IRON)
+                .define('S', Tags.Items.STONES)
+        );
+        // Late-tier flux coil for sublimated mercury recipes
+        this.makeRecipe(new ShapedRecipeBuilder(
+                ItemRegistry.FLUX_COIL.get(), 1)
+                .pattern("BMB")
+                .pattern("CMC")
+                .pattern("BRB")
+                .define('B', ItemTagRegistry.INGOTS_BRASS)
+                .define('C', Tags.Items.INGOTS_COPPER)
+                .define('M', ItemRegistry.MERCURY_CRYSTAL.get())
+                .define('R', Tags.Items.DUSTS_REDSTONE)
+        );
+
         this.makeRecipe(new ShapedRecipeBuilder(
                 ItemRegistry.INCUBATOR.get(), 1)
                 .pattern("PSP")

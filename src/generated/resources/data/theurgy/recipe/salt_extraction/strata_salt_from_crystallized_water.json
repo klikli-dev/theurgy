@@ -1,0 +1,13 @@
+{
+  "type": "theurgy:salt_extraction",
+  "category": "misc",
+  "ingredient": {
+    "count": 1,
+    "ingredient": "theurgy:crystallized_water"
+  },
+  "result": {
+    "count": 2,
+    "id": "theurgy:strata_salt"
+  },
+  "time": 100
+}

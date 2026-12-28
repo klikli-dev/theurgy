@@ -1,0 +1,13 @@
+{
+  "type": "theurgy:mercury_extraction",
+  "category": "misc",
+  "ingredient": {
+    "count": 1,
+    "ingredient": "#c:ores/netherite_scrap"
+  },
+  "result": {
+    "count": 4,
+    "id": "theurgy:crude_mercury"
+  },
+  "time": 100
+}

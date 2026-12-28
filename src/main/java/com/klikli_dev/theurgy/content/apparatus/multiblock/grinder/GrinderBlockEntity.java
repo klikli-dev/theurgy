@@ -31,9 +31,9 @@ import com.klikli_dev.theurgy.content.apparatus.multiblock.motion.MotionWork;
 import com.klikli_dev.theurgy.content.apparatus.multiblock.motion.MotionContext;
 import com.klikli_dev.theurgy.content.apparatus.multiblock.motion.MotionWork;
 import com.klikli_dev.theurgy.content.apparatus.multiblock.render.ApparatusAnimationHelper;
-import com.klikli_dev.theurgy.content.recipe.CalcinationRecipe;
-import com.klikli_dev.theurgy.content.recipe.DistillationRecipe;
-import com.klikli_dev.theurgy.content.recipe.LiquefactionRecipe;
+import com.klikli_dev.theurgy.content.recipe.MercuryExtractionRecipe;
+import com.klikli_dev.theurgy.content.recipe.SaltExtractionRecipe;
+import com.klikli_dev.theurgy.content.recipe.SulfurExtractionRecipe;
 import com.klikli_dev.theurgy.content.storage.MonitoredItemStackHandler;
 import com.klikli_dev.theurgy.content.storage.PreventExtractWrapper;
 import com.klikli_dev.theurgy.registry.BlockEntityRegistry;
@@ -221,15 +221,15 @@ public class GrinderBlockEntity extends ApparatusPartBlockEntity implements Moti
         if (controller instanceof DistillationChamberBlockEntity) {
             time = DistillationChamberBlockEntity.findRecipe(this.level, inputStack)
                     .map(holder -> holder.value().getTime())
-                    .orElse(DistillationRecipe.DEFAULT_TIME);
+                    .orElse(MercuryExtractionRecipe.DEFAULT_TIME);
         } else if (controller instanceof CalcinationKilnBlockEntity) {
             time = CalcinationKilnBlockEntity.findRecipe(this.level, inputStack)
                     .map(holder -> holder.value().getTime())
-                    .orElse(CalcinationRecipe.DEFAULT_TIME);
+                    .orElse(SaltExtractionRecipe.DEFAULT_TIME);
         } else if (controller instanceof MacerationVesselBlockEntity) {
             time = MacerationVesselBlockEntity.findRecipe(this.level, inputStack)
                     .map(holder -> holder.value().getTime())
-                    .orElse(LiquefactionRecipe.DEFAULT_TIME);
+                    .orElse(SulfurExtractionRecipe.DEFAULT_TIME);
         } else {
             time = CalcinationKilnBlockEntity.findRecipe(this.level, inputStack)
                     .map(holder -> holder.value().getTime())
@@ -237,7 +237,7 @@ public class GrinderBlockEntity extends ApparatusPartBlockEntity implements Moti
                             .map(holder -> holder.value().getTime()))
                     .or(() -> MacerationVesselBlockEntity.findRecipe(this.level, inputStack)
                             .map(holder -> holder.value().getTime()))
-                    .orElse(CalcinationRecipe.DEFAULT_TIME);
+                    .orElse(SaltExtractionRecipe.DEFAULT_TIME);
         }
         return Math.max(1, (int) Math.round(time * GRIND_SHARE));
     }

@@ -157,6 +157,8 @@ public class ENUSProvider extends AbstractModonomiconLanguageProvider implements
     private void addIntegrations() {
         this.add(TheurgyConstants.I18n.JEI.CALCINATION_CATEGORY, "Calcination");
         this.add(TheurgyConstants.I18n.JEI.SALT_EXTRACTION_CATEGORY, "Salt Extraction");
+        this.add(TheurgyConstants.I18n.JEI.SALT_DIGESTION_CATEGORY, "Salt Digestion");
+        this.add(TheurgyConstants.I18n.JEI.MATTER_FERMENTATION_CATEGORY, "Matter Fermentation");
         this.add(TheurgyConstants.I18n.JEI.LIQUEFACTION_CATEGORY, "Liquefaction");
         this.add(TheurgyConstants.I18n.JEI.SULFUR_EXTRACTION_CATEGORY, "Sulfur Extraction");
         this.add(TheurgyConstants.I18n.JEI.DISTILLATION_CATEGORY, "Alchemical Distillation");
@@ -245,6 +247,7 @@ public class ENUSProvider extends AbstractModonomiconLanguageProvider implements
         this.add("theurgy.apparatus.liquefaction.stage.separation", "separation");
         this.add("theurgy.apparatus.liquefaction.blocked.not_running", "Not running: needs a complete network with a heater below a maceration vessel, a grinder, a tank, a 3-block centrifuge, and a collector.");
         this.add("theurgy.apparatus.liquefaction.blocked.no_solvent", "Waiting for %s mB of %s in the tanks.");
+        this.add("theurgy.apparatus.liquefaction.blocked.not_enough_input", "Need %s input item (%s present).");
         this.add("theurgy.apparatus.liquefaction.blocked.no_motion", "Centrifuge has no motion (needs a Steam or Mercurial Engine).");
         this.add("theurgy.apparatus.liquefaction.blocked.collector_full", "Separation is done, but the collectors are full.");
         this.add("theurgy.apparatus.liquefaction.solvent_fallback", "solvent");
@@ -253,6 +256,9 @@ public class ENUSProvider extends AbstractModonomiconLanguageProvider implements
         this.add("theurgy.apparatus.role.sal_ammoniac_accumulator", "Sal Ammoniac Accumulator");
         this.add("theurgy.apparatus.role.sal_ammoniac_condenser", "Sal Ammoniac Condenser");
         this.add("theurgy.apparatus.role.incubation_chamber", "Incubation Chamber");
+        this.add("theurgy.apparatus.role.incubation_pedestal", "Incubation Pedestal");
+        this.add("theurgy.apparatus.role.digestion_vessel", "Digestion Vessel");
+        this.add("theurgy.apparatus.role.fermenter", "Fermenter");
         this.add("theurgy.apparatus.role.salt_vessel", "Salt Vessel");
         this.add("theurgy.apparatus.role.mercury_vessel", "Mercury Vessel");
         this.add("theurgy.apparatus.role.sulfur_vessel", "Sulfur Vessel");
@@ -261,6 +267,28 @@ public class ENUSProvider extends AbstractModonomiconLanguageProvider implements
         this.add("theurgy.apparatus.role.flux_coil", "Flux Coil");
         this.add("theurgy.apparatus.machine.sal_ammoniac_accumulator", "Sal Ammoniac Apparatus");
         this.add("theurgy.apparatus.machine.incubation_chamber", "Incubation Apparatus");
+        this.add("theurgy.apparatus.machine.digestion_vessel", "Digestion Apparatus");
+        this.add("theurgy.apparatus.digestion.jei.crystallizer", "Needs Crystallizer");
+        this.add("theurgy.apparatus.digestion.status.target", "Target salt: %s");
+        this.add("theurgy.apparatus.digestion.target_cleared", "Target salt cleared.");
+        this.add("theurgy.apparatus.digestion.status.parts", "Towers: %s, Pelicans: %s, Crystallizers: %s");
+        this.add("theurgy.apparatus.digestion.blocked.no_target", "No target salt selected. Right-click the front with an empty hand.");
+        this.add("theurgy.apparatus.digestion.blocked.not_a_salt", "Input must be a principle salt.");
+        this.add("theurgy.apparatus.digestion.blocked.same_domain", "Input is already %s salt.");
+        this.add("theurgy.apparatus.digestion.blocked.multi_hop", "Cannot jump directly from %s to %s (one hop max).");
+        this.add("theurgy.apparatus.digestion.blocked.needs_crystallizer", "Conversions involving tier 3-4 salts need a Crystallizer.");
+        this.add("theurgy.apparatus.digestion.blocked.not_enough_input", "Need %s input salt (%s present).");
+        this.add("theurgy.apparatus.digestion.blocked.collector_full", "Collector is full.");
+        this.add("theurgy.apparatus.digestion.blocked.no_water", "Water bath has no water.");
+        this.add("theurgy.apparatus.digestion.blocked.no_heat", "Heater below the boiler has no heat.");
+        this.add("theurgy.apparatus.machine.fermentation", "Fermentation Apparatus");
+        this.add("theurgy.apparatus.fermentation.jei.motion", "Needs Motion");
+        this.add("theurgy.apparatus.fermentation.status.parts", "Fermenters: %s, Grinders: %s, Active: %s");
+        this.add("theurgy.apparatus.fermentation.blocked.no_motion", "Grinder has no motion. Connect a drive belt to a running engine.");
+        this.add("theurgy.apparatus.fermentation.blocked.no_water", "Not enough water in the tank.");
+        this.add("theurgy.apparatus.fermentation.blocked.collector_full", "Collector is full.");
+        this.add("theurgy.apparatus.fermentation.blocked.unknown_item", "This item cannot be fermented.");
+        this.add("theurgy.apparatus.fermentation.blocked.not_enough_input", "Need %s input item (%s present).");
         this.add("theurgy.apparatus.incubation.hud.unset", "Unset");
         this.add("theurgy.apparatus.incubation.hud.regulator_unset", "No sulfur type set");
         this.add("theurgy.apparatus.incubation.hud.vessel", "%s, %s stored");
@@ -286,6 +314,7 @@ public class ENUSProvider extends AbstractModonomiconLanguageProvider implements
         this.add("theurgy.apparatus.incubation.blocked.collector_full", "Collector is full.");
         this.add("theurgy.apparatus.incubation.blocked.not_enough", "Not enough %s.");
         this.add("theurgy.apparatus.incubation.blocked.cold", "Heater is cold.");
+        this.add("theurgy.apparatus.incubation.blocked.no_glass", "Place the Incubation Chamber glass on top of the pedestal. Work pauses without it.");
         this.add("theurgy.apparatus.incubation.blocked.needs_heat_tier", "Needs higher heat for %s mercury.");
         this.add("theurgy.apparatus.incubation.blocked.needs_flux_coil", "Needs an adjacent flux coil.");
         this.add("theurgy.apparatus.incubation.blocked.needs_flux", "Flux coil is out of mercury flux.");
@@ -311,6 +340,7 @@ public class ENUSProvider extends AbstractModonomiconLanguageProvider implements
         this.add("theurgy.apparatus.kiln.blocked.not_running", "Not running: needs a complete network with a heater below a kiln.");
         this.add("theurgy.apparatus.kiln.blocked.no_fuel", "Heater at (%s) has no fuel.");
         this.add("theurgy.apparatus.kiln.blocked.no_flux", "Mercurial Heater at (%s) has no mercury flux.");
+        this.add("theurgy.apparatus.kiln.blocked.not_enough_input", "Need %s input item (%s present).");
         this.add("theurgy.apparatus.kiln.blocked.collector_full", "Crystallization is done, but the collectors are full.");
         this.add("theurgy.apparatus.kiln.blocked.no_water", "Waiting for %s mB of water in the tanks.");
         this.add("theurgy.apparatus.diagnostic.no_controller", "No machine controller found in this network.");
@@ -342,6 +372,7 @@ public class ENUSProvider extends AbstractModonomiconLanguageProvider implements
         this.add("theurgy.apparatus.motion.engine_group", "Engine at (%s) drives a group that supplies %s of %s units (%s%%).");
         this.add("theurgy.apparatus.hud.error.motion.no_fuel", "Engine has no fuel.");
         this.add("theurgy.apparatus.hud.part.powered", "Powered");
+        this.add("theurgy.apparatus.hud.boiler.water_bath", "Water Bath");
         this.add("theurgy.apparatus.hud.part.idle", "Running idle: nothing needs power.");
         this.add("theurgy.apparatus.hud.part.no_belt", "No drive belt.");
         this.add("theurgy.apparatus.hud.part.no_engine", "Drive belt does not reach an engine.");
@@ -605,6 +636,7 @@ public class ENUSProvider extends AbstractModonomiconLanguageProvider implements
                         this.green("Right-Click")));
 
         this.addBlock(BlockRegistry.SAL_AMMONIAC_CONDENSER, "Sal Ammoniac Condenser");
+        this.addBlock(BlockRegistry.INCUBATION_PEDESTAL, "Incubation Pedestal");
         this.addBlock(BlockRegistry.INCUBATION_CHAMBER, "Incubation Chamber");
         this.addBlock(BlockRegistry.SALT_VESSEL, "Salt Vessel");
         this.addBlock(BlockRegistry.MERCURY_VESSEL, "Mercury Vessel");
@@ -750,6 +782,9 @@ public class ENUSProvider extends AbstractModonomiconLanguageProvider implements
         this.addBlock(BlockRegistry.COLLECTOR, "Collector");
         this.addBlock(BlockRegistry.DISTILLATION_CHAMBER, "Distillation Chamber");
         this.addBlock(BlockRegistry.MACERATION_VESSEL, "Maceration Vessel");
+        this.addBlock(BlockRegistry.DIGESTION_VESSEL, "Digestion Vessel");
+        this.addBlock(BlockRegistry.FERMENTER, "Fermenter");
+        this.addItem(ItemRegistry.FERMENTED_MATTER, "Fermented Matter");
         this.addBlock(BlockRegistry.PELICAN_VESSEL, "Pelican Vessel");
         this.addBlock(BlockRegistry.PELICAN_SIPHON, "Pelican Siphon");
         this.addBlock(BlockRegistry.CENTRIFUGE_MOTOR, "Centrifuge Motor");

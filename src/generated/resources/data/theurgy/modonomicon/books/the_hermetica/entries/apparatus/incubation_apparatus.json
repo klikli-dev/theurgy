@@ -20,7 +20,7 @@
   },
   "description": "book.theurgy.the_hermetica.apparatus.incubation_apparatus.description",
   "icon": {
-    "id": "theurgy:incubation_chamber"
+    "id": "theurgy:incubation_pedestal"
   },
   "id": "theurgy:apparatus/incubation_apparatus",
   "name": "book.theurgy.the_hermetica.apparatus.incubation_apparatus.name",

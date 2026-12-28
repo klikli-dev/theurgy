@@ -28,5 +28,7 @@ public class RecipeDisplayRegistry {
     public static final Supplier<RecipeDisplay.Type<SaltExtractionRecipeDisplay>> SALT_EXTRACTION = RECIPE_DISPLAYS.register("salt_extraction", () -> new RecipeDisplay.Type<>(SaltExtractionRecipeDisplay.CODEC, SaltExtractionRecipeDisplay.STREAM_CODEC));
     public static final Supplier<RecipeDisplay.Type<SignatureIncubationRecipeDisplay>> SIGNATURE_INCUBATION = RECIPE_DISPLAYS.register("signature_incubation", () -> new RecipeDisplay.Type<>(SignatureIncubationRecipeDisplay.CODEC, SignatureIncubationRecipeDisplay.STREAM_CODEC));
     public static final Supplier<RecipeDisplay.Type<SulfurExtractionRecipeDisplay>> SULFUR_EXTRACTION = RECIPE_DISPLAYS.register("sulfur_extraction", () -> new RecipeDisplay.Type<>(SulfurExtractionRecipeDisplay.CODEC, SulfurExtractionRecipeDisplay.STREAM_CODEC));
+    public static final Supplier<RecipeDisplay.Type<SaltDigestionRecipeDisplay>> SALT_DIGESTION = RECIPE_DISPLAYS.register("salt_digestion", () -> new RecipeDisplay.Type<>(SaltDigestionRecipeDisplay.CODEC, SaltDigestionRecipeDisplay.STREAM_CODEC));
+    public static final Supplier<RecipeDisplay.Type<MatterFermentationRecipeDisplay>> MATTER_FERMENTATION = RECIPE_DISPLAYS.register("matter_fermentation", () -> new RecipeDisplay.Type<>(MatterFermentationRecipeDisplay.CODEC, MatterFermentationRecipeDisplay.STREAM_CODEC));
 
 }

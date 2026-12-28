@@ -10,7 +10,10 @@
   ],
   "type": "theurgy:sulfur_extraction",
   "category": "misc",
-  "ingredient": "#c:storage_blocks/zinc",
+  "ingredient": {
+    "count": 1,
+    "ingredient": "#c:storage_blocks/zinc"
+  },
   "results": [
     {
       "count": 9,

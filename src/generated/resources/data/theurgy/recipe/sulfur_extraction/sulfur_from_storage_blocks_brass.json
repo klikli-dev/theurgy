@@ -10,7 +10,10 @@
   ],
   "type": "theurgy:sulfur_extraction",
   "category": "misc",
-  "ingredient": "#c:storage_blocks/brass",
+  "ingredient": {
+    "count": 1,
+    "ingredient": "#c:storage_blocks/brass"
+  },
   "results": [
     {
       "count": 9,

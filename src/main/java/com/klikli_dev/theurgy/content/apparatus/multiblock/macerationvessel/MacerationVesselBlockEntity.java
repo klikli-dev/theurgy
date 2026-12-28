@@ -223,6 +223,11 @@ public class MacerationVesselBlockEntity extends ApparatusControllerBlockEntity 
             boolean progressed = tower.progressMaceration();
             tower.setVesselActive(progressed);
         }
+        for (BlockPos pos : scan.getControllers().getOrDefault(MACHINE_TYPE.id(), List.of())) {
+            if (this.level.getBlockEntity(pos) instanceof MacerationVesselBlockEntity vessel && !towers.contains(vessel)) {
+                vessel.setVesselActive(false);
+            }
+        }
 
         //Stage 2: Centrifuge separation (single shared pipeline slot scaled by complete centrifuge stacks & motion)
         if (this.separation == null) {
@@ -258,7 +263,9 @@ public class MacerationVesselBlockEntity extends ApparatusControllerBlockEntity 
     }
 
     private void handOverToMaster(@Nullable MacerationVesselBlockEntity master) {
-        this.setVesselActive(false);
+        if (!this.isDrivenByMaster(master)) {
+            this.setVesselActive(false);
+        }
         if (master == null || this.level == null) {
             return;
         }
@@ -332,9 +339,13 @@ public class MacerationVesselBlockEntity extends ApparatusControllerBlockEntity 
                 ItemStack ground = grinder.getGround();
                 for (RecipeHolder<SulfurExtractionRecipe> holder : findMatchingRecipes(this.level, ground)) {
                     SulfurExtractionRecipe recipe = holder.value();
+                    int needed = recipe.getIngredientCount();
+                    if (ground.getCount() < needed) {
+                        continue;
+                    }
                     if (this.drainSolvent(scan, recipe.getSolvent())) {
-                        tower.maceration = this.createJob(ground, recipe);
-                        grinder.takeGround(1);
+                        tower.maceration = this.createJob(ground, needed, recipe);
+                        grinder.takeGround(needed);
                         tower.setChanged();
                         this.setChanged();
                         return;
@@ -344,11 +355,11 @@ public class MacerationVesselBlockEntity extends ApparatusControllerBlockEntity 
         }
     }
 
-    private Job createJob(ItemStack inputStack, SulfurExtractionRecipe recipe) {
+    private Job createJob(ItemStack inputStack, int inputCount, SulfurExtractionRecipe recipe) {
         int macerationTicks = Math.max(1, (int) Math.round(recipe.getTime() * MACERATION_SHARE));
         int separationTicks = Math.max(1, recipe.getTime() - macerationTicks);
         List<ItemStack> results = recipe.getResultItems(this.level.registryAccess());
-        return new Job(inputStack.copyWithCount(1), results, macerationTicks, separationTicks);
+        return new Job(inputStack.copyWithCount(inputCount), results, macerationTicks, separationTicks);
     }
 
     private boolean progressMaceration() {
@@ -437,9 +448,44 @@ public class MacerationVesselBlockEntity extends ApparatusControllerBlockEntity 
             if (this.level.getBlockEntity(pos) instanceof GrinderBlockEntity grinder) {
                 ItemStack candidate = !grinder.getGround().isEmpty() ? grinder.getGround() : ItemUtil.getStack(grinder.input, 0);
                 if (!candidate.isEmpty()) {
-                    List<RecipeHolder<SulfurExtractionRecipe>> matches = findMatchingRecipes(this.level, candidate);
+                    List<RecipeHolder<SulfurExtractionRecipe>> matches = findMatchingRecipes(this.level, candidate).stream()
+                            .filter(h -> candidate.getCount() >= h.value().getIngredientCount())
+                            .toList();
                     if (!matches.isEmpty() && matches.stream().noneMatch(h -> this.hasSolvent(scan, h.value().getSolvent()))) {
                         return Optional.of(matches.get(0).value().getSolvent());
+                    }
+                }
+            }
+        }
+        return Optional.empty();
+    }
+
+    private Optional<Component> notEnoughInputBlocker(ApparatusNetwork scan) {
+        if (this.level == null) {
+            return Optional.empty();
+        }
+        for (BlockPos pos : scan.getPartsWithRole(ApparatusRole.GRINDER).stream().sorted().toList()) {
+            if (this.level.getBlockEntity(pos) instanceof GrinderBlockEntity grinder) {
+                ItemStack ground = grinder.getGround();
+                if (!ground.isEmpty()) {
+                    Optional<RecipeHolder<SulfurExtractionRecipe>> recipeOpt = findRecipe(this.level, ground);
+                    if (recipeOpt.isPresent()) {
+                        int needed = recipeOpt.get().value().getIngredientCount();
+                        if (ground.getCount() < needed) {
+                            return Optional.of(Component.translatable("theurgy.apparatus.liquefaction.blocked.not_enough_input",
+                                    needed, ground.getCount()));
+                        }
+                    }
+                }
+                ItemStack input = ItemUtil.getStack(grinder.input, 0);
+                if (!input.isEmpty()) {
+                    Optional<RecipeHolder<SulfurExtractionRecipe>> recipeOpt = findRecipe(this.level, input);
+                    if (recipeOpt.isPresent()) {
+                        int needed = recipeOpt.get().value().getIngredientCount();
+                        if (input.getCount() < needed) {
+                            return Optional.of(Component.translatable("theurgy.apparatus.liquefaction.blocked.not_enough_input",
+                                    needed, input.getCount()));
+                        }
                     }
                 }
             }
@@ -599,6 +645,10 @@ public class MacerationVesselBlockEntity extends ApparatusControllerBlockEntity 
             }
         }
         if (towers.stream().anyMatch(tower -> tower.maceration == null)) {
+            Optional<Component> notEnoughInput = master.notEnoughInputBlocker(network);
+            if (notEnoughInput.isPresent()) {
+                lines.add(notEnoughInput.get().copy().withStyle(ChatFormatting.YELLOW));
+            }
             Optional<SizedFluidIngredient> missingSolvent = master.missingWaitingSolvent(network);
             if (missingSolvent.isPresent()) {
                 SizedFluidIngredient solvent = missingSolvent.get();
@@ -670,8 +720,18 @@ public class MacerationVesselBlockEntity extends ApparatusControllerBlockEntity 
             }
             return Optional.empty();
         }
+        if (lookedAtBe instanceof GrinderBlockEntity) {
+            if (towers.stream().anyMatch(tower -> tower.maceration == null)) {
+                return master.notEnoughInputBlocker(network);
+            }
+            return Optional.empty();
+        }
         if (lookedAtBe instanceof TankBlockEntity || lookedAtBe instanceof MacerationVesselBlockEntity) {
             if (towers.stream().anyMatch(tower -> tower.maceration == null)) {
+                Optional<Component> notEnoughInput = master.notEnoughInputBlocker(network);
+                if (notEnoughInput.isPresent()) {
+                    return notEnoughInput;
+                }
                 Optional<SizedFluidIngredient> missingSolvent = master.missingWaitingSolvent(network);
                 if (missingSolvent.isPresent()) {
                     SizedFluidIngredient solvent = missingSolvent.get();

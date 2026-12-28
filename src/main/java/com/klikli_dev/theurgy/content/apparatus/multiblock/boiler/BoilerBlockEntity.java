@@ -117,6 +117,19 @@ public class BoilerBlockEntity extends ApparatusPartBlockEntity implements GeoBl
         return this.level.getBlockEntity(this.getBlockPos().below()) instanceof AbstractHeaterBlockEntity heater ? heater : null;
     }
 
+    /**
+     * @return true if a {@link WaterBathHost} sits directly above this boiler, turning it into a gentle water bath
+     * instead of a steam generator for engines.
+     */
+    public boolean isWaterBath() {
+        return this.level != null && this.level.hasChunkAt(this.getBlockPos().above())
+                && this.level.getBlockState(this.getBlockPos().above()).getBlock() instanceof WaterBathHost;
+    }
+
+    /**
+     * @return the steam stored in this boiler's buffer, in mB. Note that {@link MotionContext} skips water-bath
+     * boilers so steam engines never draw from them.
+     */
     public int getSteamAmount() {
         return this.tanks.getAmountAsInt(STEAM_SLOT);
     }
@@ -146,6 +159,12 @@ public class BoilerBlockEntity extends ApparatusPartBlockEntity implements GeoBl
         if (this.getHeater() == null) {
             return Status.NO_HEATER;
         }
+        if (this.isWaterBath()) {
+            if (context.availableWater() < 1) {
+                return Status.NO_WATER;
+            }
+            return this.getHeater().hasHeatSource() ? Status.RUNNING : Status.NO_HEAT;
+        }
         if (this.getSteamAmount() >= MotionConstants.BOILER_CAPACITY) {
             return Status.FULL;
         }
@@ -171,6 +190,10 @@ public class BoilerBlockEntity extends ApparatusPartBlockEntity implements GeoBl
      * @param context the fluid storage of the network, used to draw water from tanks
      */
     public void tickBoiler(MotionContext context) {
+        if (this.isWaterBath()) {
+            // Driven by the WaterBathHost above (e.g. digestion vessel); never produces steam on its own.
+            return;
+        }
         boolean heated = false;
         int steam = this.getSteamAmount();
         AbstractHeaterBlockEntity heater = this.getHeater();
@@ -204,6 +227,44 @@ public class BoilerBlockEntity extends ApparatusPartBlockEntity implements GeoBl
         if (this.level != null && state.getValue(BoilerBlock.ACTIVE) != active) {
             this.level.setBlock(this.getBlockPos(), state.setValue(BoilerBlock.ACTIVE, active), Block.UPDATE_CLIENTS);
         }
+    }
+
+    /**
+     * Updates the boiler's visual/diagnostic active state when driven as a water bath.
+     */
+    public void setWaterBathActive(boolean active) {
+        this.heatedLastTick = active;
+        this.setBoilerActive(active);
+    }
+
+    /**
+     * Attempts to run one tick of gentle water-bath heating for the {@link WaterBathHost} above.
+     * Consumes heat from the heater below and fractional water from the network without producing steam.
+     *
+     * @param context      fluid storage of the network
+     * @param waterPerTick fractional water consumed per tick in mB
+     * @param heatRate     heat rate requested from the heater below
+     * @return true if the boiler had water and the heater supplied heat for this tick
+     */
+    public boolean consumeWaterBathTick(MotionContext context, double waterPerTick, double heatRate) {
+        AbstractHeaterBlockEntity heater = this.getHeater();
+        if (heater == null) {
+            this.setWaterBathActive(false);
+            return false;
+        }
+        double waterNeed = this.waterCarry + waterPerTick;
+        int waterIn = (int) Math.floor(waterNeed + 1e-9);
+        int requiredAvailable = Math.max(1, waterIn);
+        if (context.availableWater() < requiredAvailable || !heater.tryProvideHeat(heatRate)) {
+            this.setWaterBathActive(false);
+            return false;
+        }
+        if (waterIn > 0) {
+            context.drainWater(waterIn);
+        }
+        this.waterCarry = Math.max(0, waterNeed - waterIn);
+        this.setWaterBathActive(true);
+        return true;
     }
 
     @Override

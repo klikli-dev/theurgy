@@ -1,0 +1,12 @@
+{
+  "type": "theurgy:salt_digestion",
+  "category": "misc",
+  "ingredient": {
+    "count": 2,
+    "ingredient": "theurgy:vegetal_salt"
+  },
+  "result": {
+    "id": "theurgy:animus_salt"
+  },
+  "time": 200
+}

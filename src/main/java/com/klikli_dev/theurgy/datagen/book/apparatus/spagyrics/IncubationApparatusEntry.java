@@ -28,13 +28,18 @@ public class IncubationApparatusEntry extends EntryProvider {
     @Override
     protected void generatePages() {
         this.page("intro", () -> BookSpotlightPageModel.create()
-                .withItem(Ingredient.of(ItemRegistry.INCUBATION_CHAMBER.get()))
+                .withItem(Ingredient.of(ItemRegistry.INCUBATION_PEDESTAL.get()))
                 .withText(this.context().pageText()));
         this.pageText("""
                         The **Incubation Apparatus** recombines a Salt, a Mercury, and one to three dialed Sulfur types into real items.\\
                         \\
-                        Each item has an exact signature. Ratios are never reduced, so Dial 2 and Dial 4 are different recipes.
-                        """);
+                        Each item has an exact signature. Ratios are never reduced, so Dial 2 and Dial 4 are different recipes.\\
+                        \\
+                        Every incubation tower is a {0} on a heater, with a {1} on top of it. Without the glass the tower pauses and keeps its item.
+                        """,
+                this.itemLink(ItemRegistry.INCUBATION_PEDESTAL.get()),
+                this.itemLink(ItemRegistry.INCUBATION_CHAMBER.get())
+        );
 
         this.page("minimal_build", () -> BookMultiblockPageModel.create()
                 .withVisualizeButton(true)
@@ -103,7 +108,7 @@ public class IncubationApparatusEntry extends EntryProvider {
                         + "- **Refined**: bellows on the heater, or a {1}.\n"
                         + "- **Sublimated**: a {1} plus an adjacent {2} fed with mercury flux ("
                         + IncubationConstants.FLUX_COIL_CONSUMPTION_PER_TICK + " flux/tick).\n",
-                this.itemLink(ItemRegistry.INCUBATION_CHAMBER.get()),
+                this.itemLink(ItemRegistry.INCUBATION_PEDESTAL.get()),
                 this.itemLink(ItemRegistry.MERCURIAL_HEATER.get()),
                 this.itemLink(ItemRegistry.FLUX_COIL.get())
         );
@@ -123,7 +128,7 @@ public class IncubationApparatusEntry extends EntryProvider {
                         - On vessels and most parts: sneak + right-click with an empty hand.
                         - On a {0}: right-click any side but the front with an empty hand (sneak + right-click clears its type).
 
-                        Diagnostics report missing parts, unset vessels, duplicate types, cold heaters, tier or flux problems, and full collectors.
+                        Diagnostics report missing parts (including a missing glass chamber), unset vessels, duplicate types, cold heaters, tier or flux problems, and full collectors.
                         """,
                 this.itemLink(ItemRegistry.SULFUR_REGULATOR.get())
         );
@@ -146,7 +151,7 @@ public class IncubationApparatusEntry extends EntryProvider {
 
     @Override
     protected BookIconModel entryIcon() {
-        return BookIconModel.create(ItemRegistry.INCUBATION_CHAMBER.get());
+        return BookIconModel.create(ItemRegistry.INCUBATION_PEDESTAL.get());
     }
 
     @Override

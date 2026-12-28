@@ -1,7 +1,10 @@
 {
   "type": "theurgy:sulfur_extraction",
   "category": "misc",
-  "ingredient": "#c:gems/emerald",
+  "ingredient": {
+    "count": 1,
+    "ingredient": "#c:gems/emerald"
+  },
   "results": [
     {
       "id": "theurgy:fermentative_sulfur"

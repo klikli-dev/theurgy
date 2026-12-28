@@ -94,7 +94,11 @@ public class CreativeModeTabRegistry {
                 output.accept(ItemRegistry.PELICAN_SIPHON.get());
                 output.accept(ItemRegistry.SAL_AMMONIAC_ACCUMULATOR.get());
                 output.accept(ItemRegistry.SAL_AMMONIAC_CONDENSER.get());
+                output.accept(ItemRegistry.INCUBATION_PEDESTAL.get());
                 output.accept(ItemRegistry.INCUBATION_CHAMBER.get());
+                output.accept(ItemRegistry.DIGESTION_VESSEL.get());
+                output.accept(ItemRegistry.FERMENTER.get());
+                output.accept(ItemRegistry.FERMENTED_MATTER.get());
                 output.accept(ItemRegistry.SALT_VESSEL.get());
                 output.accept(ItemRegistry.MERCURY_VESSEL.get());
                 output.accept(ItemRegistry.SULFUR_VESSEL.get());

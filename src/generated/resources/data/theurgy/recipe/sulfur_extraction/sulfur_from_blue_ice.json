@@ -1,7 +1,10 @@
 {
   "type": "theurgy:sulfur_extraction",
   "category": "misc",
-  "ingredient": "minecraft:blue_ice",
+  "ingredient": {
+    "count": 1,
+    "ingredient": "minecraft:blue_ice"
+  },
   "results": [
     {
       "count": 9,

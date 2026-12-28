@@ -1,7 +1,10 @@
 {
   "type": "theurgy:sulfur_extraction",
   "category": "misc",
-  "ingredient": "#c:raw_materials/copper",
+  "ingredient": {
+    "count": 1,
+    "ingredient": "#c:raw_materials/copper"
+  },
   "results": [
     {
       "count": 3,

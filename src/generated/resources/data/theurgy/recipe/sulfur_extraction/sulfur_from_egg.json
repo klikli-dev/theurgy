@@ -1,7 +1,10 @@
 {
   "type": "theurgy:sulfur_extraction",
   "category": "misc",
-  "ingredient": "minecraft:egg",
+  "ingredient": {
+    "count": 1,
+    "ingredient": "minecraft:egg"
+  },
   "results": [
     {
       "id": "theurgy:fermentative_sulfur"

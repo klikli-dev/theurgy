@@ -9,6 +9,7 @@ import com.klikli_dev.theurgy.Theurgy;
 import com.klikli_dev.theurgy.content.principle.MercuryTier;
 import com.klikli_dev.theurgy.content.principle.PrincipleLookup;
 import com.klikli_dev.theurgy.content.recipe.MercuryExtractionRecipe;
+import com.klikli_dev.theurgy.registry.ItemRegistry;
 import com.klikli_dev.theurgy.registry.ItemTagRegistry;
 import com.klikli_dev.theurgy.registry.RecipeTypeRegistry;
 import net.minecraft.core.HolderLookup;
@@ -19,8 +20,12 @@ import net.minecraft.tags.TagKey;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStackTemplate;
 import net.minecraft.world.item.Items;
+import net.minecraft.world.item.crafting.Ingredient;
 import net.minecraft.world.level.ItemLike;
 import net.neoforged.neoforge.common.Tags;
+import net.neoforged.neoforge.common.conditions.NotCondition;
+import net.neoforged.neoforge.common.conditions.TagEmptyCondition;
+import net.neoforged.neoforge.common.crafting.DifferenceIngredient;
 
 import java.util.HashMap;
 import java.util.Map;
@@ -84,7 +89,8 @@ public class MercuryExtractionRecipeProvider extends JsonRecipeProvider {
         this.crudeTag("saplings", ItemTags.SAPLINGS, 3, 1);
         this.crudeTag("small_flowers", ItemTags.SMALL_FLOWERS, 3, 1);
         this.crudeTag("crops", Tags.Items.CROPS, 3, 1);
-        this.crudeTag("seeds", Tags.Items.SEEDS, 3, 1);
+        this.crudeTagExcluding("seeds", Tags.Items.SEEDS, Items.PUMPKIN_SEEDS, 3, 1);
+        this.crudeItem(Items.PUMPKIN_SEEDS, 12, 1);
         this.crudeTag("dyes", Tags.Items.DYES, 3, 1);
         this.crudeItem(Items.APPLE, 3, 1);
         this.crudeItem(Items.BREAD, 2, 1);
@@ -148,6 +154,9 @@ public class MercuryExtractionRecipeProvider extends JsonRecipeProvider {
         this.crudeTag("ores_lapis", Tags.Items.ORES_LAPIS, 1, 2);
         this.crudeTag("ores_emerald", Tags.Items.ORES_EMERALD, 1, 3);
         this.crudeTag("ores_diamond", Tags.Items.ORES_DIAMOND, 1, 3);
+
+        // --- Fermented Matter (organic booster from the multiblock Fermenter) ---
+        this.crudeItem(ItemRegistry.FERMENTED_MATTER.get(), 1, 1);
     }
 
     private void crudeTag(String suffix, TagKey<Item> tag, int ingredientCount, int mercuryCount) {
@@ -160,6 +169,25 @@ public class MercuryExtractionRecipeProvider extends JsonRecipeProvider {
         this.recipeConsumer.accept(id, new Builder(crude, mercuryCount)
                 .sizedIngredient(tag, ingredientCount)
                 .build());
+    }
+
+    private void crudeTagExcluding(String suffix, TagKey<Item> tag, ItemLike excluded, int ingredientCount, int mercuryCount) {
+        String key = "tag:" + tag.location() + "-" + this.name(excluded.asItem());
+        String outputSig = "crude:" + mercuryCount + "<-" + ingredientCount;
+        this.recordIngredient(key, outputSig);
+
+        Item crude = PrincipleLookup.itemFor(MercuryTier.CRUDE);
+        Ingredient ingredient = DifferenceIngredient.of(
+                Ingredient.of(this.items.getOrThrow(tag)),
+                Ingredient.of(excluded)
+        );
+        Identifier id = this.modLoc("crude_mercury_from_" + suffix);
+        Builder builder = new Builder(crude, mercuryCount)
+                .sizedIngredient(ingredient, ingredientCount);
+        if (!VANILLA_BACKED_TAGS.contains(tag)) {
+            builder.condition(new NotCondition(new TagEmptyCondition<>(tag)));
+        }
+        this.recipeConsumer.accept(id, builder.build());
     }
 
     private void crudeItem(ItemLike item, int ingredientCount, int mercuryCount) {

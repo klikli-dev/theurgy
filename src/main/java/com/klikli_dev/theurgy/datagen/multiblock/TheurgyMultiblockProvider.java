@@ -98,8 +98,8 @@ public class TheurgyMultiblockProvider extends MultiblockProvider {
                                 "   "
                         )
                         .block('h', BlockRegistry.HEATER)
-                        .block('0', BlockRegistry.INCUBATION_CHAMBER, BlockRegistry.INCUBATION_CHAMBER, "[half=lower,facing=south]")
-                        .block('u', BlockRegistry.INCUBATION_CHAMBER, BlockRegistry.INCUBATION_CHAMBER, "[half=upper,facing=south]")
+                        .block('0', BlockRegistry.INCUBATION_PEDESTAL, BlockRegistry.INCUBATION_PEDESTAL, "[facing=south]")
+                        .block('u', BlockRegistry.INCUBATION_CHAMBER, BlockRegistry.INCUBATION_CHAMBER, "[facing=south]")
                         .block('S', BlockRegistry.SALT_VESSEL)
                         .block('M', BlockRegistry.MERCURY_VESSEL)
                         .block('U', BlockRegistry.SULFUR_VESSEL)
@@ -128,8 +128,8 @@ public class TheurgyMultiblockProvider extends MultiblockProvider {
                         )
                         .block('h', BlockRegistry.MERCURIAL_HEATER)
                         .block('f', BlockRegistry.FLUX_COIL, BlockRegistry.FLUX_COIL, "[facing=east]")
-                        .block('0', BlockRegistry.INCUBATION_CHAMBER, BlockRegistry.INCUBATION_CHAMBER, "[half=lower,facing=south]")
-                        .block('u', BlockRegistry.INCUBATION_CHAMBER, BlockRegistry.INCUBATION_CHAMBER, "[half=upper,facing=south]")
+                        .block('0', BlockRegistry.INCUBATION_PEDESTAL, BlockRegistry.INCUBATION_PEDESTAL, "[facing=south]")
+                        .block('u', BlockRegistry.INCUBATION_CHAMBER, BlockRegistry.INCUBATION_CHAMBER, "[facing=south]")
                         .block('S', BlockRegistry.SALT_VESSEL)
                         .block('M', BlockRegistry.MERCURY_VESSEL)
                         .block('U', BlockRegistry.SULFUR_VESSEL)
@@ -138,6 +138,60 @@ public class TheurgyMultiblockProvider extends MultiblockProvider {
                         .block('V', BlockRegistry.PELICAN_VESSEL, BlockRegistry.PELICAN_VESSEL, "[facing=north]")
                         .block('K', BlockRegistry.PELICAN_SIPHON, BlockRegistry.PELICAN_SIPHON, "[facing=north]")
                         .block('D', BlockRegistry.COAGULATION_MOLD)
+                        .block('p', BlockRegistry.BRASS_PIPE)
+                        .build()
+        );
+
+        this.add(this.modLoc("placement/digestion_apparatus"),
+                new DenseMultiblockBuilder()
+                        .layer(
+                                " 0   ",
+                                " p   ",
+                                "     "
+                        )
+                        .layer(
+                                " bX  ",
+                                "TpppC",
+                                "KV   "
+                        )
+                        .layer(
+                                " h   ",
+                                "     ",
+                                "     "
+                        )
+                        .block('h', BlockRegistry.HEATER, BlockRegistry.HEATER, "[facing=north]")
+                        .block('b', BlockRegistry.BOILER, BlockRegistry.BOILER, "[facing=north]")
+                        .block('0', BlockRegistry.DIGESTION_VESSEL, BlockRegistry.DIGESTION_VESSEL, "[facing=north]")
+                        .block('T', BlockRegistry.TANK)
+                        .block('C', BlockRegistry.COLLECTOR)
+                        .block('X', BlockRegistry.CRYSTALLIZER)
+                        .block('V', BlockRegistry.PELICAN_VESSEL, BlockRegistry.PELICAN_VESSEL, "[facing=south]")
+                        .block('K', BlockRegistry.PELICAN_SIPHON, BlockRegistry.PELICAN_SIPHON, "[facing=south]")
+                        .block('p', BlockRegistry.BRASS_PIPE)
+                        .build()
+        );
+
+        this.add(this.modLoc("placement/fermentation_apparatus"),
+                new DenseMultiblockBuilder()
+                        .layer(
+                                " 0    b ",
+                                "TpppC pT",
+                                "  Gq PE "
+                        )
+                        .layer(
+                                "      h ",
+                                "        ",
+                                "        "
+                        )
+                        .block('h', BlockRegistry.HEATER, BlockRegistry.HEATER, "[facing=north]")
+                        .block('b', BlockRegistry.BOILER, BlockRegistry.BOILER, "[facing=north]")
+                        .block('0', BlockRegistry.FERMENTER, BlockRegistry.FERMENTER, "[facing=north]")
+                        .block('G', BlockRegistry.GRINDER, BlockRegistry.GRINDER, "[facing=east]")
+                        .block('q', BlockRegistry.PULLEY, BlockRegistry.PULLEY, "[facing=west]")
+                        .block('P', BlockRegistry.PULLEY, BlockRegistry.PULLEY, "[facing=east]")
+                        .block('T', BlockRegistry.TANK)
+                        .block('C', BlockRegistry.COLLECTOR)
+                        .block('E', BlockRegistry.STEAM_ENGINE, BlockRegistry.STEAM_ENGINE, "[facing=east]")
                         .block('p', BlockRegistry.BRASS_PIPE)
                         .build()
         );

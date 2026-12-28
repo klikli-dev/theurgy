@@ -8,7 +8,8 @@ import com.klikli_dev.theurgy.content.apparatus.multiblock.collector.CollectorBl
 import com.klikli_dev.theurgy.content.apparatus.multiblock.heater.HeaterBlockEntity;
 import com.klikli_dev.theurgy.content.apparatus.multiblock.incubation.CoagulationMoldBlock;
 import com.klikli_dev.theurgy.content.apparatus.multiblock.incubation.IncubationChamberBlock;
-import com.klikli_dev.theurgy.content.apparatus.multiblock.incubation.IncubationChamberBlockEntity;
+import com.klikli_dev.theurgy.content.apparatus.multiblock.incubation.IncubationPedestalBlock;
+import com.klikli_dev.theurgy.content.apparatus.multiblock.incubation.IncubationPedestalBlockEntity;
 import com.klikli_dev.theurgy.content.apparatus.multiblock.incubation.MercuryVesselBlockEntity;
 import com.klikli_dev.theurgy.content.apparatus.multiblock.incubation.SaltVesselBlockEntity;
 import com.klikli_dev.theurgy.content.apparatus.multiblock.incubation.SulfurRegulatorBlock;
@@ -137,10 +138,11 @@ public final class ExtractionEconomyGameTests {
                 for (ItemStack out : h.value().getResultItems(access)) {
                     SulfurAspect aspect = PrincipleLookup.sulfurOf(out).orElseThrow();
                     int cost = sig.partsOf(aspect);
+                    double sulfurPerItem = out.getCount() / (double) Math.max(1, h.value().getIngredientCount());
                     double maxAllowed = cost / (double) productCount;
-                    helper.assertTrue(out.getCount() <= maxAllowed + 1e-9,
+                    helper.assertTrue(sulfurPerItem <= maxAllowed + 1e-9,
                             "Economy violation (sulfur) for " + product + " via " + h.id().identifier()
-                                    + ": returns " + out.getCount() + " " + aspect + " > allowed " + maxAllowed);
+                                    + ": returns " + sulfurPerItem + " " + aspect + " > allowed " + maxAllowed);
                 }
             }
 
@@ -210,11 +212,9 @@ public final class ExtractionEconomyGameTests {
         BlockPos moldPos = new BlockPos(6, 2, 3);
 
         helper.setBlock(heaterPos, BlockRegistry.HEATER.get());
-        helper.setBlock(chamberPos, BlockRegistry.INCUBATION_CHAMBER.get().defaultBlockState()
-                .setValue(IncubationChamberBlock.HALF, DoubleBlockHalf.LOWER)
-                .setValue(IncubationChamberBlock.FACING, Direction.NORTH));
+        helper.setBlock(chamberPos, BlockRegistry.INCUBATION_PEDESTAL.get().defaultBlockState()
+                .setValue(IncubationPedestalBlock.FACING, Direction.NORTH));
         helper.setBlock(chamberPos.above(), BlockRegistry.INCUBATION_CHAMBER.get().defaultBlockState()
-                .setValue(IncubationChamberBlock.HALF, DoubleBlockHalf.UPPER)
                 .setValue(IncubationChamberBlock.FACING, Direction.NORTH));
         helper.setBlock(pipePos, BlockRegistry.BRASS_PIPE.get());
         helper.setBlock(pipePos.west(), BlockRegistry.BRASS_PIPE.get());
@@ -250,7 +250,7 @@ public final class ExtractionEconomyGameTests {
         reg.setAspect(SulfurAspect.FIXATIVE);
         reg.setDial(3);
 
-        IncubationChamberBlockEntity controller = helper.getBlockEntity(chamberPos, IncubationChamberBlockEntity.class);
+        IncubationPedestalBlockEntity controller = helper.getBlockEntity(chamberPos, IncubationPedestalBlockEntity.class);
         controller.rescan();
         for (int i = 0; i < 400; i++) {
             controller.tickServer();

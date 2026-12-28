@@ -10,7 +10,10 @@
   ],
   "type": "theurgy:sulfur_extraction",
   "category": "misc",
-  "ingredient": "#minecraft:planks",
+  "ingredient": {
+    "count": 4,
+    "ingredient": "#minecraft:planks"
+  },
   "results": [
     {
       "id": "theurgy:fermentative_sulfur"

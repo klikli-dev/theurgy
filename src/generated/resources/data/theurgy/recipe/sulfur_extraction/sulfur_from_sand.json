@@ -10,7 +10,10 @@
   ],
   "type": "theurgy:sulfur_extraction",
   "category": "misc",
-  "ingredient": "#c:sands",
+  "ingredient": {
+    "count": 1,
+    "ingredient": "#c:sands"
+  },
   "results": [
     {
       "id": "theurgy:vitreous_sulfur"

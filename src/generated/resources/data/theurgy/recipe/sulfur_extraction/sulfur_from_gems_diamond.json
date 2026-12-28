@@ -1,7 +1,10 @@
 {
   "type": "theurgy:sulfur_extraction",
   "category": "misc",
-  "ingredient": "#c:gems/diamond",
+  "ingredient": {
+    "count": 1,
+    "ingredient": "#c:gems/diamond"
+  },
   "results": [
     {
       "id": "theurgy:fixative_sulfur"

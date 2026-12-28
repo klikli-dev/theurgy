@@ -1,7 +1,10 @@
 {
   "type": "theurgy:sulfur_extraction",
   "category": "misc",
-  "ingredient": "#c:dusts/redstone",
+  "ingredient": {
+    "count": 1,
+    "ingredient": "#c:dusts/redstone"
+  },
   "results": [
     {
       "id": "theurgy:caloric_sulfur"

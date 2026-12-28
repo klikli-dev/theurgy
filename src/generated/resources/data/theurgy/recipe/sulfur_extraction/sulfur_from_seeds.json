@@ -10,7 +10,14 @@
   ],
   "type": "theurgy:sulfur_extraction",
   "category": "misc",
-  "ingredient": "#c:seeds",
+  "ingredient": {
+    "count": 1,
+    "ingredient": {
+      "neoforge:ingredient_type": "neoforge:difference",
+      "base": "#c:seeds",
+      "subtracted": "minecraft:pumpkin_seeds"
+    }
+  },
   "results": [
     {
       "id": "theurgy:fermentative_sulfur"

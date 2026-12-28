@@ -168,6 +168,20 @@ public abstract class ApparatusControllerBlockEntity extends ApparatusPartBlockE
     }
 
     /**
+     * @return true if the given master controller is actively driving this controller in a complete,
+     * unmixed network that includes this controller's position under its apparatus role.
+     * Non-master controllers should only reset their own active state when this returns false.
+     */
+    protected boolean isDrivenByMaster(@Nullable ApparatusControllerBlockEntity master) {
+        if (master == null || this.level == null) {
+            return false;
+        }
+        ApparatusNetwork masterScan = master.getLastScan();
+        return masterScan != null && masterScan.isComplete() && !masterScan.hasMixedMachines()
+                && masterScan.getPartsWithRole(this.getApparatusRole()).contains(this.worldPosition);
+    }
+
+    /**
      * @return the elected master controller of this machine type in the same network, or null if there is none
      * (not scanned yet, mixed machines, or the master is not loaded). Returns this controller if it is the master.
      */

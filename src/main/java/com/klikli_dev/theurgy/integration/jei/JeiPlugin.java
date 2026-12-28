@@ -57,6 +57,8 @@ public class JeiPlugin implements IModPlugin {
         registration.addRecipeCategories(new ReformationCategory(registration.getJeiHelpers().getGuiHelper()));
         registration.addRecipeCategories(new FermentationCategory(registration.getJeiHelpers().getGuiHelper()));
         registration.addRecipeCategories(new DigestionCategory(registration.getJeiHelpers().getGuiHelper()));
+        registration.addRecipeCategories(new SaltDigestionCategory(registration.getJeiHelpers().getGuiHelper()));
+        registration.addRecipeCategories(new MatterFermentationCategory(registration.getJeiHelpers().getGuiHelper()));
     }
 
     @Override
@@ -117,6 +119,12 @@ public class JeiPlugin implements IModPlugin {
         var digestionRecipes = TheurgyRecipeManager.get().getRecipesByType(RecipeTypeRegistry.DIGESTION.get(), level);
         registration.addRecipes(JeiRecipeTypes.DIGESTION, digestionRecipes.stream().toList());
 
+        var saltDigestionRecipes = TheurgyRecipeManager.get().getRecipesByType(RecipeTypeRegistry.SALT_DIGESTION.get(), level);
+        registration.addRecipes(JeiRecipeTypes.SALT_DIGESTION, saltDigestionRecipes.stream().toList());
+
+        var matterFermentationRecipes = TheurgyRecipeManager.get().getRecipesByType(RecipeTypeRegistry.MATTER_FERMENTATION.get(), level);
+        registration.addRecipes(JeiRecipeTypes.MATTER_FERMENTATION, matterFermentationRecipes.stream().toList());
+
         this.registerIngredientInfo(registration, ItemRegistry.SAL_AMMONIAC_CRYSTAL.get());
     }
 
@@ -137,7 +145,7 @@ public class JeiPlugin implements IModPlugin {
         registration.addCraftingStation(JeiRecipeTypes.MERCURY_EXTRACTION, new ItemStack(BlockRegistry.DISTILLATION_CHAMBER.get()));
 
         registration.addCraftingStation(JeiRecipeTypes.INCUBATION, new ItemStack(BlockRegistry.INCUBATOR.get()));
-        registration.addCraftingStation(JeiRecipeTypes.SIGNATURE_INCUBATION, new ItemStack(BlockRegistry.INCUBATION_CHAMBER.get()));
+        registration.addCraftingStation(JeiRecipeTypes.SIGNATURE_INCUBATION, new ItemStack(BlockRegistry.INCUBATION_PEDESTAL.get()));
         registration.addCraftingStation(JeiRecipeTypes.SIGNATURE_INCUBATION, new ItemStack(BlockRegistry.SALT_VESSEL.get()));
         registration.addCraftingStation(JeiRecipeTypes.SIGNATURE_INCUBATION, new ItemStack(BlockRegistry.MERCURY_VESSEL.get()));
         registration.addCraftingStation(JeiRecipeTypes.SIGNATURE_INCUBATION, new ItemStack(BlockRegistry.SULFUR_VESSEL.get()));
@@ -159,5 +167,14 @@ public class JeiPlugin implements IModPlugin {
         registration.addCraftingStation(JeiRecipeTypes.FERMENTATION, new ItemStack(BlockRegistry.FERMENTATION_VAT.get()));
 
         registration.addCraftingStation(JeiRecipeTypes.DIGESTION, new ItemStack(BlockRegistry.DIGESTION_VAT.get()));
+        registration.addCraftingStation(JeiRecipeTypes.SALT_DIGESTION, new ItemStack(BlockRegistry.DIGESTION_VESSEL.get()));
+        registration.addCraftingStation(JeiRecipeTypes.SALT_DIGESTION, new ItemStack(BlockRegistry.BOILER.get()));
+        registration.addCraftingStation(JeiRecipeTypes.SALT_DIGESTION, new ItemStack(BlockRegistry.PELICAN_VESSEL.get()));
+        registration.addCraftingStation(JeiRecipeTypes.SALT_DIGESTION, new ItemStack(BlockRegistry.PELICAN_SIPHON.get()));
+
+        registration.addCraftingStation(JeiRecipeTypes.MATTER_FERMENTATION, new ItemStack(BlockRegistry.FERMENTER.get()));
+        registration.addCraftingStation(JeiRecipeTypes.MATTER_FERMENTATION, new ItemStack(BlockRegistry.GRINDER.get()));
+        registration.addCraftingStation(JeiRecipeTypes.MATTER_FERMENTATION, new ItemStack(BlockRegistry.TANK.get()));
+        registration.addCraftingStation(JeiRecipeTypes.MATTER_FERMENTATION, new ItemStack(BlockRegistry.COLLECTOR.get()));
     }
 }

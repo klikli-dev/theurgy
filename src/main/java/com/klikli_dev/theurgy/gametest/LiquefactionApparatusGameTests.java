@@ -4,22 +4,28 @@
 
 package com.klikli_dev.theurgy.gametest;
 
+import com.google.gson.JsonParser;
 import com.klikli_dev.theurgy.content.apparatus.multiblock.ApparatusDiagnostics;
 import com.klikli_dev.theurgy.content.apparatus.multiblock.ApparatusNetwork;
 import com.klikli_dev.theurgy.content.apparatus.multiblock.ApparatusRole;
 import com.klikli_dev.theurgy.content.apparatus.multiblock.bellows.BellowsBlock;
 import com.klikli_dev.theurgy.content.apparatus.multiblock.centrifuge.CentrifugeMotorBlock;
 import com.klikli_dev.theurgy.content.apparatus.multiblock.collector.CollectorBlockEntity;
+import com.klikli_dev.theurgy.content.apparatus.multiblock.macerationvessel.MacerationVesselBlock;
 import com.klikli_dev.theurgy.content.apparatus.multiblock.macerationvessel.MacerationVesselBlockEntity;
 import com.klikli_dev.theurgy.content.apparatus.multiblock.grinder.GrinderBlockEntity;
 import com.klikli_dev.theurgy.content.apparatus.multiblock.heater.HeaterBlockEntity;
+import com.klikli_dev.theurgy.content.apparatus.multiblock.heater.MercurialHeaterBlockEntity;
 import com.klikli_dev.theurgy.content.apparatus.multiblock.hud.ApparatusHudSnapshot;
 import com.klikli_dev.theurgy.content.apparatus.multiblock.mercurialengine.MercurialEnginePedestalBlock;
 import com.klikli_dev.theurgy.content.apparatus.multiblock.mercurialengine.MercurialEnginePedestalBlockEntity;
 import com.klikli_dev.theurgy.content.apparatus.multiblock.tank.TankBlockEntity;
+import com.klikli_dev.theurgy.content.recipe.SulfurExtractionRecipe;
 import com.klikli_dev.theurgy.registry.BlockRegistry;
 import com.klikli_dev.theurgy.registry.FluidRegistry;
 import com.klikli_dev.theurgy.registry.ItemRegistry;
+import com.mojang.serialization.JsonOps;
+import net.minecraft.world.level.GameType;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.util.ProblemReporter;
 import net.minecraft.world.level.storage.TagValueInput;
@@ -610,5 +616,246 @@ public class LiquefactionApparatusGameTests {
             helper.assertTrue(vessel.hasSeparatingItem(), "Legacy single-result separation job must load without crashing");
             helper.succeed();
         });
+    }
+
+    // --- Non-master ACTIVE stability ---
+
+    private static void buildTwoMercurialTowers(GameTestHelper helper) {
+        buildFullMachine(helper, false);
+        helper.setBlock(HEATER_POS, BlockRegistry.MERCURIAL_HEATER.get());
+        helper.setBlock(SECOND_HEATER_POS, BlockRegistry.MERCURIAL_HEATER.get());
+        helper.setBlock(SECOND_VESSEL_POS, BlockRegistry.MACERATION_VESSEL.get());
+        helper.setBlock(SECOND_VESSEL_PIPE_POS, BlockRegistry.BRASS_PIPE.get());
+        helper.getBlockEntity(HEATER_POS, MercurialHeaterBlockEntity.class).mercuryFlux.set(1000);
+        helper.getBlockEntity(SECOND_HEATER_POS, MercurialHeaterBlockEntity.class).mercuryFlux.set(1000);
+        fillTank(helper, TANK_POS, new FluidStack(FluidRegistry.SAL_AMMONIAC.get(), 2000));
+        GrinderBlockEntity grinder = helper.getBlockEntity(GRINDER_POS, GrinderBlockEntity.class);
+        grinder.ground.set(0, ItemResource.of(new ItemStack(Items.IRON_INGOT, 8)), 8);
+        helper.getBlockEntity(VESSEL_POS, MacerationVesselBlockEntity.class).rescan();
+        helper.getBlockEntity(SECOND_VESSEL_POS, MacerationVesselBlockEntity.class).rescan();
+    }
+
+    public static void nonMasterActiveStable(GameTestHelper helper) {
+        buildTwoMercurialTowers(helper);
+        MacerationVesselBlockEntity v1 = helper.getBlockEntity(VESSEL_POS, MacerationVesselBlockEntity.class);
+        MacerationVesselBlockEntity v2 = helper.getBlockEntity(SECOND_VESSEL_POS, MacerationVesselBlockEntity.class);
+        MacerationVesselBlockEntity master = v1.isMaster() ? v1 : v2;
+        MacerationVesselBlockEntity nonMaster = v1.isMaster() ? v2 : v1;
+
+        master.tickServer();
+        nonMaster.tickServer();
+        helper.assertTrue(master.getBlockState().getValue(MacerationVesselBlock.ACTIVE), "Master vessel should be active");
+        helper.assertTrue(nonMaster.getBlockState().getValue(MacerationVesselBlock.ACTIVE), "Non-master vessel should be active");
+
+        int flips = 0;
+        boolean prev = nonMaster.getBlockState().getValue(MacerationVesselBlock.ACTIVE);
+        for (int i = 0; i < 20; i++) {
+            nonMaster.tickServer();
+            boolean afterNonMaster = nonMaster.getBlockState().getValue(MacerationVesselBlock.ACTIVE);
+            if (afterNonMaster != prev) {
+                flips++;
+                prev = afterNonMaster;
+            }
+            master.tickServer();
+            boolean afterMaster = nonMaster.getBlockState().getValue(MacerationVesselBlock.ACTIVE);
+            if (afterMaster != prev) {
+                flips++;
+                prev = afterMaster;
+            }
+        }
+        helper.assertTrue(flips == 0, "Expected 0 ACTIVE flips on running non-master maceration vessel, got " + flips);
+        helper.succeed();
+    }
+
+    public static void disconnectedNonMasterGoesInactive(GameTestHelper helper) {
+        buildTwoMercurialTowers(helper);
+        MacerationVesselBlockEntity v1 = helper.getBlockEntity(VESSEL_POS, MacerationVesselBlockEntity.class);
+        MacerationVesselBlockEntity v2 = helper.getBlockEntity(SECOND_VESSEL_POS, MacerationVesselBlockEntity.class);
+        MacerationVesselBlockEntity master = v1.isMaster() ? v1 : v2;
+        MacerationVesselBlockEntity nonMaster = v1.isMaster() ? v2 : v1;
+        BlockPos nonMasterPipe = v1.isMaster() ? SECOND_VESSEL_PIPE_POS : VESSEL_PIPE_POS;
+
+        master.tickServer();
+        nonMaster.tickServer();
+        helper.assertTrue(nonMaster.getBlockState().getValue(MacerationVesselBlock.ACTIVE), "Non-master vessel should start active");
+
+        helper.setBlock(nonMasterPipe, Blocks.AIR);
+        nonMaster.rescan();
+        nonMaster.tickServer();
+        helper.assertTrue(!nonMaster.getBlockState().getValue(MacerationVesselBlock.ACTIVE),
+                "Disconnected non-master maceration vessel must go inactive");
+        helper.succeed();
+    }
+
+    public static void nonMasterHeaterRemovedGoesInactive(GameTestHelper helper) {
+        buildTwoMercurialTowers(helper);
+        MacerationVesselBlockEntity v1 = helper.getBlockEntity(VESSEL_POS, MacerationVesselBlockEntity.class);
+        MacerationVesselBlockEntity v2 = helper.getBlockEntity(SECOND_VESSEL_POS, MacerationVesselBlockEntity.class);
+        MacerationVesselBlockEntity master = v1.isMaster() ? v1 : v2;
+        MacerationVesselBlockEntity nonMaster = v1.isMaster() ? v2 : v1;
+        BlockPos nonMasterHeater = v1.isMaster() ? SECOND_HEATER_POS : HEATER_POS;
+
+        master.tickServer();
+        nonMaster.tickServer();
+        helper.assertTrue(nonMaster.getBlockState().getValue(MacerationVesselBlock.ACTIVE), "Non-master vessel should start active");
+
+        helper.setBlock(nonMasterHeater, Blocks.AIR);
+        master.rescan();
+        nonMaster.rescan();
+        master.tickServer();
+        nonMaster.tickServer();
+        helper.assertTrue(!nonMaster.getBlockState().getValue(MacerationVesselBlock.ACTIVE),
+                "Non-master maceration vessel without heater must go inactive");
+        helper.assertTrue(master.getBlockState().getValue(MacerationVesselBlock.ACTIVE),
+                "Master maceration vessel should remain active");
+        helper.succeed();
+    }
+
+    public static void nonMasterColdHeaterGoesInactive(GameTestHelper helper) {
+        buildTwoMercurialTowers(helper);
+        MacerationVesselBlockEntity v1 = helper.getBlockEntity(VESSEL_POS, MacerationVesselBlockEntity.class);
+        MacerationVesselBlockEntity v2 = helper.getBlockEntity(SECOND_VESSEL_POS, MacerationVesselBlockEntity.class);
+        MacerationVesselBlockEntity master = v1.isMaster() ? v1 : v2;
+        MacerationVesselBlockEntity nonMaster = v1.isMaster() ? v2 : v1;
+        BlockPos nonMasterHeater = v1.isMaster() ? SECOND_HEATER_POS : HEATER_POS;
+
+        master.tickServer();
+        nonMaster.tickServer();
+        helper.assertTrue(nonMaster.getBlockState().getValue(MacerationVesselBlock.ACTIVE), "Non-master vessel should start active");
+
+        helper.getBlockEntity(nonMasterHeater, MercurialHeaterBlockEntity.class).mercuryFlux.set(0);
+        master.tickServer();
+        nonMaster.tickServer();
+        helper.assertTrue(!nonMaster.getBlockState().getValue(MacerationVesselBlock.ACTIVE),
+                "Non-master maceration vessel with cold heater must go inactive");
+        helper.assertTrue(master.getBlockState().getValue(MacerationVesselBlock.ACTIVE),
+                "Master maceration vessel should remain active");
+        helper.succeed();
+    }
+
+    // --- Sized ingredient / batched sulfur extraction ---
+
+    public static void batchedPlanksEndToEnd(GameTestHelper helper) {
+        buildFullMachine(helper, true);
+        helper.runAfterDelay(1, () -> {
+            fuelHeater(helper, HEATER_POS, 4);
+            fillEngineFlux(helper, 20000);
+            fillTank(helper, TANK_POS, new FluidStack(FluidRegistry.SAL_AMMONIAC.get(), 1000));
+            insertIntoGrinder(helper, new ItemStack(Items.OAK_PLANKS, 4));
+        });
+        helper.succeedWhen(() -> {
+            CollectorBlockEntity collector = helper.getBlockEntity(COLLECTOR_POS, CollectorBlockEntity.class);
+            ItemStack out = ItemUtil.getStack(collector.output, 0);
+            helper.assertTrue(out.is(ItemRegistry.FERMENTATIVE_SULFUR.get()) && out.getCount() == 1,
+                    "Expected 1 fermentative sulfur from 4 planks, got " + out);
+            TankBlockEntity tank = helper.getBlockEntity(TANK_POS, TankBlockEntity.class);
+            helper.assertTrue(tank.tank.getFluidAmount() == 990,
+                    "Expected 990 mB sal ammoniac remaining, got " + tank.tank.getFluidAmount());
+        });
+    }
+
+    public static void batchedCookiesEndToEnd(GameTestHelper helper) {
+        buildFullMachine(helper, true);
+        helper.runAfterDelay(1, () -> {
+            fuelHeater(helper, HEATER_POS, 4);
+            fillEngineFlux(helper, 20000);
+            fillTank(helper, TANK_POS, new FluidStack(FluidRegistry.SAL_AMMONIAC.get(), 1000));
+            insertIntoGrinder(helper, new ItemStack(Items.COOKIE, 8));
+        });
+        helper.succeedWhen(() -> {
+            CollectorBlockEntity collector = helper.getBlockEntity(COLLECTOR_POS, CollectorBlockEntity.class);
+            ItemStack out = ItemUtil.getStack(collector.output, 0);
+            helper.assertTrue(out.is(ItemRegistry.FERMENTATIVE_SULFUR.get()) && out.getCount() == 3,
+                    "Expected 3 fermentative sulfur from 8 cookies, got " + out);
+            TankBlockEntity tank = helper.getBlockEntity(TANK_POS, TankBlockEntity.class);
+            helper.assertTrue(tank.tank.getFluidAmount() == 990,
+                    "Expected 990 mB sal ammoniac remaining, got " + tank.tank.getFluidAmount());
+        });
+    }
+
+    public static void partialPlanksBlockedAndRetrievable(GameTestHelper helper) {
+        buildFullMachine(helper, true);
+        helper.runAfterDelay(1, () -> {
+            fuelHeater(helper, HEATER_POS, 4);
+            fillEngineFlux(helper, 20000);
+            fillTank(helper, TANK_POS, new FluidStack(FluidRegistry.SAL_AMMONIAC.get(), 1000));
+            insertIntoGrinder(helper, new ItemStack(Items.OAK_PLANKS, 3));
+        });
+        helper.runAfterDelay(40, () -> {
+            MacerationVesselBlockEntity vessel = helper.getBlockEntity(VESSEL_POS, MacerationVesselBlockEntity.class);
+            GrinderBlockEntity grinder = helper.getBlockEntity(GRINDER_POS, GrinderBlockEntity.class);
+            helper.assertTrue(!vessel.hasMaceratingItem(), "Vessel must not start macerating with only 3 planks");
+            helper.assertTrue(collectedCount(helper) == 0, "Nothing should be produced from 3 planks");
+            int totalPlanks = ItemUtil.getStack(grinder.input, 0).getCount() + grinder.getGround().getCount();
+            helper.assertTrue(totalPlanks == 3, "All 3 planks must remain preserved, got " + totalPlanks);
+
+            List<Component> diag = ApparatusDiagnostics.describe(helper.getLevel(), helper.absolutePos(VESSEL_POS));
+            helper.assertTrue(hasLine(diag, "theurgy.apparatus.liquefaction.blocked.not_enough_input"),
+                    "Diagnostics should report not_enough_input");
+            ApparatusHudSnapshot vesselHud = ApparatusHudSnapshot.gather(helper.getLevel(), helper.absolutePos(VESSEL_POS));
+            helper.assertTrue(vesselHud.blocker().isPresent()
+                            && vesselHud.blocker().get().getContents() instanceof TranslatableContents tc
+                            && tc.getKey().equals("theurgy.apparatus.liquefaction.blocked.not_enough_input"),
+                    "Vessel HUD should report not_enough_input");
+
+            var player = helper.makeMockPlayer(GameType.SURVIVAL);
+            grinder.giveContentsTo(player);
+            helper.assertTrue(grinder.isEmpty(), "Grinder should be empty after retrieving partial batch");
+            helper.assertTrue(player.getInventory().countItem(Items.OAK_PLANKS) == 3,
+                    "Player must receive all 3 planks back");
+            helper.succeed();
+        });
+    }
+
+    public static void batchedBreakSaveLoadHandoverAndLegacyJson(GameTestHelper helper) {
+        buildFullMachine(helper, false);
+        // 1. Legacy plain-form sulfur_extraction JSON still loads with count 1.
+        String legacyJson = """
+                {
+                  "type": "theurgy:sulfur_extraction",
+                  "ingredient": "minecraft:iron_ingot",
+                  "solvent": { "amount": 10, "ingredient": "theurgy:sal_ammoniac" },
+                  "results": [ { "id": "theurgy:fixative_sulfur" } ],
+                  "time": 100
+                }
+                """;
+        var ops = helper.getLevel().registryAccess().createSerializationContext(JsonOps.INSTANCE);
+        var decoded = SulfurExtractionRecipe.CODEC.codec().parse(ops, JsonParser.parseString(legacyJson));
+        helper.assertTrue(decoded.result().isPresent(), "Legacy plain-form sulfur_extraction JSON must decode: " + decoded.error());
+        helper.assertTrue(decoded.result().get().getIngredientCount() == 1, "Legacy plain-form ingredient count must default to 1");
+
+        // 2. Save/load & master handover preserve exact batch count (4 planks).
+        helper.setBlock(HEATER_POS, BlockRegistry.MERCURIAL_HEATER.get());
+        helper.setBlock(SECOND_HEATER_POS, BlockRegistry.MERCURIAL_HEATER.get());
+        helper.setBlock(SECOND_VESSEL_POS, BlockRegistry.MACERATION_VESSEL.get());
+        helper.setBlock(SECOND_VESSEL_PIPE_POS, BlockRegistry.BRASS_PIPE.get());
+        MacerationVesselBlockEntity v1 = helper.getBlockEntity(VESSEL_POS, MacerationVesselBlockEntity.class);
+        MacerationVesselBlockEntity v2 = helper.getBlockEntity(SECOND_VESSEL_POS, MacerationVesselBlockEntity.class);
+        v1.rescan();
+        v2.rescan();
+        MacerationVesselBlockEntity master = v1.isMaster() ? v1 : v2;
+        MacerationVesselBlockEntity nonMaster = v1.isMaster() ? v2 : v1;
+
+        TagValueOutput out = TagValueOutput.createWithContext(ProblemReporter.DISCARDING, helper.getLevel().registryAccess());
+        var sepOut = out.child("separation");
+        sepOut.store("ingredient", ItemStack.CODEC, new ItemStack(Items.OAK_PLANKS, 4));
+        sepOut.store("results", ItemStack.CODEC.listOf(), List.of(new ItemStack(ItemRegistry.FERMENTATIVE_SULFUR.get(), 1)));
+        sepOut.putInt("macerationTicks", 60);
+        sepOut.putInt("separationTicks", 40);
+        sepOut.putDouble("progress", 10.0);
+        sepOut.putBoolean("macerated", true);
+        sepOut.putBoolean("separated", false);
+        CompoundTag tag = out.buildResult();
+
+        nonMaster.loadAdditional(TagValueInput.create(ProblemReporter.DISCARDING, helper.getLevel().registryAccess(), tag));
+        helper.assertTrue(!master.hasSeparatingItem(), "Master should not yet hold separation job before handover");
+        // Hand over to master
+        nonMaster.tickServer();
+        helper.assertTrue(master.hasSeparatingItem(), "Master should receive handed-over batch job");
+
+        // Break master and verify exact count of 4 planks dropped.
+        BlockPos masterPos = master == v1 ? VESSEL_POS : SECOND_VESSEL_POS;
+        helper.destroyBlock(masterPos);
+        helper.succeedWhen(() -> helper.assertItemEntityCountIs(Items.OAK_PLANKS, masterPos, 2.0, 4));
     }
 }

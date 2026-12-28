@@ -10,7 +10,10 @@
   ],
   "type": "theurgy:sulfur_extraction",
   "category": "misc",
-  "ingredient": "#c:cobblestones",
+  "ingredient": {
+    "count": 1,
+    "ingredient": "#c:cobblestones"
+  },
   "results": [
     {
       "id": "theurgy:fixative_sulfur"

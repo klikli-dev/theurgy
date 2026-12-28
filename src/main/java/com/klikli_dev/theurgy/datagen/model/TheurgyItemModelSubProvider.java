@@ -220,6 +220,7 @@ public class TheurgyItemModelSubProvider {
         this.registerItemGenerated(itemModels, ItemRegistry.SAL_AMMONIAC_CRYSTAL.get());
         this.registerItemGenerated(itemModels, ItemRegistry.PURIFIED_GOLD.get());
         this.registerItemGenerated(itemModels, ItemRegistry.FERMENTATION_STARTER.get());
+        this.registerItemGenerated(itemModels, ItemRegistry.FERMENTED_MATTER.get());
         this.registerItemGenerated(itemModels, ItemRegistry.CRYSTALLIZED_WATER.get());
         this.registerItemGenerated(itemModels, ItemRegistry.CRYSTALLIZED_LAVA.get());
 

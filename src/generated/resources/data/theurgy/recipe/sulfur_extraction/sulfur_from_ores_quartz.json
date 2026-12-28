@@ -1,7 +1,10 @@
 {
   "type": "theurgy:sulfur_extraction",
   "category": "misc",
-  "ingredient": "#c:ores/quartz",
+  "ingredient": {
+    "count": 1,
+    "ingredient": "#c:ores/quartz"
+  },
   "results": [
     {
       "count": 3,

@@ -1,0 +1,22 @@
+{
+  "neoforge:conditions": [
+    {
+      "type": "neoforge:not",
+      "value": {
+        "type": "neoforge:tag_empty",
+        "tag": "minecraft:saplings"
+      }
+    }
+  ],
+  "type": "theurgy:matter_fermentation",
+  "category": "misc",
+  "ingredient": {
+    "count": 1,
+    "ingredient": "#minecraft:saplings"
+  },
+  "result": {
+    "id": "theurgy:fermented_matter"
+  },
+  "time": 400,
+  "water": 250
+}

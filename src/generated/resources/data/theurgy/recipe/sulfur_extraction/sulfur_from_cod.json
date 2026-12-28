@@ -1,7 +1,10 @@
 {
   "type": "theurgy:sulfur_extraction",
   "category": "misc",
-  "ingredient": "minecraft:cod",
+  "ingredient": {
+    "count": 1,
+    "ingredient": "minecraft:cod"
+  },
   "results": [
     {
       "id": "theurgy:fermentative_sulfur"

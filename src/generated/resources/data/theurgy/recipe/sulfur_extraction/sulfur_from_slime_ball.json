@@ -1,7 +1,10 @@
 {
   "type": "theurgy:sulfur_extraction",
   "category": "misc",
-  "ingredient": "minecraft:slime_ball",
+  "ingredient": {
+    "count": 1,
+    "ingredient": "minecraft:slime_ball"
+  },
   "results": [
     {
       "id": "theurgy:fermentative_sulfur"

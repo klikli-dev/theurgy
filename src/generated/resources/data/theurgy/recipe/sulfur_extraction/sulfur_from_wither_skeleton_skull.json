@@ -1,7 +1,10 @@
 {
   "type": "theurgy:sulfur_extraction",
   "category": "misc",
-  "ingredient": "minecraft:wither_skeleton_skull",
+  "ingredient": {
+    "count": 1,
+    "ingredient": "minecraft:wither_skeleton_skull"
+  },
   "results": [
     {
       "count": 2,

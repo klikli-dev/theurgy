@@ -51,6 +51,7 @@ import net.minecraft.network.chat.Component;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.util.Mth;
 import net.minecraft.world.Containers;
+import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.crafting.RecipeHolder;
 import net.minecraft.world.level.Level;
@@ -181,6 +182,21 @@ public class CalcinationKilnBlockEntity extends ApparatusControllerBlockEntity i
     }
 
     /**
+     * Gives all items from this kiln's input slot back to the player.
+     */
+    public void giveInputTo(Player player) {
+        ItemStack stack = ItemUtil.getStack(this.input, 0);
+        if (stack.isEmpty()) {
+            return;
+        }
+        this.input.set(0, ItemResource.EMPTY, 0);
+        if (!player.getInventory().add(stack)) {
+            player.drop(stack, false);
+        }
+        this.setChanged();
+    }
+
+    /**
      * Finds the calcination recipe for the given ingredient. The count is not checked here, see {@link #canStart}.
      */
     /**
@@ -240,6 +256,11 @@ public class CalcinationKilnBlockEntity extends ApparatusControllerBlockEntity i
             boolean progressed = tower.progressCalcination();
             tower.setKilnActive(progressed);
         }
+        for (BlockPos pos : scan.getControllers().getOrDefault(MACHINE_TYPE.id(), List.of())) {
+            if (this.level.getBlockEntity(pos) instanceof CalcinationKilnBlockEntity kiln && !towers.contains(kiln)) {
+                kiln.setKilnActive(false);
+            }
+        }
 
         //Crystallization: one item at a time, costs water when it enters the stage
         if (this.crystallization == null) {
@@ -297,7 +318,9 @@ public class CalcinationKilnBlockEntity extends ApparatusControllerBlockEntity i
      * this kiln (e.g. after the master changed) is handed over.
      */
     private void handOverToMaster(@Nullable CalcinationKilnBlockEntity master) {
-        this.setKilnActive(false);
+        if (!this.isDrivenByMaster(master)) {
+            this.setKilnActive(false);
+        }
         if (master == null || this.level == null) {
             return;
         }
@@ -630,6 +653,10 @@ public class CalcinationKilnBlockEntity extends ApparatusControllerBlockEntity i
                 && !this.insertIntoCollectors(network, master.crystallization.result, true)) {
             lines.add(Component.translatable("theurgy.apparatus.kiln.blocked.collector_full").withStyle(ChatFormatting.YELLOW));
         }
+        if (towers.stream().anyMatch(tower -> tower.calcination == null)) {
+            master.notEnoughInputBlocker(network)
+                    .ifPresent(msg -> lines.add(msg.copy().withStyle(ChatFormatting.YELLOW)));
+        }
         boolean waitingForWater = (master.crystallization == null
                 && towers.stream().anyMatch(tower -> tower.calcination != null && tower.calcination.calcined))
                 || (master.crystallization == null && towers.stream().anyMatch(tower -> tower.calcination == null) && master.hasCraftableWaitingInput(network));
@@ -699,12 +726,68 @@ public class CalcinationKilnBlockEntity extends ApparatusControllerBlockEntity i
             }
             return Optional.empty();
         }
+        if (lookedAtBe instanceof GrinderBlockEntity) {
+            if (towers.stream().anyMatch(tower -> tower.calcination == null)) {
+                return master.notEnoughInputBlocker(network);
+            }
+            return Optional.empty();
+        }
+        if (lookedAtBe instanceof CalcinationKilnBlockEntity) {
+            if (towers.stream().anyMatch(tower -> tower.calcination == null)) {
+                return master.notEnoughInputBlocker(network);
+            }
+            return Optional.empty();
+        }
         if (lookedAtBe instanceof TankBlockEntity || lookedAtBe instanceof CrystallizerBlockEntity) {
             boolean waitingForWater = (master.crystallization == null
                     && towers.stream().anyMatch(tower -> tower.calcination != null && tower.calcination.calcined))
                     || (master.crystallization == null && towers.stream().anyMatch(tower -> tower.calcination == null) && master.hasCraftableWaitingInput(network));
             if (waitingForWater && !master.hasWater(network, WATER_PER_CRYSTALLIZATION)) {
                 return Optional.of(Component.translatable("theurgy.apparatus.kiln.blocked.no_water", WATER_PER_CRYSTALLIZATION));
+            }
+        }
+        return Optional.empty();
+    }
+
+    private Optional<Component> notEnoughInputBlocker(ApparatusNetwork scan) {
+        if (this.level == null) {
+            return Optional.empty();
+        }
+        ItemStack directInput = ItemUtil.getStack(this.input, 0);
+        if (!directInput.isEmpty()) {
+            Optional<RecipeHolder<SaltExtractionRecipe>> recipeOpt = findRecipe(this.level, directInput);
+            if (recipeOpt.isPresent()) {
+                int needed = recipeOpt.get().value().getIngredientCount();
+                if (directInput.getCount() < needed) {
+                    return Optional.of(Component.translatable("theurgy.apparatus.kiln.blocked.not_enough_input",
+                            needed, directInput.getCount()));
+                }
+            }
+        }
+        for (BlockPos pos : scan.getPartsWithRole(ApparatusRole.GRINDER).stream().sorted().toList()) {
+            if (this.level.getBlockEntity(pos) instanceof GrinderBlockEntity grinder) {
+                ItemStack ground = grinder.getGround();
+                if (!ground.isEmpty()) {
+                    Optional<RecipeHolder<SaltExtractionRecipe>> recipeOpt = findRecipe(this.level, ground);
+                    if (recipeOpt.isPresent()) {
+                        int needed = recipeOpt.get().value().getIngredientCount();
+                        if (ground.getCount() < needed) {
+                            return Optional.of(Component.translatable("theurgy.apparatus.kiln.blocked.not_enough_input",
+                                    needed, ground.getCount()));
+                        }
+                    }
+                }
+                ItemStack grinderInput = ItemUtil.getStack(grinder.input, 0);
+                if (!grinderInput.isEmpty()) {
+                    Optional<RecipeHolder<SaltExtractionRecipe>> recipeOpt = findRecipe(this.level, grinderInput);
+                    if (recipeOpt.isPresent()) {
+                        int needed = recipeOpt.get().value().getIngredientCount();
+                        if (grinderInput.getCount() < needed) {
+                            return Optional.of(Component.translatable("theurgy.apparatus.kiln.blocked.not_enough_input",
+                                    needed, grinderInput.getCount()));
+                        }
+                    }
+                }
             }
         }
         return Optional.empty();

@@ -1,7 +1,10 @@
 {
   "type": "theurgy:sulfur_extraction",
   "category": "misc",
-  "ingredient": "minecraft:baked_potato",
+  "ingredient": {
+    "count": 1,
+    "ingredient": "minecraft:baked_potato"
+  },
   "results": [
     {
       "id": "theurgy:fermentative_sulfur"

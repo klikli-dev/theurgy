@@ -1,7 +1,10 @@
 {
   "type": "theurgy:sulfur_extraction",
   "category": "misc",
-  "ingredient": "minecraft:glowstone",
+  "ingredient": {
+    "count": 1,
+    "ingredient": "minecraft:glowstone"
+  },
   "results": [
     {
       "count": 4,

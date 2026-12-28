@@ -1,7 +1,10 @@
 {
   "type": "theurgy:sulfur_extraction",
   "category": "misc",
-  "ingredient": "#c:gems/amethyst",
+  "ingredient": {
+    "count": 1,
+    "ingredient": "#c:gems/amethyst"
+  },
   "results": [
     {
       "id": "theurgy:vitreous_sulfur"

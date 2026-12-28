@@ -33,7 +33,9 @@ public class TheurgyRecipeManager {
             RecipeTypeRegistry.CATALYSATION.get(),
             RecipeTypeRegistry.REFORMATION.get(),
             RecipeTypeRegistry.FERMENTATION.get(),
-            RecipeTypeRegistry.DIGESTION.get()
+            RecipeTypeRegistry.MATTER_FERMENTATION.get(),
+            RecipeTypeRegistry.DIGESTION.get(),
+            RecipeTypeRegistry.SALT_DIGESTION.get()
     ));
 
     private final Map<RecipeType<?>, Collection<RecipeHolder<?>>> clientRecipeCache = new ConcurrentHashMap<>();

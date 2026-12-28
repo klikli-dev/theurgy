@@ -15,7 +15,7 @@ import com.klikli_dev.theurgy.content.apparatus.multiblock.calcinationkiln.Calci
 import com.klikli_dev.theurgy.content.apparatus.multiblock.centrifuge.CentrifugeMotorBlockEntity;
 import com.klikli_dev.theurgy.content.apparatus.multiblock.gearbox.GearboxBlock;
 import com.klikli_dev.theurgy.content.apparatus.multiblock.grinder.GrinderBlockEntity;
-import com.klikli_dev.theurgy.content.apparatus.multiblock.incubation.IncubationChamberBlockEntity;
+import com.klikli_dev.theurgy.content.apparatus.multiblock.incubation.IncubationPedestalBlockEntity;
 import com.klikli_dev.theurgy.content.apparatus.multiblock.incubation.PrincipleStorageBlockEntity;
 import com.klikli_dev.theurgy.content.apparatus.multiblock.incubation.SulfurRegulatorBlockEntity;
 import com.klikli_dev.theurgy.content.apparatus.multiblock.mercurialengine.MercurialEngineBlock;
@@ -29,6 +29,7 @@ import com.klikli_dev.theurgy.content.apparatus.multiblock.motion.belt.BeltRules
 import com.klikli_dev.theurgy.content.apparatus.multiblock.pulley.PulleyDiagnostics;
 import com.klikli_dev.theurgy.content.apparatus.multiblock.pump.PumpBlockEntity;
 import com.klikli_dev.theurgy.content.apparatus.multiblock.steamengine.SteamEngineBlockEntity;
+import com.klikli_dev.theurgy.content.apparatus.multiblock.tank.TankBlockEntity;
 import com.klikli_dev.theurgy.content.storage.FluidStorageHelper;
 import com.klikli_dev.theurgy.registry.CapabilityRegistry;
 import com.klikli_dev.theurgy.registry.FluidRegistry;
@@ -45,6 +46,7 @@ import net.minecraft.world.level.LevelReader;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.material.Fluids;
+import net.neoforged.neoforge.common.Tags;
 import net.neoforged.neoforge.fluids.FluidStack;
 import net.neoforged.neoforge.transfer.item.ItemUtil;
 import org.jetbrains.annotations.Nullable;
@@ -160,12 +162,14 @@ public record ApparatusHudSnapshot(
         float progress = controller.getOverallCraftingProgress(network);
         Optional<Component> blocker = findLookedAtError(level, network, pos, controller, true);
         PartStatus part = blocker.isEmpty() ? idleEnginePartStatus(level, pos) : PartStatus.NONE;
-        if (part == PartStatus.NONE && level.getBlockEntity(pos) instanceof PrincipleStorageBlockEntity<?> storage) {
+        if (part == PartStatus.NONE && level.getBlockEntity(pos) instanceof BoilerBlockEntity boiler && boiler.isWaterBath()) {
+            part = new PartStatus(Optional.of(Component.translatable("theurgy.apparatus.hud.boiler.water_bath")), Optional.empty(), Optional.empty());
+        } else if (part == PartStatus.NONE && level.getBlockEntity(pos) instanceof PrincipleStorageBlockEntity<?> storage) {
             part = new PartStatus(Optional.of(storage.getHudLabel()), Optional.empty(), Optional.empty());
         } else if (part == PartStatus.NONE && level.getBlockEntity(pos) instanceof SulfurRegulatorBlockEntity regulator) {
             part = new PartStatus(Optional.of(regulator.getHudLabel()), Optional.empty(), Optional.empty());
-        } else if (part == PartStatus.NONE && level.getBlockEntity(pos) instanceof IncubationChamberBlockEntity chamber) {
-            IncubationChamberBlockEntity master = chamber.getMasterChamber();
+        } else if (part == PartStatus.NONE && level.getBlockEntity(pos) instanceof IncubationPedestalBlockEntity chamber) {
+            IncubationPedestalBlockEntity master = chamber.getMasterChamber();
             if (master == null) {
                 master = chamber;
             }
@@ -395,21 +399,42 @@ public record ApparatusHudSnapshot(
         }
 
         List<FluidEntry> fluids = new ArrayList<>();
-        var fluidHandler = level.getCapability(CapabilityRegistry.FLUID_HANDLER, pos, state, be, null);
-        if (fluidHandler != null) {
-            int tanks = FluidStorageHelper.getTanks(fluidHandler);
-            for (int i = 0; i < tanks; i++) {
-                FluidStack fluid = FluidStorageHelper.getFluidInTank(fluidHandler, i);
-                int capacity = FluidStorageHelper.getTankCapacity(fluidHandler, i);
-                Optional<Component> emptyLabel = Optional.empty();
-                if (be instanceof BoilerBlockEntity) {
-                    if (i == BoilerBlockEntity.STEAM_SLOT) {
-                        emptyLabel = Optional.of(FluidRegistry.STEAM.get().getFluidType().getDescription());
-                    } else if (i == BoilerBlockEntity.WATER_SLOT) {
-                        emptyLabel = Optional.of(Fluids.WATER.getFluidType().getDescription());
-                    }
+        if (be instanceof BoilerBlockEntity boiler && boiler.isWaterBath()) {
+            ApparatusNetwork network = ApparatusNetwork.scan(level, pos);
+            MotionContext context = new MotionContext(level, network);
+            int waterAmount = 0;
+            int waterCapacity = 0;
+            for (TankBlockEntity tank : context.tanks()) {
+                FluidStack fluid = tank.tank.getFluid();
+                if (fluid.isEmpty() || fluid.is(Tags.Fluids.WATER)) {
+                    waterAmount += fluid.getAmount();
+                    waterCapacity += tank.tank.getCapacity();
                 }
-                fluids.add(new FluidEntry(fluid.isEmpty() ? FluidStack.EMPTY : fluid.copy(), capacity, emptyLabel));
+            }
+            if (waterCapacity > 0) {
+                fluids.add(new FluidEntry(
+                        waterAmount > 0 ? new FluidStack(Fluids.WATER, waterAmount) : FluidStack.EMPTY,
+                        waterCapacity,
+                        Optional.of(Fluids.WATER.getFluidType().getDescription())
+                ));
+            }
+        } else {
+            var fluidHandler = level.getCapability(CapabilityRegistry.FLUID_HANDLER, pos, state, be, null);
+            if (fluidHandler != null) {
+                int tanks = FluidStorageHelper.getTanks(fluidHandler);
+                for (int i = 0; i < tanks; i++) {
+                    FluidStack fluid = FluidStorageHelper.getFluidInTank(fluidHandler, i);
+                    int capacity = FluidStorageHelper.getTankCapacity(fluidHandler, i);
+                    Optional<Component> emptyLabel = Optional.empty();
+                    if (be instanceof BoilerBlockEntity) {
+                        if (i == BoilerBlockEntity.STEAM_SLOT) {
+                            emptyLabel = Optional.of(FluidRegistry.STEAM.get().getFluidType().getDescription());
+                        } else if (i == BoilerBlockEntity.WATER_SLOT) {
+                            emptyLabel = Optional.of(Fluids.WATER.getFluidType().getDescription());
+                        }
+                    }
+                    fluids.add(new FluidEntry(fluid.isEmpty() ? FluidStack.EMPTY : fluid.copy(), capacity, emptyLabel));
+                }
             }
         }
 

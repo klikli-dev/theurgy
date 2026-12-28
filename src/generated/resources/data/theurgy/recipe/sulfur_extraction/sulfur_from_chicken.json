@@ -1,7 +1,10 @@
 {
   "type": "theurgy:sulfur_extraction",
   "category": "misc",
-  "ingredient": "minecraft:chicken",
+  "ingredient": {
+    "count": 1,
+    "ingredient": "minecraft:chicken"
+  },
   "results": [
     {
       "id": "theurgy:fermentative_sulfur"

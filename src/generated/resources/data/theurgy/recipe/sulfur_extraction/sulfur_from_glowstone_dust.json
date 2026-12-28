@@ -1,7 +1,10 @@
 {
   "type": "theurgy:sulfur_extraction",
   "category": "misc",
-  "ingredient": "minecraft:glowstone_dust",
+  "ingredient": {
+    "count": 1,
+    "ingredient": "minecraft:glowstone_dust"
+  },
   "results": [
     {
       "id": "theurgy:solar_sulfur"

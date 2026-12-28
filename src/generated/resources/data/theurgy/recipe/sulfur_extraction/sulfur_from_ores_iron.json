@@ -1,7 +1,10 @@
 {
   "type": "theurgy:sulfur_extraction",
   "category": "misc",
-  "ingredient": "#c:ores/iron",
+  "ingredient": {
+    "count": 1,
+    "ingredient": "#c:ores/iron"
+  },
   "results": [
     {
       "count": 6,

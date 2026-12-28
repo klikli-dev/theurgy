@@ -1,7 +1,10 @@
 {
   "type": "theurgy:sulfur_extraction",
   "category": "misc",
-  "ingredient": "minecraft:nether_star",
+  "ingredient": {
+    "count": 1,
+    "ingredient": "minecraft:nether_star"
+  },
   "results": [
     {
       "count": 2,

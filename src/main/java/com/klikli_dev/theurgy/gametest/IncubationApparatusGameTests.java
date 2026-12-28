@@ -21,7 +21,8 @@ import com.klikli_dev.theurgy.content.apparatus.multiblock.incubation.Coagulatio
 import com.klikli_dev.theurgy.content.apparatus.multiblock.incubation.FluxCoilBlock;
 import com.klikli_dev.theurgy.content.apparatus.multiblock.incubation.FluxCoilBlockEntity;
 import com.klikli_dev.theurgy.content.apparatus.multiblock.incubation.IncubationChamberBlock;
-import com.klikli_dev.theurgy.content.apparatus.multiblock.incubation.IncubationChamberBlockEntity;
+import com.klikli_dev.theurgy.content.apparatus.multiblock.incubation.IncubationPedestalBlock;
+import com.klikli_dev.theurgy.content.apparatus.multiblock.incubation.IncubationPedestalBlockEntity;
 import com.klikli_dev.theurgy.content.apparatus.multiblock.incubation.IncubationConstants;
 import com.klikli_dev.theurgy.content.apparatus.multiblock.incubation.IncubationJob;
 import com.klikli_dev.theurgy.content.apparatus.multiblock.incubation.MercuryVesselBlockEntity;
@@ -50,6 +51,7 @@ import net.minecraft.gametest.framework.GameTestHelper;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.contents.TranslatableContents;
+import net.minecraft.server.level.ServerLevel;
 import net.minecraft.util.ProblemReporter;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.entity.EntityType;
@@ -58,14 +60,19 @@ import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
+import net.minecraft.world.level.ClipContext;
 import net.minecraft.world.level.GameType;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.properties.DoubleBlockHalf;
 import net.minecraft.world.level.storage.TagValueInput;
 import net.minecraft.world.level.storage.TagValueOutput;
+import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.BlockHitResult;
+import net.minecraft.world.phys.HitResult;
 import net.minecraft.world.phys.Vec3;
+import net.minecraft.world.phys.shapes.CollisionContext;
+import net.minecraft.world.phys.shapes.VoxelShape;
 import net.neoforged.neoforge.transfer.item.ItemResource;
 import net.neoforged.neoforge.transfer.item.ItemUtil;
 import net.neoforged.neoforge.transfer.transaction.Transaction;
@@ -114,11 +121,9 @@ public final class IncubationApparatusGameTests {
         BlockPos collector = chamber.east();
 
         helper.setBlock(heater, mercurialHeater ? BlockRegistry.MERCURIAL_HEATER.get() : BlockRegistry.HEATER.get());
-        helper.setBlock(chamber, BlockRegistry.INCUBATION_CHAMBER.get().defaultBlockState()
-                .setValue(IncubationChamberBlock.HALF, DoubleBlockHalf.LOWER)
-                .setValue(IncubationChamberBlock.FACING, Direction.NORTH));
+        helper.setBlock(chamber, BlockRegistry.INCUBATION_PEDESTAL.get().defaultBlockState()
+                .setValue(IncubationPedestalBlock.FACING, Direction.NORTH));
         helper.setBlock(chamber.above(), BlockRegistry.INCUBATION_CHAMBER.get().defaultBlockState()
-                .setValue(IncubationChamberBlock.HALF, DoubleBlockHalf.UPPER)
                 .setValue(IncubationChamberBlock.FACING, Direction.NORTH));
         helper.setBlock(pipe, BlockRegistry.BRASS_PIPE.get());
         helper.setBlock(pipe.west(), BlockRegistry.BRASS_PIPE.get());
@@ -185,8 +190,17 @@ public final class IncubationApparatusGameTests {
         return total;
     }
 
-    private static IncubationChamberBlockEntity chamber(GameTestHelper helper, BlockPos rel) {
-        return (IncubationChamberBlockEntity) helper.getLevel().getBlockEntity(helper.absolutePos(rel));
+    private static void tickMachine(GameTestHelper helper, Rig rig, IncubationPedestalBlockEntity controller, int ticks) {
+        for (int i = 0; i < ticks; i++) {
+            controller.tickServer();
+            if (helper.getLevel().getBlockEntity(helper.absolutePos(rig.heater)) instanceof HeaterBlockEntity h) {
+                h.tickServer();
+            }
+        }
+    }
+
+    private static IncubationPedestalBlockEntity chamber(GameTestHelper helper, BlockPos rel) {
+        return (IncubationPedestalBlockEntity) helper.getLevel().getBlockEntity(helper.absolutePos(rel));
     }
 
     private static void rescan(GameTestHelper helper, BlockPos chamberPos) {
@@ -196,7 +210,7 @@ public final class IncubationApparatusGameTests {
     // 1. Assembly and each missing required part
     public static void assemblyAndMissingParts(GameTestHelper helper) {
         Rig rig = buildMinimalRig(helper, false);
-        IncubationChamberBlockEntity controller = chamber(helper, rig.chamber);
+        IncubationPedestalBlockEntity controller = chamber(helper, rig.chamber);
         controller.rescan();
         ApparatusNetwork full = controller.getLastScan();
         helper.assertTrue(full != null && controller.evaluate(full).valid(),
@@ -227,7 +241,7 @@ public final class IncubationApparatusGameTests {
         setDial(helper, rig.regulator, 3);
         rescan(helper, rig.chamber);
 
-        IncubationChamberBlockEntity controller = chamber(helper, rig.chamber);
+        IncubationPedestalBlockEntity controller = chamber(helper, rig.chamber);
         for (int i = 0; i < 400; i++) {
             controller.tickServer();
             if (helper.getLevel().getBlockEntity(helper.absolutePos(rig.heater)) instanceof HeaterBlockEntity h) {
@@ -266,7 +280,7 @@ public final class IncubationApparatusGameTests {
         setDial(helper, rig.regulator, 3);
         rescan(helper, rig.chamber);
 
-        IncubationChamberBlockEntity controller = chamber(helper, rig.chamber);
+        IncubationPedestalBlockEntity controller = chamber(helper, rig.chamber);
         var profile = controller.getCachedProfile(controller.getLastScan());
         helper.assertTrue(profile != null && profile.yieldPercent() == IncubationConstants.MAX_YIELD_PERCENT,
                 "Expected 100% yield with pelican + mold, got " + (profile == null ? -1 : profile.yieldPercent()));
@@ -296,7 +310,7 @@ public final class IncubationApparatusGameTests {
         setDial(helper, rig.regulator, 3);
         rescan(helper, rig.chamber);
 
-        IncubationChamberBlockEntity controller = chamber(helper, rig.chamber);
+        IncubationPedestalBlockEntity controller = chamber(helper, rig.chamber);
         var profile = controller.getCachedProfile(controller.getLastScan());
         helper.assertTrue(profile != null && profile.yieldPercent() == 75,
                 "Expected 75% yield with mold alone");
@@ -328,7 +342,7 @@ public final class IncubationApparatusGameTests {
         setAspect(helper, reg2, SulfurAspect.FIXATIVE);
         rescan(helper, rig.chamber);
 
-        IncubationChamberBlockEntity controller = chamber(helper, rig.chamber);
+        IncubationPedestalBlockEntity controller = chamber(helper, rig.chamber);
         Component blocker = controller.getBlockerMessage(controller.getLastScan());
         helper.assertTrue(blocker != null && blocker.getString().toLowerCase().contains("duplicate"),
                 "Expected duplicate aspect blocker, got: " + blocker);
@@ -434,7 +448,7 @@ public final class IncubationApparatusGameTests {
         helper.setBlock(coilPos, BlockRegistry.FLUX_COIL.get().defaultBlockState().setValue(FluxCoilBlock.FACING, Direction.SOUTH));
         fuelHeater(helper, rig.heater, 1000);
 
-        IncubationChamberBlockEntity controller = chamber(helper, rig.chamber);
+        IncubationPedestalBlockEntity controller = chamber(helper, rig.chamber);
         var coil = (FluxCoilBlockEntity) helper.getLevel().getBlockEntity(helper.absolutePos(coilPos));
         coil.mercuryFlux.set(0);
 
@@ -469,7 +483,7 @@ public final class IncubationApparatusGameTests {
     // 9. Save/load mid-batch preserves progress and yield remainder
     public static void saveLoadMidBatchWithRemainder(GameTestHelper helper) {
         Rig rig = buildMinimalRig(helper, false);
-        IncubationChamberBlockEntity controller = chamber(helper, rig.chamber);
+        IncubationPedestalBlockEntity controller = chamber(helper, rig.chamber);
         IncubationSignature sig = IncubationSignature.of(SaltDomain.METALLIC, MercuryTier.CRUDE, SulfurAspect.FIXATIVE, 3);
         IncubationJob job = new IncubationJob(sig, new ItemStack(Items.IRON_INGOT), 75, 0, 20, 0,
                 List.of(new ItemStack(ItemRegistry.METALLIC_SALT.get(), 1)));
@@ -479,7 +493,7 @@ public final class IncubationApparatusGameTests {
         job.save(out.child("incubation"));
         CompoundTag saved = out.buildResult();
 
-        IncubationChamberBlockEntity loaded = new IncubationChamberBlockEntity(helper.absolutePos(rig.chamber),
+        IncubationPedestalBlockEntity loaded = new IncubationPedestalBlockEntity(helper.absolutePos(rig.chamber),
                 helper.getBlockState(rig.chamber));
         loaded.loadAdditional(TagValueInput.create(ProblemReporter.DISCARDING, helper.getLevel().registryAccess(), saved));
         helper.assertTrue(loaded.getIncubationJob() != null, "Job should reload");
@@ -608,7 +622,7 @@ public final class IncubationApparatusGameTests {
     }
 
     private static void tickRig(GameTestHelper helper, Rig rig, int ticks) {
-        IncubationChamberBlockEntity controller = chamber(helper, rig.chamber);
+        IncubationPedestalBlockEntity controller = chamber(helper, rig.chamber);
         for (int i = 0; i < ticks; i++) {
             controller.tickServer();
             var hbe = helper.getLevel().getBlockEntity(helper.absolutePos(rig.heater));
@@ -641,7 +655,7 @@ public final class IncubationApparatusGameTests {
         setDial(helper, reg2, 2);
         rescan(helper, rig.chamber);
 
-        IncubationChamberBlockEntity controller = chamber(helper, rig.chamber);
+        IncubationPedestalBlockEntity controller = chamber(helper, rig.chamber);
         Component blocker = controller.getBlockerMessage(controller.getLastScan());
         helper.assertTrue("theurgy.apparatus.incubation.blocked.needs_heat_tier".equals(translationKey(blocker)),
                 "Expected needs_heat_tier on plain heater, got: " + translationKey(blocker));
@@ -677,7 +691,7 @@ public final class IncubationApparatusGameTests {
         setDial(helper, reg2, 3);
         rescan(helper, rig.chamber);
 
-        IncubationChamberBlockEntity controller = chamber(helper, rig.chamber);
+        IncubationPedestalBlockEntity controller = chamber(helper, rig.chamber);
         helper.assertTrue("theurgy.apparatus.incubation.blocked.needs_heat_tier".equals(
                 translationKey(controller.getBlockerMessage(controller.getLastScan()))),
                 "Sublimated on plain heater must report needs_heat_tier");
@@ -739,7 +753,7 @@ public final class IncubationApparatusGameTests {
         setDial(helper, rig.regulator, 3);
         rescan(helper, rig.chamber);
 
-        IncubationChamberBlockEntity controller = chamber(helper, rig.chamber);
+        IncubationPedestalBlockEntity controller = chamber(helper, rig.chamber);
         var profile = controller.getCachedProfile(controller.getLastScan());
         helper.assertTrue(profile != null && profile.yieldPercent() == 75, "Expected 75% yield with pelican alone");
 
@@ -776,7 +790,7 @@ public final class IncubationApparatusGameTests {
         rescan(helper, rig.chamber);
 
         tickRig(helper, rig, 5);
-        IncubationChamberBlockEntity controller = chamber(helper, rig.chamber);
+        IncubationPedestalBlockEntity controller = chamber(helper, rig.chamber);
         helper.assertTrue(controller.getIncubationJob() != null, "Batch should be running");
         ItemStack originalResult = controller.getIncubationJob().result.copy();
 
@@ -795,11 +809,9 @@ public final class IncubationApparatusGameTests {
         BlockPos h2 = new BlockPos(3, 1, 0);
         BlockPos c2 = h2.above();
         helper.setBlock(h2, BlockRegistry.HEATER.get());
-        helper.setBlock(c2, BlockRegistry.INCUBATION_CHAMBER.get().defaultBlockState()
-                .setValue(IncubationChamberBlock.HALF, DoubleBlockHalf.LOWER)
-                .setValue(IncubationChamberBlock.FACING, Direction.NORTH));
+        helper.setBlock(c2, BlockRegistry.INCUBATION_PEDESTAL.get().defaultBlockState()
+                .setValue(IncubationPedestalBlock.FACING, Direction.NORTH));
         helper.setBlock(c2.above(), BlockRegistry.INCUBATION_CHAMBER.get().defaultBlockState()
-                .setValue(IncubationChamberBlock.HALF, DoubleBlockHalf.UPPER)
                 .setValue(IncubationChamberBlock.FACING, Direction.NORTH));
         helper.setBlock(new BlockPos(3, 2, 1), BlockRegistry.BRASS_PIPE.get());
         helper.setBlock(new BlockPos(4, 2, 1), BlockRegistry.BRASS_PIPE.get());
@@ -818,7 +830,7 @@ public final class IncubationApparatusGameTests {
         rescan(helper, rig.chamber);
         rescan(helper, c2);
 
-        IncubationChamberBlockEntity master = chamber(helper, rig.chamber).getMasterChamber();
+        IncubationPedestalBlockEntity master = chamber(helper, rig.chamber).getMasterChamber();
         for (int i = 0; i < 10; i++) {
             master.tickServer();
             ((HeaterBlockEntity) helper.getLevel().getBlockEntity(helper.absolutePos(rig.heater))).tickServer();
@@ -844,11 +856,9 @@ public final class IncubationApparatusGameTests {
         BlockPos h2 = new BlockPos(2, 1, 1);
         BlockPos c2 = h2.above();
         helper.setBlock(h2, BlockRegistry.HEATER.get());
-        helper.setBlock(c2, BlockRegistry.INCUBATION_CHAMBER.get().defaultBlockState()
-                .setValue(IncubationChamberBlock.HALF, DoubleBlockHalf.LOWER)
-                .setValue(IncubationChamberBlock.FACING, Direction.NORTH));
+        helper.setBlock(c2, BlockRegistry.INCUBATION_PEDESTAL.get().defaultBlockState()
+                .setValue(IncubationPedestalBlock.FACING, Direction.NORTH));
         helper.setBlock(c2.above(), BlockRegistry.INCUBATION_CHAMBER.get().defaultBlockState()
-                .setValue(IncubationChamberBlock.HALF, DoubleBlockHalf.UPPER)
                 .setValue(IncubationChamberBlock.FACING, Direction.NORTH));
         helper.setBlock(new BlockPos(1, 2, 1), BlockRegistry.BRASS_PIPE.get());
         helper.setBlock(new BlockPos(1, 2, 2), BlockRegistry.BRASS_PIPE.get());
@@ -864,7 +874,7 @@ public final class IncubationApparatusGameTests {
         rescan(helper, rig.chamber);
         rescan(helper, c2);
 
-        IncubationChamberBlockEntity master = chamber(helper, rig.chamber).getMasterChamber();
+        IncubationPedestalBlockEntity master = chamber(helper, rig.chamber).getMasterChamber();
         master.tickServer();
         helper.assertTrue(master.getConjunctionJobs().size() == 2,
                 "Expected 2 active conjunction jobs, got " + master.getConjunctionJobs().size());
@@ -891,7 +901,7 @@ public final class IncubationApparatusGameTests {
         setDial(helper, rig.regulator, 3);
         rescan(helper, rig.chamber);
 
-        IncubationChamberBlockEntity controller = chamber(helper, rig.chamber);
+        IncubationPedestalBlockEntity controller = chamber(helper, rig.chamber);
         // Put a done job that produces 1 whole iron ingot at 100%
         IncubationSignature sig = IncubationSignature.of(SaltDomain.METALLIC, MercuryTier.CRUDE, SulfurAspect.FIXATIVE, 3);
         IncubationJob job = new IncubationJob(sig, new ItemStack(Items.IRON_INGOT), 100, 0, 1, 0, List.of());
@@ -922,8 +932,9 @@ public final class IncubationApparatusGameTests {
     // 19. Real saveAdditional / loadAdditional round-trip incl. conjunctionJobs, coagulationJobs, yieldRemainders
     public static void saveLoadRealSerialization(GameTestHelper helper) {
         Rig rig = buildMinimalRig(helper, false);
-        IncubationChamberBlockEntity controller = chamber(helper, rig.chamber);
         IncubationSignature sig = IncubationSignature.of(SaltDomain.METALLIC, MercuryTier.CRUDE, SulfurAspect.FIXATIVE, 3);
+        BlockPos conjPos = helper.absolutePos(new BlockPos(1, 2, 3));
+        BlockPos coagPos = helper.absolutePos(new BlockPos(4, 5, 6));
 
         IncubationJob conjJob = new IncubationJob(sig, new ItemStack(Items.IRON_INGOT), 75, 10, 10, 10,
                 List.of(new ItemStack(ItemRegistry.METALLIC_SALT.get(), 1)));
@@ -931,20 +942,35 @@ public final class IncubationApparatusGameTests {
         IncubationJob coagJob = new IncubationJob(sig, new ItemStack(Items.GOLD_INGOT), 100, 10, 10, 10,
                 List.of(new ItemStack(ItemRegistry.CRUDE_MERCURY.get(), 1)));
         coagJob.progress = 4.25;
-        controller.getConjunctionJobs().put(new BlockPos(1, 2, 3), conjJob);
-        controller.getCoagulationJobs().put(new BlockPos(4, 5, 6), coagJob);
+        IncubationJob towerJob = new IncubationJob(sig, new ItemStack(Items.NETHERITE_INGOT), 50, 4, 5, 6,
+                List.of(new ItemStack(ItemRegistry.FIXATIVE_SULFUR.get(), 3)));
+        towerJob.progress = 2.75;
+
+        // Populate a detached block entity so the live controller in the world is not modified by the test.
+        IncubationPedestalBlockEntity source = new IncubationPedestalBlockEntity(helper.absolutePos(rig.chamber),
+                helper.getBlockState(rig.chamber));
+        TagValueOutput towerOut = TagValueOutput.createWithContext(ProblemReporter.DISCARDING, helper.getLevel().registryAccess());
+        towerJob.save(towerOut.child("incubation"));
+        source.loadAdditional(TagValueInput.create(ProblemReporter.DISCARDING, helper.getLevel().registryAccess(), towerOut.buildResult()));
+        source.getConjunctionJobs().put(conjPos, conjJob);
+        source.getCoagulationJobs().put(coagPos, coagJob);
 
         TagValueOutput out = TagValueOutput.createWithContext(ProblemReporter.DISCARDING, helper.getLevel().registryAccess());
-        controller.saveAdditional(out);
+        source.saveAdditional(out);
         CompoundTag tag = out.buildResult();
 
-        IncubationChamberBlockEntity loaded = new IncubationChamberBlockEntity(helper.absolutePos(rig.chamber),
+        IncubationPedestalBlockEntity loaded = new IncubationPedestalBlockEntity(helper.absolutePos(rig.chamber),
                 helper.getBlockState(rig.chamber));
         loaded.loadAdditional(TagValueInput.create(ProblemReporter.DISCARDING, helper.getLevel().registryAccess(), tag));
+        helper.assertTrue(loaded.getIncubationJob() != null, "Tower incubation job must round-trip");
+        helper.assertTrue(loaded.getIncubationJob().progress == 2.75, "Tower job progress must round-trip");
+        helper.assertTrue(loaded.getIncubationJob().result.is(Items.NETHERITE_INGOT)
+                        && loaded.getIncubationJob().consumed.size() == 1,
+                "Tower job result and consumed ingredients must round-trip");
         helper.assertTrue(loaded.getConjunctionJobs().size() == 1, "Conjunction job must round-trip");
         helper.assertTrue(loaded.getCoagulationJobs().size() == 1, "Coagulation job must round-trip");
-        helper.assertTrue(loaded.getConjunctionJobs().get(new BlockPos(1, 2, 3)).progress == 3.5, "Conjunction progress preserved");
-        helper.assertTrue(loaded.getCoagulationJobs().get(new BlockPos(4, 5, 6)).progress == 4.25, "Coagulation progress preserved");
+        helper.assertTrue(loaded.getConjunctionJobs().get(conjPos).progress == 3.5, "Conjunction progress preserved");
+        helper.assertTrue(loaded.getCoagulationJobs().get(coagPos).progress == 4.25, "Coagulation progress preserved");
         helper.succeed();
     }
 
@@ -955,7 +981,7 @@ public final class IncubationApparatusGameTests {
         BlockPos salt2 = rig.pipe.west().west();
         helper.setBlock(salt2, BlockRegistry.SALT_VESSEL.get());
         rescan(helper, rig.chamber);
-        IncubationChamberBlockEntity controller = chamber(helper, rig.chamber);
+        IncubationPedestalBlockEntity controller = chamber(helper, rig.chamber);
         helper.assertTrue("theurgy.apparatus.incubation.blocked.too_many_salt_vessels".equals(
                 translationKey(controller.getBlockerMessage(controller.getLastScan()))),
                 "Expected too_many_salt_vessels");
@@ -1045,7 +1071,7 @@ public final class IncubationApparatusGameTests {
     // 22. Breaking chamber drops consumed ingredients once
     public static void breakingChamberDropsIngredients(GameTestHelper helper) {
         Rig rig = buildMinimalRig(helper, false);
-        IncubationChamberBlockEntity controller = chamber(helper, rig.chamber);
+        IncubationPedestalBlockEntity controller = chamber(helper, rig.chamber);
         IncubationSignature sig = IncubationSignature.of(SaltDomain.METALLIC, MercuryTier.CRUDE, SulfurAspect.FIXATIVE, 3);
         IncubationJob job = new IncubationJob(sig, new ItemStack(Items.IRON_INGOT), 100, 0, 20, 0,
                 List.of(new ItemStack(ItemRegistry.METALLIC_SALT.get(), 1),
@@ -1068,6 +1094,267 @@ public final class IncubationApparatusGameTests {
         }
         helper.assertTrue(salts == 1 && sulfurs == 3,
                 "Expected dropped 1 salt & 3 sulfur, got salt=" + salts + " sulfur=" + sulfurs);
+        helper.succeed();
+    }
+
+    // 22a. The glass chamber only survives on top of a pedestal, never on a heater or a loose block
+    public static void glassOnlyOnPedestal(GameTestHelper helper) {
+        BlockPos pedestalPos = new BlockPos(3, 2, 2);
+        helper.setBlock(pedestalPos, BlockRegistry.INCUBATION_PEDESTAL.get().defaultBlockState()
+                .setValue(IncubationPedestalBlock.FACING, Direction.NORTH));
+        BlockPos glassPos = pedestalPos.above();
+        helper.setBlock(glassPos, BlockRegistry.INCUBATION_CHAMBER.get().defaultBlockState()
+                .setValue(IncubationChamberBlock.FACING, Direction.NORTH));
+        helper.assertTrue(helper.getBlockState(glassPos).canSurvive(helper.getLevel(), helper.absolutePos(glassPos)),
+                "Glass chamber should survive on top of a pedestal");
+
+        BlockPos loosePos = new BlockPos(6, 3, 6);
+        helper.setBlock(loosePos.below(), Blocks.STONE);
+        helper.setBlock(loosePos, BlockRegistry.INCUBATION_CHAMBER.get().defaultBlockState()
+                .setValue(IncubationChamberBlock.FACING, Direction.NORTH));
+        helper.assertTrue(!helper.getBlockState(loosePos).canSurvive(helper.getLevel(), helper.absolutePos(loosePos)),
+                "Glass chamber must not survive on a plain block");
+
+        BlockPos heaterTopPos = new BlockPos(9, 2, 6);
+        helper.setBlock(heaterTopPos.below(), BlockRegistry.HEATER.get());
+        helper.setBlock(heaterTopPos, BlockRegistry.INCUBATION_CHAMBER.get().defaultBlockState()
+                .setValue(IncubationChamberBlock.FACING, Direction.NORTH));
+        helper.assertTrue(!helper.getBlockState(heaterTopPos).canSurvive(helper.getLevel(), helper.absolutePos(heaterTopPos)),
+                "Glass chamber must not survive directly on a heater");
+        helper.succeed();
+    }
+
+    // 22b. Breaking the pedestal drops the glass chamber, which is removed with it
+    public static void pedestalBreakDropsGlass(GameTestHelper helper) {
+        Rig rig = buildMinimalRig(helper, false);
+        BlockPos glassPos = rig.chamber.above();
+        helper.destroyBlock(rig.chamber);
+        helper.runAfterDelay(2, () -> {
+            helper.assertTrue(helper.getBlockState(glassPos).isAir(), "Glass chamber should be removed with its pedestal");
+            int glass = 0;
+            for (ItemEntity entity : helper.getEntities(EntityType.ITEM, glassPos, 2.0)) {
+                if (entity.getItem().is(ItemRegistry.INCUBATION_CHAMBER.get())) {
+                    glass += entity.getItem().getCount();
+                }
+            }
+            helper.assertTrue(glass == 1, "Expected exactly 1 dropped incubation chamber glass, got " + glass);
+            helper.succeed();
+        });
+    }
+
+    // 22c. Without the glass on top, the pedestal does not run and keeps its ingredients
+    public static void noProcessingWithoutGlass(GameTestHelper helper) {
+        Rig rig = buildMinimalRig(helper, false);
+        helper.setBlock(rig.chamber.above(), Blocks.AIR);
+        fuelHeater(helper, rig.heater, 16);
+        insertInto(helper, rig.salt, new ItemStack(ItemRegistry.METALLIC_SALT.get(), 2));
+        insertInto(helper, rig.mercury, new ItemStack(ItemRegistry.CRUDE_MERCURY.get(), 2));
+        insertInto(helper, rig.sulfur, new ItemStack(ItemRegistry.FIXATIVE_SULFUR.get(), 6));
+        setAspect(helper, rig.regulator, SulfurAspect.FIXATIVE);
+        setDial(helper, rig.regulator, 3);
+        rescan(helper, rig.chamber);
+
+        IncubationPedestalBlockEntity controller = chamber(helper, rig.chamber);
+        tickMachine(helper, rig, controller, 400);
+        helper.assertTrue(controller.getIncubationJob() == null, "No job should start without the glass chamber");
+        helper.assertTrue(countInCollector(helper, rig.collector, Items.IRON_INGOT) == 0,
+                "Nothing should be produced without the glass chamber");
+        var sv = (SaltVesselBlockEntity) helper.getLevel().getBlockEntity(helper.absolutePos(rig.salt));
+        helper.assertTrue(sv.getStoredCount() == 2, "Salt must stay in the vessel without the glass chamber");
+        ApparatusNetwork scan = controller.getLastScan();
+        helper.assertTrue(scan != null && controller.getBlockerMessage(scan) != null,
+                "Expected a blocker hint for the missing glass chamber");
+        helper.succeed();
+    }
+
+    // 22d. Taking the glass off pauses the running job, putting it back resumes it without loss or duplication
+    public static void jobSurvivesGlassRemoval(GameTestHelper helper) {
+        Rig rig = buildMinimalRig(helper, false);
+        BlockPos glassPos = rig.chamber.above();
+        fuelHeater(helper, rig.heater, 16);
+        insertInto(helper, rig.salt, new ItemStack(ItemRegistry.METALLIC_SALT.get(), 2));
+        insertInto(helper, rig.mercury, new ItemStack(ItemRegistry.CRUDE_MERCURY.get(), 2));
+        insertInto(helper, rig.sulfur, new ItemStack(ItemRegistry.FIXATIVE_SULFUR.get(), 6));
+        setAspect(helper, rig.regulator, SulfurAspect.FIXATIVE);
+        setDial(helper, rig.regulator, 3);
+        rescan(helper, rig.chamber);
+
+        IncubationPedestalBlockEntity controller = chamber(helper, rig.chamber);
+        tickMachine(helper, rig, controller, 100);
+        IncubationJob running = controller.getIncubationJob();
+        helper.assertTrue(running != null && running.progress > 0, "Expected a running job before the glass is removed");
+        double pausedAt = running.progress;
+
+        helper.setBlock(glassPos, Blocks.AIR);
+        rescan(helper, rig.chamber);
+        tickMachine(helper, rig, controller, 200);
+        helper.assertTrue(controller.getIncubationJob() == running, "The job should stay on the pedestal while the glass is off");
+        helper.assertTrue(running.progress == pausedAt,
+                "The job should pause while the glass is off, progress " + running.progress + " vs " + pausedAt);
+
+        helper.setBlock(glassPos, BlockRegistry.INCUBATION_CHAMBER.get().defaultBlockState()
+                .setValue(IncubationChamberBlock.FACING, Direction.NORTH));
+        rescan(helper, rig.chamber);
+        tickMachine(helper, rig, controller, 400);
+        helper.assertTrue(countInCollector(helper, rig.collector, Items.IRON_INGOT) == 1,
+                "Expected 1 iron ingot from 2 batches after the glass was put back, got "
+                        + countInCollector(helper, rig.collector, Items.IRON_INGOT));
+        var sv = (SaltVesselBlockEntity) helper.getLevel().getBlockEntity(helper.absolutePos(rig.salt));
+        var mv = (MercuryVesselBlockEntity) helper.getLevel().getBlockEntity(helper.absolutePos(rig.mercury));
+        var suv = (SulfurVesselBlockEntity) helper.getLevel().getBlockEntity(helper.absolutePos(rig.sulfur));
+        helper.assertTrue(sv.getStoredCount() == 0 && mv.getStoredCount() == 0 && suv.getStoredCount() == 0,
+                "Expected exact consumption of 2 salt, 2 mercury, 6 sulfur across the pause");
+        helper.succeed();
+    }
+
+    // 22f. A running job survives a save/reload and a glass removal/restore cycle without loss or duplication
+    public static void jobSurvivesReloadAndGlassCycle(GameTestHelper helper) {
+        Rig rig = buildMinimalRig(helper, false);
+        BlockPos glassPos = rig.chamber.above();
+        fuelHeater(helper, rig.heater, 16);
+        insertInto(helper, rig.salt, new ItemStack(ItemRegistry.METALLIC_SALT.get(), 2));
+        insertInto(helper, rig.mercury, new ItemStack(ItemRegistry.CRUDE_MERCURY.get(), 2));
+        insertInto(helper, rig.sulfur, new ItemStack(ItemRegistry.FIXATIVE_SULFUR.get(), 6));
+        setAspect(helper, rig.regulator, SulfurAspect.FIXATIVE);
+        setDial(helper, rig.regulator, 3);
+        rescan(helper, rig.chamber);
+
+        IncubationPedestalBlockEntity controller = chamber(helper, rig.chamber);
+        tickMachine(helper, rig, controller, 40);
+        IncubationJob running = controller.getIncubationJob();
+        helper.assertTrue(running != null && running.progress > 0 && running.progress < running.incubationTicks,
+                "Expected a running job before saving");
+        double savedProgress = running.progress;
+
+        // Save the block entity as the world save / chunk unload would.
+        TagValueOutput out = TagValueOutput.createWithContext(ProblemReporter.DISCARDING, helper.getLevel().registryAccess());
+        controller.saveAdditional(out);
+        CompoundTag saved = out.buildResult();
+
+        // Take the glass off: the job must pause and stay on the pedestal.
+        helper.setBlock(glassPos, Blocks.AIR);
+        rescan(helper, rig.chamber);
+        tickMachine(helper, rig, controller, 30);
+        helper.assertTrue(controller.getIncubationJob() == running, "Job must stay on the pedestal while glass is off");
+        helper.assertTrue(running.progress == savedProgress,
+                "Job progress must pause while glass is off, got " + running.progress + " vs " + savedProgress);
+
+        // Simulate chunk unload/reload by loading the saved tag back into the block entity.
+        controller.loadAdditional(TagValueInput.create(ProblemReporter.DISCARDING, helper.getLevel().registryAccess(), saved));
+        controller.rescan();
+        IncubationJob reloaded = controller.getIncubationJob();
+        helper.assertTrue(reloaded != null, "Job must reload from the saved block entity tag");
+        helper.assertTrue(reloaded.progress == savedProgress,
+                "Reloaded job must keep exact progress, got " + reloaded.progress + " vs " + savedProgress);
+        helper.assertTrue(reloaded.consumed.size() == running.consumed.size(),
+                "Reloaded job must keep its consumed ingredient list");
+        helper.assertTrue(reloaded.result.is(Items.IRON_INGOT) && reloaded.yieldPercent == 50,
+                "Reloaded job must keep result and yield percent");
+
+        // Glass is still off after the reload: the job stays paused.
+        tickMachine(helper, rig, controller, 20);
+        helper.assertTrue(controller.getIncubationJob() == reloaded && reloaded.progress == savedProgress,
+                "Reloaded job must stay paused while glass is off");
+
+        // Put the glass back: the job resumes and both batches finish exactly once.
+        helper.setBlock(glassPos, BlockRegistry.INCUBATION_CHAMBER.get().defaultBlockState()
+                .setValue(IncubationChamberBlock.FACING, Direction.NORTH));
+        rescan(helper, rig.chamber);
+        tickMachine(helper, rig, controller, 400);
+        helper.assertTrue(countInCollector(helper, rig.collector, Items.IRON_INGOT) == 1,
+                "Expected exactly 1 iron ingot from 2 batches at 50% yield, got "
+                        + countInCollector(helper, rig.collector, Items.IRON_INGOT));
+        helper.assertTrue(controller.getIncubationJob() == null, "Job must be cleared after finishing");
+        var sv = (SaltVesselBlockEntity) helper.getLevel().getBlockEntity(helper.absolutePos(rig.salt));
+        var mv = (MercuryVesselBlockEntity) helper.getLevel().getBlockEntity(helper.absolutePos(rig.mercury));
+        var suv = (SulfurVesselBlockEntity) helper.getLevel().getBlockEntity(helper.absolutePos(rig.sulfur));
+        helper.assertTrue(sv.getStoredCount() == 0 && mv.getStoredCount() == 0 && suv.getStoredCount() == 0,
+                "Expected exact consumption of 2 salt, 2 mercury, 6 sulfur across save/reload");
+        helper.assertTrue(controller.getYieldRemainder(Items.IRON_INGOT) == 0,
+                "Expected no leftover yield remainder after two 50% batches, got "
+                        + controller.getYieldRemainder(Items.IRON_INGOT));
+        int droppedGlass = 0;
+        int droppedIngredients = 0;
+        for (ItemEntity entity : helper.getEntities(EntityType.ITEM, glassPos, 4.0)) {
+            if (entity.getItem().is(ItemRegistry.INCUBATION_CHAMBER.get())) {
+                droppedGlass += entity.getItem().getCount();
+            } else if (entity.getItem().is(ItemRegistry.METALLIC_SALT.get())
+                    || entity.getItem().is(ItemRegistry.CRUDE_MERCURY.get())
+                    || entity.getItem().is(ItemRegistry.FIXATIVE_SULFUR.get())) {
+                droppedIngredients += entity.getItem().getCount();
+            }
+        }
+        helper.assertTrue(droppedGlass == 0 && droppedIngredients == 0,
+                "No glass or ingredient may be duplicated on the ground, got glass=" + droppedGlass
+                        + " ingredients=" + droppedIngredients);
+        helper.succeed();
+    }
+
+    // 22e. Pedestal and glass collision shapes meet seamlessly, and ray tracing has no hole at the seam
+    public static void pedestalAndChamberShapes(GameTestHelper helper) {
+        Rig rig = buildMinimalRig(helper, false);
+        BlockPos pedestalPos = rig.chamber;
+        BlockPos chamberPos = pedestalPos.above();
+        ServerLevel level = helper.getLevel();
+        BlockPos pedestalAbs = helper.absolutePos(pedestalPos);
+        BlockPos chamberAbs = helper.absolutePos(chamberPos);
+
+        BlockState pedestalState = helper.getBlockState(pedestalPos);
+        BlockState chamberState = helper.getBlockState(chamberPos);
+
+        VoxelShape pedestalCollision = pedestalState.getCollisionShape(level, pedestalAbs);
+        VoxelShape pedestalSelection = pedestalState.getShape(level, pedestalAbs);
+        VoxelShape chamberCollision = chamberState.getCollisionShape(level, chamberAbs);
+
+        helper.assertTrue(Math.abs(pedestalCollision.min(Direction.Axis.Y)) < 1.0e-6
+                        && Math.abs(pedestalCollision.max(Direction.Axis.Y) - 11.0 / 16.0) < 1.0e-6,
+                "Pedestal collision shape must fit its model from 0 to 11/16, got " + pedestalCollision.bounds());
+        helper.assertTrue(Math.abs(pedestalSelection.max(Direction.Axis.Y) - 1.0) < 1.0e-6,
+                "Pedestal selection shape with glass must cover the glass base down to the seam, got " + pedestalSelection.bounds());
+        helper.assertTrue(Math.abs(chamberCollision.min(Direction.Axis.Y) + 5.0 / 16.0) < 1.0e-6
+                        && Math.abs(chamberCollision.max(Direction.Axis.Y) - 15.8 / 16.0) < 1.0e-6,
+                "Glass collision shape must span its model from -5/16 to 15.8/16, got " + chamberCollision.bounds());
+        helper.assertTrue(pedestalAbs.getY() + pedestalCollision.max(Direction.Axis.Y)
+                        == chamberAbs.getY() + chamberCollision.min(Direction.Axis.Y),
+                "Pedestal and glass collision shapes must meet without a gap");
+
+        // A small entity entirely inside the pedestal block space must still collide with the glass shape reaching down.
+        AABB seamBox = new AABB(pedestalAbs.getX() + 0.3, pedestalAbs.getY() + 0.70, pedestalAbs.getZ() + 0.3,
+                pedestalAbs.getX() + 0.7, pedestalAbs.getY() + 0.75, pedestalAbs.getZ() + 0.7);
+        boolean foundGlass = false;
+        for (VoxelShape shape : level.getBlockCollisions(null, seamBox)) {
+            if (shape.min(Direction.Axis.Y) < pedestalAbs.getY() + 0.75 && shape.max(Direction.Axis.Y) > pedestalAbs.getY() + 1.0) {
+                foundGlass = true;
+            }
+        }
+        helper.assertTrue(foundGlass, "Entity collision below the glass block must pick up the glass shape reaching into the pedestal space");
+
+        // Ray tracing only visits blocks the ray passes through: at pedestal height the glass model lives in the
+        // pedestal's block space, so the pedestal's selection shape must catch the ray when glass is on top.
+        Vec3 from = new Vec3(pedestalAbs.getX() + 0.5, pedestalAbs.getY() + 0.8, pedestalAbs.getZ() - 1.0);
+        Vec3 to = new Vec3(pedestalAbs.getX() + 0.5, pedestalAbs.getY() + 0.8, pedestalAbs.getZ() + 0.5);
+        BlockHitResult hitWithGlass = level.clip(new ClipContext(from, to, ClipContext.Block.OUTLINE, ClipContext.Fluid.NONE, CollisionContext.empty()));
+        helper.assertTrue(hitWithGlass.getType() == HitResult.Type.BLOCK && hitWithGlass.getBlockPos().equals(pedestalAbs),
+                "Ray at the glass base must hit the pedestal instead of passing through, got " + hitWithGlass);
+
+        Vec3 sideFrom = new Vec3(chamberAbs.getX() + 0.5, chamberAbs.getY() + 0.5, chamberAbs.getZ() - 1.0);
+        Vec3 sideTo = new Vec3(chamberAbs.getX() + 0.5, chamberAbs.getY() + 0.5, chamberAbs.getZ() + 0.5);
+        BlockHitResult hitGlassSide = level.clip(new ClipContext(sideFrom, sideTo, ClipContext.Block.OUTLINE, ClipContext.Fluid.NONE, CollisionContext.empty()));
+        helper.assertTrue(hitGlassSide.getType() == HitResult.Type.BLOCK && hitGlassSide.getBlockPos().equals(chamberAbs),
+                "Ray at glass height must hit the glass block, got " + hitGlassSide.getType() + " at " + hitGlassSide.getBlockPos());
+
+        // Without glass the pedestal keeps its own model shape for collision and selection, and nothing blocks the ray above it.
+        helper.setBlock(chamberPos, Blocks.AIR);
+        BlockState barePedestalState = helper.getBlockState(pedestalPos);
+        VoxelShape bareCollision = barePedestalState.getCollisionShape(level, pedestalAbs);
+        VoxelShape bareSelection = barePedestalState.getShape(level, pedestalAbs);
+        helper.assertTrue(Math.abs(bareCollision.max(Direction.Axis.Y) - 11.0 / 16.0) < 1.0e-6
+                        && Math.abs(bareSelection.max(Direction.Axis.Y) - 11.0 / 16.0) < 1.0e-6,
+                "Pedestal without glass must keep a shape fitting its own model, got collision " + bareCollision.bounds()
+                        + " selection " + bareSelection.bounds());
+        BlockHitResult hitWithoutGlass = level.clip(new ClipContext(from, to, ClipContext.Block.OUTLINE, ClipContext.Fluid.NONE, CollisionContext.empty()));
+        helper.assertTrue(hitWithoutGlass.getType() == HitResult.Type.MISS,
+                "Without glass the space above the pedestal model must not be solid, got " + hitWithoutGlass);
         helper.succeed();
     }
 
@@ -1101,7 +1388,7 @@ public final class IncubationApparatusGameTests {
             MotionTestSupport.ensureBelt(helper, enginePulley, bellowsPulley);
         });
         helper.runAfterDelay(25, () -> {
-            IncubationChamberBlockEntity controller = chamber(helper, rig.chamber);
+            IncubationPedestalBlockEntity controller = chamber(helper, rig.chamber);
             var heater = (HeaterBlockEntity) helper.getLevel().getBlockEntity(helper.absolutePos(rig.heater));
             double power = heater.getBellowsPower();
             helper.assertTrue(power > 0.0, "Active bellows should provide positive bellows power to heater, got " + power);
@@ -1125,7 +1412,7 @@ public final class IncubationApparatusGameTests {
                 .setValue(CoagulationMoldBlock.FACING, Direction.NORTH));
         rescan(helper, rig.chamber);
 
-        IncubationChamberBlockEntity controller = chamber(helper, rig.chamber);
+        IncubationPedestalBlockEntity controller = chamber(helper, rig.chamber);
         IncubationSignature sig = IncubationSignature.of(SaltDomain.METALLIC, MercuryTier.CRUDE, SulfurAspect.FIXATIVE, 3);
         IncubationJob job = new IncubationJob(sig, new ItemStack(Items.IRON_INGOT), 75, 0, 20, 40,
                 List.of(new ItemStack(ItemRegistry.METALLIC_SALT.get(), 1),
@@ -1164,7 +1451,7 @@ public final class IncubationApparatusGameTests {
         addPelicanPair(helper, pelicanVessel, new BlockPos(4, 2, 4));
         rescan(helper, rig.chamber);
 
-        IncubationChamberBlockEntity controller = chamber(helper, rig.chamber);
+        IncubationPedestalBlockEntity controller = chamber(helper, rig.chamber);
         IncubationSignature sig = IncubationSignature.of(SaltDomain.METALLIC, MercuryTier.CRUDE, SulfurAspect.FIXATIVE, 3);
         IncubationJob job = new IncubationJob(sig, new ItemStack(Items.IRON_INGOT), 75, 40, 20, 0,
                 List.of(new ItemStack(ItemRegistry.METALLIC_SALT.get(), 1),
@@ -1221,11 +1508,9 @@ public final class IncubationApparatusGameTests {
         BlockPos h2 = new BlockPos(3, 1, 0);
         BlockPos c2 = h2.above();
         helper.setBlock(h2, BlockRegistry.HEATER.get());
-        helper.setBlock(c2, BlockRegistry.INCUBATION_CHAMBER.get().defaultBlockState()
-                .setValue(IncubationChamberBlock.HALF, DoubleBlockHalf.LOWER)
-                .setValue(IncubationChamberBlock.FACING, Direction.NORTH));
+        helper.setBlock(c2, BlockRegistry.INCUBATION_PEDESTAL.get().defaultBlockState()
+                .setValue(IncubationPedestalBlock.FACING, Direction.NORTH));
         helper.setBlock(c2.above(), BlockRegistry.INCUBATION_CHAMBER.get().defaultBlockState()
-                .setValue(IncubationChamberBlock.HALF, DoubleBlockHalf.UPPER)
                 .setValue(IncubationChamberBlock.FACING, Direction.NORTH));
         helper.setBlock(new BlockPos(3, 2, 1), BlockRegistry.BRASS_PIPE.get());
         helper.setBlock(new BlockPos(4, 2, 1), BlockRegistry.BRASS_PIPE.get());
@@ -1244,11 +1529,11 @@ public final class IncubationApparatusGameTests {
         rescan(helper, rig.chamber);
         rescan(helper, c2);
 
-        IncubationChamberBlockEntity first = chamber(helper, rig.chamber);
-        IncubationChamberBlockEntity second = chamber(helper, c2);
-        IncubationChamberBlockEntity master = first.getMasterChamber();
+        IncubationPedestalBlockEntity first = chamber(helper, rig.chamber);
+        IncubationPedestalBlockEntity second = chamber(helper, c2);
+        IncubationPedestalBlockEntity master = first.getMasterChamber();
         helper.assertTrue(master != null, "Machine must elect a master");
-        IncubationChamberBlockEntity survivor = master == first ? second : first;
+        IncubationPedestalBlockEntity survivor = master == first ? second : first;
         BlockPos masterPos = master == first ? rig.chamber : c2;
         BlockPos survivorPos = master == first ? c2 : rig.chamber;
         BlockPos survivorHeaterPos = master == first ? h2 : rig.heater;
@@ -1311,7 +1596,7 @@ public final class IncubationApparatusGameTests {
                 .setValue(SulfurRegulatorBlock.FACING, Direction.SOUTH));
         rescan(helper, rig.chamber);
 
-        IncubationChamberBlockEntity controller = chamber(helper, rig.chamber);
+        IncubationPedestalBlockEntity controller = chamber(helper, rig.chamber);
         Component blocker = controller.getBlockerMessage(controller.getLastScan());
         helper.assertTrue("theurgy.apparatus.incubation.blocked.too_many_regulators".equals(translationKey(blocker)),
                 "Expected too_many_regulators blocker with 4 regulators, got: " + translationKey(blocker));
@@ -1446,7 +1731,7 @@ public final class IncubationApparatusGameTests {
         setDial(helper, rig.regulator, 3);
         rescan(helper, rig.chamber);
 
-        IncubationChamberBlockEntity controller = chamber(helper, rig.chamber);
+        IncubationPedestalBlockEntity controller = chamber(helper, rig.chamber);
         Component blocker = controller.getBlockerMessage(controller.getLastScan());
         helper.assertTrue(blocker == null, "Idle sulfur vessels must not cause any error, got: " + blocker);
         tickRig(helper, rig, 5);
@@ -1464,7 +1749,7 @@ public final class IncubationApparatusGameTests {
         setDial(helper, rig.regulator, 3);
         rescan(helper, rig.chamber);
 
-        IncubationChamberBlockEntity controller = chamber(helper, rig.chamber);
+        IncubationPedestalBlockEntity controller = chamber(helper, rig.chamber);
         Component blocker = controller.getBlockerMessage(controller.getLastScan());
         helper.assertTrue("theurgy.apparatus.incubation.blocked.no_sulfur_vessel".equals(translationKey(blocker)),
                 "Expected no_sulfur_vessel blocker, got: " + translationKey(blocker));
@@ -1696,6 +1981,141 @@ public final class IncubationApparatusGameTests {
         rescan(helper, rig.chamber);
         tickRig(helper, rig, 1);
         helper.assertTrue(!pelican.hasColorVisual() && !pelican.isDraining(), "Cut-off pelican must be empty");
+        helper.succeed();
+    }
+
+    // --- Non-master ACTIVE stability ---
+
+    private record TwoTowerIncubationRig(
+            Rig rig,
+            BlockPos secondHeater,
+            BlockPos secondChamber,
+            BlockPos secondPipe,
+            BlockPos firstPipe
+    ) {
+    }
+
+    private static TwoTowerIncubationRig buildTwoMercurialIncubationTowers(GameTestHelper helper) {
+        Rig rig = buildMinimalRig(helper, true);
+        BlockPos h2 = new BlockPos(3, 1, 0);
+        BlockPos c2 = h2.above();
+        BlockPos pipe2 = new BlockPos(3, 2, 1);
+        helper.setBlock(h2, BlockRegistry.MERCURIAL_HEATER.get());
+        helper.setBlock(c2, BlockRegistry.INCUBATION_PEDESTAL.get().defaultBlockState()
+                .setValue(IncubationPedestalBlock.FACING, Direction.NORTH));
+        helper.setBlock(c2.above(), BlockRegistry.INCUBATION_CHAMBER.get().defaultBlockState()
+                .setValue(IncubationChamberBlock.FACING, Direction.NORTH));
+        helper.setBlock(pipe2, BlockRegistry.BRASS_PIPE.get());
+        helper.setBlock(new BlockPos(4, 2, 1), BlockRegistry.BRASS_PIPE.get());
+        helper.setBlock(new BlockPos(2, 2, 1), BlockRegistry.BRASS_PIPE.get());
+
+        fuelHeater(helper, rig.heater, 1000);
+        fuelHeater(helper, h2, 1000);
+        insertInto(helper, rig.salt, new ItemStack(ItemRegistry.METALLIC_SALT.get(), 8));
+        insertInto(helper, rig.mercury, new ItemStack(ItemRegistry.CRUDE_MERCURY.get(), 8));
+        insertInto(helper, rig.sulfur, new ItemStack(ItemRegistry.FIXATIVE_SULFUR.get(), 24));
+        setAspect(helper, rig.regulator, SulfurAspect.FIXATIVE);
+        setDial(helper, rig.regulator, 3);
+        rescan(helper, rig.chamber);
+        rescan(helper, c2);
+        return new TwoTowerIncubationRig(rig, h2, c2, pipe2, rig.pipe);
+    }
+
+    public static void nonMasterActiveStable(GameTestHelper helper) {
+        TwoTowerIncubationRig two = buildTwoMercurialIncubationTowers(helper);
+        IncubationPedestalBlockEntity c1 = chamber(helper, two.rig.chamber);
+        IncubationPedestalBlockEntity c2 = chamber(helper, two.secondChamber);
+        IncubationPedestalBlockEntity master = c1.isMaster() ? c1 : c2;
+        IncubationPedestalBlockEntity nonMaster = c1.isMaster() ? c2 : c1;
+
+        master.tickServer();
+        nonMaster.tickServer();
+        helper.assertTrue(master.getBlockState().getValue(IncubationPedestalBlock.ACTIVE), "Master chamber should be active");
+        helper.assertTrue(nonMaster.getBlockState().getValue(IncubationPedestalBlock.ACTIVE), "Non-master chamber should be active");
+
+        int flips = 0;
+        boolean prev = nonMaster.getBlockState().getValue(IncubationPedestalBlock.ACTIVE);
+        for (int i = 0; i < 20; i++) {
+            nonMaster.tickServer();
+            boolean afterNonMaster = nonMaster.getBlockState().getValue(IncubationPedestalBlock.ACTIVE);
+            if (afterNonMaster != prev) {
+                flips++;
+                prev = afterNonMaster;
+            }
+            master.tickServer();
+            boolean afterMaster = nonMaster.getBlockState().getValue(IncubationPedestalBlock.ACTIVE);
+            if (afterMaster != prev) {
+                flips++;
+                prev = afterMaster;
+            }
+        }
+        helper.assertTrue(flips == 0, "Expected 0 ACTIVE flips on running non-master incubation chamber, got " + flips);
+        helper.succeed();
+    }
+
+    public static void disconnectedNonMasterGoesInactive(GameTestHelper helper) {
+        TwoTowerIncubationRig two = buildTwoMercurialIncubationTowers(helper);
+        IncubationPedestalBlockEntity c1 = chamber(helper, two.rig.chamber);
+        IncubationPedestalBlockEntity c2 = chamber(helper, two.secondChamber);
+        IncubationPedestalBlockEntity master = c1.isMaster() ? c1 : c2;
+        IncubationPedestalBlockEntity nonMaster = c1.isMaster() ? c2 : c1;
+        BlockPos nonMasterPipe = c1.isMaster() ? two.secondPipe : two.firstPipe;
+
+        master.tickServer();
+        nonMaster.tickServer();
+        helper.assertTrue(nonMaster.getBlockState().getValue(IncubationPedestalBlock.ACTIVE), "Non-master chamber should start active");
+
+        helper.setBlock(nonMasterPipe, Blocks.AIR);
+        nonMaster.rescan();
+        nonMaster.tickServer();
+        helper.assertTrue(!nonMaster.getBlockState().getValue(IncubationPedestalBlock.ACTIVE),
+                "Disconnected non-master incubation chamber must go inactive");
+        helper.succeed();
+    }
+
+    public static void nonMasterHeaterRemovedGoesInactive(GameTestHelper helper) {
+        TwoTowerIncubationRig two = buildTwoMercurialIncubationTowers(helper);
+        IncubationPedestalBlockEntity c1 = chamber(helper, two.rig.chamber);
+        IncubationPedestalBlockEntity c2 = chamber(helper, two.secondChamber);
+        IncubationPedestalBlockEntity master = c1.isMaster() ? c1 : c2;
+        IncubationPedestalBlockEntity nonMaster = c1.isMaster() ? c2 : c1;
+        BlockPos nonMasterHeater = c1.isMaster() ? two.secondHeater : two.rig.heater;
+
+        master.tickServer();
+        nonMaster.tickServer();
+        helper.assertTrue(nonMaster.getBlockState().getValue(IncubationPedestalBlock.ACTIVE), "Non-master chamber should start active");
+
+        helper.setBlock(nonMasterHeater, Blocks.AIR);
+        master.rescan();
+        nonMaster.rescan();
+        master.tickServer();
+        nonMaster.tickServer();
+        helper.assertTrue(!nonMaster.getBlockState().getValue(IncubationPedestalBlock.ACTIVE),
+                "Non-master incubation chamber without heater must go inactive");
+        helper.assertTrue(!master.getBlockState().getValue(IncubationPedestalBlock.ACTIVE),
+                "Master incubation chamber must also go inactive when evaluate() fails for missing heater");
+        helper.succeed();
+    }
+
+    public static void nonMasterColdHeaterGoesInactive(GameTestHelper helper) {
+        TwoTowerIncubationRig two = buildTwoMercurialIncubationTowers(helper);
+        IncubationPedestalBlockEntity c1 = chamber(helper, two.rig.chamber);
+        IncubationPedestalBlockEntity c2 = chamber(helper, two.secondChamber);
+        IncubationPedestalBlockEntity master = c1.isMaster() ? c1 : c2;
+        IncubationPedestalBlockEntity nonMaster = c1.isMaster() ? c2 : c1;
+        BlockPos nonMasterHeater = c1.isMaster() ? two.secondHeater : two.rig.heater;
+
+        master.tickServer();
+        nonMaster.tickServer();
+        helper.assertTrue(nonMaster.getBlockState().getValue(IncubationPedestalBlock.ACTIVE), "Non-master chamber should start active");
+
+        helper.getBlockEntity(nonMasterHeater, MercurialHeaterBlockEntity.class).mercuryFlux.set(0);
+        master.tickServer();
+        nonMaster.tickServer();
+        helper.assertTrue(!nonMaster.getBlockState().getValue(IncubationPedestalBlock.ACTIVE),
+                "Non-master incubation chamber with cold heater must go inactive");
+        helper.assertTrue(master.getBlockState().getValue(IncubationPedestalBlock.ACTIVE),
+                "Master incubation chamber should remain active");
         helper.succeed();
     }
 }

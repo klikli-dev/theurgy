@@ -301,6 +301,15 @@ public abstract class JsonRecipeProvider implements DataProvider {
             return this.getThis();
         }
 
+        public T sizedIngredient(Ingredient ingredient, int amount) {
+            return this.sizedIngredient("ingredient", ingredient, amount);
+        }
+
+        public T sizedIngredient(String propertyName, Ingredient ingredient, int amount) {
+            this.recipe.add(propertyName, SizedIngredient.NESTED_CODEC.encodeStart(JsonRecipeProvider.this.registryOps, new SizedIngredient(ingredient, amount)).getOrThrow());
+            return this.getThis();
+        }
+
         public T sizedFluidIngredient(String propertyName, TagKey<Fluid> fluid, int amount) {
             this.recipe.add(propertyName, SizedFluidIngredient.CODEC.encodeStart(JsonRecipeProvider.this.registryOps, new SizedFluidIngredient(FluidIngredient.of(JsonRecipeProvider.this.fluids.get(fluid).orElseThrow()), amount)).getOrThrow());
             //TODO: enable once kubejs offers fluid tag cache access

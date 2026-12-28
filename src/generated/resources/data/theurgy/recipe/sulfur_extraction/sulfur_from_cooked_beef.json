@@ -1,7 +1,10 @@
 {
   "type": "theurgy:sulfur_extraction",
   "category": "misc",
-  "ingredient": "minecraft:cooked_beef",
+  "ingredient": {
+    "count": 1,
+    "ingredient": "minecraft:cooked_beef"
+  },
   "results": [
     {
       "id": "theurgy:fermentative_sulfur"

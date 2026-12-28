@@ -1,7 +1,10 @@
 {
   "type": "theurgy:sulfur_extraction",
   "category": "misc",
-  "ingredient": "#c:ores/gold",
+  "ingredient": {
+    "count": 1,
+    "ingredient": "#c:ores/gold"
+  },
   "results": [
     {
       "count": 3,

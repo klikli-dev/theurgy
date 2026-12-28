@@ -14,6 +14,8 @@ import com.klikli_dev.theurgy.content.apparatus.multiblock.boiler.BoilerGaugeLay
 import com.klikli_dev.theurgy.content.apparatus.multiblock.calcinationkiln.CalcinationKilnBlock;
 import com.klikli_dev.theurgy.content.apparatus.multiblock.calcinationkiln.CalcinationKilnBlockEntity;
 import com.klikli_dev.theurgy.content.apparatus.multiblock.crystallizer.CrystallizerRenderer;
+import com.klikli_dev.theurgy.content.apparatus.multiblock.digestionvessel.DigestionVesselRenderer;
+import com.klikli_dev.theurgy.content.apparatus.multiblock.fermenter.FermenterRenderer;
 import com.klikli_dev.theurgy.content.apparatus.multiblock.macerationvessel.MacerationVesselBlock;
 import com.klikli_dev.theurgy.content.apparatus.multiblock.macerationvessel.MacerationVesselBlockEntity;
 import com.klikli_dev.theurgy.content.apparatus.multiblock.distillationchamber.DistillationChamberBlock;
@@ -27,6 +29,7 @@ import com.klikli_dev.theurgy.content.apparatus.multiblock.incubation.Coagulatio
 import com.klikli_dev.theurgy.content.apparatus.multiblock.incubation.FluxCoilBlock;
 import com.klikli_dev.theurgy.content.apparatus.multiblock.incubation.FluxCoilBlockEntity;
 import com.klikli_dev.theurgy.content.apparatus.multiblock.incubation.IncubationChamberRenderer;
+import com.klikli_dev.theurgy.content.apparatus.multiblock.incubation.IncubationPedestalRenderer;
 import com.klikli_dev.theurgy.content.apparatus.multiblock.incubation.MercuryVesselRenderer;
 import com.klikli_dev.theurgy.content.apparatus.multiblock.incubation.SulfurVesselRenderer;
 import com.klikli_dev.theurgy.content.apparatus.multiblock.incubation.SaltVesselRenderer;
@@ -359,7 +362,10 @@ public class Theurgy {
             event.registerBlockEntityRenderer(BlockEntityRegistry.PELICAN_VESSEL.get(), PelicanVesselRenderer::new);
             event.registerBlockEntityRenderer(BlockEntityRegistry.PELICAN_SIPHON.get(), PelicanSiphonRenderer::new);
             event.registerBlockEntityRenderer(BlockEntityRegistry.SAL_AMMONIAC_CONDENSER.get(), SalAmmoniacCondenserRenderer::new);
+            event.registerBlockEntityRenderer(BlockEntityRegistry.INCUBATION_PEDESTAL.get(), IncubationPedestalRenderer::new);
             event.registerBlockEntityRenderer(BlockEntityRegistry.INCUBATION_CHAMBER.get(), IncubationChamberRenderer::new);
+            event.registerBlockEntityRenderer(BlockEntityRegistry.DIGESTION_VESSEL.get(), DigestionVesselRenderer::new);
+            event.registerBlockEntityRenderer(BlockEntityRegistry.FERMENTER.get(), FermenterRenderer::new);
             event.registerBlockEntityRenderer(BlockEntityRegistry.SALT_VESSEL.get(), SaltVesselRenderer::new);
             event.registerBlockEntityRenderer(BlockEntityRegistry.MERCURY_VESSEL.get(), MercuryVesselRenderer::new);
             event.registerBlockEntityRenderer(BlockEntityRegistry.SULFUR_VESSEL.get(), SulfurVesselRenderer::new);

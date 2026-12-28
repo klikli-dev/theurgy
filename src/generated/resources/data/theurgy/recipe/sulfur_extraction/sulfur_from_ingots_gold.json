@@ -1,7 +1,10 @@
 {
   "type": "theurgy:sulfur_extraction",
   "category": "misc",
-  "ingredient": "#c:ingots/gold",
+  "ingredient": {
+    "count": 1,
+    "ingredient": "#c:ingots/gold"
+  },
   "results": [
     {
       "id": "theurgy:solar_sulfur"

@@ -70,7 +70,8 @@ public class BoilerBlock extends Block implements EntityBlock, ApparatusBlock {
 
     @Override
     public boolean connectsDirectlyTo(BlockState state, Direction direction, BlockState neighbourState) {
-        return direction == Direction.DOWN && neighbourState.getBlock() instanceof AbstractHeaterBlock;
+        return (direction == Direction.DOWN && neighbourState.getBlock() instanceof AbstractHeaterBlock)
+                || (direction == Direction.UP && neighbourState.getBlock() instanceof WaterBathHost);
     }
 
     @Override

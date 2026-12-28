@@ -1,0 +1,14 @@
+{
+  "type": "theurgy:matter_fermentation",
+  "category": "misc",
+  "ingredient": {
+    "count": 8,
+    "ingredient": "minecraft:cookie"
+  },
+  "result": {
+    "count": 3,
+    "id": "theurgy:fermented_matter"
+  },
+  "time": 400,
+  "water": 250
+}

@@ -116,7 +116,10 @@ public class TheurgyBlockLootSubProvider extends BlockLootSubProvider {
         this.dropSelf(BlockRegistry.PELICAN_SIPHON.get());
         this.dropSelf(BlockRegistry.SAL_AMMONIAC_ACCUMULATOR.get());
         this.dropSelf(BlockRegistry.SAL_AMMONIAC_CONDENSER.get());
-        this.dropDoubleBlockOnce(BlockRegistry.INCUBATION_CHAMBER.get());
+        this.dropSelf(BlockRegistry.INCUBATION_PEDESTAL.get());
+        this.dropSelf(BlockRegistry.INCUBATION_CHAMBER.get());
+        this.dropSelf(BlockRegistry.DIGESTION_VESSEL.get());
+        this.dropSelf(BlockRegistry.FERMENTER.get());
         this.dropSelf(BlockRegistry.SALT_VESSEL.get());
         this.dropSelf(BlockRegistry.MERCURY_VESSEL.get());
         this.dropSelf(BlockRegistry.SULFUR_VESSEL.get());

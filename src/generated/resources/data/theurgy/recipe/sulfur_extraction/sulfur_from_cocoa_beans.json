@@ -1,7 +1,10 @@
 {
   "type": "theurgy:sulfur_extraction",
   "category": "misc",
-  "ingredient": "minecraft:cocoa_beans",
+  "ingredient": {
+    "count": 1,
+    "ingredient": "minecraft:cocoa_beans"
+  },
   "results": [
     {
       "id": "theurgy:fermentative_sulfur"

@@ -1,7 +1,10 @@
 {
   "type": "theurgy:sulfur_extraction",
   "category": "misc",
-  "ingredient": "minecraft:sweet_berries",
+  "ingredient": {
+    "count": 1,
+    "ingredient": "minecraft:sweet_berries"
+  },
   "results": [
     {
       "id": "theurgy:fermentative_sulfur"

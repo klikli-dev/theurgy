@@ -11,8 +11,8 @@
     },
     "0": {
       "type": "modonomicon:block",
-      "block": "theurgy:incubation_chamber",
-      "display": "theurgy:incubation_chamber[half=lower,facing=south]"
+      "block": "theurgy:incubation_pedestal",
+      "display": "theurgy:incubation_pedestal[facing=south]"
     },
     "C": {
       "type": "modonomicon:block",
@@ -64,7 +64,7 @@
     "u": {
       "type": "modonomicon:block",
       "block": "theurgy:incubation_chamber",
-      "display": "theurgy:incubation_chamber[half=upper,facing=south]"
+      "display": "theurgy:incubation_chamber[facing=south]"
     }
   },
   "pattern": [

@@ -1,7 +1,10 @@
 {
   "type": "theurgy:sulfur_extraction",
   "category": "misc",
-  "ingredient": "minecraft:glow_berries",
+  "ingredient": {
+    "count": 1,
+    "ingredient": "minecraft:glow_berries"
+  },
   "results": [
     {
       "id": "theurgy:fermentative_sulfur"

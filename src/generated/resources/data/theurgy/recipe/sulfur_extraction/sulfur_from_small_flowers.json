@@ -10,7 +10,10 @@
   ],
   "type": "theurgy:sulfur_extraction",
   "category": "misc",
-  "ingredient": "#minecraft:small_flowers",
+  "ingredient": {
+    "count": 1,
+    "ingredient": "#minecraft:small_flowers"
+  },
   "results": [
     {
       "id": "theurgy:fermentative_sulfur"

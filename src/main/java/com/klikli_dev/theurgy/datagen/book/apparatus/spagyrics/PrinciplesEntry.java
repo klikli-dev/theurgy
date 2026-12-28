@@ -77,16 +77,20 @@ public class PrinciplesEntry extends EntryProvider {
         this.pageTitle("Extracting Principles");
         this.pageText("""
                         Each principle is extracted by its own multiblock apparatus:
-                        - {0}: extracts **Salt**.
-                        - {1}: dissolves items in Sal Ammoniac to extract **Sulfur**.
-                        - {2}: extracts **Mercury**.
-                        \\
-                        \\
-                        Check JEI to see what each item breaks down into.
-                        """,
+                - {0}: extracts **Salt**.
+                - {1}: dissolves items in Sal Ammoniac to extract **Sulfur**.
+                - {2}: extracts **Mercury**.
+                - {3}: converts salt domains one hop at a time and makes **Aetheric Salt** obtainable.
+                - {4}: ferments organic matter to multiply **Fermentative Sulfur** and **Crude Mercury** yields.
+                \\
+                \\
+                Check JEI to see what each item breaks down into.
+                """,
                 this.itemLink(ItemRegistry.CALCINATION_KILN.get()),
                 this.itemLink(ItemRegistry.MACERATION_VESSEL.get()),
-                this.itemLink(ItemRegistry.DISTILLATION_CHAMBER.get())
+                this.itemLink(ItemRegistry.DISTILLATION_CHAMBER.get()),
+                this.itemLink(ItemRegistry.DIGESTION_VESSEL.get()),
+                this.itemLink(ItemRegistry.FERMENTER.get())
         );
     }
 

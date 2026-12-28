@@ -1,7 +1,10 @@
 {
   "type": "theurgy:sulfur_extraction",
   "category": "misc",
-  "ingredient": "minecraft:basalt",
+  "ingredient": {
+    "count": 1,
+    "ingredient": "minecraft:basalt"
+  },
   "results": [
     {
       "id": "theurgy:fixative_sulfur"

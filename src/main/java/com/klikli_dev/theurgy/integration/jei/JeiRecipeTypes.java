@@ -24,6 +24,8 @@ public class JeiRecipeTypes {
     public static final IRecipeType<RecipeHolder<ReformationRecipe>> REFORMATION = create(Theurgy.MODID, "reformation", ReformationRecipe.class);
     public static final IRecipeType<RecipeHolder<FermentationRecipe>> FERMENTATION = create(Theurgy.MODID, "fermentation", FermentationRecipe.class);
     public static final IRecipeType<RecipeHolder<DigestionRecipe>> DIGESTION = create(Theurgy.MODID, "digestion", DigestionRecipe.class);
+    public static final IRecipeType<RecipeHolder<SaltDigestionRecipe>> SALT_DIGESTION = create(Theurgy.MODID, "salt_digestion", SaltDigestionRecipe.class);
+    public static final IRecipeType<RecipeHolder<MatterFermentationRecipe>> MATTER_FERMENTATION = create(Theurgy.MODID, "matter_fermentation", MatterFermentationRecipe.class);
 
     public static <R extends Recipe<?>> IRecipeType<RecipeHolder<R>> create(String modid, String name, Class<? extends R> recipeClass) {
         Identifier uid = Identifier.fromNamespaceAndPath(modid, name);

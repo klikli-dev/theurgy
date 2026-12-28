@@ -1,7 +1,10 @@
 {
   "type": "theurgy:sulfur_extraction",
   "category": "misc",
-  "ingredient": "minecraft:ender_pearl",
+  "ingredient": {
+    "count": 1,
+    "ingredient": "minecraft:ender_pearl"
+  },
   "results": [
     {
       "id": "theurgy:vitreous_sulfur"

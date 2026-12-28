@@ -20,8 +20,12 @@ import net.minecraft.tags.TagKey;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStackTemplate;
 import net.minecraft.world.item.Items;
+import net.minecraft.world.item.crafting.Ingredient;
 import net.minecraft.world.level.ItemLike;
 import net.neoforged.neoforge.common.Tags;
+import net.neoforged.neoforge.common.conditions.NotCondition;
+import net.neoforged.neoforge.common.conditions.TagEmptyCondition;
+import net.neoforged.neoforge.common.crafting.DifferenceIngredient;
 
 import java.util.HashMap;
 import java.util.Map;
@@ -98,7 +102,8 @@ public class SaltExtractionRecipeProvider extends JsonRecipeProvider {
         this.saltTag("saplings", ItemTags.SAPLINGS, 1, SaltDomain.VEGETAL, 1);
         this.saltTag("small_flowers", ItemTags.SMALL_FLOWERS, 1, SaltDomain.VEGETAL, 1);
         this.saltTag("crops", Tags.Items.CROPS, 1, SaltDomain.VEGETAL, 1);
-        this.saltTag("seeds", Tags.Items.SEEDS, 1, SaltDomain.VEGETAL, 1);
+        this.saltTagExcluding("seeds", Tags.Items.SEEDS, Items.PUMPKIN_SEEDS, 1, SaltDomain.VEGETAL, 1);
+        this.saltItem(Items.PUMPKIN_SEEDS, 4, SaltDomain.VEGETAL, 1);
         this.saltItem(Items.APPLE, 1, SaltDomain.VEGETAL, 1);
         this.saltItem(Items.BREAD, 1, SaltDomain.VEGETAL, 1);
         this.saltItem(Items.HONEYCOMB, 1, SaltDomain.VEGETAL, 1);
@@ -115,7 +120,7 @@ public class SaltExtractionRecipeProvider extends JsonRecipeProvider {
         this.saltItem(Items.CRIMSON_FUNGUS, 1, SaltDomain.VEGETAL, 1);
         this.saltItem(Items.WARPED_FUNGUS, 1, SaltDomain.VEGETAL, 1);
         this.saltItem(Items.BAKED_POTATO, 1, SaltDomain.VEGETAL, 1);
-        this.saltItem(Items.COOKIE, 1, SaltDomain.VEGETAL, 1);
+        this.saltItem(Items.COOKIE, 8, SaltDomain.VEGETAL, 3);
         this.saltItem(Items.GOLDEN_CARROT, 1, SaltDomain.VEGETAL, 1);
 
         // --- Animus (tier 1): animal and mob drops ---
@@ -223,6 +228,26 @@ public class SaltExtractionRecipeProvider extends JsonRecipeProvider {
         this.recipeConsumer.accept(id, new Builder(result, resultCount)
                 .sizedIngredient(tag, ingredientCount)
                 .build());
+    }
+
+    private void saltTagExcluding(String suffix, TagKey<Item> tag, ItemLike excluded, int ingredientCount,
+                                  SaltDomain domain, int resultCount) {
+        String key = "tag:" + tag.location() + "-" + this.name(excluded.asItem());
+        String outputSig = domain.getSerializedName() + ":" + resultCount + "<-" + ingredientCount;
+        this.recordIngredient(key, outputSig);
+
+        Ingredient ingredient = DifferenceIngredient.of(
+                Ingredient.of(this.items.getOrThrow(tag)),
+                Ingredient.of(excluded)
+        );
+        Item result = PrincipleLookup.itemFor(domain);
+        Identifier id = this.modLoc(domain.getSerializedName() + "_salt_from_" + suffix);
+        Builder builder = new Builder(result, resultCount)
+                .sizedIngredient(ingredient, ingredientCount);
+        if (!VANILLA_BACKED_TAGS.contains(tag)) {
+            builder.condition(new NotCondition(new TagEmptyCondition<>(tag)));
+        }
+        this.recipeConsumer.accept(id, builder.build());
     }
 
     private void saltItem(ItemLike item, int ingredientCount, SaltDomain domain, int resultCount) {

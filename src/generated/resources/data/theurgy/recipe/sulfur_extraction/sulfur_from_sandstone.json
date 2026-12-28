@@ -10,7 +10,10 @@
   ],
   "type": "theurgy:sulfur_extraction",
   "category": "misc",
-  "ingredient": "#c:sandstone/blocks",
+  "ingredient": {
+    "count": 1,
+    "ingredient": "#c:sandstone/blocks"
+  },
   "results": [
     {
       "id": "theurgy:fixative_sulfur"

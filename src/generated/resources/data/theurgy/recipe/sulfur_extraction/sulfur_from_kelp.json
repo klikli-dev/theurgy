@@ -1,7 +1,10 @@
 {
   "type": "theurgy:sulfur_extraction",
   "category": "misc",
-  "ingredient": "minecraft:kelp",
+  "ingredient": {
+    "count": 1,
+    "ingredient": "minecraft:kelp"
+  },
   "results": [
     {
       "id": "theurgy:fermentative_sulfur"

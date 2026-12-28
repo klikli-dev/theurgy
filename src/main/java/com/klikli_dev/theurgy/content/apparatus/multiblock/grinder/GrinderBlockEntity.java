@@ -23,6 +23,7 @@ import com.klikli_dev.theurgy.content.apparatus.multiblock.motion.MotionWork;
 import com.klikli_dev.theurgy.content.apparatus.multiblock.macerationvessel.MacerationVesselBlockEntity;
 import com.klikli_dev.theurgy.content.apparatus.multiblock.motion.MotionWork;
 import com.klikli_dev.theurgy.content.apparatus.multiblock.distillationchamber.DistillationChamberBlockEntity;
+import com.klikli_dev.theurgy.content.apparatus.multiblock.fermenter.FermenterBlockEntity;
 import com.klikli_dev.theurgy.content.apparatus.multiblock.motion.MotionWork;
 import com.klikli_dev.theurgy.content.apparatus.multiblock.motion.MotionConsumer;
 import com.klikli_dev.theurgy.content.apparatus.multiblock.motion.MotionWork;
@@ -31,6 +32,7 @@ import com.klikli_dev.theurgy.content.apparatus.multiblock.motion.MotionWork;
 import com.klikli_dev.theurgy.content.apparatus.multiblock.motion.MotionContext;
 import com.klikli_dev.theurgy.content.apparatus.multiblock.motion.MotionWork;
 import com.klikli_dev.theurgy.content.apparatus.multiblock.render.ApparatusAnimationHelper;
+import com.klikli_dev.theurgy.content.recipe.MatterFermentationRecipe;
 import com.klikli_dev.theurgy.content.recipe.MercuryExtractionRecipe;
 import com.klikli_dev.theurgy.content.recipe.SaltExtractionRecipe;
 import com.klikli_dev.theurgy.content.recipe.SulfurExtractionRecipe;
@@ -164,6 +166,9 @@ public class GrinderBlockEntity extends ApparatusPartBlockEntity implements Moti
         if (controller instanceof MacerationVesselBlockEntity) {
             return MacerationVesselBlockEntity.findRecipe(this.level, stack).isPresent();
         }
+        if (controller instanceof FermenterBlockEntity) {
+            return FermenterBlockEntity.findRecipe(this.level, stack).isPresent();
+        }
         return this.hasAnyMachineRecipe(stack);
     }
 
@@ -173,7 +178,8 @@ public class GrinderBlockEntity extends ApparatusPartBlockEntity implements Moti
         }
         return CalcinationKilnBlockEntity.findRecipe(this.level, stack).isPresent()
                 || DistillationChamberBlockEntity.findRecipe(this.level, stack).isPresent()
-                || MacerationVesselBlockEntity.findRecipe(this.level, stack).isPresent();
+                || MacerationVesselBlockEntity.findRecipe(this.level, stack).isPresent()
+                || FermenterBlockEntity.findRecipe(this.level, stack).isPresent();
     }
 
     public ItemStack getIncompatibleItem() {
@@ -230,12 +236,18 @@ public class GrinderBlockEntity extends ApparatusPartBlockEntity implements Moti
             time = MacerationVesselBlockEntity.findRecipe(this.level, inputStack)
                     .map(holder -> holder.value().getTime())
                     .orElse(SulfurExtractionRecipe.DEFAULT_TIME);
+        } else if (controller instanceof FermenterBlockEntity) {
+            time = FermenterBlockEntity.findRecipe(this.level, inputStack)
+                    .map(holder -> holder.value().getTime())
+                    .orElse(MatterFermentationRecipe.DEFAULT_TIME);
         } else {
             time = CalcinationKilnBlockEntity.findRecipe(this.level, inputStack)
                     .map(holder -> holder.value().getTime())
                     .or(() -> DistillationChamberBlockEntity.findRecipe(this.level, inputStack)
                             .map(holder -> holder.value().getTime()))
                     .or(() -> MacerationVesselBlockEntity.findRecipe(this.level, inputStack)
+                            .map(holder -> holder.value().getTime()))
+                    .or(() -> FermenterBlockEntity.findRecipe(this.level, inputStack)
                             .map(holder -> holder.value().getTime()))
                     .orElse(SaltExtractionRecipe.DEFAULT_TIME);
         }
@@ -258,11 +270,22 @@ public class GrinderBlockEntity extends ApparatusPartBlockEntity implements Moti
                     .orElse(1);
         }
         if (controller instanceof MacerationVesselBlockEntity) {
-            return 1;
+            return MacerationVesselBlockEntity.findRecipe(this.level, inputStack)
+                    .map(holder -> holder.value().getIngredientCount())
+                    .orElse(1);
+        }
+        if (controller instanceof FermenterBlockEntity) {
+            return FermenterBlockEntity.findRecipe(this.level, inputStack)
+                    .map(holder -> holder.value().getIngredientCount())
+                    .orElse(1);
         }
         return CalcinationKilnBlockEntity.findRecipe(this.level, inputStack)
                 .map(holder -> holder.value().getIngredientCount())
                 .or(() -> DistillationChamberBlockEntity.findRecipe(this.level, inputStack)
+                        .map(holder -> holder.value().getIngredientCount()))
+                .or(() -> MacerationVesselBlockEntity.findRecipe(this.level, inputStack)
+                        .map(holder -> holder.value().getIngredientCount()))
+                .or(() -> FermenterBlockEntity.findRecipe(this.level, inputStack)
                         .map(holder -> holder.value().getIngredientCount()))
                 .orElse(1);
     }

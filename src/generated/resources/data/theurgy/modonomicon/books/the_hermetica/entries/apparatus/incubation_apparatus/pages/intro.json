@@ -4,7 +4,7 @@
     "type": "modonomicon:none"
   },
   "id": "intro",
-  "item": "theurgy:incubation_chamber",
+  "item": "theurgy:incubation_pedestal",
   "sort_number": 0,
   "text": "book.theurgy.the_hermetica.apparatus.incubation_apparatus.intro.text",
   "title": ""

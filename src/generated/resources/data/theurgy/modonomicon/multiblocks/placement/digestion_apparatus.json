@@ -1,0 +1,84 @@
+{
+  "type": "modonomicon:dense",
+  "mapping": {
+    "*": {
+      "type": "modonomicon:display",
+      "display": "minecraft:basalt"
+    },
+    "+": {
+      "type": "modonomicon:display",
+      "display": "minecraft:stone"
+    },
+    "0": {
+      "type": "modonomicon:block",
+      "block": "theurgy:digestion_vessel",
+      "display": "theurgy:digestion_vessel[facing=north]"
+    },
+    "C": {
+      "type": "modonomicon:block",
+      "block": "theurgy:collector"
+    },
+    "K": {
+      "type": "modonomicon:block",
+      "block": "theurgy:pelican_siphon",
+      "display": "theurgy:pelican_siphon[facing=south]"
+    },
+    "T": {
+      "type": "modonomicon:block",
+      "block": "theurgy:tank"
+    },
+    "V": {
+      "type": "modonomicon:block",
+      "block": "theurgy:pelican_vessel",
+      "display": "theurgy:pelican_vessel[facing=south]"
+    },
+    "X": {
+      "type": "modonomicon:block",
+      "block": "theurgy:crystallizer"
+    },
+    "b": {
+      "type": "modonomicon:block",
+      "block": "theurgy:boiler",
+      "display": "theurgy:boiler[facing=north]"
+    },
+    "h": {
+      "type": "modonomicon:block",
+      "block": "theurgy:heater",
+      "display": "theurgy:heater[facing=north]"
+    },
+    "p": {
+      "type": "modonomicon:block",
+      "block": "theurgy:brass_pipe"
+    }
+  },
+  "pattern": [
+    [
+      "_______",
+      "__0____",
+      "__p____",
+      "_______",
+      "_______"
+    ],
+    [
+      "_______",
+      "__bX___",
+      "_TpppC_",
+      "_KV____",
+      "_______"
+    ],
+    [
+      "_______",
+      "__h____",
+      "_______",
+      "_______",
+      "_______"
+    ],
+    [
+      "*+*+*+*",
+      "+*+*+*+",
+      "*+*+*+*",
+      "+*+*+*+",
+      "*+*+*+*"
+    ]
+  ]
+}

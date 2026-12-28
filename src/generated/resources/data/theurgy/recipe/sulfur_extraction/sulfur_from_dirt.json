@@ -10,7 +10,10 @@
   ],
   "type": "theurgy:sulfur_extraction",
   "category": "misc",
-  "ingredient": "#minecraft:dirt",
+  "ingredient": {
+    "count": 1,
+    "ingredient": "#minecraft:dirt"
+  },
   "results": [
     {
       "id": "theurgy:fixative_sulfur"

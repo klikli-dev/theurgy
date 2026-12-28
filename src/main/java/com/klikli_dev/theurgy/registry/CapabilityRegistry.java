@@ -243,6 +243,22 @@ public class CapabilityRegistry {
                 (blockEntity, side) -> blockEntity.inputInsertOnly);
 
         event.registerBlockEntity(
+                ITEM_HANDLER,
+                BlockEntityRegistry.DIGESTION_VESSEL.get(),
+                (blockEntity, side) -> {
+                    var master = blockEntity.getMasterVessel();
+                    return master != null ? master.inputInsertOnly : blockEntity.inputInsertOnly;
+                });
+
+        event.registerBlockEntity(
+                ITEM_HANDLER,
+                BlockEntityRegistry.FERMENTER.get(),
+                (blockEntity, side) -> {
+                    var master = blockEntity.getMasterFermenter();
+                    return master != null ? master.inputInsertOnly : blockEntity.inputInsertOnly;
+                });
+
+        event.registerBlockEntity(
                 FLUID_HANDLER,
                 BlockEntityRegistry.SAL_AMMONIAC_ACCUMULATOR.get(),
                 (blockEntity, side) -> blockEntity.tank);

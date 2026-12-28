@@ -58,4 +58,8 @@ public class RecipeSerializerRegistry {
 
     public static final Supplier<RecipeSerializer<DigestionRecipe>> DIGESTION = RECIPE_SERIALIZERS.register("digestion", () -> DigestionRecipe.SERIALIZER);
 
+    public static final Supplier<RecipeSerializer<SaltDigestionRecipe>> SALT_DIGESTION = RECIPE_SERIALIZERS.register("salt_digestion", () -> SaltDigestionRecipe.SERIALIZER);
+
+    public static final Supplier<RecipeSerializer<MatterFermentationRecipe>> MATTER_FERMENTATION = RECIPE_SERIALIZERS.register("matter_fermentation", () -> MatterFermentationRecipe.SERIALIZER);
+
 }

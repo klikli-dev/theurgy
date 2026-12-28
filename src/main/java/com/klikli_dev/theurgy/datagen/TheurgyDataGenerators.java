@@ -74,7 +74,9 @@ public class TheurgyDataGenerators {
         generator.addProvider(true, new CatalysationRecipeProvider(generator.getPackOutput(), event.getLookupProvider()));
         generator.addProvider(true, new ReformationRecipeProvider(generator.getPackOutput(), event.getLookupProvider()));
         generator.addProvider(true, new FermentationRecipeProvider(generator.getPackOutput(), event.getLookupProvider()));
+        generator.addProvider(true, new MatterFermentationRecipeProvider(generator.getPackOutput(), event.getLookupProvider()));
         generator.addProvider(true, new DigestionRecipeProvider(generator.getPackOutput(), event.getLookupProvider()));
+        generator.addProvider(true, new SaltDigestionRecipeProvider(generator.getPackOutput(), event.getLookupProvider()));
 
         generator.addProvider(true, new TheurgyMultiblockProvider(generator.getPackOutput()));
         generator.addProvider(true, new TheurgySoundDefinitionsProvider(generator.getPackOutput()));

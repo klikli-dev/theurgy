@@ -11,9 +11,11 @@ import com.klikli_dev.theurgy.content.apparatus.multiblock.bellows.BellowsBlock;
 import com.klikli_dev.theurgy.content.apparatus.multiblock.centrifuge.CentrifugeMotorBlock;
 import com.klikli_dev.theurgy.content.apparatus.multiblock.centrifuge.CentrifugeMotorBlockEntity;
 import com.klikli_dev.theurgy.content.apparatus.multiblock.collector.CollectorBlockEntity;
+import com.klikli_dev.theurgy.content.apparatus.multiblock.distillationchamber.DistillationChamberBlock;
 import com.klikli_dev.theurgy.content.apparatus.multiblock.distillationchamber.DistillationChamberBlockEntity;
 import com.klikli_dev.theurgy.content.apparatus.multiblock.grinder.GrinderBlockEntity;
 import com.klikli_dev.theurgy.content.apparatus.multiblock.heater.HeaterBlockEntity;
+import com.klikli_dev.theurgy.content.apparatus.multiblock.heater.MercurialHeaterBlockEntity;
 import com.klikli_dev.theurgy.content.apparatus.multiblock.hud.ApparatusHudSnapshot;
 import com.klikli_dev.theurgy.content.apparatus.multiblock.mercurialengine.MercurialEnginePedestalBlock;
 import com.klikli_dev.theurgy.content.apparatus.multiblock.mercurialengine.MercurialEnginePedestalBlockEntity;
@@ -511,5 +513,119 @@ public class DistillationApparatusGameTests {
                     "Crosshair HUD should report incompatible item blocker on grinder");
             helper.succeed();
         });
+    }
+
+    // --- Non-master ACTIVE stability ---
+
+    private static void buildTwoMercurialTowers(GameTestHelper helper) {
+        buildFullMachine(helper, false);
+        helper.setBlock(HEATER_POS, BlockRegistry.MERCURIAL_HEATER.get());
+        helper.setBlock(SECOND_HEATER_POS, BlockRegistry.MERCURIAL_HEATER.get());
+        helper.setBlock(SECOND_CHAMBER_POS, BlockRegistry.DISTILLATION_CHAMBER.get());
+        helper.setBlock(SECOND_CHAMBER_PIPE_POS, BlockRegistry.BRASS_PIPE.get());
+        helper.getBlockEntity(HEATER_POS, MercurialHeaterBlockEntity.class).mercuryFlux.set(1000);
+        helper.getBlockEntity(SECOND_HEATER_POS, MercurialHeaterBlockEntity.class).mercuryFlux.set(1000);
+        GrinderBlockEntity grinder = helper.getBlockEntity(GRINDER_POS, GrinderBlockEntity.class);
+        grinder.ground.set(0, ItemResource.of(new ItemStack(Items.OAK_LOG, 16)), 16);
+        helper.getBlockEntity(CHAMBER_POS, DistillationChamberBlockEntity.class).rescan();
+        helper.getBlockEntity(SECOND_CHAMBER_POS, DistillationChamberBlockEntity.class).rescan();
+    }
+
+    public static void nonMasterActiveStable(GameTestHelper helper) {
+        buildTwoMercurialTowers(helper);
+        DistillationChamberBlockEntity c1 = helper.getBlockEntity(CHAMBER_POS, DistillationChamberBlockEntity.class);
+        DistillationChamberBlockEntity c2 = helper.getBlockEntity(SECOND_CHAMBER_POS, DistillationChamberBlockEntity.class);
+        DistillationChamberBlockEntity master = c1.isMaster() ? c1 : c2;
+        DistillationChamberBlockEntity nonMaster = c1.isMaster() ? c2 : c1;
+
+        master.tickServer();
+        nonMaster.tickServer();
+        helper.assertTrue(master.getBlockState().getValue(DistillationChamberBlock.ACTIVE), "Master chamber should be active");
+        helper.assertTrue(nonMaster.getBlockState().getValue(DistillationChamberBlock.ACTIVE), "Non-master chamber should be active");
+
+        int flips = 0;
+        boolean prev = nonMaster.getBlockState().getValue(DistillationChamberBlock.ACTIVE);
+        for (int i = 0; i < 20; i++) {
+            nonMaster.tickServer();
+            boolean afterNonMaster = nonMaster.getBlockState().getValue(DistillationChamberBlock.ACTIVE);
+            if (afterNonMaster != prev) {
+                flips++;
+                prev = afterNonMaster;
+            }
+            master.tickServer();
+            boolean afterMaster = nonMaster.getBlockState().getValue(DistillationChamberBlock.ACTIVE);
+            if (afterMaster != prev) {
+                flips++;
+                prev = afterMaster;
+            }
+        }
+        helper.assertTrue(flips == 0, "Expected 0 ACTIVE flips on running non-master distillation chamber, got " + flips);
+        helper.succeed();
+    }
+
+    public static void disconnectedNonMasterGoesInactive(GameTestHelper helper) {
+        buildTwoMercurialTowers(helper);
+        DistillationChamberBlockEntity c1 = helper.getBlockEntity(CHAMBER_POS, DistillationChamberBlockEntity.class);
+        DistillationChamberBlockEntity c2 = helper.getBlockEntity(SECOND_CHAMBER_POS, DistillationChamberBlockEntity.class);
+        DistillationChamberBlockEntity master = c1.isMaster() ? c1 : c2;
+        DistillationChamberBlockEntity nonMaster = c1.isMaster() ? c2 : c1;
+        BlockPos nonMasterPipe = c1.isMaster() ? SECOND_CHAMBER_PIPE_POS : CHAMBER_PIPE_POS;
+
+        master.tickServer();
+        nonMaster.tickServer();
+        helper.assertTrue(nonMaster.getBlockState().getValue(DistillationChamberBlock.ACTIVE), "Non-master chamber should start active");
+
+        helper.setBlock(nonMasterPipe, Blocks.AIR);
+        nonMaster.rescan();
+        nonMaster.tickServer();
+        helper.assertTrue(!nonMaster.getBlockState().getValue(DistillationChamberBlock.ACTIVE),
+                "Disconnected non-master distillation chamber must go inactive");
+        helper.succeed();
+    }
+
+    public static void nonMasterHeaterRemovedGoesInactive(GameTestHelper helper) {
+        buildTwoMercurialTowers(helper);
+        DistillationChamberBlockEntity c1 = helper.getBlockEntity(CHAMBER_POS, DistillationChamberBlockEntity.class);
+        DistillationChamberBlockEntity c2 = helper.getBlockEntity(SECOND_CHAMBER_POS, DistillationChamberBlockEntity.class);
+        DistillationChamberBlockEntity master = c1.isMaster() ? c1 : c2;
+        DistillationChamberBlockEntity nonMaster = c1.isMaster() ? c2 : c1;
+        BlockPos nonMasterHeater = c1.isMaster() ? SECOND_HEATER_POS : HEATER_POS;
+
+        master.tickServer();
+        nonMaster.tickServer();
+        helper.assertTrue(nonMaster.getBlockState().getValue(DistillationChamberBlock.ACTIVE), "Non-master chamber should start active");
+
+        helper.setBlock(nonMasterHeater, Blocks.AIR);
+        master.rescan();
+        nonMaster.rescan();
+        master.tickServer();
+        nonMaster.tickServer();
+        helper.assertTrue(!nonMaster.getBlockState().getValue(DistillationChamberBlock.ACTIVE),
+                "Non-master distillation chamber without heater must go inactive");
+        helper.assertTrue(master.getBlockState().getValue(DistillationChamberBlock.ACTIVE),
+                "Master distillation chamber should remain active");
+        helper.succeed();
+    }
+
+    public static void nonMasterColdHeaterGoesInactive(GameTestHelper helper) {
+        buildTwoMercurialTowers(helper);
+        DistillationChamberBlockEntity c1 = helper.getBlockEntity(CHAMBER_POS, DistillationChamberBlockEntity.class);
+        DistillationChamberBlockEntity c2 = helper.getBlockEntity(SECOND_CHAMBER_POS, DistillationChamberBlockEntity.class);
+        DistillationChamberBlockEntity master = c1.isMaster() ? c1 : c2;
+        DistillationChamberBlockEntity nonMaster = c1.isMaster() ? c2 : c1;
+        BlockPos nonMasterHeater = c1.isMaster() ? SECOND_HEATER_POS : HEATER_POS;
+
+        master.tickServer();
+        nonMaster.tickServer();
+        helper.assertTrue(nonMaster.getBlockState().getValue(DistillationChamberBlock.ACTIVE), "Non-master chamber should start active");
+
+        helper.getBlockEntity(nonMasterHeater, MercurialHeaterBlockEntity.class).mercuryFlux.set(0);
+        master.tickServer();
+        nonMaster.tickServer();
+        helper.assertTrue(!nonMaster.getBlockState().getValue(DistillationChamberBlock.ACTIVE),
+                "Non-master distillation chamber with cold heater must go inactive");
+        helper.assertTrue(master.getBlockState().getValue(DistillationChamberBlock.ACTIVE),
+                "Master distillation chamber should remain active");
+        helper.succeed();
     }
 }

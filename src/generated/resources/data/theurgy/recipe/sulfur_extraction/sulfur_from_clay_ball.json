@@ -1,7 +1,10 @@
 {
   "type": "theurgy:sulfur_extraction",
   "category": "misc",
-  "ingredient": "minecraft:clay_ball",
+  "ingredient": {
+    "count": 1,
+    "ingredient": "minecraft:clay_ball"
+  },
   "results": [
     {
       "id": "theurgy:fixative_sulfur"

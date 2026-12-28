@@ -10,7 +10,10 @@
   ],
   "type": "theurgy:sulfur_extraction",
   "category": "misc",
-  "ingredient": "#c:glass_blocks",
+  "ingredient": {
+    "count": 1,
+    "ingredient": "#c:glass_blocks"
+  },
   "results": [
     {
       "id": "theurgy:vitreous_sulfur"

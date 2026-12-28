@@ -1,7 +1,10 @@
 {
   "type": "theurgy:sulfur_extraction",
   "category": "misc",
-  "ingredient": "minecraft:end_stone",
+  "ingredient": {
+    "count": 1,
+    "ingredient": "minecraft:end_stone"
+  },
   "results": [
     {
       "id": "theurgy:umbral_sulfur"

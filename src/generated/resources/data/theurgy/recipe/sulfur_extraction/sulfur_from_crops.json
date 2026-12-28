@@ -10,7 +10,10 @@
   ],
   "type": "theurgy:sulfur_extraction",
   "category": "misc",
-  "ingredient": "#c:crops",
+  "ingredient": {
+    "count": 1,
+    "ingredient": "#c:crops"
+  },
   "results": [
     {
       "id": "theurgy:fermentative_sulfur"

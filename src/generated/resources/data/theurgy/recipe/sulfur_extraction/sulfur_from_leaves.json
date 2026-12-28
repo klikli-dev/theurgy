@@ -10,7 +10,10 @@
   ],
   "type": "theurgy:sulfur_extraction",
   "category": "misc",
-  "ingredient": "#minecraft:leaves",
+  "ingredient": {
+    "count": 1,
+    "ingredient": "#minecraft:leaves"
+  },
   "results": [
     {
       "id": "theurgy:fermentative_sulfur"

@@ -1,7 +1,10 @@
 {
   "type": "theurgy:sulfur_extraction",
   "category": "misc",
-  "ingredient": "minecraft:snowball",
+  "ingredient": {
+    "count": 1,
+    "ingredient": "minecraft:snowball"
+  },
   "results": [
     {
       "id": "theurgy:vitreous_sulfur"

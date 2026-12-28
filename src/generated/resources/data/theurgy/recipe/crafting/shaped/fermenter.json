@@ -1,0 +1,19 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "key": {
+    "B": "minecraft:barrel",
+    "C": "#c:ingots/copper",
+    "G": "#c:glass_blocks",
+    "I": "#c:ingots/iron",
+    "P": "#minecraft:planks"
+  },
+  "pattern": [
+    "PBP",
+    "GCG",
+    "PIP"
+  ],
+  "result": {
+    "id": "theurgy:fermenter"
+  }
+}

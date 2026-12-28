@@ -1,0 +1,19 @@
+{
+  "type": "theurgy:sulfur_extraction",
+  "category": "misc",
+  "ingredient": {
+    "count": 1,
+    "ingredient": "theurgy:fermented_matter"
+  },
+  "results": [
+    {
+      "count": 2,
+      "id": "theurgy:fermentative_sulfur"
+    }
+  ],
+  "solvent": {
+    "amount": 10,
+    "ingredient": "theurgy:sal_ammoniac"
+  },
+  "time": 100
+}

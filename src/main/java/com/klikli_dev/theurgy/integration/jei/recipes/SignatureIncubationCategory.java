@@ -59,7 +59,7 @@ public class SignatureIncubationCategory implements IRecipeCategory<RecipeHolder
         this.animatedFire = guiHelper.createAnimatedRecipeFlame(300);
         this.emptyFire = guiHelper.getRecipeFlameEmpty();
 
-        this.icon = guiHelper.createDrawableItemStack(new ItemStack(BlockRegistry.INCUBATION_CHAMBER.get()));
+        this.icon = guiHelper.createDrawableItemStack(new ItemStack(BlockRegistry.INCUBATION_PEDESTAL.get()));
         this.localizedName = Component.translatable(TheurgyConstants.I18n.JEI.SIGNATURE_INCUBATION_CATEGORY);
 
         this.cachedAnimatedArrow = CacheBuilder.newBuilder()

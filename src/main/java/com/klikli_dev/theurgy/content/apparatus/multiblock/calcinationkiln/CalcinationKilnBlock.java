@@ -126,7 +126,22 @@ public class CalcinationKilnBlock extends Block implements EntityBlock, Apparatu
 
     @Override
     protected InteractionResult useWithoutItem(BlockState state, Level level, BlockPos pos, Player player, BlockHitResult hit) {
+        if (!(level.getBlockEntity(pos) instanceof CalcinationKilnBlockEntity kiln)) {
+            return InteractionResult.PASS;
+        }
         if (!level.isClientSide()) {
+            if (!player.isShiftKeyDown()) {
+                // Always allow retrieving stranded items sitting in a non-master kiln first.
+                if (!ItemUtil.getStack(kiln.input, 0).isEmpty()) {
+                    kiln.giveInputTo(player);
+                    return InteractionResult.SUCCESS;
+                }
+                CalcinationKilnBlockEntity master = kiln.getMasterKiln();
+                if (master != null && master != kiln && !ItemUtil.getStack(master.input, 0).isEmpty()) {
+                    master.giveInputTo(player);
+                    return InteractionResult.SUCCESS;
+                }
+            }
             ApparatusDiagnostics.sendToPlayer(level, pos, player);
         }
         return InteractionResult.SUCCESS;

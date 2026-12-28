@@ -77,6 +77,12 @@ neoForge {
         gameTestServer {
             type = "gameTestServer"
             systemProperty 'neoforge.enabledGameTestNamespaces', project.mod_id
+            def testFilter = providers.gradleProperty('tests').orNull
+            if (testFilter != null && !testFilter.isBlank()) {
+                systemProperty 'theurgy.gameTestFilter', testFilter
+                // Exclude vanilla's always-pass smoke test so only the filtered Theurgy tests run.
+                programArgument '--tests=theurgy:*'
+            }
         }
 
         data {

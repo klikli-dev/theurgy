@@ -1,0 +1,13 @@
+{
+  "type": "theurgy:salt_digestion",
+  "category": "misc",
+  "ingredient": {
+    "count": 1,
+    "ingredient": "theurgy:crystalline_salt"
+  },
+  "result": {
+    "count": 3,
+    "id": "theurgy:strata_salt"
+  },
+  "time": 200
+}

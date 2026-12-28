@@ -49,6 +49,26 @@ public class ApparatusGeoModel<T extends GeoAnimatable> extends GeoModel<T> {
         return new ApparatusGeoModel<>(baseName, activeName, true, true);
     }
 
+    /**
+     * Model whose textures are shared with another model, e.g. the two parts of a split apparatus.
+     *
+     * @param modelName         name of the geo model, without the {@code block/} prefix
+     * @param textureName       name of the idle texture, without path or extension
+     * @param activeTextureName name of the active texture, without path or extension
+     * @param animated          whether the model plays the animation file of the same name
+     */
+    public static <T extends GeoAnimatable> ApparatusGeoModel<T> sharedTexture(String modelName, String textureName, String activeTextureName, boolean animated) {
+        return new ApparatusGeoModel<>(modelName, textureName, activeTextureName, animated);
+    }
+
+    private ApparatusGeoModel(String modelName, String textureName, String activeTextureName, boolean animated) {
+        this.idleModel = Theurgy.loc("block/" + modelName);
+        this.activeModel = this.idleModel;
+        this.idleTexture = Theurgy.loc("textures/block/" + textureName + ".png");
+        this.activeTexture = Theurgy.loc("textures/block/" + activeTextureName + ".png");
+        this.animation = animated ? Theurgy.loc("block/" + modelName) : Theurgy.loc("");
+    }
+
     @Override
     public @NonNull Identifier getModelResource(@NonNull GeoRenderState renderState) {
         boolean active = renderState.getOrDefaultGeckolibData(ACTIVE, false);

@@ -1,0 +1,12 @@
+{
+  "type": "theurgy:salt_extraction",
+  "category": "misc",
+  "ingredient": {
+    "count": 4,
+    "ingredient": "minecraft:pumpkin_seeds"
+  },
+  "result": {
+    "id": "theurgy:vegetal_salt"
+  },
+  "time": 100
+}

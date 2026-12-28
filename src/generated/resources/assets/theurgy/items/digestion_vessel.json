@@ -1,0 +1,9 @@
+{
+  "model": {
+    "type": "minecraft:special",
+    "base": "theurgy:item/digestion_vessel",
+    "model": {
+      "type": "geckolib:geckolib"
+    }
+  }
+}

@@ -44,6 +44,7 @@ import net.minecraft.world.level.block.state.properties.DoubleBlockHalf;
 import net.minecraft.world.level.block.state.properties.EnumProperty;
 import net.minecraft.world.level.block.state.properties.Property;
 import org.joml.Vector3f;
+import org.jspecify.annotations.Nullable;
 
 import java.util.List;
 import java.util.Map;
@@ -127,16 +128,16 @@ public class TheurgyBlockModelSubProvider {
         Identifier stoneParticle = Identifier.withDefaultNamespace("block/stone_bricks");
         Identifier woodParticle = Identifier.withDefaultNamespace("block/dark_oak_planks");
 
-        this.registerGeoApparatus(blockModels, itemModels, BlockRegistry.HEATER.get(), slateParticle);
-        this.registerGeoApparatus(blockModels, itemModels, BlockRegistry.MERCURIAL_HEATER.get(), brassParticle);
-        this.registerGeoApparatus(blockModels, itemModels, BlockRegistry.CALCINATION_KILN.get(), slateParticle);
+        this.registerGeoApparatus(blockModels, itemModels, BlockRegistry.HEATER.get(), slateParticle, this.heaterDisplay());
+        this.registerGeoApparatus(blockModels, itemModels, BlockRegistry.MERCURIAL_HEATER.get(), brassParticle, this.heaterDisplay());
+        this.registerGeoApparatus(blockModels, itemModels, BlockRegistry.CALCINATION_KILN.get(), slateParticle, this.northFacingGeoApparatusDisplay());
         this.registerGeoApparatus(blockModels, itemModels, BlockRegistry.CRYSTALLIZER.get(), brassParticle);
         this.registerGeoApparatus(blockModels, itemModels, BlockRegistry.COLLECTOR.get(), slateParticle);
         this.registerGeoApparatus(blockModels, itemModels, BlockRegistry.TANK.get(), glassParticle);
         this.registerGeoApparatus(blockModels, itemModels, BlockRegistry.STEAM_ENGINE.get(), brassParticle);
         this.registerGeoApparatus(blockModels, itemModels, BlockRegistry.MERCURIAL_ENGINE.get(), brassParticle);
         this.registerGeoApparatus(blockModels, itemModels, BlockRegistry.MERCURIAL_ENGINE_PEDESTAL.get(), brassParticle);
-        this.registerGeoApparatus(blockModels, itemModels, BlockRegistry.BOILER.get(), slateParticle);
+        this.registerGeoApparatus(blockModels, itemModels, BlockRegistry.BOILER.get(), slateParticle, this.northFacingGeoApparatusDisplay());
         this.registerGeoApparatus(blockModels, itemModels, BlockRegistry.BELLOWS.get(), woodParticle);
         this.registerGeoApparatus(blockModels, itemModels, BlockRegistry.GRINDER.get(), stoneParticle);
         this.registerGeoApparatus(blockModels, itemModels, BlockRegistry.PUMP.get(), brassParticle);
@@ -144,16 +145,19 @@ public class TheurgyBlockModelSubProvider {
         this.registerSingleStateBlock(blockModels, BlockRegistry.GEARBOX.get(), Theurgy.loc("block/gearbox"));
         this.registerParentedItemModel(itemModels, BlockRegistry.GEARBOX.get(), Theurgy.loc("block/gearbox_item"));
         this.registerGeoApparatus(blockModels, itemModels, BlockRegistry.DISTILLATION_CHAMBER.get(), slateParticle);
-        this.registerGeoApparatus(blockModels, itemModels, BlockRegistry.MACERATION_VESSEL.get(), slateParticle);
+        this.registerGeoApparatus(blockModels, itemModels, BlockRegistry.MACERATION_VESSEL.get(), slateParticle, this.northFacingGeoApparatusDisplay());
         this.registerGeoApparatus(blockModels, itemModels, BlockRegistry.PELICAN_VESSEL.get(), brassParticle);
         this.registerGeoApparatus(blockModels, itemModels, BlockRegistry.PELICAN_SIPHON.get(), slateParticle);
         this.registerGeoApparatus(blockModels, itemModels, BlockRegistry.SAL_AMMONIAC_ACCUMULATOR.get(), slateParticle);
         this.registerGeoApparatus(blockModels, itemModels, BlockRegistry.SAL_AMMONIAC_CONDENSER.get(), brassParticle);
-        this.registerGeoApparatus(blockModels, itemModels, BlockRegistry.INCUBATION_CHAMBER.get(), brassParticle);
-        this.registerGeoApparatus(blockModels, itemModels, BlockRegistry.SALT_VESSEL.get(), brassParticle);
-        this.registerGeoApparatus(blockModels, itemModels, BlockRegistry.MERCURY_VESSEL.get(), brassParticle);
-        this.registerGeoApparatus(blockModels, itemModels, BlockRegistry.SULFUR_VESSEL.get(), brassParticle);
-        this.registerGeoApparatus(blockModels, itemModels, BlockRegistry.SULFUR_REGULATOR.get(), brassParticle);
+        this.registerGeoApparatus(blockModels, itemModels, BlockRegistry.INCUBATION_PEDESTAL.get(), brassParticle, this.incubationPedestalDisplay());
+        this.registerGeoApparatus(blockModels, itemModels, BlockRegistry.INCUBATION_CHAMBER.get(), brassParticle, this.incubationChamberDisplay());
+        this.registerGeoApparatus(blockModels, itemModels, BlockRegistry.DIGESTION_VESSEL.get(), brassParticle, this.northFacingGeoApparatusDisplay());
+        this.registerGeoApparatus(blockModels, itemModels, BlockRegistry.FERMENTER.get(), brassParticle, this.northFacingGeoApparatusDisplay());
+        this.registerGeoApparatus(blockModels, itemModels, BlockRegistry.SALT_VESSEL.get(), brassParticle, this.northFacingGeoApparatusDisplay());
+        this.registerGeoApparatus(blockModels, itemModels, BlockRegistry.MERCURY_VESSEL.get(), brassParticle, this.northFacingGeoApparatusDisplay());
+        this.registerGeoApparatus(blockModels, itemModels, BlockRegistry.SULFUR_VESSEL.get(), brassParticle, this.northFacingGeoApparatusDisplay());
+        this.registerGeoApparatus(blockModels, itemModels, BlockRegistry.SULFUR_REGULATOR.get(), brassParticle, this.sulfurRegulatorDisplay(), true);
         this.registerGeoApparatus(blockModels, itemModels, BlockRegistry.COAGULATION_MOLD.get(), slateParticle);
         this.registerGeoApparatus(blockModels, itemModels, BlockRegistry.FLUX_COIL.get(), brassParticle);
         this.registerGeoApparatus(blockModels, itemModels, BlockRegistry.CENTRIFUGE_MOTOR.get(), brassParticle);
@@ -162,9 +166,17 @@ public class TheurgyBlockModelSubProvider {
     }
 
     private void registerGeoApparatus(BlockModelGenerators blockModels, ItemModelGenerators itemModels, Block block, Identifier particleTexture) {
+        this.registerGeoApparatus(blockModels, itemModels, block, particleTexture, null);
+    }
+
+    private void registerGeoApparatus(BlockModelGenerators blockModels, ItemModelGenerators itemModels, Block block, Identifier particleTexture, JsonObject display) {
+        this.registerGeoApparatus(blockModels, itemModels, block, particleTexture, display, false);
+    }
+
+    private void registerGeoApparatus(BlockModelGenerators blockModels, ItemModelGenerators itemModels, Block block, Identifier particleTexture, JsonObject display, boolean frontGuiLight) {
         this.emitParticleModel(blockModels.modelOutput, this.blockModel(block), particleTexture);
         this.registerSingleStateBlock(blockModels, block, this.blockModel(block));
-        this.registerGeckolibItem(itemModels, block, particleTexture);
+        this.registerGeckolibItem(itemModels, block, particleTexture, display, frontGuiLight);
     }
 
     private void registerCalcinationOven(BlockModelGenerators blockModels, ItemModelGenerators itemModels) {
@@ -554,7 +566,15 @@ public class TheurgyBlockModelSubProvider {
     }
 
     private void registerGeckolibItem(ItemModelGenerators itemModels, Block block, Identifier particleTexture) {
-        this.emitBuiltinEntityModel(itemModels.modelOutput, this.itemModel(block), particleTexture);
+        this.registerGeckolibItem(itemModels, block, particleTexture, null);
+    }
+
+    private void registerGeckolibItem(ItemModelGenerators itemModels, Block block, Identifier particleTexture, JsonObject display) {
+        this.registerGeckolibItem(itemModels, block, particleTexture, display, false);
+    }
+
+    private void registerGeckolibItem(ItemModelGenerators itemModels, Block block, Identifier particleTexture, JsonObject display, boolean frontGuiLight) {
+        this.emitBuiltinEntityModel(itemModels.modelOutput, this.itemModel(block), particleTexture, display, frontGuiLight);
         itemModels.itemModelOutput.accept(block.asItem(), ItemModelUtils.specialModel(this.itemModel(block), new GeckolibItemSpecialRenderer.Unbaked()));
     }
 
@@ -637,26 +657,119 @@ public class TheurgyBlockModelSubProvider {
         return display;
     }
 
+    private JsonObject northFacingGeoApparatusDisplay() {
+        JsonObject display = new JsonObject();
+        display.add("gui", displayTransform(30, 225, 0, -1.5f, 0.5f, 0, 0.72f));
+        display.add("ground", displayTransform(0, 180, 0, 0, 3, 0, 0.25f));
+        display.add("head", displayTransform(0, 180, 0, 0, 0, 0, 1.0f));
+        display.add("fixed", displayTransform(0, 0, 0, 0, 0, 0, 0.5f));
+        display.add("thirdperson_righthand", displayTransform(75, 315, 0, -1.25f, 2.5f, 0, 0.375f));
+        display.add("thirdperson_lefthand", displayTransform(75, 315, 0, -1.25f, 2.5f, 0, 0.375f));
+        display.add("firstperson_righthand", displayTransform(0, 135, 0, -1.1f, 4.5f, 0, 0.32f));
+        display.add("firstperson_lefthand", displayTransform(0, 135, 0, -1.1f, 4.5f, 0, 0.32f));
+        return display;
+    }
+
+    /**
+     * Heaters fill their whole block, so they use the same scale and offset as the collector (the default
+     * geo apparatus display). Their front (the hearth) faces north, so the yaw is turned by 180 degrees
+     * compared to the collector, which has no front feature.
+     */
+    private JsonObject heaterDisplay() {
+        JsonObject display = new JsonObject();
+        display.add("gui", displayTransform(30, 225, 0, 0, 0, 0, 0.625f));
+        display.add("ground", displayTransform(0, 180, 0, 0, 3, 0, 0.25f));
+        display.add("head", displayTransform(0, 0, 0, 0, 0, 0, 1.0f));
+        display.add("fixed", displayTransform(0, 0, 0, 0, 0, 0, 0.5f));
+        display.add("thirdperson_righthand", displayTransform(75, 315, 0, 0, 2.5f, 0, 0.375f));
+        display.add("thirdperson_lefthand", displayTransform(75, 315, 0, 0, 2.5f, 0, 0.375f));
+        display.add("firstperson_righthand", displayTransform(0, 135, 0, 0, 0, 0, 0.4f));
+        display.add("firstperson_lefthand", displayTransform(0, 135, 0, 0, 0, 0, 0.4f));
+        return display;
+    }
+
+    /**
+     * The pedestal is only 11 units high, so its centre is lower than the collector's. Its third-person
+     * translation is the collector's offset with that centre difference compensated, as for the regulator.
+     */
+    private JsonObject incubationPedestalDisplay() {
+        JsonObject display = this.heaterDisplay();
+        display.add("thirdperson_righthand", displayTransform(75, 315, 0, 0.07f, 2.77f, 0.76f, 0.375f));
+        display.add("thirdperson_lefthand", displayTransform(75, 315, 0, 0.07f, 2.77f, 0.76f, 0.375f));
+        return display;
+    }
+
+    /**
+     * The glass chamber is about 17 by 20.8 units, centred at y 5.4 instead of 8. It is scaled down to the size
+     * of the collector (16 units high) and lifted by the compensated offset (2.6 units, scaled), so it is centred.
+     */
+    private JsonObject incubationChamberDisplay() {
+        float shrink = 16f / 20.8f;
+        JsonObject display = new JsonObject();
+        display.add("gui", displayTransform(30, 45, 0, 0, 1.25f, 0, 0.625f * shrink));
+        display.add("ground", displayTransform(0, 0, 0, 0, 3.5f, 0, 0.25f * shrink));
+        display.add("head", displayTransform(0, 180, 0, 0, 2.0f, 0, 1.0f * shrink));
+        display.add("fixed", displayTransform(0, 180, 0, 0, 1.0f, 0, 0.5f * shrink));
+        display.add("thirdperson_righthand", displayTransform(75, 315, 0, 0, 2.84f, 1.27f, 0.375f * shrink));
+        display.add("thirdperson_lefthand", displayTransform(75, 315, 0, 0, 2.84f, 1.27f, 0.375f * shrink));
+        display.add("firstperson_righthand", displayTransform(0, 315, 0, 0, 0.8f, 0, 0.4f * shrink));
+        display.add("firstperson_lefthand", displayTransform(0, 315, 0, 0, 0.8f, 0, 0.4f * shrink));
+        return display;
+    }
+
+    /**
+     * Matches the vanilla item frame display: the regulator plate sits 5 units in front of the block centre
+     * (towards -Z, the side it faces), and its GeckoLib renderer translates by 0.5/0/0.5. The values are the item frame
+     * transforms composed with a 180 degree yaw and a -5 unit z shift (scaled per context). Left-hand
+     * entries are omitted so vanilla mirrors the right-hand transform like the item frame.
+     */
+    private JsonObject sulfurRegulatorDisplay() {
+        JsonObject display = new JsonObject();
+        display.add("gui", displayTransform(0, 180, 0, 0, 0, -5, 1.0f));
+        display.add("ground", displayTransform(0, 180, 0, 0, 2, -2.5f, 0.5f));
+        display.add("head", displayTransform(0, 0, 0, 0, 13, 12, 1.0f));
+        display.add("fixed", displayTransform(0, 0, 0, 0, 0, 5, 1.0f));
+        display.add("thirdperson_righthand", displayTransform(0, 180, 0, 0, 3, -1.75f, 0.55f));
+        display.add("firstperson_righthand", displayTransform(0, 90, -25, 4.53f, 3.2f, 1.13f, 0.68f));
+        return display;
+    }
+
     /**
      * Emits a special item model JSON with display transforms for special-rendered items
      * (GeckoLib, custom SpecialModelRenderer). Provides the correct isometric appearance
      * in inventory/GUI and proper transforms for all other display contexts.
      */
     private void emitBuiltinEntityModel(BiConsumer<Identifier, ModelInstance> output, Identifier modelLocation, Identifier particleTexture) {
+        this.emitBuiltinEntityModel(output, modelLocation, particleTexture, null);
+    }
+
+    private void emitBuiltinEntityModel(BiConsumer<Identifier, ModelInstance> output, Identifier modelLocation, Identifier particleTexture, JsonObject customDisplay) {
+        this.emitBuiltinEntityModel(output, modelLocation, particleTexture, customDisplay, false);
+    }
+
+    private void emitBuiltinEntityModel(BiConsumer<Identifier, ModelInstance> output, Identifier modelLocation, Identifier particleTexture, @Nullable JsonObject customDisplay, boolean frontGuiLight) {
         output.accept(modelLocation, () -> {
             JsonObject json = new JsonObject();
+            if (frontGuiLight) {
+                json.addProperty("gui_light", "front");
+            }
 
             JsonObject textures = new JsonObject();
             textures.addProperty("particle", particleTexture.toString());
             json.add("textures", textures);
 
-            JsonObject display = new JsonObject();
-            display.add("gui", displayTransform(30, 45, 0, 0, 0, 0, 0.625f));
-            display.add("ground", displayTransform(0, 0, 0, 0, 3, 0, 0.25f));
-            display.add("head", displayTransform(0, 180, 0, 0, 0, 0, 1.0f));
-            display.add("fixed", displayTransform(0, 180, 0, 0, 0, 0, 0.5f));
-            display.add("thirdperson_righthand", displayTransform(75, 315, 0, 0, 2.5f, 0, 0.375f));
-            display.add("firstperson_righthand", displayTransform(0, 315, 0, 0, 0, 0, 0.4f));
+            JsonObject display;
+            if (customDisplay != null) {
+                display = customDisplay.deepCopy();
+            } else {
+                display = new JsonObject();
+                display.add("gui", displayTransform(30, 45, 0, 0, 0, 0, 0.625f));
+                display.add("ground", displayTransform(0, 0, 0, 0, 3, 0, 0.25f));
+                display.add("head", displayTransform(0, 180, 0, 0, 0, 0, 1.0f));
+                display.add("fixed", displayTransform(0, 180, 0, 0, 0, 0, 0.5f));
+                display.add("thirdperson_righthand", displayTransform(75, 315, 0, 0, 2.5f, 0, 0.375f));
+                display.add("firstperson_righthand", displayTransform(0, 315, 0, 0, 0, 0, 0.4f));
+            }
             json.add("display", display);
 
             return json;

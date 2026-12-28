@@ -1,7 +1,10 @@
 {
   "type": "theurgy:sulfur_extraction",
   "category": "misc",
-  "ingredient": "minecraft:rabbit",
+  "ingredient": {
+    "count": 1,
+    "ingredient": "minecraft:rabbit"
+  },
   "results": [
     {
       "id": "theurgy:fermentative_sulfur"

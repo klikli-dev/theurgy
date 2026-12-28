@@ -2,16 +2,12 @@
   "type": "minecraft:crafting_shaped",
   "category": "misc",
   "key": {
-    "B": "#c:ingots/brass",
     "C": "#c:ingots/copper",
-    "G": "#c:glass_blocks",
-    "I": "#c:ingots/iron",
-    "S": "#c:stones"
+    "G": "#c:glass_blocks"
   },
   "pattern": [
-    "BGB",
-    "CGC",
-    "ISI"
+    " G ",
+    "GCG"
   ],
   "result": {
     "id": "theurgy:incubation_chamber"

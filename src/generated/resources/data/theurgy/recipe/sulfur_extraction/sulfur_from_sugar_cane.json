@@ -1,7 +1,10 @@
 {
   "type": "theurgy:sulfur_extraction",
   "category": "misc",
-  "ingredient": "minecraft:sugar_cane",
+  "ingredient": {
+    "count": 1,
+    "ingredient": "minecraft:sugar_cane"
+  },
   "results": [
     {
       "id": "theurgy:fermentative_sulfur"

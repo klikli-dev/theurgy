@@ -1,7 +1,10 @@
 {
   "type": "theurgy:sulfur_extraction",
   "category": "misc",
-  "ingredient": "#c:gems/lapis",
+  "ingredient": {
+    "count": 1,
+    "ingredient": "#c:gems/lapis"
+  },
   "results": [
     {
       "id": "theurgy:vitreous_sulfur"

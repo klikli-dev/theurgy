@@ -1,7 +1,10 @@
 {
   "type": "theurgy:sulfur_extraction",
   "category": "misc",
-  "ingredient": "#c:ores/netherite_scrap",
+  "ingredient": {
+    "count": 1,
+    "ingredient": "#c:ores/netherite_scrap"
+  },
   "results": [
     {
       "id": "theurgy:caloric_sulfur"

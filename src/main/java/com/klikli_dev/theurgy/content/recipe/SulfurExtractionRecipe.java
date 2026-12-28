@@ -10,6 +10,7 @@ import com.klikli_dev.theurgy.content.storage.FluidStorageHelper;
 import com.klikli_dev.theurgy.registry.BlockRegistry;
 import com.klikli_dev.theurgy.registry.RecipeSerializerRegistry;
 import com.klikli_dev.theurgy.registry.RecipeTypeRegistry;
+import com.mojang.datafixers.util.Either;
 import com.mojang.serialization.Codec;
 import com.mojang.serialization.MapCodec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
@@ -30,11 +31,13 @@ import net.minecraft.world.item.crafting.RecipeType;
 import net.minecraft.world.item.crafting.display.RecipeDisplay;
 import net.minecraft.world.item.crafting.display.SlotDisplay;
 import net.minecraft.world.level.Level;
+import net.neoforged.neoforge.common.crafting.SizedIngredient;
 import net.neoforged.neoforge.fluids.crafting.SizedFluidIngredient;
 import org.jetbrains.annotations.NotNull;
 
 import java.util.ArrayList;
 import java.util.List;
+import java.util.function.Function;
 
 /**
  * Recipe for the multiblock Maceration Vessel: dissolves matter in a solvent to extract one or more
@@ -44,15 +47,23 @@ public class SulfurExtractionRecipe implements Recipe<ItemHandlerWithFluidRecipe
 
     public static final int DEFAULT_TIME = 100;
 
+    private static final Codec<SizedIngredient> INGREDIENT_CODEC = Codec.either(
+            SizedIngredient.NESTED_CODEC,
+            Ingredient.CODEC
+    ).xmap(
+            either -> either.map(Function.identity(), ingredient -> new SizedIngredient(ingredient, 1)),
+            Either::left
+    );
+
     public static final MapCodec<SulfurExtractionRecipe> CODEC = RecordCodecBuilder.mapCodec(instance -> instance.group(
-            Ingredient.CODEC.fieldOf("ingredient").forGetter(r -> r.ingredient),
+            INGREDIENT_CODEC.fieldOf("ingredient").forGetter(r -> r.ingredient),
             SizedFluidIngredient.CODEC.fieldOf("solvent").forGetter(r -> r.solvent),
             ItemStackTemplate.CODEC.listOf(1, Integer.MAX_VALUE).fieldOf("results").forGetter(r -> r.results),
             Codec.INT.optionalFieldOf("time", DEFAULT_TIME).forGetter(r -> r.time)
     ).apply(instance, SulfurExtractionRecipe::new));
 
     public static final StreamCodec<RegistryFriendlyByteBuf, SulfurExtractionRecipe> STREAM_CODEC = StreamCodec.composite(
-            Ingredient.CONTENTS_STREAM_CODEC,
+            SizedIngredient.STREAM_CODEC,
             r -> r.ingredient,
             SizedFluidIngredient.STREAM_CODEC,
             r -> r.solvent,
@@ -65,12 +76,12 @@ public class SulfurExtractionRecipe implements Recipe<ItemHandlerWithFluidRecipe
 
     public static final RecipeSerializer<SulfurExtractionRecipe> SERIALIZER = new RecipeSerializer<>(CODEC, STREAM_CODEC);
 
-    protected final Ingredient ingredient;
+    protected final SizedIngredient ingredient;
     protected final SizedFluidIngredient solvent;
     protected final List<ItemStackTemplate> results;
     protected final int time;
 
-    public SulfurExtractionRecipe(Ingredient ingredient, SizedFluidIngredient solvent, List<ItemStackTemplate> results, int time) {
+    public SulfurExtractionRecipe(SizedIngredient ingredient, SizedFluidIngredient solvent, List<ItemStackTemplate> results, int time) {
         if (results.isEmpty()) {
             throw new IllegalArgumentException("SulfurExtractionRecipe requires at least one result");
         }
@@ -142,7 +153,7 @@ public class SulfurExtractionRecipe implements Recipe<ItemHandlerWithFluidRecipe
 
     public @NotNull NonNullList<Ingredient> getIngredients() {
         NonNullList<Ingredient> list = NonNullList.create();
-        list.add(this.ingredient);
+        list.add(this.ingredient.ingredient());
         return list;
     }
 
@@ -163,8 +174,16 @@ public class SulfurExtractionRecipe implements Recipe<ItemHandlerWithFluidRecipe
         return this.solvent.amount();
     }
 
-    public Ingredient getIngredient() {
+    public SizedIngredient sizedIngredient() {
         return this.ingredient;
+    }
+
+    public int getIngredientCount() {
+        return this.ingredient.count();
+    }
+
+    public Ingredient getIngredient() {
+        return this.ingredient.ingredient();
     }
 
     @Override

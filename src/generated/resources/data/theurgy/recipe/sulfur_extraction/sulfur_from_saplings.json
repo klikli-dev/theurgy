@@ -10,7 +10,10 @@
   ],
   "type": "theurgy:sulfur_extraction",
   "category": "misc",
-  "ingredient": "#minecraft:saplings",
+  "ingredient": {
+    "count": 1,
+    "ingredient": "#minecraft:saplings"
+  },
   "results": [
     {
       "id": "theurgy:fermentative_sulfur"

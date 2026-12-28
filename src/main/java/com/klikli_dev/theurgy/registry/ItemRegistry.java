@@ -33,6 +33,7 @@ import com.klikli_dev.theurgy.content.item.mercurialwand.mode.MercurialWandItemM
 import com.klikli_dev.theurgy.content.item.belt.DriveBeltItem;
 import com.klikli_dev.theurgy.content.item.principle.PrincipleMercuryItem;
 import com.klikli_dev.theurgy.content.item.principle.PrincipleSaltItem;
+import java.util.Set;
 import com.klikli_dev.theurgy.content.item.principle.PrincipleSulfurItem;
 import com.klikli_dev.theurgy.content.item.wire.WireItem;
 import com.klikli_dev.theurgy.content.principle.MercuryTier;
@@ -283,9 +284,21 @@ public class ItemRegistry {
     public static final DeferredItem<BlockItem> SAL_AMMONIAC_CONDENSER =
             ITEMS.registerItem("sal_ammoniac_condenser", p -> ApparatusGeoBlockItem.withGlass(
                     BlockRegistry.SAL_AMMONIAC_CONDENSER.get(), p.useBlockDescriptionPrefix(), "sal_ammoniac_condenser"));
+    public static final DeferredItem<BlockItem> INCUBATION_PEDESTAL =
+            ITEMS.registerItem("incubation_pedestal", p -> ApparatusGeoBlockItem.withGlassSharedTexture(
+                    BlockRegistry.INCUBATION_PEDESTAL.get(), p.useBlockDescriptionPrefix(), "incubation_pedestal",
+                    "incubation_chamber", "incubation_chamber_active", Theurgy.loc("textures/block/incubation_chamber_glass.png")));
     public static final DeferredItem<BlockItem> INCUBATION_CHAMBER =
             ITEMS.registerItem("incubation_chamber", p -> ApparatusGeoBlockItem.withGlass(
                     BlockRegistry.INCUBATION_CHAMBER.get(), p.useBlockDescriptionPrefix(), "incubation_chamber"));
+    public static final DeferredItem<BlockItem> DIGESTION_VESSEL =
+            ITEMS.registerItem("digestion_vessel", p -> ApparatusGeoBlockItem.withGlass(
+                    BlockRegistry.DIGESTION_VESSEL.get(), p.useBlockDescriptionPrefix(), "digestion_vessel"));
+    public static final DeferredItem<BlockItem> FERMENTER =
+            ITEMS.registerItem("fermenter", p -> ApparatusGeoBlockItem.withGlassAndHiddenBones(
+                    BlockRegistry.FERMENTER.get(), p.useBlockDescriptionPrefix(), "fermenter", Set.of("bubbles")));
+    public static final DeferredItem<Item> FERMENTED_MATTER =
+            ITEMS.registerItem("fermented_matter", Item::new);
     public static final DeferredItem<BlockItem> SALT_VESSEL =
             ITEMS.registerItem("salt_vessel", p -> ApparatusGeoBlockItem.withGlass(
                     BlockRegistry.SALT_VESSEL.get(), p.useBlockDescriptionPrefix(), "salt_vessel"));

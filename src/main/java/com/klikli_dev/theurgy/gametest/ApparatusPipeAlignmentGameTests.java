@@ -363,7 +363,7 @@ public class ApparatusPipeAlignmentGameTests {
                 BlockRegistry.PELICAN_SIPHON.get(),
                 BlockRegistry.SAL_AMMONIAC_ACCUMULATOR.get(),
                 BlockRegistry.SAL_AMMONIAC_CONDENSER.get(),
-                BlockRegistry.INCUBATION_CHAMBER.get(),
+                BlockRegistry.INCUBATION_PEDESTAL.get(),
                 BlockRegistry.SALT_VESSEL.get(),
                 BlockRegistry.MERCURY_VESSEL.get(),
                 BlockRegistry.SULFUR_VESSEL.get(),

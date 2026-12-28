@@ -1,7 +1,10 @@
 {
   "type": "theurgy:sulfur_extraction",
   "category": "misc",
-  "ingredient": "minecraft:purpur_block",
+  "ingredient": {
+    "count": 1,
+    "ingredient": "minecraft:purpur_block"
+  },
   "results": [
     {
       "id": "theurgy:umbral_sulfur"

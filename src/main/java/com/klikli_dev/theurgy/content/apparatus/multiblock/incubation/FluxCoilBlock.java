@@ -32,7 +32,7 @@ import org.jetbrains.annotations.Nullable;
 import java.util.Set;
 
 /**
- * Flux coil for the incubation multiblock: placed horizontally beside an incubation chamber's lower block
+ * Flux coil for the incubation multiblock: placed horizontally beside an incubation pedestal
  * with its front facing the chamber. Supplies mercury flux required for sublimated mercury recipes.
  */
 public class FluxCoilBlock extends Block implements EntityBlock, ApparatusBlock {
@@ -55,8 +55,7 @@ public class FluxCoilBlock extends Block implements EntityBlock, ApparatusBlock 
     @Override
     public boolean connectsDirectlyTo(BlockState state, Direction direction, BlockState neighbourState) {
         return direction == state.getValue(FACING)
-                && neighbourState.getBlock() instanceof IncubationChamberBlock
-                && neighbourState.getValue(IncubationChamberBlock.HALF) == DoubleBlockHalf.LOWER;
+                && neighbourState.getBlock() instanceof IncubationPedestalBlock;
     }
 
     @Override

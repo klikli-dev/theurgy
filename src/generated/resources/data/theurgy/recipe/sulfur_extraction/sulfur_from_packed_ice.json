@@ -1,7 +1,10 @@
 {
   "type": "theurgy:sulfur_extraction",
   "category": "misc",
-  "ingredient": "minecraft:packed_ice",
+  "ingredient": {
+    "count": 1,
+    "ingredient": "minecraft:packed_ice"
+  },
   "results": [
     {
       "count": 4,

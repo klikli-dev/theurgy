@@ -10,7 +10,10 @@
   ],
   "type": "theurgy:sulfur_extraction",
   "category": "misc",
-  "ingredient": "#minecraft:wool",
+  "ingredient": {
+    "count": 1,
+    "ingredient": "#minecraft:wool"
+  },
   "results": [
     {
       "id": "theurgy:fermentative_sulfur"

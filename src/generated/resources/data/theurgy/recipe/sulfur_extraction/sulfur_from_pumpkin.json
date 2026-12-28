@@ -1,7 +1,10 @@
 {
   "type": "theurgy:sulfur_extraction",
   "category": "misc",
-  "ingredient": "minecraft:pumpkin",
+  "ingredient": {
+    "count": 1,
+    "ingredient": "minecraft:pumpkin"
+  },
   "results": [
     {
       "id": "theurgy:fermentative_sulfur"

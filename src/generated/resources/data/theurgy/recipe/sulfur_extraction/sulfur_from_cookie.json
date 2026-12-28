@@ -1,9 +1,13 @@
 {
   "type": "theurgy:sulfur_extraction",
   "category": "misc",
-  "ingredient": "minecraft:cookie",
+  "ingredient": {
+    "count": 8,
+    "ingredient": "minecraft:cookie"
+  },
   "results": [
     {
+      "count": 3,
       "id": "theurgy:fermentative_sulfur"
     }
   ],

@@ -14,12 +14,15 @@ import com.klikli_dev.theurgy.content.apparatus.multiblock.centrifuge.Centrifuge
 import com.klikli_dev.theurgy.content.apparatus.multiblock.centrifuge.CentrifugeMotorBlock;
 import com.klikli_dev.theurgy.content.apparatus.multiblock.collector.CollectorBlock;
 import com.klikli_dev.theurgy.content.apparatus.multiblock.crystallizer.CrystallizerBlock;
+import com.klikli_dev.theurgy.content.apparatus.multiblock.digestionvessel.DigestionVesselBlock;
+import com.klikli_dev.theurgy.content.apparatus.multiblock.fermenter.FermenterBlock;
 import com.klikli_dev.theurgy.content.apparatus.multiblock.macerationvessel.MacerationVesselBlock;
 import com.klikli_dev.theurgy.content.apparatus.multiblock.distillationchamber.DistillationChamberBlock;
 import com.klikli_dev.theurgy.content.apparatus.multiblock.grinder.GrinderBlock;
 import com.klikli_dev.theurgy.content.apparatus.multiblock.incubation.CoagulationMoldBlock;
 import com.klikli_dev.theurgy.content.apparatus.multiblock.incubation.FluxCoilBlock;
 import com.klikli_dev.theurgy.content.apparatus.multiblock.incubation.IncubationChamberBlock;
+import com.klikli_dev.theurgy.content.apparatus.multiblock.incubation.IncubationPedestalBlock;
 import com.klikli_dev.theurgy.content.apparatus.multiblock.incubation.MercuryVesselBlock;
 import com.klikli_dev.theurgy.content.apparatus.multiblock.incubation.SaltVesselBlock;
 import com.klikli_dev.theurgy.content.apparatus.multiblock.incubation.SulfurRegulatorBlock;
@@ -72,7 +75,10 @@ public class JadePlugin implements IWailaPlugin {
             PelicanSiphonBlock.class,
             SalAmmoniacAccumulatorBlock.class,
             SalAmmoniacCondenserBlock.class,
+            IncubationPedestalBlock.class,
             IncubationChamberBlock.class,
+            DigestionVesselBlock.class,
+            FermenterBlock.class,
             SaltVesselBlock.class,
             MercuryVesselBlock.class,
             SulfurRegulatorBlock.class,

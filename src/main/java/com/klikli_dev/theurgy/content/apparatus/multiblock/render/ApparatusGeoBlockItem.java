@@ -10,6 +10,7 @@ import com.geckolib.animatable.instance.AnimatableInstanceCache;
 import com.geckolib.animatable.manager.AnimatableManager;
 import com.geckolib.model.GeoModel;
 import com.geckolib.renderer.GeoItemRenderer;
+import com.geckolib.renderer.base.BoneSnapshots;
 import com.geckolib.renderer.base.GeoRenderState;
 import com.geckolib.renderer.base.RenderPassInfo;
 import com.geckolib.renderer.layer.builtin.AutoGlowingGeoLayer;
@@ -23,6 +24,7 @@ import net.minecraft.world.level.block.Block;
 import org.jspecify.annotations.NonNull;
 import org.jspecify.annotations.Nullable;
 
+import java.util.Set;
 import java.util.function.Consumer;
 import java.util.function.Supplier;
 
@@ -36,6 +38,7 @@ public class ApparatusGeoBlockItem extends BlockItem implements GeoItem {
     private final boolean alwaysGlowing;
     private final boolean translucent;
     private final float scale;
+    private final Set<String> hiddenBones;
     private final @Nullable Consumer<GeoItemRenderer<ApparatusGeoBlockItem>> rendererCustomizer;
 
     public ApparatusGeoBlockItem(
@@ -45,7 +48,7 @@ public class ApparatusGeoBlockItem extends BlockItem implements GeoItem {
             boolean alwaysGlowing,
             boolean translucent
     ) {
-        this(block, properties, modelSupplier, alwaysGlowing, translucent, 1.0F, null);
+        this(block, properties, modelSupplier, alwaysGlowing, translucent, 1.0F, Set.of(), null);
     }
 
     public ApparatusGeoBlockItem(
@@ -57,11 +60,25 @@ public class ApparatusGeoBlockItem extends BlockItem implements GeoItem {
             float scale,
             @Nullable Consumer<GeoItemRenderer<ApparatusGeoBlockItem>> rendererCustomizer
     ) {
+        this(block, properties, modelSupplier, alwaysGlowing, translucent, scale, Set.of(), rendererCustomizer);
+    }
+
+    public ApparatusGeoBlockItem(
+            Block block,
+            Properties properties,
+            Supplier<GeoModel<ApparatusGeoBlockItem>> modelSupplier,
+            boolean alwaysGlowing,
+            boolean translucent,
+            float scale,
+            Set<String> hiddenBones,
+            @Nullable Consumer<GeoItemRenderer<ApparatusGeoBlockItem>> rendererCustomizer
+    ) {
         super(block, properties);
         this.modelSupplier = modelSupplier;
         this.alwaysGlowing = alwaysGlowing;
         this.translucent = translucent;
         this.scale = scale;
+        this.hiddenBones = hiddenBones;
         this.rendererCustomizer = rendererCustomizer;
     }
 
@@ -75,6 +92,21 @@ public class ApparatusGeoBlockItem extends BlockItem implements GeoItem {
 
     public static ApparatusGeoBlockItem withGlass(Block block, Properties properties, String name) {
         return new ApparatusGeoBlockItem(block, properties, () -> ApparatusGeoModel.single(name), false, false, 1.0F,
+                r -> r.withRenderLayer(new ApparatusGlassLayer<>(r)));
+    }
+
+    /**
+     * Glass item whose model reuses the textures of another model, e.g. the pedestal of a split apparatus.
+     */
+    public static ApparatusGeoBlockItem withGlassSharedTexture(Block block, Properties properties, String modelName, String textureName,
+                                                               String activeTextureName, Identifier glassTexture) {
+        return new ApparatusGeoBlockItem(block, properties,
+                () -> ApparatusGeoModel.sharedTexture(modelName, textureName, activeTextureName, false), false, false, 1.0F, Set.of(),
+                r -> r.withRenderLayer(new ApparatusGlassLayer<>(r, glassTexture)));
+    }
+
+    public static ApparatusGeoBlockItem withGlassAndHiddenBones(Block block, Properties properties, String name, Set<String> hiddenBones) {
+        return new ApparatusGeoBlockItem(block, properties, () -> ApparatusGeoModel.single(name), false, false, 1.0F, hiddenBones,
                 r -> r.withRenderLayer(new ApparatusGlassLayer<>(r)));
     }
 
@@ -96,7 +128,8 @@ public class ApparatusGeoBlockItem extends BlockItem implements GeoItem {
                         ApparatusGeoBlockItem.this.modelSupplier.get(),
                         ApparatusGeoBlockItem.this.alwaysGlowing,
                         ApparatusGeoBlockItem.this.translucent,
-                        ApparatusGeoBlockItem.this.scale
+                        ApparatusGeoBlockItem.this.scale,
+                        ApparatusGeoBlockItem.this.hiddenBones
                 );
                 if (ApparatusGeoBlockItem.this.rendererCustomizer != null) {
                     ApparatusGeoBlockItem.this.rendererCustomizer.accept(r);
@@ -113,15 +146,26 @@ public class ApparatusGeoBlockItem extends BlockItem implements GeoItem {
 
     private static class ApparatusGeoItemRenderer extends GeoItemRenderer<ApparatusGeoBlockItem> {
         private final boolean translucent;
+        private final Set<String> hiddenBones;
 
-        private ApparatusGeoItemRenderer(GeoModel<ApparatusGeoBlockItem> model, boolean alwaysGlowing, boolean translucent, float scale) {
+        private ApparatusGeoItemRenderer(GeoModel<ApparatusGeoBlockItem> model, boolean alwaysGlowing, boolean translucent,
+                                         float scale, Set<String> hiddenBones) {
             super(model);
             this.translucent = translucent;
+            this.hiddenBones = hiddenBones;
             if (scale != 1.0F) {
                 this.withScale(scale);
             }
             if (alwaysGlowing) {
                 this.withRenderLayer(new AutoGlowingGeoLayer<>(this));
+            }
+        }
+
+        @Override
+        public void adjustModelBonesForRender(RenderPassInfo<GeoRenderState> renderPassInfo, BoneSnapshots snapshots) {
+            super.adjustModelBonesForRender(renderPassInfo, snapshots);
+            for (String bone : this.hiddenBones) {
+                snapshots.ifPresent(bone, snapshot -> snapshot.skipRender(true));
             }
         }
 

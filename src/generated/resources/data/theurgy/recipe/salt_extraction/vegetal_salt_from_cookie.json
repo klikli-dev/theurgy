@@ -2,10 +2,11 @@
   "type": "theurgy:salt_extraction",
   "category": "misc",
   "ingredient": {
-    "count": 1,
+    "count": 8,
     "ingredient": "minecraft:cookie"
   },
   "result": {
+    "count": 3,
     "id": "theurgy:vegetal_salt"
   },
   "time": 100

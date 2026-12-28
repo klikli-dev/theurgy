@@ -10,7 +10,10 @@
   ],
   "type": "theurgy:sulfur_extraction",
   "category": "misc",
-  "ingredient": "#c:storage_blocks/iron",
+  "ingredient": {
+    "count": 1,
+    "ingredient": "#c:storage_blocks/iron"
+  },
   "results": [
     {
       "count": 18,

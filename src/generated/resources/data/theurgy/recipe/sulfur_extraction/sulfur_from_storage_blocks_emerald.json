@@ -10,7 +10,10 @@
   ],
   "type": "theurgy:sulfur_extraction",
   "category": "misc",
-  "ingredient": "#c:storage_blocks/emerald",
+  "ingredient": {
+    "count": 1,
+    "ingredient": "#c:storage_blocks/emerald"
+  },
   "results": [
     {
       "count": 9,

@@ -1,7 +1,10 @@
 {
   "type": "theurgy:sulfur_extraction",
   "category": "misc",
-  "ingredient": "minecraft:glow_ink_sac",
+  "ingredient": {
+    "count": 1,
+    "ingredient": "minecraft:glow_ink_sac"
+  },
   "results": [
     {
       "id": "theurgy:solar_sulfur"

@@ -175,8 +175,8 @@ public class SulfurRegulatorBlockEntity extends ApparatusPartBlockEntity impleme
     private void notifyMasterProfileChanged() {
         BlockPos controllerPos = this.getControllerPos();
         if (this.level != null && !this.level.isClientSide() && controllerPos != null && this.level.hasChunkAt(controllerPos)
-                && this.level.getBlockEntity(controllerPos) instanceof IncubationChamberBlockEntity chamber) {
-            IncubationChamberBlockEntity master = chamber.getMasterChamber();
+                && this.level.getBlockEntity(controllerPos) instanceof IncubationPedestalBlockEntity chamber) {
+            IncubationPedestalBlockEntity master = chamber.getMasterChamber();
             if (master != null) {
                 master.invalidateProfile();
             }

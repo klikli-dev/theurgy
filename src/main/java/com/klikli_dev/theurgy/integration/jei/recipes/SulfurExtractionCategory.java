@@ -9,6 +9,7 @@ import com.google.common.cache.CacheLoader;
 import com.google.common.cache.LoadingCache;
 import com.klikli_dev.theurgy.TheurgyConstants;
 import com.klikli_dev.theurgy.content.recipe.SulfurExtractionRecipe;
+import com.klikli_dev.theurgy.integration.jei.JeiIngredients;
 import com.klikli_dev.theurgy.integration.jei.JeiRecipeTypes;
 import com.klikli_dev.theurgy.registry.BlockRegistry;
 import mezz.jei.api.gui.builder.IRecipeLayoutBuilder;
@@ -132,7 +133,7 @@ public class SulfurExtractionCategory implements IRecipeCategory<RecipeHolder<Su
 
         builder.addSlot(INPUT, 19, 1)
                 .setStandardSlotBackground()
-                .add(recipe.value().getIngredient());
+                .addItemStacks(JeiIngredients.getStacks(recipe.value().sizedIngredient()));
 
         List<ItemStack> outputs = recipe.value().getResultItems(RegistryAccess.EMPTY);
         boolean twoRows = outputs.size() > MAX_SINGLE_ROW_OUTPUTS;

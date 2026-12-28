@@ -21,11 +21,14 @@ import com.klikli_dev.theurgy.content.apparatus.multiblock.gearbox.GearboxBlockE
 import com.klikli_dev.theurgy.content.apparatus.multiblock.centrifuge.CentrifugeCapBlockEntity;
 import com.klikli_dev.theurgy.content.apparatus.multiblock.centrifuge.CentrifugeChamberBlockEntity;
 import com.klikli_dev.theurgy.content.apparatus.multiblock.centrifuge.CentrifugeMotorBlockEntity;
+import com.klikli_dev.theurgy.content.apparatus.multiblock.digestionvessel.DigestionVesselBlockEntity;
+import com.klikli_dev.theurgy.content.apparatus.multiblock.fermenter.FermenterBlockEntity;
 import com.klikli_dev.theurgy.content.apparatus.multiblock.macerationvessel.MacerationVesselBlockEntity;
 import com.klikli_dev.theurgy.content.apparatus.multiblock.distillationchamber.DistillationChamberBlockEntity;
 import com.klikli_dev.theurgy.content.apparatus.multiblock.incubation.CoagulationMoldBlockEntity;
 import com.klikli_dev.theurgy.content.apparatus.multiblock.incubation.FluxCoilBlockEntity;
 import com.klikli_dev.theurgy.content.apparatus.multiblock.incubation.IncubationChamberBlockEntity;
+import com.klikli_dev.theurgy.content.apparatus.multiblock.incubation.IncubationPedestalBlockEntity;
 import com.klikli_dev.theurgy.content.apparatus.multiblock.incubation.MercuryVesselBlockEntity;
 import com.klikli_dev.theurgy.content.apparatus.multiblock.incubation.SulfurVesselBlockEntity;
 import com.klikli_dev.theurgy.content.apparatus.multiblock.incubation.SaltVesselBlockEntity;
@@ -268,9 +271,21 @@ public class BlockEntityRegistry {
             BLOCKS.register("sal_ammoniac_condenser", () ->
                     new BlockEntityType<>(SalAmmoniacCondenserBlockEntity::new, Set.of(BlockRegistry.SAL_AMMONIAC_CONDENSER.get())));
 
+    public static final Supplier<BlockEntityType<IncubationPedestalBlockEntity>> INCUBATION_PEDESTAL =
+            BLOCKS.register("incubation_pedestal", () ->
+                    new BlockEntityType<>(IncubationPedestalBlockEntity::new, Set.of(BlockRegistry.INCUBATION_PEDESTAL.get())));
+
     public static final Supplier<BlockEntityType<IncubationChamberBlockEntity>> INCUBATION_CHAMBER =
             BLOCKS.register("incubation_chamber", () ->
                     new BlockEntityType<>(IncubationChamberBlockEntity::new, Set.of(BlockRegistry.INCUBATION_CHAMBER.get())));
+
+    public static final Supplier<BlockEntityType<DigestionVesselBlockEntity>> DIGESTION_VESSEL =
+            BLOCKS.register("digestion_vessel", () ->
+                    new BlockEntityType<>(DigestionVesselBlockEntity::new, Set.of(BlockRegistry.DIGESTION_VESSEL.get())));
+
+    public static final Supplier<BlockEntityType<FermenterBlockEntity>> FERMENTER =
+            BLOCKS.register("fermenter", () ->
+                    new BlockEntityType<>(FermenterBlockEntity::new, Set.of(BlockRegistry.FERMENTER.get())));
 
     public static final Supplier<BlockEntityType<SaltVesselBlockEntity>> SALT_VESSEL =
             BLOCKS.register("salt_vessel", () ->

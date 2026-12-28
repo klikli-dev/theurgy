@@ -10,7 +10,10 @@
   ],
   "type": "theurgy:sulfur_extraction",
   "category": "misc",
-  "ingredient": "#c:ingots/zinc",
+  "ingredient": {
+    "count": 1,
+    "ingredient": "#c:ingots/zinc"
+  },
   "results": [
     {
       "id": "theurgy:fixative_sulfur"

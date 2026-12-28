@@ -1,7 +1,10 @@
 {
   "type": "theurgy:sulfur_extraction",
   "category": "misc",
-  "ingredient": "minecraft:ghast_tear",
+  "ingredient": {
+    "count": 1,
+    "ingredient": "minecraft:ghast_tear"
+  },
   "results": [
     {
       "id": "theurgy:vitreous_sulfur"

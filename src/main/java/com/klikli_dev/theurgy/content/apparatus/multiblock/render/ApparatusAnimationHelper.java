@@ -96,4 +96,27 @@ public final class ApparatusAnimationHelper {
             return PlayState.CONTINUE;
         }
     }
+
+    /**
+     * Drives looping {@code animation.<name>.idle} and {@code animation.<name>.working} clips from a boolean active state.
+     */
+    public static final class IdleWorkingDriver<T extends GeoAnimatable> {
+        private final RawAnimation idleAnim;
+        private final RawAnimation workingAnim;
+        private boolean wasActive;
+
+        public IdleWorkingDriver(String name) {
+            this.idleAnim = RawAnimation.begin().thenLoop("animation." + name + ".idle");
+            this.workingAnim = RawAnimation.begin().thenLoop("animation." + name + ".working");
+        }
+
+        public PlayState handle(AnimationTest<T> event, boolean active) {
+            AnimationController<T> controller = event.controller();
+            if (active != this.wasActive || !controller.isAnimatingBones()) {
+                controller.setAnimation(active ? this.workingAnim : this.idleAnim);
+            }
+            this.wasActive = active;
+            return PlayState.CONTINUE;
+        }
+    }
 }

@@ -1,7 +1,10 @@
 {
   "type": "theurgy:sulfur_extraction",
   "category": "misc",
-  "ingredient": "#c:ingots/netherite",
+  "ingredient": {
+    "count": 1,
+    "ingredient": "#c:ingots/netherite"
+  },
   "results": [
     {
       "id": "theurgy:caloric_sulfur"

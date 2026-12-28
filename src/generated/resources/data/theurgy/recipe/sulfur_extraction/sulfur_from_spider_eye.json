@@ -1,7 +1,10 @@
 {
   "type": "theurgy:sulfur_extraction",
   "category": "misc",
-  "ingredient": "minecraft:spider_eye",
+  "ingredient": {
+    "count": 1,
+    "ingredient": "minecraft:spider_eye"
+  },
   "results": [
     {
       "id": "theurgy:umbral_sulfur"

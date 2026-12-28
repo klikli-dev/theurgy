@@ -1,7 +1,10 @@
 {
   "type": "theurgy:sulfur_extraction",
   "category": "misc",
-  "ingredient": "minecraft:ink_sac",
+  "ingredient": {
+    "count": 1,
+    "ingredient": "minecraft:ink_sac"
+  },
   "results": [
     {
       "id": "theurgy:umbral_sulfur"

@@ -11,6 +11,7 @@ import com.klikli_dev.theurgy.content.principle.PrincipleLookup;
 import com.klikli_dev.theurgy.content.principle.SulfurAspect;
 import com.klikli_dev.theurgy.content.recipe.SulfurExtractionRecipe;
 import com.klikli_dev.theurgy.registry.FluidRegistry;
+import com.klikli_dev.theurgy.registry.ItemRegistry;
 import com.klikli_dev.theurgy.registry.ItemTagRegistry;
 import com.klikli_dev.theurgy.registry.RecipeTypeRegistry;
 import com.mojang.serialization.JsonOps;
@@ -22,9 +23,13 @@ import net.minecraft.tags.TagKey;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStackTemplate;
 import net.minecraft.world.item.Items;
+import net.minecraft.world.item.crafting.Ingredient;
 import net.minecraft.world.level.ItemLike;
 import net.minecraft.world.level.material.Fluid;
 import net.neoforged.neoforge.common.Tags;
+import net.neoforged.neoforge.common.conditions.NotCondition;
+import net.neoforged.neoforge.common.conditions.TagEmptyCondition;
+import net.neoforged.neoforge.common.crafting.DifferenceIngredient;
 
 import java.util.ArrayList;
 import java.util.HashMap;
@@ -61,12 +66,13 @@ public class SulfurExtractionRecipeProvider extends JsonRecipeProvider {
 
         // --- Vegetal / Fermentative (crops, wood, food) ---
         this.sulfurTag("logs", ItemTags.LOGS, salAmmoniac, 10, out(SulfurAspect.FERMENTATIVE, 1));
-        this.sulfurTag("planks", ItemTags.PLANKS, salAmmoniac, 10, out(SulfurAspect.FERMENTATIVE, 1));
+        this.sulfurTag("planks", ItemTags.PLANKS, 4, salAmmoniac, 10, out(SulfurAspect.FERMENTATIVE, 1));
         this.sulfurTag("leaves", ItemTags.LEAVES, salAmmoniac, 10, out(SulfurAspect.FERMENTATIVE, 1));
         this.sulfurTag("saplings", ItemTags.SAPLINGS, salAmmoniac, 10, out(SulfurAspect.FERMENTATIVE, 1));
         this.sulfurTag("small_flowers", ItemTags.SMALL_FLOWERS, salAmmoniac, 10, out(SulfurAspect.FERMENTATIVE, 1));
         this.sulfurTag("crops", Tags.Items.CROPS, salAmmoniac, 10, out(SulfurAspect.FERMENTATIVE, 1));
-        this.sulfurTag("seeds", Tags.Items.SEEDS, salAmmoniac, 10, out(SulfurAspect.FERMENTATIVE, 1));
+        this.sulfurTagExcluding("seeds", Tags.Items.SEEDS, Items.PUMPKIN_SEEDS, 1, salAmmoniac, 10, out(SulfurAspect.FERMENTATIVE, 1));
+        this.sulfurItem(Items.PUMPKIN_SEEDS, 4, salAmmoniac, 10, out(SulfurAspect.FERMENTATIVE, 1));
         this.sulfurItem(Items.APPLE, salAmmoniac, 10, out(SulfurAspect.FERMENTATIVE, 1));
         this.sulfurItem(Items.BREAD, salAmmoniac, 10, out(SulfurAspect.FERMENTATIVE, 1), out(SulfurAspect.CALORIC, 1));
         this.sulfurItem(Items.HONEYCOMB, salAmmoniac, 10, out(SulfurAspect.FERMENTATIVE, 1), out(SulfurAspect.SOLAR, 1));
@@ -79,7 +85,7 @@ public class SulfurExtractionRecipeProvider extends JsonRecipeProvider {
         this.sulfurItem(Items.GLOW_BERRIES, salAmmoniac, 10, out(SulfurAspect.FERMENTATIVE, 1), out(SulfurAspect.SOLAR, 1));
         this.sulfurItem(Items.COCOA_BEANS, salAmmoniac, 10, out(SulfurAspect.FERMENTATIVE, 1));
         this.sulfurItem(Items.BAKED_POTATO, salAmmoniac, 10, out(SulfurAspect.FERMENTATIVE, 1), out(SulfurAspect.CALORIC, 1));
-        this.sulfurItem(Items.COOKIE, salAmmoniac, 10, out(SulfurAspect.FERMENTATIVE, 1));
+        this.sulfurItem(Items.COOKIE, 8, salAmmoniac, 10, out(SulfurAspect.FERMENTATIVE, 3));
         this.sulfurItem(Items.GOLDEN_CARROT, salAmmoniac, 15, out(SulfurAspect.FERMENTATIVE, 1), out(SulfurAspect.SOLAR, 1));
 
         // --- Stones / Earth / Fixative / Caloric / Solar / Umbral ---
@@ -222,6 +228,10 @@ public class SulfurExtractionRecipeProvider extends JsonRecipeProvider {
                 out(SulfurAspect.FERMENTATIVE, 2), out(SulfurAspect.VITREOUS, 3));
         this.sulfurTag("ores_diamond", Tags.Items.ORES_DIAMOND, salAmmoniac, 40,
                 out(SulfurAspect.FIXATIVE, 2), out(SulfurAspect.VITREOUS, 4));
+
+        // --- Fermented Matter (organic booster from the multiblock Fermenter) ---
+        this.sulfurItem(ItemRegistry.FERMENTED_MATTER.get(), salAmmoniac, 10,
+                out(SulfurAspect.FERMENTATIVE, 2));
     }
 
     private static AspectOutput out(SulfurAspect aspect, int count) {
@@ -229,24 +239,51 @@ public class SulfurExtractionRecipeProvider extends JsonRecipeProvider {
     }
 
     private void sulfurTag(String suffix, TagKey<Item> tag, Fluid solvent, int solventAmount, AspectOutput... outputs) {
+        this.sulfurTag(suffix, tag, 1, solvent, solventAmount, outputs);
+    }
+
+    private void sulfurTag(String suffix, TagKey<Item> tag, int inputCount, Fluid solvent, int solventAmount, AspectOutput... outputs) {
         String key = "tag:" + tag.location();
         this.recordIngredient(key, formatOutputs(outputs));
 
         Identifier id = this.modLoc("sulfur_from_" + suffix);
         this.recipeConsumer.accept(id, new Builder(outputs)
-                .ingredient(tag)
+                .sizedIngredient(tag, inputCount)
                 .solvent(solvent, solventAmount)
                 .build());
     }
 
+    private void sulfurTagExcluding(String suffix, TagKey<Item> tag, ItemLike excluded, int inputCount,
+                                    Fluid solvent, int solventAmount, AspectOutput... outputs) {
+        String key = "tag:" + tag.location() + "-" + this.name(excluded.asItem());
+        this.recordIngredient(key, formatOutputs(outputs));
+
+        Ingredient ingredient = DifferenceIngredient.of(
+                Ingredient.of(this.items.getOrThrow(tag)),
+                Ingredient.of(excluded)
+        );
+        Identifier id = this.modLoc("sulfur_from_" + suffix);
+        Builder builder = new Builder(outputs)
+                .sizedIngredient(ingredient, inputCount)
+                .solvent(solvent, solventAmount);
+        if (!VANILLA_BACKED_TAGS.contains(tag)) {
+            builder.condition(new NotCondition(new TagEmptyCondition<>(tag)));
+        }
+        this.recipeConsumer.accept(id, builder.build());
+    }
+
     private void sulfurItem(ItemLike item, Fluid solvent, int solventAmount, AspectOutput... outputs) {
+        this.sulfurItem(item, 1, solvent, solventAmount, outputs);
+    }
+
+    private void sulfurItem(ItemLike item, int inputCount, Fluid solvent, int solventAmount, AspectOutput... outputs) {
         String itemName = this.name(item.asItem());
         String key = "item:" + itemName;
         this.recordIngredient(key, formatOutputs(outputs));
 
         Identifier id = this.modLoc("sulfur_from_" + itemName);
         this.recipeConsumer.accept(id, new Builder(outputs)
-                .ingredient(item)
+                .sizedIngredient(item, inputCount)
                 .solvent(solvent, solventAmount)
                 .build());
     }

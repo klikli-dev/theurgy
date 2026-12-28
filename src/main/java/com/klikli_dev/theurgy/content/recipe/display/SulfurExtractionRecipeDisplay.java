@@ -12,15 +12,15 @@ import net.minecraft.network.RegistryFriendlyByteBuf;
 import net.minecraft.network.codec.ByteBufCodecs;
 import net.minecraft.network.codec.StreamCodec;
 import net.minecraft.world.item.ItemStackTemplate;
-import net.minecraft.world.item.crafting.Ingredient;
 import net.minecraft.world.item.crafting.display.RecipeDisplay;
 import net.minecraft.world.item.crafting.display.SlotDisplay;
+import net.neoforged.neoforge.common.crafting.SizedIngredient;
 import net.neoforged.neoforge.fluids.crafting.SizedFluidIngredient;
 
 import java.util.List;
 
 public record SulfurExtractionRecipeDisplay(
-        Ingredient ingredient,
+        SizedIngredient ingredient,
         SizedFluidIngredient solvent,
         List<ItemStackTemplate> outputs,
         int time,
@@ -28,7 +28,7 @@ public record SulfurExtractionRecipeDisplay(
 ) implements RecipeDisplay {
 
     public static final MapCodec<SulfurExtractionRecipeDisplay> CODEC = RecordCodecBuilder.mapCodec(instance -> instance.group(
-            Ingredient.CODEC.fieldOf("ingredient").forGetter(SulfurExtractionRecipeDisplay::ingredient),
+            SizedIngredient.NESTED_CODEC.fieldOf("ingredient").forGetter(SulfurExtractionRecipeDisplay::ingredient),
             SizedFluidIngredient.CODEC.fieldOf("solvent").forGetter(SulfurExtractionRecipeDisplay::solvent),
             ItemStackTemplate.CODEC.listOf(1, Integer.MAX_VALUE).fieldOf("outputs").forGetter(SulfurExtractionRecipeDisplay::outputs),
             Codec.INT.fieldOf("time").forGetter(SulfurExtractionRecipeDisplay::time),
@@ -36,7 +36,7 @@ public record SulfurExtractionRecipeDisplay(
     ).apply(instance, SulfurExtractionRecipeDisplay::new));
 
     public static final StreamCodec<RegistryFriendlyByteBuf, SulfurExtractionRecipeDisplay> STREAM_CODEC = StreamCodec.composite(
-            Ingredient.CONTENTS_STREAM_CODEC,
+            SizedIngredient.STREAM_CODEC,
             SulfurExtractionRecipeDisplay::ingredient,
             SizedFluidIngredient.STREAM_CODEC,
             SulfurExtractionRecipeDisplay::solvent,

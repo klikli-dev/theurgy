@@ -10,7 +10,10 @@
   ],
   "type": "theurgy:sulfur_extraction",
   "category": "misc",
-  "ingredient": "#c:stones",
+  "ingredient": {
+    "count": 1,
+    "ingredient": "#c:stones"
+  },
   "results": [
     {
       "id": "theurgy:fixative_sulfur"

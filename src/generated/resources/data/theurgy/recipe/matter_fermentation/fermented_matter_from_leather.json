@@ -1,0 +1,13 @@
+{
+  "type": "theurgy:matter_fermentation",
+  "category": "misc",
+  "ingredient": {
+    "count": 1,
+    "ingredient": "minecraft:leather"
+  },
+  "result": {
+    "id": "theurgy:fermented_matter"
+  },
+  "time": 400,
+  "water": 250
+}

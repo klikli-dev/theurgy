@@ -41,6 +41,9 @@ public class EmiPlugin implements dev.emi.emi.api.EmiPlugin {
     public static final EmiStack DIGESTION_ICON = EmiStack.of(ItemRegistry.DIGESTION_VAT.get());
     public static final EmiRecipeCategory DIGESTION_CATEGORY = new EmiRecipeCategory(RecipeTypeRegistry.DIGESTION.getId(), DIGESTION_ICON);
 
+    public static final EmiStack SALT_DIGESTION_ICON = EmiStack.of(ItemRegistry.DIGESTION_VESSEL.get());
+    public static final EmiRecipeCategory SALT_DIGESTION_CATEGORY = new EmiRecipeCategory(RecipeTypeRegistry.SALT_DIGESTION.getId(), SALT_DIGESTION_ICON);
+
     public static final EmiStack DISTILLATION_ICON = EmiStack.of(ItemRegistry.DISTILLER.get());
     public static final EmiRecipeCategory DISTILLATION_CATEGORY = new EmiRecipeCategory(RecipeTypeRegistry.DISTILLATION.getId(), DISTILLATION_ICON);
 
@@ -50,10 +53,13 @@ public class EmiPlugin implements dev.emi.emi.api.EmiPlugin {
     public static final EmiStack FERMENTATION_ICON = EmiStack.of(ItemRegistry.FERMENTATION_VAT.get());
     public static final EmiRecipeCategory FERMENTATION_CATEGORY = new EmiRecipeCategory(RecipeTypeRegistry.FERMENTATION.getId(), FERMENTATION_ICON);
 
+    public static final EmiStack MATTER_FERMENTATION_ICON = EmiStack.of(ItemRegistry.FERMENTER.get());
+    public static final EmiRecipeCategory MATTER_FERMENTATION_CATEGORY = new EmiRecipeCategory(RecipeTypeRegistry.MATTER_FERMENTATION.getId(), MATTER_FERMENTATION_ICON);
+
     public static final EmiStack INCUBATION_ICON = EmiStack.of(ItemRegistry.INCUBATOR.get());
     public static final EmiRecipeCategory INCUBATION_CATEGORY = new EmiRecipeCategory(RecipeTypeRegistry.INCUBATION.getId(), INCUBATION_ICON);
 
-    public static final EmiStack SIGNATURE_INCUBATION_ICON = EmiStack.of(ItemRegistry.INCUBATION_CHAMBER.get());
+    public static final EmiStack SIGNATURE_INCUBATION_ICON = EmiStack.of(ItemRegistry.INCUBATION_PEDESTAL.get());
     public static final EmiRecipeCategory SIGNATURE_INCUBATION_CATEGORY = new EmiRecipeCategory(RecipeTypeRegistry.SIGNATURE_INCUBATION.getId(), SIGNATURE_INCUBATION_ICON);
 
     public static final EmiStack LIQUEFACTION_ICON = EmiStack.of(ItemRegistry.LIQUEFACTION_CAULDRON.get());
@@ -94,6 +100,24 @@ public class EmiPlugin implements dev.emi.emi.api.EmiPlugin {
         registry.addWorkstation(DIGESTION_CATEGORY, DIGESTION_ICON);
         for (var recipe : TheurgyRecipeManager.get().getRecipesByType(RecipeTypeRegistry.DIGESTION.get(), level)) {
             registry.addRecipe(new DigestionEmiRecipe(recipe));
+        }
+
+        registry.addCategory(SALT_DIGESTION_CATEGORY);
+        registry.addWorkstation(SALT_DIGESTION_CATEGORY, SALT_DIGESTION_ICON);
+        registry.addWorkstation(SALT_DIGESTION_CATEGORY, EmiStack.of(ItemRegistry.BOILER.get()));
+        registry.addWorkstation(SALT_DIGESTION_CATEGORY, EmiStack.of(ItemRegistry.PELICAN_VESSEL.get()));
+        registry.addWorkstation(SALT_DIGESTION_CATEGORY, EmiStack.of(ItemRegistry.PELICAN_SIPHON.get()));
+        for (var recipe : TheurgyRecipeManager.get().getRecipesByType(RecipeTypeRegistry.SALT_DIGESTION.get(), level)) {
+            registry.addRecipe(new SaltDigestionEmiRecipe(recipe));
+        }
+
+        registry.addCategory(MATTER_FERMENTATION_CATEGORY);
+        registry.addWorkstation(MATTER_FERMENTATION_CATEGORY, MATTER_FERMENTATION_ICON);
+        registry.addWorkstation(MATTER_FERMENTATION_CATEGORY, EmiStack.of(ItemRegistry.GRINDER.get()));
+        registry.addWorkstation(MATTER_FERMENTATION_CATEGORY, EmiStack.of(ItemRegistry.TANK.get()));
+        registry.addWorkstation(MATTER_FERMENTATION_CATEGORY, EmiStack.of(ItemRegistry.COLLECTOR.get()));
+        for (var recipe : TheurgyRecipeManager.get().getRecipesByType(RecipeTypeRegistry.MATTER_FERMENTATION.get(), level)) {
+            registry.addRecipe(new MatterFermentationEmiRecipe(recipe));
         }
 
         registry.addCategory(DISTILLATION_CATEGORY);

@@ -1,7 +1,10 @@
 {
   "type": "theurgy:sulfur_extraction",
   "category": "misc",
-  "ingredient": "minecraft:prismarine_crystals",
+  "ingredient": {
+    "count": 1,
+    "ingredient": "minecraft:prismarine_crystals"
+  },
   "results": [
     {
       "id": "theurgy:vitreous_sulfur"

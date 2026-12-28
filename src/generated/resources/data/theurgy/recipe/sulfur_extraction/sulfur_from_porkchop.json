@@ -1,7 +1,10 @@
 {
   "type": "theurgy:sulfur_extraction",
   "category": "misc",
-  "ingredient": "minecraft:porkchop",
+  "ingredient": {
+    "count": 1,
+    "ingredient": "minecraft:porkchop"
+  },
   "results": [
     {
       "id": "theurgy:fermentative_sulfur"

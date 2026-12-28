@@ -1,7 +1,10 @@
 {
   "type": "theurgy:sulfur_extraction",
   "category": "misc",
-  "ingredient": "minecraft:golden_carrot",
+  "ingredient": {
+    "count": 1,
+    "ingredient": "minecraft:golden_carrot"
+  },
   "results": [
     {
       "id": "theurgy:fermentative_sulfur"

@@ -301,6 +301,28 @@ public class ShapedRecipeProvider extends JsonRecipeProvider {
                 .define('I', Tags.Items.INGOTS_IRON)
                 .define('S', Items.STONE)
         );
+        this.makeRecipe("digestion_vessel", new ShapedRecipeBuilder(
+                ItemRegistry.DIGESTION_VESSEL.get(), 1)
+                .pattern("BGB")
+                .pattern("GCG")
+                .pattern("ISI")
+                .define('B', ItemTagRegistry.INGOTS_BRASS)
+                .define('G', Tags.Items.GLASS_BLOCKS)
+                .define('C', Tags.Items.INGOTS_COPPER)
+                .define('I', Tags.Items.INGOTS_IRON)
+                .define('S', Tags.Items.STONES)
+        );
+        this.makeRecipe("fermenter", new ShapedRecipeBuilder(
+                ItemRegistry.FERMENTER.get(), 1)
+                .pattern("PBP")
+                .pattern("GCG")
+                .pattern("PIP")
+                .define('P', ItemTags.PLANKS)
+                .define('B', Items.BARREL)
+                .define('G', Tags.Items.GLASS_BLOCKS)
+                .define('C', Tags.Items.INGOTS_COPPER)
+                .define('I', Tags.Items.INGOTS_IRON)
+        );
 
         //Divination Rods
         this.makeRecipe(new ShapedRecipeBuilder(
@@ -449,17 +471,23 @@ public class ShapedRecipeProvider extends JsonRecipeProvider {
                 .define('S', Tags.Items.STONES)
         );
 
-        // Incubation multiblock (minimal set is affordable early: no gold, nether, or mercurial materials)
+        // Incubation multiblock (minimal set is affordable early: no gold, nether, or mercurial materials).
+        // Pedestal and glass together cost the same materials as the former single chamber.
         this.makeRecipe(new ShapedRecipeBuilder(
-                ItemRegistry.INCUBATION_CHAMBER.get(), 1)
-                .pattern("BGB")
-                .pattern("CGC")
+                ItemRegistry.INCUBATION_PEDESTAL.get(), 1)
                 .pattern("ISI")
+                .pattern("BCB")
                 .define('B', ItemTagRegistry.INGOTS_BRASS)
                 .define('C', Tags.Items.INGOTS_COPPER)
-                .define('G', Tags.Items.GLASS_BLOCKS)
                 .define('I', Tags.Items.INGOTS_IRON)
                 .define('S', Tags.Items.STONES)
+        );
+        this.makeRecipe(new ShapedRecipeBuilder(
+                ItemRegistry.INCUBATION_CHAMBER.get(), 1)
+                .pattern(" G ")
+                .pattern("GCG")
+                .define('C', Tags.Items.INGOTS_COPPER)
+                .define('G', Tags.Items.GLASS_BLOCKS)
         );
         this.makeRecipe(new ShapedRecipeBuilder(
                 ItemRegistry.SALT_VESSEL.get(), 1)

@@ -50,7 +50,7 @@ public class SulfurExtractionEmiRecipe implements EmiRecipe {
         var inputs = new ArrayList<EmiIngredient>();
         inputs.add(EmiIngredient.of(this.recipe.value().getSolvent().ingredient().fluids()
                 .stream().map(f -> EmiStack.of(f.value(), this.recipe.value().getSolvent().amount())).toList()));
-        inputs.add(EmiIngredient.of(this.recipe.value().getIngredient()));
+        inputs.add(EmiIngredient.of(this.recipe.value().sizedIngredient().ingredient(), this.recipe.value().sizedIngredient().count()));
         return inputs;
     }
 
@@ -78,7 +78,7 @@ public class SulfurExtractionEmiRecipe implements EmiRecipe {
         widgets.addSlot(EmiIngredient.of(this.recipe.value().getSolvent().ingredient().fluids()
                 .stream().map(f -> EmiStack.of(f.value(), this.recipe.value().getSolvent().amount())).toList()), 1, 1);
 
-        widgets.addSlot(EmiIngredient.of(this.recipe.value().getIngredient()), 19, 1);
+        widgets.addSlot(EmiIngredient.of(this.recipe.value().sizedIngredient().ingredient(), this.recipe.value().sizedIngredient().count()), 19, 1);
 
         List<ItemStack> outputs = this.recipe.value().getResultItems(RegistryAccess.EMPTY);
         boolean twoRows = outputs.size() > MAX_SINGLE_ROW_OUTPUTS;

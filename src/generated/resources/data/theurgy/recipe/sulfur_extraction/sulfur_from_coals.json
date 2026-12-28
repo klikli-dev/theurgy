@@ -10,7 +10,10 @@
   ],
   "type": "theurgy:sulfur_extraction",
   "category": "misc",
-  "ingredient": "#minecraft:coals",
+  "ingredient": {
+    "count": 1,
+    "ingredient": "#minecraft:coals"
+  },
   "results": [
     {
       "id": "theurgy:caloric_sulfur"

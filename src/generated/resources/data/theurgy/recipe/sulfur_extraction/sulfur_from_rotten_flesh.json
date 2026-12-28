@@ -1,7 +1,10 @@
 {
   "type": "theurgy:sulfur_extraction",
   "category": "misc",
-  "ingredient": "minecraft:rotten_flesh",
+  "ingredient": {
+    "count": 1,
+    "ingredient": "minecraft:rotten_flesh"
+  },
   "results": [
     {
       "id": "theurgy:umbral_sulfur"

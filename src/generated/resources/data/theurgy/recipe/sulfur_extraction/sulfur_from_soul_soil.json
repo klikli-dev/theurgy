@@ -1,7 +1,10 @@
 {
   "type": "theurgy:sulfur_extraction",
   "category": "misc",
-  "ingredient": "minecraft:soul_soil",
+  "ingredient": {
+    "count": 1,
+    "ingredient": "minecraft:soul_soil"
+  },
   "results": [
     {
       "id": "theurgy:umbral_sulfur"

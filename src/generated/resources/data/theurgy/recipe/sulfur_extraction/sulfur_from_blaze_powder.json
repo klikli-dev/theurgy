@@ -1,7 +1,10 @@
 {
   "type": "theurgy:sulfur_extraction",
   "category": "misc",
-  "ingredient": "minecraft:blaze_powder",
+  "ingredient": {
+    "count": 1,
+    "ingredient": "minecraft:blaze_powder"
+  },
   "results": [
     {
       "id": "theurgy:caloric_sulfur"

@@ -7,6 +7,7 @@ package com.klikli_dev.theurgy.gametest;
 import com.klikli_dev.theurgy.content.apparatus.multiblock.ApparatusDiagnostics;
 import com.klikli_dev.theurgy.content.apparatus.multiblock.ApparatusNetwork;
 import com.klikli_dev.theurgy.content.apparatus.multiblock.ApparatusRole;
+import com.klikli_dev.theurgy.content.apparatus.multiblock.calcinationkiln.CalcinationKilnBlock;
 import com.klikli_dev.theurgy.content.apparatus.multiblock.calcinationkiln.CalcinationKilnBlockEntity;
 import com.klikli_dev.theurgy.content.apparatus.multiblock.collector.CollectorBlockEntity;
 import com.klikli_dev.theurgy.content.apparatus.multiblock.crystallizer.CrystallizerBlock;
@@ -28,10 +29,15 @@ import net.minecraft.core.Direction;
 import net.minecraft.gametest.framework.GameTestHelper;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.contents.TranslatableContents;
+import net.minecraft.world.InteractionHand;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
+import net.minecraft.world.level.GameType;
+import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.material.Fluids;
+import net.minecraft.world.phys.BlockHitResult;
+import net.minecraft.world.phys.Vec3;
 import net.neoforged.neoforge.fluids.FluidStack;
 import net.neoforged.neoforge.transfer.item.ItemResource;
 import net.neoforged.neoforge.transfer.item.ItemUtil;
@@ -596,6 +602,176 @@ public class CalcinationKilnGameTests {
             HeaterBlockEntity heater = helper.getBlockEntity(HEATER_POS, HeaterBlockEntity.class);
             helper.assertTrue(!heater.tryProvideHeat(), "Heater without fuel or flux must not provide heat");
             helper.assertTrue(!heater.hasHeatSource(), "Heater without fuel or flux has no heat source");
+            helper.succeed();
+        });
+    }
+
+    // --- Non-master ACTIVE stability ---
+
+    private static void buildTwoMercurialTowers(GameTestHelper helper) {
+        buildTwoTowers(helper);
+        helper.setBlock(HEATER_POS, BlockRegistry.MERCURIAL_HEATER.get());
+        helper.setBlock(SECOND_HEATER_POS, BlockRegistry.MERCURIAL_HEATER.get());
+        fillTank(helper, 2000);
+        helper.getBlockEntity(HEATER_POS, MercurialHeaterBlockEntity.class).mercuryFlux.set(1000);
+        helper.getBlockEntity(SECOND_HEATER_POS, MercurialHeaterBlockEntity.class).mercuryFlux.set(1000);
+        CalcinationKilnBlockEntity k1 = helper.getBlockEntity(KILN_POS, CalcinationKilnBlockEntity.class);
+        CalcinationKilnBlockEntity k2 = helper.getBlockEntity(SECOND_KILN_POS, CalcinationKilnBlockEntity.class);
+        k1.rescan();
+        k2.rescan();
+        CalcinationKilnBlockEntity master = k1.isMaster() ? k1 : k2;
+        insertStone(master, 8);
+    }
+
+    public static void nonMasterActiveStable(GameTestHelper helper) {
+        buildTwoMercurialTowers(helper);
+        CalcinationKilnBlockEntity k1 = helper.getBlockEntity(KILN_POS, CalcinationKilnBlockEntity.class);
+        CalcinationKilnBlockEntity k2 = helper.getBlockEntity(SECOND_KILN_POS, CalcinationKilnBlockEntity.class);
+        CalcinationKilnBlockEntity master = k1.isMaster() ? k1 : k2;
+        CalcinationKilnBlockEntity nonMaster = k1.isMaster() ? k2 : k1;
+
+        master.tickServer();
+        nonMaster.tickServer();
+        helper.assertTrue(master.getBlockState().getValue(CalcinationKilnBlock.ACTIVE), "Master kiln should be active");
+        helper.assertTrue(nonMaster.getBlockState().getValue(CalcinationKilnBlock.ACTIVE), "Non-master kiln should be active");
+
+        int flips = 0;
+        boolean prev = nonMaster.getBlockState().getValue(CalcinationKilnBlock.ACTIVE);
+        for (int i = 0; i < 20; i++) {
+            nonMaster.tickServer();
+            boolean afterNonMaster = nonMaster.getBlockState().getValue(CalcinationKilnBlock.ACTIVE);
+            if (afterNonMaster != prev) {
+                flips++;
+                prev = afterNonMaster;
+            }
+            master.tickServer();
+            boolean afterMaster = nonMaster.getBlockState().getValue(CalcinationKilnBlock.ACTIVE);
+            if (afterMaster != prev) {
+                flips++;
+                prev = afterMaster;
+            }
+        }
+        helper.assertTrue(flips == 0, "Expected 0 ACTIVE flips on running non-master kiln, got " + flips);
+        helper.succeed();
+    }
+
+    public static void disconnectedNonMasterGoesInactive(GameTestHelper helper) {
+        buildTwoMercurialTowers(helper);
+        CalcinationKilnBlockEntity k1 = helper.getBlockEntity(KILN_POS, CalcinationKilnBlockEntity.class);
+        CalcinationKilnBlockEntity k2 = helper.getBlockEntity(SECOND_KILN_POS, CalcinationKilnBlockEntity.class);
+        CalcinationKilnBlockEntity master = k1.isMaster() ? k1 : k2;
+        CalcinationKilnBlockEntity nonMaster = k1.isMaster() ? k2 : k1;
+        BlockPos nonMasterPipe = k1.isMaster() ? SECOND_PIPE_POS : KILN_PIPE_POS;
+
+        master.tickServer();
+        nonMaster.tickServer();
+        helper.assertTrue(nonMaster.getBlockState().getValue(CalcinationKilnBlock.ACTIVE), "Non-master kiln should start active");
+
+        helper.setBlock(nonMasterPipe, Blocks.AIR);
+        nonMaster.rescan();
+        nonMaster.tickServer();
+        helper.assertTrue(!nonMaster.getBlockState().getValue(CalcinationKilnBlock.ACTIVE),
+                "Disconnected non-master kiln must go inactive");
+        helper.succeed();
+    }
+
+    public static void nonMasterHeaterRemovedGoesInactive(GameTestHelper helper) {
+        buildTwoMercurialTowers(helper);
+        CalcinationKilnBlockEntity k1 = helper.getBlockEntity(KILN_POS, CalcinationKilnBlockEntity.class);
+        CalcinationKilnBlockEntity k2 = helper.getBlockEntity(SECOND_KILN_POS, CalcinationKilnBlockEntity.class);
+        CalcinationKilnBlockEntity master = k1.isMaster() ? k1 : k2;
+        CalcinationKilnBlockEntity nonMaster = k1.isMaster() ? k2 : k1;
+        BlockPos nonMasterHeater = k1.isMaster() ? SECOND_HEATER_POS : HEATER_POS;
+
+        master.tickServer();
+        nonMaster.tickServer();
+        helper.assertTrue(nonMaster.getBlockState().getValue(CalcinationKilnBlock.ACTIVE), "Non-master kiln should start active");
+
+        helper.setBlock(nonMasterHeater, Blocks.AIR);
+        master.rescan();
+        nonMaster.rescan();
+        master.tickServer();
+        nonMaster.tickServer();
+        helper.assertTrue(!nonMaster.getBlockState().getValue(CalcinationKilnBlock.ACTIVE),
+                "Non-master kiln without heater must go inactive");
+        helper.assertTrue(master.getBlockState().getValue(CalcinationKilnBlock.ACTIVE),
+                "Master kiln should remain active");
+        helper.succeed();
+    }
+
+    public static void nonMasterColdHeaterGoesInactive(GameTestHelper helper) {
+        buildTwoMercurialTowers(helper);
+        CalcinationKilnBlockEntity k1 = helper.getBlockEntity(KILN_POS, CalcinationKilnBlockEntity.class);
+        CalcinationKilnBlockEntity k2 = helper.getBlockEntity(SECOND_KILN_POS, CalcinationKilnBlockEntity.class);
+        CalcinationKilnBlockEntity master = k1.isMaster() ? k1 : k2;
+        CalcinationKilnBlockEntity nonMaster = k1.isMaster() ? k2 : k1;
+        BlockPos nonMasterHeater = k1.isMaster() ? SECOND_HEATER_POS : HEATER_POS;
+
+        master.tickServer();
+        nonMaster.tickServer();
+        helper.assertTrue(nonMaster.getBlockState().getValue(CalcinationKilnBlock.ACTIVE), "Non-master kiln should start active");
+
+        helper.getBlockEntity(nonMasterHeater, MercurialHeaterBlockEntity.class).mercuryFlux.set(0);
+        master.tickServer();
+        nonMaster.tickServer();
+        helper.assertTrue(!nonMaster.getBlockState().getValue(CalcinationKilnBlock.ACTIVE),
+                "Non-master kiln with cold heater must go inactive");
+        helper.assertTrue(master.getBlockState().getValue(CalcinationKilnBlock.ACTIVE),
+                "Master kiln should remain active");
+        helper.succeed();
+    }
+
+    public static void eightCookiesEndToEndGivesThreeSalt(GameTestHelper helper) {
+        buildFullMachine(helper);
+        fuelHeater(helper, HEATER_POS, 4);
+        fillTank(helper, 1000);
+        CalcinationKilnBlockEntity kiln = helper.getBlockEntity(KILN_POS, CalcinationKilnBlockEntity.class);
+        kiln.rescan();
+        kiln.input.set(0, ItemResource.of(new ItemStack(Items.COOKIE, 8)), 8);
+
+        helper.runAfterDelay(300, () -> {
+            CollectorBlockEntity collector = helper.getBlockEntity(COLLECTOR_POS, CollectorBlockEntity.class);
+            ItemStack out = ItemUtil.getStack(collector.output, 0);
+            helper.assertTrue(out.is(ItemRegistry.VEGETAL_SALT.get()), "Expected vegetal_salt in collector, got " + out);
+            helper.assertTrue(out.getCount() == 3, "Expected 3 vegetal_salt from 8 cookies, got " + out.getCount());
+            helper.assertTrue(ItemUtil.getStack(kiln.input, 0).isEmpty(), "All 8 cookies should be consumed");
+            helper.succeed();
+        });
+    }
+
+    public static void incompleteBatchHandledAndRetrievable(GameTestHelper helper) {
+        buildFullMachine(helper);
+        fuelHeater(helper, HEATER_POS, 4);
+        fillTank(helper, 1000);
+        CalcinationKilnBlockEntity kiln = helper.getBlockEntity(KILN_POS, CalcinationKilnBlockEntity.class);
+        kiln.rescan();
+        kiln.input.set(0, ItemResource.of(new ItemStack(Items.OAK_PLANKS, 3)), 3);
+
+        helper.runAfterDelay(20, () -> {
+            helper.assertTrue(!kiln.hasCalcinatingItem(), "Kiln must not start calcining with only 3 planks");
+            helper.assertTrue(collectedCount(helper) == 0, "Nothing should be produced from 3 planks");
+            helper.assertTrue(ItemUtil.getStack(kiln.input, 0).getCount() == 3,
+                    "All 3 planks must remain in kiln input");
+
+            List<Component> diag = ApparatusDiagnostics.describe(helper.getLevel(), helper.absolutePos(KILN_POS));
+            helper.assertTrue(hasLine(diag, "theurgy.apparatus.kiln.blocked.not_enough_input"),
+                    "Diagnostics should report not_enough_input");
+            ApparatusHudSnapshot kilnHud = ApparatusHudSnapshot.gather(helper.getLevel(), helper.absolutePos(KILN_POS));
+            helper.assertTrue(kilnHud.blocker().isPresent()
+                            && kilnHud.blocker().get().getContents() instanceof TranslatableContents tc
+                            && tc.getKey().equals("theurgy.apparatus.kiln.blocked.not_enough_input"),
+                    "Kiln HUD should report not_enough_input");
+
+            var player = helper.makeMockPlayer(GameType.SURVIVAL);
+            var pos = helper.absolutePos(KILN_POS);
+            var state = helper.getLevel().getBlockState(pos);
+            var hit = new BlockHitResult(Vec3.atCenterOf(pos), Direction.NORTH, pos, false);
+            player.setItemInHand(InteractionHand.MAIN_HAND, ItemStack.EMPTY);
+            state.useWithoutItem(helper.getLevel(), player, hit);
+            helper.assertTrue(ItemUtil.getStack(kiln.input, 0).isEmpty(),
+                    "Kiln input should be empty after retrieving partial batch");
+            helper.assertTrue(player.getInventory().countItem(Items.OAK_PLANKS) == 3,
+                    "Player must receive all 3 planks back");
             helper.succeed();
         });
     }

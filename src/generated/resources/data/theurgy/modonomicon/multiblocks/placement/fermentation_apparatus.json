@@ -1,0 +1,83 @@
+{
+  "type": "modonomicon:dense",
+  "mapping": {
+    "*": {
+      "type": "modonomicon:display",
+      "display": "minecraft:basalt"
+    },
+    "+": {
+      "type": "modonomicon:display",
+      "display": "minecraft:stone"
+    },
+    "0": {
+      "type": "modonomicon:block",
+      "block": "theurgy:fermenter",
+      "display": "theurgy:fermenter[facing=north]"
+    },
+    "C": {
+      "type": "modonomicon:block",
+      "block": "theurgy:collector"
+    },
+    "E": {
+      "type": "modonomicon:block",
+      "block": "theurgy:steam_engine",
+      "display": "theurgy:steam_engine[facing=east]"
+    },
+    "G": {
+      "type": "modonomicon:block",
+      "block": "theurgy:grinder",
+      "display": "theurgy:grinder[facing=east]"
+    },
+    "P": {
+      "type": "modonomicon:block",
+      "block": "theurgy:pulley",
+      "display": "theurgy:pulley[facing=east]"
+    },
+    "T": {
+      "type": "modonomicon:block",
+      "block": "theurgy:tank"
+    },
+    "b": {
+      "type": "modonomicon:block",
+      "block": "theurgy:boiler",
+      "display": "theurgy:boiler[facing=north]"
+    },
+    "h": {
+      "type": "modonomicon:block",
+      "block": "theurgy:heater",
+      "display": "theurgy:heater[facing=north]"
+    },
+    "p": {
+      "type": "modonomicon:block",
+      "block": "theurgy:brass_pipe"
+    },
+    "q": {
+      "type": "modonomicon:block",
+      "block": "theurgy:pulley",
+      "display": "theurgy:pulley[facing=west]"
+    }
+  },
+  "pattern": [
+    [
+      "__________",
+      "__0____b__",
+      "_TpppC_pT_",
+      "___Gq_PE__",
+      "__________"
+    ],
+    [
+      "__________",
+      "_______h__",
+      "__________",
+      "__________",
+      "__________"
+    ],
+    [
+      "*+*+*+*+*+",
+      "+*+*+*+*+*",
+      "*+*+*+*+*+",
+      "+*+*+*+*+*",
+      "*+*+*+*+*+"
+    ]
+  ]
+}

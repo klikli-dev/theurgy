@@ -1,7 +1,10 @@
 {
   "type": "theurgy:sulfur_extraction",
   "category": "misc",
-  "ingredient": "minecraft:crying_obsidian",
+  "ingredient": {
+    "count": 1,
+    "ingredient": "minecraft:crying_obsidian"
+  },
   "results": [
     {
       "id": "theurgy:fixative_sulfur"

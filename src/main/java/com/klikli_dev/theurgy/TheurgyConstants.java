@@ -80,6 +80,8 @@ public class TheurgyConstants {
             public static final String PREFIX = Theurgy.MODID + ".jei.";
             public static final String CALCINATION_CATEGORY = PREFIX + "category.calcination";
             public static final String SALT_EXTRACTION_CATEGORY = PREFIX + "category.salt_extraction";
+            public static final String SALT_DIGESTION_CATEGORY = PREFIX + "category.salt_digestion";
+            public static final String MATTER_FERMENTATION_CATEGORY = PREFIX + "category.matter_fermentation";
             public static final String LIQUEFACTION_CATEGORY = PREFIX + "category.liquefaction";
             public static final String SULFUR_EXTRACTION_CATEGORY = PREFIX + "category.sulfur_extraction";
             public static final String DISTILLATION_CATEGORY = PREFIX + "category.distillation";

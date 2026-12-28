@@ -192,7 +192,9 @@ public record MotionContext(LevelReader level, ApparatusNetwork network) {
     public int availableSteam() {
         int total = 0;
         for (BoilerBlockEntity boiler : this.boilers()) {
-            total += boiler.getSteamAmount();
+            if (!boiler.isWaterBath()) {
+                total += boiler.getSteamAmount();
+            }
         }
         for (TankBlockEntity tank : this.tanks()) {
             if (tank.tank.getFluid().is(FluidTagRegistry.STEAM)) {
@@ -210,7 +212,9 @@ public record MotionContext(LevelReader level, ApparatusNetwork network) {
     public int drainSteam(int amount) {
         int remaining = amount;
         for (BoilerBlockEntity boiler : this.boilers()) {
-            remaining -= boiler.drainSteam(remaining);
+            if (!boiler.isWaterBath()) {
+                remaining -= boiler.drainSteam(remaining);
+            }
         }
         for (TankBlockEntity tankEntity : this.tanks()) {
             if (remaining <= 0) {

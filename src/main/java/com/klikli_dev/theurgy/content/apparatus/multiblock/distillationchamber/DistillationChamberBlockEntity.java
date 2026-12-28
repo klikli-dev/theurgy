@@ -208,6 +208,11 @@ public class DistillationChamberBlockEntity extends ApparatusControllerBlockEnti
             boolean progressed = tower.progressDistillation();
             tower.setChamberActive(progressed);
         }
+        for (BlockPos pos : scan.getControllers().getOrDefault(MACHINE_TYPE.id(), List.of())) {
+            if (this.level.getBlockEntity(pos) instanceof DistillationChamberBlockEntity chamber && !towers.contains(chamber)) {
+                chamber.setChamberActive(false);
+            }
+        }
 
         //Stage 2: Centrifuge separation (single shared pipeline slot scaled by complete centrifuge stacks & motion)
         if (this.separation == null) {
@@ -243,7 +248,9 @@ public class DistillationChamberBlockEntity extends ApparatusControllerBlockEnti
     }
 
     private void handOverToMaster(@Nullable DistillationChamberBlockEntity master) {
-        this.setChamberActive(false);
+        if (!this.isDrivenByMaster(master)) {
+            this.setChamberActive(false);
+        }
         if (master == null || this.level == null) {
             return;
         }

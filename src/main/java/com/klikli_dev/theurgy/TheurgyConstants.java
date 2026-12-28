@@ -82,6 +82,7 @@ public class TheurgyConstants {
             public static final String SALT_EXTRACTION_CATEGORY = PREFIX + "category.salt_extraction";
             public static final String SALT_DIGESTION_CATEGORY = PREFIX + "category.salt_digestion";
             public static final String MATTER_FERMENTATION_CATEGORY = PREFIX + "category.matter_fermentation";
+            public static final String MERCURY_EXALTATION_CATEGORY = PREFIX + "category.mercury_exaltation";
             public static final String LIQUEFACTION_CATEGORY = PREFIX + "category.liquefaction";
             public static final String SULFUR_EXTRACTION_CATEGORY = PREFIX + "category.sulfur_extraction";
             public static final String DISTILLATION_CATEGORY = PREFIX + "category.distillation";
@@ -105,6 +106,9 @@ public class TheurgyConstants {
             public static final String SIGNATURE_INCUBATION_SLOT_SALT = PREFIX + "signature_incubation.slot.salt";
             public static final String SIGNATURE_INCUBATION_SLOT_MERCURY = PREFIX + "signature_incubation.slot.mercury";
             public static final String SIGNATURE_INCUBATION_SLOT_REGULATOR = PREFIX + "signature_incubation.slot.regulator";
+
+            public static final String MERCURY_EXALTATION_HEAT_REFINED = PREFIX + "mercury_exaltation.heat.refined";
+            public static final String MERCURY_EXALTATION_HEAT_SUBLIMATED = PREFIX + "mercury_exaltation.heat.sublimated";
         }
 
         public static class EMI {

@@ -1,0 +1,12 @@
+{
+  "type": "modonomicon:multiblock",
+  "condition": {
+    "type": "modonomicon:none"
+  },
+  "id": "full_build",
+  "multiblock_id": "theurgy:placement/exaltation_full",
+  "multiblock_name": "",
+  "show_visualize_button": true,
+  "sort_number": 5,
+  "text": ""
+}

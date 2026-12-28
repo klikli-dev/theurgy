@@ -999,6 +999,7 @@ public class GameTestRegistry {
         registerIncubationApparatusTests(event);
         registerDigestionVesselTests(event);
         registerFermenterTests(event);
+        registerExaltationTests(event);
         registerMercuryCatalystTests(event);
         registerMercuryCapacitorTests(event);
         registerCalcinationOvenTests(event);
@@ -2420,6 +2421,57 @@ public class GameTestRegistry {
         registerTest(event, FERM_BATCHED_E2E, environment, structure, 40, 0);
         registerTest(event, FERM_PARTIAL_PLANKS, environment, structure, 40, 0);
         registerTest(event, FERM_PREVIEW_VALID, environment, structure, 40, 0);
+    }
+
+    // --- Exaltation Apparatus ---
+
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> EXALT_RECIPES =
+            TEST_FUNCTIONS.register("exaltation_recipes", () -> ExaltationGameTests::recipesAreMonotonic);
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> EXALT_ASSEMBLY =
+            TEST_FUNCTIONS.register("exaltation_assembly", () -> ExaltationGameTests::assemblyAndMissingParts);
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> EXALT_RECIPES_EXACT =
+            TEST_FUNCTIONS.register("exaltation_recipes_exact", () -> ExaltationGameTests::bothRecipesExactAmounts);
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> EXALT_REFINED_GATE =
+            TEST_FUNCTIONS.register("exaltation_refined_gate", () -> ExaltationGameTests::refinedHeatGate);
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> EXALT_SUBLIMATED_GATE =
+            TEST_FUNCTIONS.register("exaltation_sublimated_gate", () -> ExaltationGameTests::sublimatedHeatGate);
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> EXALT_COLD_MOTION =
+            TEST_FUNCTIONS.register("exaltation_cold_and_motion", () -> ExaltationGameTests::coldHeaterAndMissingMotion);
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> EXALT_PAUSE_RESUME =
+            TEST_FUNCTIONS.register("exaltation_pause_resume", () -> ExaltationGameTests::pauseAndResume);
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> EXALT_FULL_COLLECTOR =
+            TEST_FUNCTIONS.register("exaltation_full_collector", () -> ExaltationGameTests::fullCollectorStalls);
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> EXALT_BREAK_DROPS =
+            TEST_FUNCTIONS.register("exaltation_break_drops", () -> ExaltationGameTests::breakMidJobDropsOnce);
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> EXALT_SAVE_LOAD =
+            TEST_FUNCTIONS.register("exaltation_save_load", () -> ExaltationGameTests::saveReloadMidJob);
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> EXALT_PARALLEL =
+            TEST_FUNCTIONS.register("exaltation_parallel_towers", () -> ExaltationGameTests::parallelTowers);
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> EXALT_NON_MASTER_ACTIVE =
+            TEST_FUNCTIONS.register("exaltation_non_master_active_stable", () -> ExaltationGameTests::nonMasterActiveStable);
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> EXALT_PREVIEW =
+            TEST_FUNCTIONS.register("exaltation_preview_layouts", () -> ExaltationGameTests::previewLayouts);
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> EXALT_INTERACTIONS =
+            TEST_FUNCTIONS.register("exaltation_interactions", () -> ExaltationGameTests::interactionsAndCapability);
+
+    private static void registerExaltationTests(RegisterGameTestsEvent event) {
+        var environment = event.registerEnvironment(Theurgy.loc("exaltation"));
+        var structure = Theurgy.loc("motion_belt_test");
+
+        registerTest(event, EXALT_RECIPES, environment, structure, 40, 0);
+        registerTest(event, EXALT_ASSEMBLY, environment, structure, 40, 0);
+        registerTest(event, EXALT_RECIPES_EXACT, environment, structure, 40, 0);
+        registerTest(event, EXALT_REFINED_GATE, environment, structure, 40, 0);
+        registerTest(event, EXALT_SUBLIMATED_GATE, environment, structure, 40, 0);
+        registerTest(event, EXALT_COLD_MOTION, environment, structure, 40, 0);
+        registerTest(event, EXALT_PAUSE_RESUME, environment, structure, 40, 0);
+        registerTest(event, EXALT_FULL_COLLECTOR, environment, structure, 40, 0);
+        registerTest(event, EXALT_BREAK_DROPS, environment, structure, 40, 0);
+        registerTest(event, EXALT_SAVE_LOAD, environment, structure, 40, 0);
+        registerTest(event, EXALT_PARALLEL, environment, structure, 40, 0);
+        registerTest(event, EXALT_NON_MASTER_ACTIVE, environment, structure, 40, 0);
+        registerTest(event, EXALT_PREVIEW, environment, structure, 40, 0);
+        registerTest(event, EXALT_INTERACTIONS, environment, structure, 40, 0);
     }
 
     private static void registerDivinationRodTests(RegisterGameTestsEvent event) {

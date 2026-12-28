@@ -107,10 +107,12 @@ public class IncubationApparatusEntry extends EntryProvider {
                         + "- **Crude**: any heater.\n"
                         + "- **Refined**: bellows on the heater, or a {1}.\n"
                         + "- **Sublimated**: a {1} plus an adjacent {2} fed with mercury flux ("
-                        + IncubationConstants.FLUX_COIL_CONSUMPTION_PER_TICK + " flux/tick).\n",
+                        + IncubationConstants.FLUX_COIL_CONSUMPTION_PER_TICK + " flux/tick).\n\n"
+                        + "Refined and Sublimated Mercury are made in the {3} (4 Crude -> 1 Refined, 4 Refined -> 1 Sublimated).\n",
                 this.itemLink(ItemRegistry.INCUBATION_PEDESTAL.get()),
                 this.itemLink(ItemRegistry.MERCURIAL_HEATER.get()),
-                this.itemLink(ItemRegistry.FLUX_COIL.get())
+                this.itemLink(ItemRegistry.FLUX_COIL.get()),
+                this.itemLink(ItemRegistry.ALUDEL.get())
         );
 
         this.page("full_build", () -> BookMultiblockPageModel.create()

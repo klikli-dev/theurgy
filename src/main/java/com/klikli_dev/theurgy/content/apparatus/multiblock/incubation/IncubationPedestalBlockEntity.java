@@ -13,10 +13,10 @@ import com.klikli_dev.theurgy.content.apparatus.multiblock.ApparatusControllerBl
 import com.klikli_dev.theurgy.content.apparatus.multiblock.ApparatusMachineType;
 import com.klikli_dev.theurgy.content.apparatus.multiblock.ApparatusNetwork;
 import com.klikli_dev.theurgy.content.apparatus.multiblock.ApparatusRole;
+import com.klikli_dev.theurgy.content.apparatus.multiblock.MercuryTierHeating;
 import com.klikli_dev.theurgy.content.apparatus.multiblock.StageSpeed;
 import com.klikli_dev.theurgy.content.apparatus.multiblock.collector.CollectorBlockEntity;
 import com.klikli_dev.theurgy.content.apparatus.multiblock.heater.AbstractHeaterBlockEntity;
-import com.klikli_dev.theurgy.content.apparatus.multiblock.heater.MercurialHeaterBlockEntity;
 import com.klikli_dev.theurgy.content.apparatus.multiblock.pelican.PelicanVesselBlockEntity;
 import com.klikli_dev.theurgy.content.apparatus.multiblock.pelican.PelicanVisual;
 import com.klikli_dev.theurgy.content.principle.IncubationSignature;
@@ -564,58 +564,25 @@ public class IncubationPedestalBlockEntity extends ApparatusControllerBlockEntit
     private boolean progressTower(IncubationPedestalBlockEntity tower) {
         IncubationJob job = tower.incubation;
         if (job == null || job.done) {
-            this.setFluxCoilsActive(tower, false);
+            if (this.level != null) {
+                MercuryTierHeating.setFluxCoilsActive(this.level, tower.getBlockPos(), false);
+            }
             return false;
         }
         AbstractHeaterBlockEntity heater = this.heaterOf(tower);
-        if (heater == null) {
-            this.setFluxCoilsActive(tower, false);
+        if (heater == null || this.level == null) {
+            if (this.level != null) {
+                MercuryTierHeating.setFluxCoilsActive(this.level, tower.getBlockPos(), false);
+            }
             return false;
         }
 
         MercuryTier requiredTier = job.signature.mercury();
-        double bellowsPower = heater.getBellowsPower();
-        boolean isMercurial = heater instanceof MercurialHeaterBlockEntity;
-
-        if (requiredTier == MercuryTier.REFINED && !isMercurial && bellowsPower <= 0.0) {
-            this.setFluxCoilsActive(tower, false);
+        if (!MercuryTierHeating.tryProvideTierHeat(this.level, tower.getBlockPos(), heater, requiredTier)) {
             return false;
         }
 
-        FluxCoilBlockEntity usedCoil = null;
-        if (requiredTier == MercuryTier.SUBLIMATED) {
-            if (!isMercurial) {
-                this.setFluxCoilsActive(tower, false);
-                return false;
-            }
-            usedCoil = this.findFluxCoilWithFlux(tower, IncubationConstants.FLUX_COIL_CONSUMPTION_PER_TICK);
-            if (usedCoil == null) {
-                this.setFluxCoilsActive(tower, false);
-                return false;
-            }
-        }
-
-        if (!heater.tryProvideHeat(1 + AbstractHeaterBlockEntity.FUEL_RATE_PER_BELLOWS * bellowsPower)) {
-            this.setFluxCoilsActive(tower, false);
-            return false;
-        }
-
-        if (usedCoil != null) {
-            if (!usedCoil.tryConsumeFlux(IncubationConstants.FLUX_COIL_CONSUMPTION_PER_TICK)) {
-                this.setFluxCoilsActive(tower, false);
-                return false;
-            }
-            usedCoil.setApparatusActive(true);
-            for (FluxCoilBlockEntity other : this.adjacentFluxCoils(tower)) {
-                if (other != usedCoil) {
-                    other.setApparatusActive(false);
-                }
-            }
-        } else {
-            this.setFluxCoilsActive(tower, false);
-        }
-
-        job.progress += StageSpeed.speedFactor(1 + bellowsPower);
+        job.progress += StageSpeed.speedFactor(1 + heater.getBellowsPower());
         if (job.progress >= job.incubationTicks) {
             job.done = true;
         }
@@ -689,48 +656,11 @@ public class IncubationPedestalBlockEntity extends ApparatusControllerBlockEntit
                 ? heater : null;
     }
 
-    private List<FluxCoilBlockEntity> adjacentFluxCoils(IncubationPedestalBlockEntity tower) {
-        List<FluxCoilBlockEntity> coils = new ArrayList<>();
-        if (tower.level == null) {
-            return coils;
-        }
-        BlockPos lowerPos = tower.getBlockPos();
-        for (Direction dir : Direction.Plane.HORIZONTAL) {
-            BlockPos neighbor = lowerPos.relative(dir);
-            if (tower.level.hasChunkAt(neighbor) && tower.level.getBlockEntity(neighbor) instanceof FluxCoilBlockEntity coil
-                    && coil.isFacing(lowerPos)) {
-                coils.add(coil);
-            }
-        }
-        return coils;
-    }
-
-    private @Nullable FluxCoilBlockEntity findFluxCoilWithFlux(IncubationPedestalBlockEntity tower, int needed) {
-        for (FluxCoilBlockEntity coil : this.adjacentFluxCoils(tower)) {
-            if (coil.hasFlux(needed)) {
-                return coil;
-            }
-        }
-        return null;
-    }
-
-    private void setFluxCoilsActive(IncubationPedestalBlockEntity tower, boolean active) {
-        for (FluxCoilBlockEntity coil : this.adjacentFluxCoils(tower)) {
-            coil.setApparatusActive(active);
-        }
-    }
-
     private boolean isTowerReadyForTier(IncubationPedestalBlockEntity tower, MercuryTier requiredTier) {
-        AbstractHeaterBlockEntity heater = this.heaterOf(tower);
-        if (heater == null || !heater.hasHeatSource()) {
+        if (tower.level == null) {
             return false;
         }
-        return switch (requiredTier) {
-            case CRUDE -> true;
-            case REFINED -> (heater instanceof MercurialHeaterBlockEntity) || heater.getBellowsPower() > 0.0;
-            case SUBLIMATED -> (heater instanceof MercurialHeaterBlockEntity)
-                    && this.findFluxCoilWithFlux(tower, IncubationConstants.FLUX_COIL_CONSUMPTION_PER_TICK) != null;
-        };
+        return MercuryTierHeating.isTierReady(tower.level, tower.getBlockPos(), this.heaterOf(tower), requiredTier);
     }
 
     private boolean hasEligibleTowerForStart(CachedProfile prof, MercuryTier tier) {
@@ -1059,27 +989,10 @@ public class IncubationPedestalBlockEntity extends ApparatusControllerBlockEntit
                 towerError = Component.translatable("theurgy.apparatus.incubation.blocked.cold");
                 continue;
             }
-            boolean isMercurial = heater instanceof MercurialHeaterBlockEntity;
-            if (requiredTier == MercuryTier.REFINED && !isMercurial && heater.getBellowsPower() <= 0.0) {
-                towerError = Component.translatable("theurgy.apparatus.incubation.blocked.needs_heat_tier",
-                        Component.translatable(requiredTier.translationKey()));
+            Component tierError = MercuryTierHeating.blocker(this.level, tower.getBlockPos(), heater, requiredTier);
+            if (tierError != null) {
+                towerError = tierError;
                 continue;
-            }
-            if (requiredTier == MercuryTier.SUBLIMATED) {
-                if (!isMercurial) {
-                    towerError = Component.translatable("theurgy.apparatus.incubation.blocked.needs_heat_tier",
-                            Component.translatable(requiredTier.translationKey()));
-                    continue;
-                }
-                List<FluxCoilBlockEntity> coils = this.adjacentFluxCoils(tower);
-                if (coils.isEmpty()) {
-                    towerError = Component.translatable("theurgy.apparatus.incubation.blocked.needs_flux_coil");
-                    continue;
-                }
-                if (coils.stream().noneMatch(c -> c.hasFlux(IncubationConstants.FLUX_COIL_CONSUMPTION_PER_TICK))) {
-                    towerError = Component.translatable("theurgy.apparatus.incubation.blocked.needs_flux");
-                    continue;
-                }
             }
             anyReady = true;
         }
@@ -1190,6 +1103,7 @@ public class IncubationPedestalBlockEntity extends ApparatusControllerBlockEntit
             return;
         }
         if (this.incubation != null) {
+            MercuryTierHeating.setFluxCoilsActive(this.level, pos, false);
             this.dropJobIngredients(pos, this.incubation);
             this.incubation = null;
         }

@@ -66,9 +66,13 @@ public class CreateMercuryEntry extends EntryProvider {
         this.pageText(
                 """
                         After a while some mercury shards will have been created, you can right-click the {0} with an empty hand to obtain {1}.
+                        \\
+                        \\
+                        The Distillation Chamber extracts **Crude Mercury** for the incubation multiblock. Higher tiers are made in the {2}: 4 Crude Mercury become 1 Refined Mercury, and 4 Refined Mercury become 1 Sublimated Mercury.
                         """,
                 this.itemLink(ItemRegistry.DISTILLER.get()),
-                this.itemLink(ItemRegistry.MERCURY_SHARD.get())
+                this.itemLink(ItemRegistry.MERCURY_SHARD.get()),
+                this.itemLink(ItemRegistry.ALUDEL.get())
         );
     }
 

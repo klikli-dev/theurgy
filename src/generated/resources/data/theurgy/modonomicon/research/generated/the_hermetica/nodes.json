@@ -425,6 +425,12 @@
     ]
   },
   {
+    "id": "theurgy:generated/the_hermetica/nodes/entry_viewed_once/apparatus_exaltation_apparatus",
+    "required_facts": [
+      "theurgy:generated/the_hermetica/facts/entry_viewed_once/apparatus_principles"
+    ]
+  },
+  {
     "id": "theurgy:generated/the_hermetica/nodes/entry_viewed_once/logistics_lore",
     "required_facts": [
       "theurgy:generated/the_hermetica/facts/entry_viewed_once/logistics_intro"

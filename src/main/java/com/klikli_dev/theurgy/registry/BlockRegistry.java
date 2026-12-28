@@ -36,6 +36,7 @@ import com.klikli_dev.theurgy.content.apparatus.multiblock.digestionvessel.Diges
 import com.klikli_dev.theurgy.content.apparatus.multiblock.fermenter.FermenterBlock;
 import com.klikli_dev.theurgy.content.apparatus.multiblock.macerationvessel.MacerationVesselBlock;
 import com.klikli_dev.theurgy.content.apparatus.multiblock.distillationchamber.DistillationChamberBlock;
+import com.klikli_dev.theurgy.content.apparatus.multiblock.exaltation.AludelBlock;
 import com.klikli_dev.theurgy.content.apparatus.multiblock.incubation.CoagulationMoldBlock;
 import com.klikli_dev.theurgy.content.apparatus.multiblock.incubation.FluxCoilBlock;
 import com.klikli_dev.theurgy.content.apparatus.multiblock.incubation.IncubationChamberBlock;
@@ -558,6 +559,14 @@ public class BlockRegistry {
 
     public static final DeferredBlock<FermenterBlock> FERMENTER =
             BLOCKS.registerBlock("fermenter", FermenterBlock::new, () -> BlockBehaviour.Properties.of()
+                    .mapColor(MapColor.METAL)
+                    .noOcclusion()
+                    .requiresCorrectToolForDrops()
+                    .strength(1.0f, 6.0f)
+                    .sound(SoundType.COPPER));
+
+    public static final DeferredBlock<AludelBlock> ALUDEL =
+            BLOCKS.registerBlock("aludel", AludelBlock::new, () -> BlockBehaviour.Properties.of()
                     .mapColor(MapColor.METAL)
                     .noOcclusion()
                     .requiresCorrectToolForDrops()

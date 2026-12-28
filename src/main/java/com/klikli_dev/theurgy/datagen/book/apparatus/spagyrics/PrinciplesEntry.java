@@ -69,6 +69,8 @@ public class PrinciplesEntry extends EntryProvider {
                 - **Crude** (Tier 1): common matter
                 - **Refined** (Tier 2): noble and volatile matter
                 - **Sublimated** (Tier 3): precious and aetheric matter
+
+                Distillation extracts **Crude Mercury**; higher tiers are made in the Exaltation Apparatus: 4 Crude Mercury become 1 Refined Mercury, and 4 Refined Mercury become 1 Sublimated Mercury.
                 """);
 
         this.page("extraction", () -> BookTextPageModel.create()
@@ -79,9 +81,10 @@ public class PrinciplesEntry extends EntryProvider {
                         Each principle is extracted by its own multiblock apparatus:
                 - {0}: extracts **Salt**.
                 - {1}: dissolves items in Sal Ammoniac to extract **Sulfur**.
-                - {2}: extracts **Mercury**.
+                - {2}: extracts **Crude Mercury**.
                 - {3}: converts salt domains one hop at a time and makes **Aetheric Salt** obtainable.
                 - {4}: ferments organic matter to multiply **Fermentative Sulfur** and **Crude Mercury** yields.
+                - {5}: exalts mercury up its purity tiers to make **Refined** and **Sublimated Mercury**.
                 \\
                 \\
                 Check JEI to see what each item breaks down into.
@@ -90,7 +93,8 @@ public class PrinciplesEntry extends EntryProvider {
                 this.itemLink(ItemRegistry.MACERATION_VESSEL.get()),
                 this.itemLink(ItemRegistry.DISTILLATION_CHAMBER.get()),
                 this.itemLink(ItemRegistry.DIGESTION_VESSEL.get()),
-                this.itemLink(ItemRegistry.FERMENTER.get())
+                this.itemLink(ItemRegistry.FERMENTER.get()),
+                this.itemLink(ItemRegistry.ALUDEL.get())
         );
     }
 

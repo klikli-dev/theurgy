@@ -43,7 +43,7 @@ import java.util.Set;
  * The pedestal is the controller: it holds the block entity with the machine logic and is a network node.
  * It does not need free space above it.
  */
-public class IncubationPedestalBlock extends Block implements EntityBlock, ApparatusBlock {
+public class IncubationPedestalBlock extends Block implements EntityBlock, ApparatusBlock, FluxCoilTarget {
 
     /**
      * Collision shape: the pedestal body up to the top of its own model. The brass base plate above it belongs to the glass.

@@ -22,6 +22,7 @@ import com.klikli_dev.theurgy.content.apparatus.multiblock.motion.MotionWork;
 import com.klikli_dev.theurgy.content.apparatus.multiblock.StageSpeed;
 import com.klikli_dev.theurgy.content.apparatus.multiblock.motion.MotionWork;
 import com.klikli_dev.theurgy.content.apparatus.multiblock.centrifuge.CentrifugeCapBlockEntity;
+import com.klikli_dev.theurgy.content.apparatus.multiblock.centrifuge.CentrifugeStack;
 import com.klikli_dev.theurgy.content.apparatus.multiblock.motion.MotionWork;
 import com.klikli_dev.theurgy.content.apparatus.multiblock.centrifuge.CentrifugeChamberBlockEntity;
 import com.klikli_dev.theurgy.content.apparatus.multiblock.motion.MotionWork;
@@ -291,23 +292,7 @@ public class DistillationChamberBlockEntity extends ApparatusControllerBlockEnti
     }
 
     private List<CentrifugeMotorBlockEntity> validCentrifuges(ApparatusNetwork scan) {
-        List<CentrifugeMotorBlockEntity> centrifuges = new ArrayList<>();
-        if (this.level == null) {
-            return centrifuges;
-        }
-        List<BlockPos> positions = new ArrayList<>(scan.getPartsWithRole(ApparatusRole.CENTRIFUGE_MOTOR));
-        positions.sort(Comparator.naturalOrder());
-        var chambers = scan.getPartsWithRole(ApparatusRole.CENTRIFUGE_CHAMBER);
-        var caps = scan.getPartsWithRole(ApparatusRole.CENTRIFUGE_CAP);
-        for (BlockPos pos : positions) {
-            if (this.level.getBlockEntity(pos) instanceof CentrifugeMotorBlockEntity motor
-                    && motor.isStackComplete()
-                    && chambers.contains(pos.above())
-                    && caps.contains(pos.above(2))) {
-                centrifuges.add(motor);
-            }
-        }
-        return centrifuges;
+        return CentrifugeStack.validMotors(this.level, scan);
     }
 
     private @Nullable AbstractHeaterBlockEntity heaterOf(DistillationChamberBlockEntity tower) {

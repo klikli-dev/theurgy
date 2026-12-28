@@ -1,0 +1,35 @@
+{
+  "type": "modonomicon:content",
+  "background": {
+    "height": 26,
+    "sprite": "modonomicon:modonomicon/themes/default/node/entry_backgrounds/square_gold",
+    "width": 26
+  },
+  "category": "theurgy:apparatus",
+  "condition": {
+    "type": "modonomicon:research_node_unlocked",
+    "node_id": "theurgy:generated/the_hermetica/nodes/entry_viewed_once/apparatus_exaltation_apparatus",
+    "tooltip": {
+      "translate": "tooltip.modonomicon.condition.entry_unlocked",
+      "with": [
+        {
+          "translate": "book.theurgy.the_hermetica.apparatus.exaltation_apparatus.name"
+        }
+      ]
+    }
+  },
+  "description": "book.theurgy.the_hermetica.apparatus.exaltation_apparatus.description",
+  "icon": {
+    "id": "theurgy:aludel"
+  },
+  "id": "theurgy:apparatus/exaltation_apparatus",
+  "name": "book.theurgy.the_hermetica.apparatus.exaltation_apparatus.name",
+  "parents": [
+    {
+      "entry": "theurgy:apparatus/principles"
+    }
+  ],
+  "sort_number": 30,
+  "x": -3,
+  "y": -5
+}

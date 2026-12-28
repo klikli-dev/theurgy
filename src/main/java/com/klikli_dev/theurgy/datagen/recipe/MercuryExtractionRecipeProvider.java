@@ -35,7 +35,7 @@ import java.util.function.BiConsumer;
 /**
  * Generates {@code mercury_extraction} recipes for the multiblock Distillation Chamber.
  * <p>
- * Distillation yields {@link MercuryTier#CRUDE} mercury only; refined and sublimated come from Exaltation later.
+ * Distillation yields {@link MercuryTier#CRUDE} mercury only; refined and sublimated come from the Exaltation Apparatus.
  * Fails datagen on duplicate/contradictory ingredient entries.
  */
 public class MercuryExtractionRecipeProvider extends JsonRecipeProvider {

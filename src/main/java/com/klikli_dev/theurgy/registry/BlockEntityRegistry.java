@@ -25,6 +25,7 @@ import com.klikli_dev.theurgy.content.apparatus.multiblock.digestionvessel.Diges
 import com.klikli_dev.theurgy.content.apparatus.multiblock.fermenter.FermenterBlockEntity;
 import com.klikli_dev.theurgy.content.apparatus.multiblock.macerationvessel.MacerationVesselBlockEntity;
 import com.klikli_dev.theurgy.content.apparatus.multiblock.distillationchamber.DistillationChamberBlockEntity;
+import com.klikli_dev.theurgy.content.apparatus.multiblock.exaltation.AludelBlockEntity;
 import com.klikli_dev.theurgy.content.apparatus.multiblock.incubation.CoagulationMoldBlockEntity;
 import com.klikli_dev.theurgy.content.apparatus.multiblock.incubation.FluxCoilBlockEntity;
 import com.klikli_dev.theurgy.content.apparatus.multiblock.incubation.IncubationChamberBlockEntity;
@@ -286,6 +287,10 @@ public class BlockEntityRegistry {
     public static final Supplier<BlockEntityType<FermenterBlockEntity>> FERMENTER =
             BLOCKS.register("fermenter", () ->
                     new BlockEntityType<>(FermenterBlockEntity::new, Set.of(BlockRegistry.FERMENTER.get())));
+
+    public static final Supplier<BlockEntityType<AludelBlockEntity>> ALUDEL =
+            BLOCKS.register("aludel", () ->
+                    new BlockEntityType<>(AludelBlockEntity::new, Set.of(BlockRegistry.ALUDEL.get())));
 
     public static final Supplier<BlockEntityType<SaltVesselBlockEntity>> SALT_VESSEL =
             BLOCKS.register("salt_vessel", () ->

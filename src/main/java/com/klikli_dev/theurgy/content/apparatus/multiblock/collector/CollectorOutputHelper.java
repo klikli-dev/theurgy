@@ -4,6 +4,8 @@
 
 package com.klikli_dev.theurgy.content.apparatus.multiblock.collector;
 
+import com.klikli_dev.theurgy.content.apparatus.multiblock.ApparatusNetwork;
+import com.klikli_dev.theurgy.content.apparatus.multiblock.ApparatusRole;
 import com.klikli_dev.theurgy.registry.SoundRegistry;
 import net.minecraft.core.BlockPos;
 import net.minecraft.sounds.SoundSource;
@@ -13,15 +15,33 @@ import net.neoforged.neoforge.transfer.item.ItemUtil;
 import net.neoforged.neoforge.transfer.transaction.Transaction;
 import org.jetbrains.annotations.Nullable;
 
+import java.util.ArrayList;
+import java.util.Comparator;
 import java.util.List;
 
 /**
- * Shared helper for atomically inserting output stacks into a list of network {@link CollectorBlockEntity} parts.
+ * Shared helper for network {@link CollectorBlockEntity} parts and atomically inserting output stacks into them.
  * Merges into existing matching stacks first before using empty slots, and plays the deposit sound on commit.
  */
 public final class CollectorOutputHelper {
 
     private CollectorOutputHelper() {
+    }
+
+    /**
+     * @return every collector in the network, sorted by position
+     */
+    public static List<CollectorBlockEntity> collectors(@Nullable Level level, ApparatusNetwork scan) {
+        List<CollectorBlockEntity> collectors = new ArrayList<>();
+        if (level == null) {
+            return collectors;
+        }
+        for (BlockPos pos : scan.getPartsWithRole(ApparatusRole.COLLECTOR).stream().sorted(Comparator.naturalOrder()).toList()) {
+            if (level.hasChunkAt(pos) && level.getBlockEntity(pos) instanceof CollectorBlockEntity collector) {
+                collectors.add(collector);
+            }
+        }
+        return collectors;
     }
 
     public static boolean insert(@Nullable Level level, List<CollectorBlockEntity> collectors, ItemStack stack, boolean simulate) {

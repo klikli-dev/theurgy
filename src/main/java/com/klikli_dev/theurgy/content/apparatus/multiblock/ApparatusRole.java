@@ -47,6 +47,7 @@ public record ApparatusRole(Identifier id) {
     public static final ApparatusRole FLUX_COIL = of("flux_coil");
     public static final ApparatusRole DIGESTION_VESSEL = of("digestion_vessel");
     public static final ApparatusRole FERMENTER = of("fermenter");
+    public static final ApparatusRole ALUDEL = of("aludel");
 
     public static ApparatusRole of(String path) {
         return new ApparatusRole(Theurgy.loc(path));

@@ -18,6 +18,7 @@ import com.klikli_dev.theurgy.content.apparatus.multiblock.digestionvessel.Diges
 import com.klikli_dev.theurgy.content.apparatus.multiblock.fermenter.FermenterBlock;
 import com.klikli_dev.theurgy.content.apparatus.multiblock.macerationvessel.MacerationVesselBlock;
 import com.klikli_dev.theurgy.content.apparatus.multiblock.distillationchamber.DistillationChamberBlock;
+import com.klikli_dev.theurgy.content.apparatus.multiblock.exaltation.AludelBlock;
 import com.klikli_dev.theurgy.content.apparatus.multiblock.grinder.GrinderBlock;
 import com.klikli_dev.theurgy.content.apparatus.multiblock.incubation.CoagulationMoldBlock;
 import com.klikli_dev.theurgy.content.apparatus.multiblock.incubation.FluxCoilBlock;
@@ -79,6 +80,7 @@ public class JadePlugin implements IWailaPlugin {
             IncubationChamberBlock.class,
             DigestionVesselBlock.class,
             FermenterBlock.class,
+            AludelBlock.class,
             SaltVesselBlock.class,
             MercuryVesselBlock.class,
             SulfurRegulatorBlock.class,

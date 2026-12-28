@@ -159,6 +159,7 @@ public class ENUSProvider extends AbstractModonomiconLanguageProvider implements
         this.add(TheurgyConstants.I18n.JEI.SALT_EXTRACTION_CATEGORY, "Salt Extraction");
         this.add(TheurgyConstants.I18n.JEI.SALT_DIGESTION_CATEGORY, "Salt Digestion");
         this.add(TheurgyConstants.I18n.JEI.MATTER_FERMENTATION_CATEGORY, "Matter Fermentation");
+        this.add(TheurgyConstants.I18n.JEI.MERCURY_EXALTATION_CATEGORY, "Mercury Exaltation");
         this.add(TheurgyConstants.I18n.JEI.LIQUEFACTION_CATEGORY, "Liquefaction");
         this.add(TheurgyConstants.I18n.JEI.SULFUR_EXTRACTION_CATEGORY, "Sulfur Extraction");
         this.add(TheurgyConstants.I18n.JEI.DISTILLATION_CATEGORY, "Alchemical Distillation");
@@ -180,6 +181,8 @@ public class ENUSProvider extends AbstractModonomiconLanguageProvider implements
         this.add(TheurgyConstants.I18n.JEI.SIGNATURE_INCUBATION_SLOT_SALT, "Salt Vessel");
         this.add(TheurgyConstants.I18n.JEI.SIGNATURE_INCUBATION_SLOT_MERCURY, "Mercury Vessel");
         this.add(TheurgyConstants.I18n.JEI.SIGNATURE_INCUBATION_SLOT_REGULATOR, "Regulator: %s, dial %s (sulfur goes in a Sulfur Vessel)");
+        this.add(TheurgyConstants.I18n.JEI.MERCURY_EXALTATION_HEAT_REFINED, "Heat: bellows or Mercurial Heater");
+        this.add(TheurgyConstants.I18n.JEI.MERCURY_EXALTATION_HEAT_SUBLIMATED, "Heat: Mercurial Heater + Flux Coil");
 
         this.add("config.jade.plugin_theurgy.mercury_flux", "Theurgy Mercury Flux");
 
@@ -259,6 +262,7 @@ public class ENUSProvider extends AbstractModonomiconLanguageProvider implements
         this.add("theurgy.apparatus.role.incubation_pedestal", "Incubation Pedestal");
         this.add("theurgy.apparatus.role.digestion_vessel", "Digestion Vessel");
         this.add("theurgy.apparatus.role.fermenter", "Fermenter");
+        this.add("theurgy.apparatus.role.aludel", "Aludel");
         this.add("theurgy.apparatus.role.salt_vessel", "Salt Vessel");
         this.add("theurgy.apparatus.role.mercury_vessel", "Mercury Vessel");
         this.add("theurgy.apparatus.role.sulfur_vessel", "Sulfur Vessel");
@@ -289,6 +293,12 @@ public class ENUSProvider extends AbstractModonomiconLanguageProvider implements
         this.add("theurgy.apparatus.fermentation.blocked.collector_full", "Collector is full.");
         this.add("theurgy.apparatus.fermentation.blocked.unknown_item", "This item cannot be fermented.");
         this.add("theurgy.apparatus.fermentation.blocked.not_enough_input", "Need %s input item (%s present).");
+        this.add("theurgy.apparatus.machine.exaltation", "Exaltation Apparatus");
+        this.add("theurgy.apparatus.exaltation.status.parts", "Aludels: %s, Centrifuges: %s, Active: %s");
+        this.add("theurgy.apparatus.exaltation.blocked.unknown_item", "This item cannot be exalted.");
+        this.add("theurgy.apparatus.exaltation.blocked.not_enough_input", "Need %s input mercury (%s present).");
+        this.add("theurgy.apparatus.exaltation.blocked.collector_full", "Collector is full.");
+        this.add("theurgy.apparatus.exaltation.blocked.no_motion", "Centrifuge has no motion (needs a Steam or Mercurial Engine).");
         this.add("theurgy.apparatus.incubation.hud.unset", "Unset");
         this.add("theurgy.apparatus.incubation.hud.regulator_unset", "No sulfur type set");
         this.add("theurgy.apparatus.incubation.hud.vessel", "%s, %s stored");
@@ -784,6 +794,15 @@ public class ENUSProvider extends AbstractModonomiconLanguageProvider implements
         this.addBlock(BlockRegistry.MACERATION_VESSEL, "Maceration Vessel");
         this.addBlock(BlockRegistry.DIGESTION_VESSEL, "Digestion Vessel");
         this.addBlock(BlockRegistry.FERMENTER, "Fermenter");
+        this.addBlock(BlockRegistry.ALUDEL, "Aludel");
+        this.addTooltip(BlockRegistry.ALUDEL.get()::asItem,
+                "The alchemists' sublimation vessel. Exalts mercury up its purity tiers.",
+                "Place it on a heater and connect a centrifuge, collector and brass pipes. Refined mercury needs bellows or a Mercurial Heater; sublimated mercury needs a Mercurial Heater and a charged Flux Coil.",
+                this.f("""
+                                {0} with Crude or Refined Mercury to insert it.
+                                {1} the front with an empty hand to take waiting mercury out.
+                                {2} or pipes can insert mercury automatically; finished mercury goes to the collector.
+                                """, this.green("Right-Click"), this.green("Right-Click"), this.green("Hoppers")));
         this.addItem(ItemRegistry.FERMENTED_MATTER, "Fermented Matter");
         this.addBlock(BlockRegistry.PELICAN_VESSEL, "Pelican Vessel");
         this.addBlock(BlockRegistry.PELICAN_SIPHON, "Pelican Siphon");

@@ -323,6 +323,16 @@ public class ShapedRecipeProvider extends JsonRecipeProvider {
                 .define('C', Tags.Items.INGOTS_COPPER)
                 .define('I', Tags.Items.INGOTS_IRON)
         );
+        this.makeRecipe("aludel", new ShapedRecipeBuilder(
+                ItemRegistry.ALUDEL.get(), 1)
+                .pattern("BGB")
+                .pattern("GCG")
+                .pattern("BIB")
+                .define('B', ItemTagRegistry.INGOTS_BRASS)
+                .define('G', Tags.Items.GLASS_BLOCKS)
+                .define('C', Tags.Items.INGOTS_COPPER)
+                .define('I', Tags.Items.INGOTS_IRON)
+        );
 
         //Divination Rods
         this.makeRecipe(new ShapedRecipeBuilder(

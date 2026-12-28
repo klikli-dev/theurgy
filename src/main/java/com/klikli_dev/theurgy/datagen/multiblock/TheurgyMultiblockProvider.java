@@ -196,6 +196,62 @@ public class TheurgyMultiblockProvider extends MultiblockProvider {
                         .build()
         );
 
+        this.add(this.modLoc("placement/exaltation_minimal"),
+                new DenseMultiblockBuilder()
+                        .layer(
+                                "      ",
+                                " h pm ",
+                                "      "
+                        )
+                        .layer(
+                                "      ",
+                                " 0ppc ",
+                                "   pk "
+                        )
+                        .layer(
+                                "      ",
+                                "    a ",
+                                "      "
+                        )
+                        .block('h', BlockRegistry.HEATER, BlockRegistry.HEATER, "[facing=north]")
+                        .block('0', BlockRegistry.ALUDEL, BlockRegistry.ALUDEL, "[facing=north]")
+                        .block('m', BlockRegistry.CENTRIFUGE_MOTOR, BlockRegistry.CENTRIFUGE_MOTOR, "[facing=east]")
+                        .block('c', BlockRegistry.CENTRIFUGE_CHAMBER, BlockRegistry.CENTRIFUGE_CHAMBER, "[facing=north]")
+                        .block('a', BlockRegistry.CENTRIFUGE_CAP, BlockRegistry.CENTRIFUGE_CAP, "[facing=north]")
+                        .block('k', BlockRegistry.COLLECTOR, BlockRegistry.COLLECTOR, "[facing=north]")
+                        .block('p', BlockRegistry.BRASS_PIPE)
+                        .build()
+        );
+
+        this.add(this.modLoc("placement/exaltation_full"),
+                new DenseMultiblockBuilder()
+                        .layer(
+                                "       ",
+                                "  hbpm ",
+                                "       "
+                        )
+                        .layer(
+                                "       ",
+                                " f0ppc ",
+                                "    pk "
+                        )
+                        .layer(
+                                "       ",
+                                "     a ",
+                                "       "
+                        )
+                        .block('h', BlockRegistry.MERCURIAL_HEATER, BlockRegistry.MERCURIAL_HEATER, "[facing=north]")
+                        .block('b', BlockRegistry.BELLOWS, BlockRegistry.BELLOWS, "[facing=west]")
+                        .block('f', BlockRegistry.FLUX_COIL, BlockRegistry.FLUX_COIL, "[facing=east]")
+                        .block('0', BlockRegistry.ALUDEL, BlockRegistry.ALUDEL, "[facing=north]")
+                        .block('m', BlockRegistry.CENTRIFUGE_MOTOR, BlockRegistry.CENTRIFUGE_MOTOR, "[facing=east]")
+                        .block('c', BlockRegistry.CENTRIFUGE_CHAMBER, BlockRegistry.CENTRIFUGE_CHAMBER, "[facing=north]")
+                        .block('a', BlockRegistry.CENTRIFUGE_CAP, BlockRegistry.CENTRIFUGE_CAP, "[facing=north]")
+                        .block('k', BlockRegistry.COLLECTOR, BlockRegistry.COLLECTOR, "[facing=north]")
+                        .block('p', BlockRegistry.BRASS_PIPE)
+                        .build()
+        );
+
         this.add(this.modLoc("placement/reformation_array"),
                 new DenseMultiblockBuilder()
                         .layer(

@@ -24,8 +24,8 @@ import net.neoforged.neoforge.transfer.transaction.Transaction;
 import org.jetbrains.annotations.NotNull;
 
 /**
- * Block entity for the incubation multiblock's flux coil. Stores mercury flux via capability and supplies
- * sublimated incubation chambers directly adjacent to its front face.
+ * Block entity for the flux coil of mercury towers. Stores mercury flux via capability and supplies sublimated
+ * incubation pedestals and aludels directly adjacent to its front face.
  */
 public class FluxCoilBlockEntity extends ApparatusPartBlockEntity implements GeoBlockEntity {
 

@@ -1,0 +1,13 @@
+{
+  "type": "theurgy:mercury_exaltation",
+  "category": "misc",
+  "heat_tier": "sublimated",
+  "ingredient": {
+    "count": 4,
+    "ingredient": "theurgy:refined_mercury"
+  },
+  "result": {
+    "id": "theurgy:sublimated_mercury"
+  },
+  "time": 400
+}

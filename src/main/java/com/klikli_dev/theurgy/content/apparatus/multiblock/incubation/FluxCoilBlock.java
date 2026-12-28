@@ -55,7 +55,7 @@ public class FluxCoilBlock extends Block implements EntityBlock, ApparatusBlock 
     @Override
     public boolean connectsDirectlyTo(BlockState state, Direction direction, BlockState neighbourState) {
         return direction == state.getValue(FACING)
-                && neighbourState.getBlock() instanceof IncubationPedestalBlock;
+                && neighbourState.getBlock() instanceof FluxCoilTarget;
     }
 
     @Override

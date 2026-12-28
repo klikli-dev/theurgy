@@ -1,0 +1,9 @@
+{
+  "model": {
+    "type": "minecraft:special",
+    "base": "theurgy:item/aludel",
+    "model": {
+      "type": "geckolib:geckolib"
+    }
+  }
+}

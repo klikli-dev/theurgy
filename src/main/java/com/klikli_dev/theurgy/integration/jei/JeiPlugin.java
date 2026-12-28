@@ -59,6 +59,7 @@ public class JeiPlugin implements IModPlugin {
         registration.addRecipeCategories(new DigestionCategory(registration.getJeiHelpers().getGuiHelper()));
         registration.addRecipeCategories(new SaltDigestionCategory(registration.getJeiHelpers().getGuiHelper()));
         registration.addRecipeCategories(new MatterFermentationCategory(registration.getJeiHelpers().getGuiHelper()));
+        registration.addRecipeCategories(new MercuryExaltationCategory(registration.getJeiHelpers().getGuiHelper()));
     }
 
     @Override
@@ -125,6 +126,9 @@ public class JeiPlugin implements IModPlugin {
         var matterFermentationRecipes = TheurgyRecipeManager.get().getRecipesByType(RecipeTypeRegistry.MATTER_FERMENTATION.get(), level);
         registration.addRecipes(JeiRecipeTypes.MATTER_FERMENTATION, matterFermentationRecipes.stream().toList());
 
+        var mercuryExaltationRecipes = TheurgyRecipeManager.get().getRecipesByType(RecipeTypeRegistry.MERCURY_EXALTATION.get(), level);
+        registration.addRecipes(JeiRecipeTypes.MERCURY_EXALTATION, mercuryExaltationRecipes.stream().toList());
+
         this.registerIngredientInfo(registration, ItemRegistry.SAL_AMMONIAC_CRYSTAL.get());
     }
 
@@ -176,5 +180,14 @@ public class JeiPlugin implements IModPlugin {
         registration.addCraftingStation(JeiRecipeTypes.MATTER_FERMENTATION, new ItemStack(BlockRegistry.GRINDER.get()));
         registration.addCraftingStation(JeiRecipeTypes.MATTER_FERMENTATION, new ItemStack(BlockRegistry.TANK.get()));
         registration.addCraftingStation(JeiRecipeTypes.MATTER_FERMENTATION, new ItemStack(BlockRegistry.COLLECTOR.get()));
+
+        registration.addCraftingStation(JeiRecipeTypes.MERCURY_EXALTATION, new ItemStack(BlockRegistry.ALUDEL.get()));
+        registration.addCraftingStation(JeiRecipeTypes.MERCURY_EXALTATION, new ItemStack(BlockRegistry.HEATER.get()));
+        registration.addCraftingStation(JeiRecipeTypes.MERCURY_EXALTATION, new ItemStack(BlockRegistry.MERCURIAL_HEATER.get()));
+        registration.addCraftingStation(JeiRecipeTypes.MERCURY_EXALTATION, new ItemStack(BlockRegistry.CENTRIFUGE_MOTOR.get()));
+        registration.addCraftingStation(JeiRecipeTypes.MERCURY_EXALTATION, new ItemStack(BlockRegistry.CENTRIFUGE_CHAMBER.get()));
+        registration.addCraftingStation(JeiRecipeTypes.MERCURY_EXALTATION, new ItemStack(BlockRegistry.CENTRIFUGE_CAP.get()));
+        registration.addCraftingStation(JeiRecipeTypes.MERCURY_EXALTATION, new ItemStack(BlockRegistry.FLUX_COIL.get()));
+        registration.addCraftingStation(JeiRecipeTypes.MERCURY_EXALTATION, new ItemStack(BlockRegistry.COLLECTOR.get()));
     }
 }

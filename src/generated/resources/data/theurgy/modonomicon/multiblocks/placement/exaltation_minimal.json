@@ -1,0 +1,77 @@
+{
+  "type": "modonomicon:dense",
+  "mapping": {
+    "*": {
+      "type": "modonomicon:display",
+      "display": "minecraft:basalt"
+    },
+    "+": {
+      "type": "modonomicon:display",
+      "display": "minecraft:stone"
+    },
+    "0": {
+      "type": "modonomicon:block",
+      "block": "theurgy:aludel",
+      "display": "theurgy:aludel[facing=north]"
+    },
+    "a": {
+      "type": "modonomicon:block",
+      "block": "theurgy:centrifuge_cap",
+      "display": "theurgy:centrifuge_cap[facing=north]"
+    },
+    "c": {
+      "type": "modonomicon:block",
+      "block": "theurgy:centrifuge_chamber",
+      "display": "theurgy:centrifuge_chamber[facing=north]"
+    },
+    "h": {
+      "type": "modonomicon:block",
+      "block": "theurgy:heater",
+      "display": "theurgy:heater[facing=north]"
+    },
+    "k": {
+      "type": "modonomicon:block",
+      "block": "theurgy:collector",
+      "display": "theurgy:collector[facing=north]"
+    },
+    "m": {
+      "type": "modonomicon:block",
+      "block": "theurgy:centrifuge_motor",
+      "display": "theurgy:centrifuge_motor[facing=east]"
+    },
+    "p": {
+      "type": "modonomicon:block",
+      "block": "theurgy:brass_pipe"
+    }
+  },
+  "pattern": [
+    [
+      "________",
+      "________",
+      "__h_pm__",
+      "________",
+      "________"
+    ],
+    [
+      "________",
+      "________",
+      "__0ppc__",
+      "____pk__",
+      "________"
+    ],
+    [
+      "________",
+      "________",
+      "_____a__",
+      "________",
+      "________"
+    ],
+    [
+      "*+*+*+*+",
+      "+*+*+*+*",
+      "*+*+*+*+",
+      "+*+*+*+*",
+      "*+*+*+*+"
+    ]
+  ]
+}

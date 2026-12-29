@@ -1,0 +1,34 @@
+{
+  "type": "modonomicon:dense",
+  "mapping": {
+    "*": {
+      "type": "modonomicon:display",
+      "display": "minecraft:basalt"
+    },
+    "+": {
+      "type": "modonomicon:display",
+      "display": "minecraft:stone"
+    },
+    "0": {
+      "type": "modonomicon:block",
+      "block": "theurgy:excitation_coil",
+      "display": "theurgy:excitation_coil[facing=north]"
+    },
+    "c": {
+      "type": "modonomicon:block",
+      "block": "theurgy:mercury_flux_battery"
+    }
+  },
+  "pattern": [
+    [
+      "____",
+      "_0c_",
+      "____"
+    ],
+    [
+      "*+*+",
+      "+*+*",
+      "*+*+"
+    ]
+  ]
+}

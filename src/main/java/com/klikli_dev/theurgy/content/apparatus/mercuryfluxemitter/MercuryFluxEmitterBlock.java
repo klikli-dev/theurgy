@@ -4,123 +4,85 @@
 
 package com.klikli_dev.theurgy.content.apparatus.mercuryfluxemitter;
 
-import com.google.common.collect.ImmutableMap;
-import com.google.common.collect.Maps;
-import com.klikli_dev.theurgy.content.behaviour.selection.SelectionBehaviour;
+import com.klikli_dev.theurgy.TheurgyConstants;
+import com.klikli_dev.theurgy.content.apparatus.mercuryflux.MercuryFluxTransporterBlock;
+import com.klikli_dev.theurgy.content.behaviour.logistics.HasWireEndPoint;
+import com.klikli_dev.theurgy.content.behaviour.logistics.LogisticsConnectorInteractions;
 import com.klikli_dev.theurgy.registry.BlockEntityRegistry;
 import com.mojang.serialization.MapCodec;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
-import net.minecraft.world.item.context.BlockPlaceContext;
-import net.minecraft.world.level.BlockGetter;
+import net.minecraft.world.InteractionHand;
+import net.minecraft.world.InteractionResult;
+import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.Level;
-import net.minecraft.world.level.LevelReader;
-import net.minecraft.world.level.block.*;
+import net.minecraft.world.level.block.Block;
+import net.minecraft.world.level.block.DirectionalBlock;
 import net.minecraft.world.level.block.entity.BlockEntity;
-import net.minecraft.world.level.block.entity.BlockEntityTicker;
-import net.minecraft.world.level.block.entity.BlockEntityType;
 import net.minecraft.world.level.block.state.BlockState;
-import net.minecraft.world.level.block.state.StateDefinition;
-import net.minecraft.world.level.block.state.properties.BlockStateProperties;
 import net.minecraft.world.level.redstone.Orientation;
-import net.minecraft.world.phys.shapes.CollisionContext;
+import net.minecraft.world.phys.BlockHitResult;
+import net.minecraft.world.phys.Vec3;
 import net.minecraft.world.phys.shapes.VoxelShape;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 
-import java.util.Map;
-
-public class MercuryFluxEmitterBlock extends DirectionalBlock implements EntityBlock {
+public class MercuryFluxEmitterBlock extends MercuryFluxTransporterBlock implements HasWireEndPoint {
     public static final MapCodec<MercuryFluxEmitterBlock> CODEC = simpleCodec(MercuryFluxEmitterBlock::new);
-    private static final int SHAPE_LENGTH = 4;
-    private static final Map<Direction, VoxelShape> SHAPES = Maps.newEnumMap(
-            ImmutableMap.<Direction, VoxelShape>builder()
-                    .put(Direction.EAST, Block.box(0, 4, 4, SHAPE_LENGTH, 12, 12))
-                    .put(Direction.WEST, Block.box(16 - SHAPE_LENGTH, 4, 4, 16, 12, 12))
-                    .put(Direction.NORTH, Block.box(4, 4, 16 - SHAPE_LENGTH, 12, 12, 16))
-                    .put(Direction.SOUTH, Block.box(4, 4, 0, 12, 12, SHAPE_LENGTH))
-                    .put(Direction.UP, Block.box(4, 0, 4, 12, SHAPE_LENGTH, 12))
-                    .put(Direction.DOWN, Block.box(4, 16 - SHAPE_LENGTH, 4, 12, 16, 12))
-                    .build()
-    );
-    protected SelectionBehaviour<MercuryFluxEmitterSelectedPoint> selectionBehaviour;
 
     public MercuryFluxEmitterBlock(Properties pProperties) {
         super(pProperties);
-        this.selectionBehaviour = new MercuryFluxEmitterSelectionBehaviour();
-        this.registerDefaultState(this.stateDefinition.any().setValue(FACING, Direction.UP).setValue(BlockStateProperties.ENABLED, true));
     }
 
-    public SelectionBehaviour<MercuryFluxEmitterSelectedPoint> selectionBehaviour() {
-        return this.selectionBehaviour;
-    }
-
-    @SuppressWarnings("deprecation")
     @Override
-    public @NotNull VoxelShape getShape(BlockState pState, BlockGetter pLevel, BlockPos pPos, CollisionContext pContext) {
-        return SHAPES.get(pState.getValue(FACING));
+    public String selectionSummaryKey() {
+        return TheurgyConstants.I18n.Behaviour.SELECTION_SUMMARY_MERCURY_FLUX_EMITTER;
     }
 
-    @Nullable
     @Override
-    public BlockState getStateForPlacement(BlockPlaceContext pContext) {
-        Direction direction = pContext.getClickedFace();
-        BlockState blockstate = pContext.getLevel().getBlockState(pContext.getClickedPos().relative(direction.getOpposite()));
-        return blockstate.is(this) && blockstate.getValue(FACING) == direction ? this.defaultBlockState().setValue(FACING, direction.getOpposite()) : this.defaultBlockState().setValue(FACING, direction);
+    public String selectionSummaryNoSelectionKey() {
+        return TheurgyConstants.I18n.Behaviour.SELECTION_SUMMARY_MERCURY_FLUX_EMITTER_NO_SELECTION;
     }
 
-    @SuppressWarnings("deprecation")
     @Override
-    public void neighborChanged(BlockState pState, Level pLevel, BlockPos pPos, Block pBlock, Orientation pOrientation, boolean pIsMoving) {
-        super.neighborChanged(pState, pLevel, pPos, pBlock, pOrientation, pIsMoving);
-        if (!this.canSurvive(pState, pLevel, pPos)) {
-            pLevel.destroyBlock(pPos, true);
+    protected VoxelShape shapeFor(Direction facing) {
+        return MercuryFluxEmitterGeometry.shapeFor(facing);
+    }
+
+    @Override
+    public @NotNull Vec3 getWireAttachment(BlockState state) {
+        return MercuryFluxEmitterGeometry.wireTerminalLocal(state.getValue(FACING));
+    }
+
+    @Override
+    protected @NotNull InteractionResult useItemOn(@NotNull ItemStack pStack, @NotNull BlockState pState,
+                                                   @NotNull Level pLevel, @NotNull BlockPos pPos,
+                                                   @NotNull Player pPlayer, @NotNull InteractionHand pHand,
+                                                   @NotNull BlockHitResult pHitResult) {
+        if (pLevel.getBlockEntity(pPos) instanceof MercuryFluxEmitterBlockEntity emitter) {
+            var result = LogisticsConnectorInteractions.trySetColour(pStack, pPlayer, emitter);
+            if (result != InteractionResult.PASS) {
+                return result;
+            }
         }
-    }
-
-    @SuppressWarnings("deprecation")
-    @Override
-    public boolean canSurvive(BlockState pState, LevelReader pLevel, BlockPos pPos) {
-        var facing = pState.getValue(FACING);
-        var facingNeighborPos = pPos.relative(facing.getOpposite());
-        var facingNeighborState = pLevel.getBlockState(facingNeighborPos);
-        return facingNeighborState.isFaceSturdy(pLevel, pPos, facing);
-    }
-
-    @SuppressWarnings("deprecation")
-    @Override
-    public @NotNull BlockState rotate(BlockState state, Rotation rot) {
-        return state.setValue(FACING, rot.rotate(state.getValue(FACING)));
-    }
-
-    @SuppressWarnings("deprecation")
-    @Override
-    public @NotNull BlockState mirror(BlockState state, Mirror mirrorIn) {
-        return state.setValue(FACING, mirrorIn.mirror(state.getValue(FACING)));
+        return InteractionResult.PASS;
     }
 
     @Override
-    protected void createBlockStateDefinition(StateDefinition.Builder<Block, BlockState> pBuilder) {
-        pBuilder.add(FACING, BlockStateProperties.ENABLED);
+    public void neighborChanged(BlockState pState, Level pLevel, BlockPos pPos, Block pBlock,
+                                Orientation pOrientation, boolean pIsMoving) {
+        super.neighborChanged(pState, pLevel, pPos, pBlock, pOrientation, pIsMoving);
+        if (pLevel.getBlockState(pPos).is(this)
+                && pLevel.getBlockEntity(pPos) instanceof MercuryFluxEmitterBlockEntity emitter) {
+            emitter.neighborChangedRedstone();
+        }
     }
 
     @Nullable
     @Override
     public BlockEntity newBlockEntity(BlockPos pPos, BlockState pState) {
         return BlockEntityRegistry.MERCURY_FLUX_EMITTER.get().create(pPos, pState);
-    }
-
-    @Nullable
-    @Override
-    public <T extends BlockEntity> BlockEntityTicker<T> getTicker(Level pLevel, BlockState pState, BlockEntityType<T> pBlockEntityType) {
-        if (pLevel.isClientSide()) {
-            return null;
-        }
-        return (lvl, pos, blockState, t) -> {
-            if (t instanceof MercuryFluxEmitterBlockEntity blockEntity) {
-                blockEntity.tickServer();
-            }
-        };
     }
 
     @Override

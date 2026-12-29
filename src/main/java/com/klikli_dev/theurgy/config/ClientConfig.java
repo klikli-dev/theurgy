@@ -7,9 +7,19 @@ package com.klikli_dev.theurgy.config;
 import com.klikli_dev.theurgy.content.render.HeldStackFitRenderMode;
 import net.neoforged.neoforge.common.ModConfigSpec;
 import net.neoforged.neoforge.common.ModConfigSpec.BooleanValue;
+import net.neoforged.neoforge.common.ModConfigSpec.EnumValue;
 import net.neoforged.neoforge.common.ModConfigSpec.IntValue;
 
 public class ClientConfig {
+
+    /**
+     * How much of the mercury flux battery light is drawn. {@link #FULL} is the original look.
+     */
+    public enum BatteryLightQuality {
+        FULL,
+        REDUCED,
+        MINIMAL
+    }
 
     private static final ClientConfig instance = new ClientConfig();
 
@@ -39,6 +49,12 @@ public class ClientConfig {
         public final ModConfigSpec.DoubleValue itemHUDScale;
         public final IntValue wireLineWidth;
         public final BooleanValue useSimpleWireRenderer;
+        public final BooleanValue enableWireFluxPulses;
+        public final BooleanValue enableConnectorEffects;
+        public final EnumValue<BatteryLightQuality> batteryLightQuality;
+        public final IntValue batteryLightNearDistance;
+        public final IntValue batteryLightMidDistance;
+        public final IntValue batteryLightMaxDistance;
 
         public Rendering(ModConfigSpec.Builder builder) {
             builder.comment("Rendering Settings").push("rendering");
@@ -86,6 +102,36 @@ public class ClientConfig {
                     .comment("True to render logistics wires with RenderType.lines() instead of distanceLines().",
                             "If shaders are used, this type might allow wires to show when they otherwise do not render.")
                     .define("useSimpleWireRenderer", false);
+
+            this.enableWireFluxPulses = builder
+                    .comment("True to render glowing pulses along wires while they carry mercury flux, items or fluids, false to switch the effect off.")
+                    .define("enableWireFluxPulses", true);
+
+            this.enableConnectorEffects = builder
+                    .comment("True to render the energy effects between logistics connectors and their floating terminals, false to switch them off.")
+                    .define("enableConnectorEffects", true);
+
+            this.batteryLightQuality = builder
+                    .comment("How much detail the light inside mercury flux batteries is drawn with.",
+                            "FULL is the complete effect: 14 streaks per block, link pulses, glowing streak heads and bulb halos.",
+                            "REDUCED draws half of the streaks and keeps everything else.",
+                            "MINIMAL only draws the core glow, the light on the back wall and the bulb halos.")
+                    .defineEnum("batteryLightQuality", BatteryLightQuality.FULL);
+
+            this.batteryLightNearDistance = builder
+                    .comment("Distance in blocks up to which battery light uses the highest detail.",
+                            "Defaults to 16 blocks, the original distance.")
+                    .defineInRange("batteryLightNearDistance", 16, 4, 128);
+
+            this.batteryLightMidDistance = builder
+                    .comment("Distance in blocks up to which battery light uses medium detail. Beyond it only the soft glow remains.",
+                            "Defaults to 40 blocks, the original distance.")
+                    .defineInRange("batteryLightMidDistance", 40, 8, 192);
+
+            this.batteryLightMaxDistance = builder
+                    .comment("Maximum distance in blocks at which battery light is drawn.",
+                            "Defaults to 96 blocks, the original distance.")
+                    .defineInRange("batteryLightMaxDistance", 96, 16, 256);
 
             builder.pop();
         }

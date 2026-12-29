@@ -4,21 +4,26 @@
 
 package com.klikli_dev.theurgy.content.apparatus.logisticsmercuryfluxconnector;
 
+import com.klikli_dev.theurgy.content.apparatus.logistics.LogisticsConnectorKind;
 import com.klikli_dev.theurgy.content.apparatus.logisticsitemconnector.LogisticsItemConnectorBlock;
 import com.klikli_dev.theurgy.content.behaviour.logistics.HasLeafNodeBehaviour;
 import com.klikli_dev.theurgy.content.behaviour.logistics.LeafNodeBehaviour;
+import com.klikli_dev.theurgy.content.behaviour.logistics.LogisticsConnectorSideCycler;
+import com.klikli_dev.theurgy.content.behaviour.logistics.LogisticsConnectorVisual;
+import com.klikli_dev.theurgy.content.behaviour.logistics.LogisticsSideConfigurable;
 import com.klikli_dev.theurgy.content.capability.MercuryFluxHandler;
-import com.klikli_dev.theurgy.content.item.mode.EnabledSetter;
-import com.klikli_dev.theurgy.content.item.mode.FrequencySetter;
-import com.klikli_dev.theurgy.content.item.mode.TargetDirectionSetter;
+import com.klikli_dev.theurgy.content.behaviour.logistics.LogisticsColourSetter;
+import net.minecraft.world.item.DyeColor;
 import com.klikli_dev.theurgy.logistics.Wires;
 import com.klikli_dev.theurgy.registry.BlockEntityRegistry;
 import com.klikli_dev.theurgy.registry.ItemRegistry;
 import com.klikli_dev.theurgy.util.NetworkTagHelper;
 import com.mojang.datafixers.util.Pair;
+import net.minecraft.client.multiplayer.ClientLevel;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.HolderLookup;
+import net.minecraft.core.SectionPos;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.Connection;
 import net.minecraft.network.protocol.Packet;
@@ -35,8 +40,9 @@ import org.jetbrains.annotations.Nullable;
 
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Objects;
 
-public class LogisticsMercuryFluxConnectorBlockEntity extends BlockEntity implements HasLeafNodeBehaviour<MercuryFluxHandler, @Nullable Direction>, TargetDirectionSetter, EnabledSetter, FrequencySetter {
+public class LogisticsMercuryFluxConnectorBlockEntity extends BlockEntity implements HasLeafNodeBehaviour<MercuryFluxHandler, @Nullable Direction>, LogisticsSideConfigurable, LogisticsColourSetter, LogisticsConnectorVisual {
 
     protected LogisticsMercuryFluxConnectorBehaviour leafNodeBehaviour;
     protected LogisticsMercuryFluxConnectorEnergyBehaviour energyLeafNodeBehaviour;
@@ -82,7 +88,16 @@ public class LogisticsMercuryFluxConnectorBlockEntity extends BlockEntity implem
 
         if (this.getLevel() != null && !this.getLevel().isClientSide()) {
             this.ensureAttachedTarget();
-            this.leafNodes().forEach(LeafNodeBehaviour::onLoad);
+            boolean powered = this.getLevel().hasNeighborSignal(this.getBlockPos());
+            boolean changed = false;
+            for (var leaf : this.leafNodes()) {
+                leaf.updateRedstonePowered(powered);
+                changed |= leaf.clearLegacyDisabledIfPowered();
+                leaf.onLoad();
+            }
+            if (changed) {
+                this.setChanged();
+            }
         }
     }
 
@@ -135,8 +150,20 @@ public class LogisticsMercuryFluxConnectorBlockEntity extends BlockEntity implem
     }
 
     public void readNetwork(ValueInput input) {
+        var previousColour = this.colour();
         this.leafNode().readNetwork(input);
         this.energyLeafNode().readNetwork(input);
+        if (!Objects.equals(previousColour, this.colour()) && this.level instanceof ClientLevel clientLevel) {
+            this.markSectionDirty(clientLevel);
+        }
+    }
+
+    private void markSectionDirty(ClientLevel level) {
+        BlockPos pos = this.getBlockPos();
+        int sectionX = SectionPos.blockToSectionCoord(pos.getX());
+        int sectionY = SectionPos.blockToSectionCoord(pos.getY());
+        int sectionZ = SectionPos.blockToSectionCoord(pos.getZ());
+        level.setSectionRangeDirty(sectionX, sectionY, sectionZ, sectionX, sectionY, sectionZ);
     }
 
     public void writeNetwork(ValueOutput output) {
@@ -172,52 +199,136 @@ public class LogisticsMercuryFluxConnectorBlockEntity extends BlockEntity implem
         }
     }
 
+    public boolean isEnabled() {
+        return this.leafNode().enabled();
+    }
+
+    public boolean isRedstonePowered() {
+        return this.getLevel() != null && this.getLevel().hasNeighborSignal(this.getBlockPos());
+    }
+
+    public void neighborChangedRedstone() {
+        var level = this.getLevel();
+        if (level == null || level.isClientSide()) {
+            return;
+        }
+        boolean changed = false;
+        boolean powered = level.hasNeighborSignal(this.getBlockPos());
+        for (var leaf : this.leafNodes()) {
+            changed |= leaf.updateRedstonePowered(powered);
+            changed |= leaf.clearLegacyDisabledIfPowered();
+            leaf.refreshEnabledState();
+        }
+        this.updateActiveState();
+        if (changed) {
+            this.setChanged();
+            this.sendBlockUpdated();
+        }
+    }
+
     @Override
-    public void enabled(boolean enabled) {
-        this.leafNode().enabled(enabled);
-        this.energyLeafNode().enabled(enabled);
+    public @Nullable DyeColor colour() {
+        return this.leafNode().colour();
+    }
+
+    @Override
+    public void colour(@Nullable DyeColor colour) {
+        if (this.getLevel() != null && !this.getLevel().isClientSide()) {
+            this.leafNode().colour(colour);
+            this.energyLeafNode().colour(colour);
+        } else {
+            this.leafNode().restoreColour(colour);
+            this.energyLeafNode().restoreColour(colour);
+        }
         this.setChanged();
         this.sendBlockUpdated();
     }
 
     @Override
-    public boolean enabled() {
-        return this.leafNode().enabled();
+    public LogisticsConnectorKind kind() {
+        return LogisticsConnectorKind.FLUX;
     }
 
     @Override
-    public void targetDirection(Direction direction) {
+    public Direction defaultTargetSide() {
+        return this.getBlockState().getValue(LogisticsItemConnectorBlock.FACING);
+    }
+
+    @Override
+    public Direction currentTargetSide() {
+        var override = this.leafNode().directionOverride();
+        return override != null ? override : this.defaultTargetSide();
+    }
+
+    @Override
+    public @Nullable Direction directionOverride() {
+        return this.leafNode().directionOverride();
+    }
+
+    @Override
+    public void setTargetSide(@Nullable Direction side) {
+        this.targetDirection(side);
+    }
+
+    @Override
+    public List<Direction> validTargetSides() {
+        if (this.getLevel() == null) {
+            return List.of();
+        }
+        return LogisticsConnectorSideCycler.validTargetSides(this.getLevel(), this.leafNode().capabilityType(),
+                this.targetPos(), this.defaultTargetSide());
+    }
+
+    public void targetDirection(@Nullable Direction direction) {
         this.leafNode().directionOverride(direction);
         this.energyLeafNode().directionOverride(direction);
         this.setChanged();
         this.sendBlockUpdated();
     }
 
-    @Override
     public Direction targetDirection() {
-        return this.leafNode().getTargetContext(this.targetPos());
+        return this.currentTargetSide();
     }
 
     @Override
     public BlockPos targetPos() {
-        return this.leafNode().targets().isEmpty() ? this.getBlockPos() : this.leafNode().targets().getFirst();
-    }
-
-    @Override
-    public void frequency(int frequency) {
-        this.leafNode().frequency(frequency);
-        this.energyLeafNode().frequency(frequency);
-        this.setChanged();
-        this.sendBlockUpdated();
-    }
-
-    @Override
-    public int frequency() {
-        return this.leafNode().frequency();
+        var targets = this.leafNode().targets();
+        return targets.isEmpty()
+                ? this.getBlockPos().relative(this.getBlockState().getValue(LogisticsItemConnectorBlock.FACING).getOpposite())
+                : targets.getFirst();
     }
 
     public void tickServer() {
         this.leafNode().tickServer();
         this.energyLeafNode().tickServer();
+        this.updateActiveState();
+    }
+
+    public int getFlowRatePerTick() {
+        return this.leafNode().getFlowRatePerTick();
+    }
+
+    public int getCachedSinkCount() {
+        return this.leafNode().cachedSinkCount();
+    }
+
+    public boolean isActive() {
+        var state = this.getBlockState();
+        return state.hasProperty(LogisticsMercuryFluxConnectorBlock.ACTIVE) && state.getValue(LogisticsMercuryFluxConnectorBlock.ACTIVE);
+    }
+
+    private void updateActiveState() {
+        boolean shouldBeActive = this.isEnabled() && this.leafNode().isRecentlyFlowing();
+        if (this.isActive() == shouldBeActive) {
+            return;
+        }
+        var level = this.getLevel();
+        if (level == null) {
+            return;
+        }
+        var state = this.getBlockState();
+        if (state.hasProperty(LogisticsMercuryFluxConnectorBlock.ACTIVE) && state.getValue(LogisticsMercuryFluxConnectorBlock.ACTIVE) != shouldBeActive) {
+            level.setBlock(this.getBlockPos(), state.setValue(LogisticsMercuryFluxConnectorBlock.ACTIVE, shouldBeActive), Block.UPDATE_CLIENTS);
+        }
     }
 }

@@ -31,7 +31,7 @@ public class EmptyFilter extends Filter {
     }
 
     @Override
-    public boolean isEmpty() {
-        return true;
+    public boolean restricts() {
+        return false;
     }
 }

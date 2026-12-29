@@ -20,7 +20,7 @@
   },
   "description": "book.theurgy.the_hermetica.logistics.frequency.description",
   "icon": {
-    "id": "theurgy:mercurial_wand"
+    "id": "minecraft:red_dye"
   },
   "id": "theurgy:logistics/frequency",
   "name": "book.theurgy.the_hermetica.logistics.frequency.name",
@@ -29,7 +29,7 @@
       "entry": "theurgy:logistics/logistics_network"
     }
   ],
-  "sort_number": 14,
-  "x": 11,
-  "y": -1
+  "sort_number": 9,
+  "x": 7,
+  "y": 1
 }

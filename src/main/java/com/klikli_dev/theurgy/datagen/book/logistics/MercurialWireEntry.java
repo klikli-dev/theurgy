@@ -17,6 +17,8 @@ import com.klikli_dev.theurgy.registry.ItemRegistry;
 import net.minecraft.world.item.crafting.Ingredient;
 
 public class MercurialWireEntry extends EntryProvider {
+    public static final String ENTRY_ID = "mercurial_wire";
+
     public MercurialWireEntry(CategoryProvider parent) {
         super(parent);
     }
@@ -27,7 +29,10 @@ public class MercurialWireEntry extends EntryProvider {
                 .withItem(Ingredient.of(ItemRegistry.COPPER_WIRE.get()))
                 .withText(this.context().pageText()));
         this.pageText("""
-                Mercurial Wires can connect different parts of your Mercurial Logistics system. Substances will move freely between any blocks connected by wires.
+                Mercurial Wires connect different parts of your Mercurial Logistics network. Items, fluids and mercury flux move between any blocks connected by wires.
+                \\
+                \\
+                When items, fluids or mercury flux move between connectors, glowing pulses travel along the wires on the actual path from source to destination. This wire pulse effect can be switched off in the client config.
                 """
         );
 
@@ -39,10 +44,10 @@ public class MercurialWireEntry extends EntryProvider {
                 .withText(this.context().pageText()));
         this.pageTitle("Usage");
         this.pageText("""
-                Right-click one block, then right-click another block to connect them with the wire.
+                Right-click one mercurial logistics block, then right-click another to connect them with the wire. The maximum range is 32 blocks.
                 \\
                 \\
-                Only mercurial logistics blocks, such as inserters, extractors or connection nodes, can be connected with wires.
+                While you aim after choosing the start point, a preview line shows whether the link will connect. Only mercurial logistics blocks, such as connectors or connection nodes, can be connected with wires. Sneak-right-click to cancel a chosen start point.
                 """
         );
 
@@ -51,10 +56,10 @@ public class MercurialWireEntry extends EntryProvider {
                 .withText(this.context().pageText()));
         this.pageTitle("Removing Wires");
         this.pageText("""
-                To remove a wire, break one of the blocks the wire is connected to.
+                To remove a wire, break one of the blocks the wire is connected to. The wire is returned as an item.
                 \\
                 \\
-                Alternatively, click both blocks connected by the wire with the wire item once more to remove just the one wire.
+                Alternatively, click both blocks connected by the wire with the wire item once more to remove just that wire. The wire item is returned.
                 """
         );
     }
@@ -66,7 +71,7 @@ public class MercurialWireEntry extends EntryProvider {
 
     @Override
     protected String entryDescription() {
-        return "Item-Over-Wire Transport";
+        return "Connecting Logistics Blocks";
     }
 
     @Override
@@ -81,6 +86,6 @@ public class MercurialWireEntry extends EntryProvider {
 
     @Override
     protected String entryId() {
-        return "mercurial_wire";
+        return ENTRY_ID;
     }
 }

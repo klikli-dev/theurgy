@@ -26,10 +26,10 @@
   "name": "book.theurgy.the_hermetica.logistics.mercurial_wire.name",
   "parents": [
     {
-      "entry": "theurgy:logistics/intro"
+      "entry": "theurgy:logistics/item_connector"
     }
   ],
   "sort_number": 3,
-  "x": 5,
+  "x": 3,
   "y": -1
 }

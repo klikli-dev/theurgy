@@ -42,52 +42,43 @@ public class MercurialWandEntry extends EntryProvider {
                 .withText(this.context().pageText()));
         this.pageTitle("Usage");
         this.pageText("""
-                Crouch and Scroll to change the mode of the wand.
+                The wand always acts on the block you are pointing at. It has no modes to switch between.
                 \\
                 \\
-                Right-click to interact with the target apparatus/block.
+                Right-click a logistics connector to cycle the side of the target block it uses.
+                \\
+                \\
+                Right-click a mercury capacitor or battery face to cycle its input/output mode.
                 """
         );
 
         this.page("rotate", () -> BookTextPageModel.create()
                 .withTitle(this.context().pageTitle())
                 .withText(this.context().pageText()));
-        this.pageTitle("Cycle Selected Direction");
+        this.pageTitle("Cycle Target Side");
         this.pageText("""
-                With this mode, right-clicking on a block will cycle the selected direction of the target block.
+                Right-clicking a connector cycles which side of its target block it inserts into or extracts from.
                 \\
                 \\
-                The "selected direction" is the direction the block will insert/extract to/from.
+                Only sides that provide the matching inventory, tank or flux capability are offered.
                 \\
                 \\
-                The default selected direction is the face the block is attached to.
+                The default is the face the connector is attached to.
                 """
         );
 
         this.page("rotate_visuals", () -> BookTextPageModel.create()
                 .withTitle(this.context().pageTitle())
                 .withText(this.context().pageText()));
-        this.pageTitle("Cycle Selected Direction");
+        this.pageTitle("Cycle Target Side");
         this.pageText("""
-                When looking at a logistics block with this mode selected, the block will highlight the selected direction on its target block.
+                When looking at a connector with the wand, its target block highlights the currently used side.
                 \\
                 \\
-                Yellow is the current direction, green is the direction that will be set if you right-click.\\
-                Make sure that the side you want to insert/extract from is yellow!
+                Yellow is the current side, green is the side that will be set if you right-click. If only one side works, the wand tells you so.
                 """
         );
 
-        this.page("enable", () -> BookTextPageModel.create()
-                .withTitle(this.context().pageTitle())
-                .withText(this.context().pageText()));
-        this.pageTitle("Enable/Disable");
-        this.pageText("""
-                With this mode, right-clicking on a block will enable or disable it.
-                \\
-                \\
-                A disabled block will no longer insert or extract from the block it is attached to.
-                """
-        );
     }
 
     @Override

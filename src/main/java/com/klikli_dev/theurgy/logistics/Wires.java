@@ -132,7 +132,8 @@ public class Wires extends SavedData {
         } else if (event.getLevel() == cachedClientLevel.get()) {
             cachedClientLevel = new WeakReference<>(null);
             cachedClientWires = new WeakReference<>(null);
-            WireRenderer.get().wires.clear();
+            WireRenderer.get().clear();
+            WirePulseManager.get().clear();
         }
     }
 
@@ -151,7 +152,7 @@ public class Wires extends SavedData {
      * The client does not keep a high-performance full cache of the wires, so we have to search the full list in the renderer.
      */
     public Set<Wire> getClientWires(BlockPos pos) {
-        return WireRenderer.get().wires.stream().filter(wire -> wire.from().equals(pos) || wire.to().equals(pos)).collect(Collectors.toSet());
+        return WireRenderer.get().wiresAt(pos);
     }
 
     public @Nullable Wire getWire(BlockPos a, BlockPos b) {
@@ -173,7 +174,7 @@ public class Wires extends SavedData {
      * The client does not keep a high-performance full cache of the wires, so we have to search the full list in the renderer.
      */
     private @Nullable Wire getClientWire(BlockPos a, BlockPos b) {
-        return WireRenderer.get().wires.stream().filter(wire -> wire.from().equals(a) && wire.to().equals(b) || wire.from().equals(b) && wire.to().equals(a)).findFirst().orElse(null);
+        return WireRenderer.get().findWire(a, b);
     }
 
     /**
@@ -204,7 +205,7 @@ public class Wires extends SavedData {
     public void addWire(Wire wire) {
         if (this.isClient) {
             //we just add it to the renderer's set.
-            WireRenderer.get().wires.add(wire);
+            WireRenderer.get().addWire(wire);
         } else {
             //add to our complete view of wires
             this.wires.add(wire);
@@ -234,7 +235,7 @@ public class Wires extends SavedData {
     public void removeWire(Wire wire) {
         if (this.isClient) {
             //we just add it to the renderer's set.
-            WireRenderer.get().wires.remove(wire);
+            WireRenderer.get().removeWire(wire);
         } else {
             //needs to be called first because it relies on the old state
             WireSync.get().sendRemoveWireToWatchingPlayers(cachedServerLevel.get(), wire);

@@ -78,12 +78,9 @@ public class MercuryCapacitorEntry extends EntryProvider {
                 .withText(this.context().pageText()));
         this.pageTitle("Configuring with the Mercurial Wand");
         this.pageText("""
-                        Use the {0} to change a capacitor's side configuration:
+                        Right-click a capacitor face with the {0} to cycle through: INPUT → OUTPUT → BOTH → NONE → INPUT
                         
-                        1. Switch to the "Cycle Capacitor Side Mode" wand mode
-                        2. Right-click on a capacitor face to cycle through: INPUT → OUTPUT → BOTH → NONE → INPUT
-                        
-                        Note: The wand cycles through modes in a specific order, so you may need to click multiple times to reach your desired configuration.
+                        Note: Each click moves to the next mode, so you may need to click multiple times to reach your desired configuration.
                         """,
                 this.itemLink(ItemRegistry.MERCURIAL_WAND.get())
         );

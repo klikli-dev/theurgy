@@ -17,30 +17,6 @@ public class TheurgyConstants {
             public static final String DIVINATION_ROD_UNKNOWN_LINKED_BLOCK = PREFIX + "divination_rod.unknown_linked_block";
             public static final String ALCHEMICAL_DERIVATIVE_TYPE_NITER = PREFIX + "alchemical_derivative.type.niter";
 
-            public static class Mode {
-                public static final String PREFIX = "item.mode." + Theurgy.MODID + ".";
-                public static final String MERCURIAL_WAND_SELECT_DIRECTION = PREFIX + "mercurial_wand.select_direction";
-                public static final String MERCURIAL_WAND_SELECT_DIRECTION_SUCCESS = PREFIX + "mercurial_wand.select_direction.success";
-                public static final String MERCURIAL_WAND_SET_SELECTED_DIRECTION = PREFIX + "mercurial_wand.set_selected_direction";
-                public static final String MERCURIAL_WAND_SET_SELECTED_DIRECTION_WITH_TARGET = PREFIX + "mercurial_wand.set_selected_direction.with_target";
-                public static final String MERCURIAL_WAND_SET_SELECTED_DIRECTION_SUCCESS = PREFIX + "mercurial_wand.set_selected_direction.success";
-                public static final String MERCURIAL_WAND_CYCLE_SELECTED_DIRECTION = PREFIX + "mercurial_wand.rotate_selected_direction";
-                public static final String MERCURIAL_WAND_CYCLE_SELECTED_DIRECTION_WITH_TARGET = PREFIX + "mercurial_wand.rotate_selected_direction.with_target";
-                public static final String MERCURIAL_WAND_CYCLE_SELECTED_DIRECTION_SUCCESS = PREFIX + "mercurial_wand.rotate_selected_direction.success";
-                public static final String MERCURIAL_WAND_SWITCH_LOGISTICS_ENABLED = PREFIX + "mercurial_wand.switch_logistics_enabled";
-                public static final String MERCURIAL_WAND_SWITCH_LOGISTICS_ENABLED_HUD = PREFIX + "mercurial_wand.switch_logistics_enabled.hud";
-                public static final String MERCURIAL_WAND_SWITCH_LOGISTICS_ENABLED_SUCCESS = PREFIX + "mercurial_wand.switch_logistics_enabled.success";
-                public static final String MERCURIAL_WAND_ENABLED = PREFIX + "mercurial_wand.enabled";
-                public static final String MERCURIAL_WAND_DISABLED = PREFIX + "mercurial_wand.disabled";
-
-                public static final String MERCURIAL_WAND_SELECT_FREQUENCY = PREFIX + "mercurial_wand.select_frequency";
-                public static final String MERCURIAL_WAND_SET_SELECTED_FREQUENCY = PREFIX + "mercurial_wand.set_selected_frequency";
-                public static final String MERCURIAL_WAND_SET_SELECTED_FREQUENCY_WITH_TARGET = PREFIX + "mercurial_wand.set_selected_frequency.with_target";
-                public static final String MERCURIAL_WAND_SET_SELECTED_FREQUENCY_SUCCESS = PREFIX + "mercurial_wand.set_selected_frequency.success";
-                public static final String MERCURIAL_WAND_CYCLE_CAPACITOR_SIDE = PREFIX + "mercurial_wand.cycle_capacitor_side";
-                public static final String MERCURIAL_WAND_CYCLE_CAPACITOR_SIDE_WITH_TARGET = PREFIX + "mercurial_wand.cycle_capacitor_side.with_target";
-                public static final String MERCURIAL_WAND_CYCLE_CAPACITOR_SIDE_SUCCESS = PREFIX + "mercurial_wand.cycle_capacitor_side.success";
-            }
         }
 
         public static class Tooltip {
@@ -74,6 +50,44 @@ public class TheurgyConstants {
             public static final String DIVINATION_ROD_BLOCK_DISALLOWED = PREFIX + "divination_rod.block_disallowed";
             public static final String DIVINATION_ROD_NO_LINK = PREFIX + "divination_rod.no_link";
             public static final String DIVINATION_ROD_ATTUNING_NOT_ALLOWED = PREFIX + "divination_rod.attuning_not_allowed";
+
+            public static final String LOGISTICS_CONNECTOR_PUTS_IN = PREFIX + "logistics.connector.puts_in";
+            public static final String LOGISTICS_CONNECTOR_TAKES_OUT = PREFIX + "logistics.connector.takes_out";
+            public static final String LOGISTICS_COLOUR_SET = PREFIX + "logistics.colour.set";
+            public static final String LOGISTICS_COLOUR_RESET = PREFIX + "logistics.colour.reset";
+            public static final String MERCURIAL_WAND_SIDE = PREFIX + "mercurial_wand.side";
+            public static final String MERCURIAL_WAND_SIDE_ONLY = PREFIX + "mercurial_wand.side.only";
+            public static final String MERCURIAL_WAND_SIDE_NO_CAPABILITY = PREFIX + "mercurial_wand.side.no_capability";
+            public static final String MERCURIAL_WAND_CAPACITOR_SIDE = PREFIX + "mercurial_wand.capacitor_side";
+            public static final String MERCURIAL_WAND_CAPACITOR_SIDE_SUCCESS = PREFIX + "mercurial_wand.capacitor_side.success";
+            public static final String MERCURIAL_WAND_TARGET_INVENTORY = PREFIX + "mercurial_wand.target.inventory";
+            public static final String MERCURIAL_WAND_TARGET_TANK = PREFIX + "mercurial_wand.target.tank";
+            public static final String MERCURIAL_WAND_TARGET_FLUX = PREFIX + "mercurial_wand.target.flux";
+
+            public static final String CONNECTOR_STATUS_PREFIX = "theurgy.logistics.connector.status.";
+            public static final String CONNECTOR_STATUS_TRANSFERRING = CONNECTOR_STATUS_PREFIX + "transferring";
+            public static final String CONNECTOR_STATUS_WAITING = CONNECTOR_STATUS_PREFIX + "waiting";
+            public static final String CONNECTOR_STATUS_NO_INVENTORY = CONNECTOR_STATUS_PREFIX + "no_inventory";
+            public static final String CONNECTOR_STATUS_NO_TANK = CONNECTOR_STATUS_PREFIX + "no_tank";
+
+            public static final String CONNECTOR_HUD_DIRECTION = "theurgy.logistics.connector.direction";
+            public static final String CONNECTOR_HUD_PUTS_IN = "theurgy.logistics.connector.puts_in";
+            public static final String CONNECTOR_HUD_TAKES_OUT = "theurgy.logistics.connector.takes_out";
+            public static final String CONNECTOR_HUD_TARGET = "theurgy.logistics.connector.target";
+            public static final String CONNECTOR_HUD_SIDE = "theurgy.logistics.connector.side";
+            public static final String CONNECTOR_HUD_FILTER = "theurgy.logistics.connector.filter";
+            public static final String CONNECTOR_HUD_FILTER_NONE = "theurgy.logistics.connector.filter.none";
+
+            public static final String WIRE_START_CHOSEN = PREFIX + "wire.start_chosen";
+            public static final String WIRE_CANCELLED = PREFIX + "wire.cancelled";
+            public static final String WIRE_CONNECTED = PREFIX + "wire.connected";
+            public static final String WIRE_REMOVED = PREFIX + "wire.removed";
+            public static final String WIRE_TOO_FAR = PREFIX + "wire.too_far";
+            public static final String WIRE_WRONG_DIMENSION = PREFIX + "wire.wrong_dimension";
+            public static final String WIRE_SAME_BLOCK = PREFIX + "wire.same_block";
+            public static final String WIRE_DISTANCE = PREFIX + "wire.distance";
+            public static final String LOGISTICS_NODE_WIRES = PREFIX + "logistics_node.wires";
+            public static final String LOGISTICS_NODE_CONNECTORS = PREFIX + "logistics_node.connectors";
         }
 
         public static class JEI {
@@ -83,6 +97,7 @@ public class TheurgyConstants {
             public static final String SALT_DIGESTION_CATEGORY = PREFIX + "category.salt_digestion";
             public static final String MATTER_FERMENTATION_CATEGORY = PREFIX + "category.matter_fermentation";
             public static final String MERCURY_EXALTATION_CATEGORY = PREFIX + "category.mercury_exaltation";
+            public static final String CATALYSATION_CATEGORY = PREFIX + "category.catalysation";
             public static final String LIQUEFACTION_CATEGORY = PREFIX + "category.liquefaction";
             public static final String SULFUR_EXTRACTION_CATEGORY = PREFIX + "category.sulfur_extraction";
             public static final String DISTILLATION_CATEGORY = PREFIX + "category.distillation";
@@ -113,6 +128,9 @@ public class TheurgyConstants {
             public static final String SULFUR_REFORMATION_STEPS = PREFIX + "sulfur_reformation.steps";
             public static final String SULFUR_REFORMATION_TIME = PREFIX + "sulfur_reformation.time";
             public static final String SULFUR_REFORMATION_FLUX = PREFIX + "sulfur_reformation.flux";
+            public static final String CATALYSATION_TOTAL = PREFIX + "catalysation.total";
+            public static final String CATALYSATION_RATE = PREFIX + "catalysation.rate";
+            public static final String CATALYSATION_GROUND = PREFIX + "catalysation.ground";
         }
 
         public static class EMI {
@@ -135,7 +153,6 @@ public class TheurgyConstants {
         public static class Key {
             public static final String PREFIX = "key." + Theurgy.MODID + ".";
             public static final String CATEGORY = "key.category." + Theurgy.MODID + ".keybindings";
-            public static final String CHANGE_ITEM_MODE = PREFIX + "change_item_mode";
             public static final String SHOW_HELD_STACK_FIT_OUTLINE = PREFIX + "show_held_stack_fit_outline";
         }
 
@@ -157,6 +174,8 @@ public class TheurgyConstants {
             public static final String SELECTION_MODE_MERCURY_FLUX_EMITTER = PREFIX + "selection.mode.mercury_flux_emitter";
             public static final String SELECTION_SUMMARY_MERCURY_FLUX_EMITTER = PREFIX + "selection.summary.mercury_flux_emitter";
             public static final String SELECTION_SUMMARY_MERCURY_FLUX_EMITTER_NO_SELECTION = PREFIX + "selection.summary.mercury_flux_emitter.no_selection";
+            public static final String SELECTION_SUMMARY_MERCURY_FLUX_RELAY = PREFIX + "selection.summary.mercury_flux_relay";
+            public static final String SELECTION_SUMMARY_MERCURY_FLUX_RELAY_NO_SELECTION = PREFIX + "selection.summary.mercury_flux_relay.no_selection";
 
             public static final String SELECTION_MODE_LOGISTICS_NODE = PREFIX + "selection.mode.logistics_node";
 

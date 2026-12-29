@@ -18,6 +18,8 @@ import com.klikli_dev.theurgy.registry.ItemRegistry;
 import net.minecraft.world.item.crafting.Ingredient;
 
 public class ConnectionNodeEntry extends EntryProvider {
+    public static final String ENTRY_ID = "connection_node";
+
     public ConnectionNodeEntry(CategoryProvider parent) {
         super(parent);
     }
@@ -28,7 +30,7 @@ public class ConnectionNodeEntry extends EntryProvider {
                 .withItem(Ingredient.of(ItemRegistry.LOGISTICS_CONNECTION_NODE.get()))
                 .withText(this.context().pageText()));
         this.pageText("""
-                The node allows connecting wires over long distances without placing an inserter or extractor.
+                The connection node joins wires together without attaching to a block's inventory or tank. Use it to branch a network or connect wires over long distances without placing a connector. Unlike an emitter or relay it never carries a flux beam; it only joins wires.
                 """
         );
 
@@ -43,6 +45,9 @@ public class ConnectionNodeEntry extends EntryProvider {
                 1. Right-click any block to attach the node to it.
                 2. Then connect the node to other blocks using wires.
                 3. Any block connected directly or indirectly will be part of the same network.
+                \\
+                \\
+                Looking at a node shows how many wires and connectors are in its network.
                 """
         );
 
@@ -56,12 +61,10 @@ public class ConnectionNodeEntry extends EntryProvider {
                 .withText(this.context().pageText()));
         this.pageTitle("Complex Networks");
         this.pageText("""
-                In networks with multiple inserters and extractors the default behaviour is round-robin. That means each extractor will attempt to split the items evenly between all connected inserters.
+                In networks with multiple connectors the default behaviour is round-robin. That means each takes-out connector will attempt to split items or fluids evenly between all connected puts-in connectors.
                 \\
                 \\
-                This behaviour can be modified with filters.\\
-                Further, you can create sub-networks by setting the frequency of inserters and extractors.\\
-                (see further entries in this category for more information on these feature).
+                This behaviour can be modified with filters. Further, you can create sub-networks by colouring connectors with dyes. See the further entries in this category for more information on these features.
                 """
         );
     }
@@ -88,6 +91,6 @@ public class ConnectionNodeEntry extends EntryProvider {
 
     @Override
     protected String entryId() {
-        return "connection_node";
+        return ENTRY_ID;
     }
 }

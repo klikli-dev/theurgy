@@ -272,6 +272,25 @@ public class TheurgyMultiblockProvider extends MultiblockProvider {
                         .build()
         );
 
+        this.add(this.modLoc("placement/catalysation_minimal"),
+                new DenseMultiblockBuilder()
+                        .layer("0c")
+                        .block('0', BlockRegistry.EXCITATION_COIL, BlockRegistry.EXCITATION_COIL, "[facing=north]")
+                        .block('c', BlockRegistry.MERCURY_FLUX_BATTERY)
+                        .build()
+        );
+
+        this.add(this.modLoc("placement/catalysation_full"),
+                new DenseMultiblockBuilder()
+                        .layer("0cpgp1c")
+                        .block('0', BlockRegistry.EXCITATION_COIL, BlockRegistry.EXCITATION_COIL, "[facing=north]")
+                        .block('1', BlockRegistry.EXCITATION_COIL, BlockRegistry.EXCITATION_COIL, "[facing=north]")
+                        .block('c', BlockRegistry.MERCURY_FLUX_BATTERY)
+                        .block('p', BlockRegistry.BRASS_PIPE)
+                        .block('g', BlockRegistry.GRINDER, BlockRegistry.GRINDER, "[facing=north]")
+                        .build()
+        );
+
         this.add(this.modLoc("placement/reformation_array"),
                 new DenseMultiblockBuilder()
                         .layer(

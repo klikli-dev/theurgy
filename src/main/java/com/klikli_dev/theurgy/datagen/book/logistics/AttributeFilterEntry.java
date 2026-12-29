@@ -29,7 +29,7 @@ public class AttributeFilterEntry extends EntryProvider {
                 .withItem(Ingredient.of(ItemRegistry.ATTRIBUTE_FILTER.get()))
                 .withText(this.context().pageText()));
         this.pageText("""
-                Unlike List Filters, Attribute Filters allow filtering items based on their attributes, such as their tag, damage, or enchantments.
+                Unlike List Filters, Attribute Filters allow filtering items based on their attributes, such as their tag, damage, or enchantments. They only work for items, not fluids.
                 """
         );
 
@@ -44,9 +44,9 @@ public class AttributeFilterEntry extends EntryProvider {
                 1. Right-click with the filter in hand to open the filter GUI.
                 2. Place an item with the desired attribute in the filter.
                 3. Scroll to select the right attribute.
-                4. Click the "Add" or "Add Inverted" button to add the attribute or it's opposite to the filter.
+                4. Click the "Add" or "Add Inverted" button to add the attribute or its opposite to the filter.
                 5. Optionally repeat with the same or other items to combine multiple attributes.
-                6. Right-click an inserter or extractor with the filter to apply it.
+                6. Right-click an item connector with the filter to apply it.
                 """
         );
 
@@ -55,7 +55,7 @@ public class AttributeFilterEntry extends EntryProvider {
                 .withText(this.context().pageText()));
         this.pageTitle("Removal");
         this.pageText("""
-                1. Sneak-right-click with an empty hand on an inserter or extractor to remove the filter.
+                1. Sneak-right-click with an empty hand on an item connector to remove the filter.
                 2. The filter will be returned to the player's inventory.
                 """
         );

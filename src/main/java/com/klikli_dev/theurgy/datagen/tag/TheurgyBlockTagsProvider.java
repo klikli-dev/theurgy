@@ -86,8 +86,11 @@ public class TheurgyBlockTagsProvider extends BlockTagsProvider {
                 .add(BlockRegistry.INCUBATOR_SULFUR_VESSEL.get())
                 .add(BlockRegistry.LOGISTICS_NEXUS.get())
                 .add(BlockRegistry.MERCURY_CATALYST.get())
+                .add(BlockRegistry.EXCITATION_COIL.get())
+                .add(BlockRegistry.MERCURY_FLUX_BATTERY.get())
                 .add(BlockRegistry.CALORIC_FLUX_EMITTER.get())
                 .add(BlockRegistry.SULFURIC_FLUX_EMITTER.get())
+                .add(BlockRegistry.MERCURY_FLUX_RELAY.get())
                 .add(BlockRegistry.REFORMATION_SOURCE_PEDESTAL.get())
                 .add(BlockRegistry.REFORMATION_TARGET_PEDESTAL.get())
                 .add(BlockRegistry.REFORMATION_RESULT_PEDESTAL.get())
@@ -95,10 +98,8 @@ public class TheurgyBlockTagsProvider extends BlockTagsProvider {
                 .add(BlockRegistry.DIGESTION_VAT.get())
                 //logistics blocks
                 .add(BlockRegistry.LOGISTICS_CONNECTION_NODE.get())
-                .add(BlockRegistry.LOGISTICS_ITEM_INSERTER.get())
-                .add(BlockRegistry.LOGISTICS_ITEM_EXTRACTOR.get())
-                .add(BlockRegistry.LOGISTICS_FLUID_INSERTER.get())
-                .add(BlockRegistry.LOGISTICS_FLUID_EXTRACTOR.get())
+                .add(BlockRegistry.LOGISTICS_ITEM_CONNECTOR.get())
+                .add(BlockRegistry.LOGISTICS_FLUID_CONNECTOR.get())
                 .add(BlockRegistry.LOGISTICS_CAPABILITY_PROBE.get())
                 .add(BlockRegistry.LOGISTICS_CAPABILITY_PROXY.get())
                 .add(BlockRegistry.LOGISTICS_MERCURY_FLUX_CONNECTOR.get());
@@ -205,6 +206,9 @@ public class TheurgyBlockTagsProvider extends BlockTagsProvider {
                 .add(BlockRegistry.FLUX_COIL.get())
                 .add(BlockRegistry.CENTRIFUGE_MOTOR.get())
                 .add(BlockRegistry.CENTRIFUGE_CHAMBER.get())
-                .add(BlockRegistry.CENTRIFUGE_CAP.get());
+                .add(BlockRegistry.CENTRIFUGE_CAP.get())
+                .add(BlockRegistry.EXCITATION_COIL.get())
+                .add(BlockRegistry.MERCURY_FLUX_BATTERY.get())
+                .add(BlockRegistry.MERCURY_FLUX_RELAY.get());
     }
 }

@@ -18,15 +18,15 @@ import com.klikli_dev.theurgy.content.apparatus.liquefactioncauldron.Liquefactio
 import com.klikli_dev.theurgy.content.apparatus.logisticscapabilityprobe.LogisticsCapabilityProbeBlock;
 import com.klikli_dev.theurgy.content.apparatus.logisticscapabilityproxy.LogisticsCapabilityProxyBlock;
 import com.klikli_dev.theurgy.content.apparatus.logisticsconnectionnode.LogisticsConnectionNodeBlock;
-import com.klikli_dev.theurgy.content.apparatus.logisticsfluidconnector.extractor.LogisticsFluidExtractorBlock;
-import com.klikli_dev.theurgy.content.apparatus.logisticsfluidconnector.inserter.LogisticsFluidInserterBlock;
-import com.klikli_dev.theurgy.content.apparatus.logisticsitemconnector.extractor.LogisticsItemExtractorBlock;
-import com.klikli_dev.theurgy.content.apparatus.logisticsitemconnector.inserter.LogisticsItemInserterBlock;
+import com.klikli_dev.theurgy.content.apparatus.logisticsfluidconnector.LogisticsFluidConnectorBlock;
+import com.klikli_dev.theurgy.content.apparatus.logisticsitemconnector.LogisticsItemConnectorBlock;
 import com.klikli_dev.theurgy.content.apparatus.logisticsmercuryfluxconnector.LogisticsMercuryFluxConnectorBlock;
 import com.klikli_dev.theurgy.content.apparatus.logisticsnexus.LogisticsNexusBlock;
 import com.klikli_dev.theurgy.content.apparatus.mercurycapacitor.MercuryCapacitorBlock;
+import com.klikli_dev.theurgy.content.apparatus.mercuryfluxbattery.MercuryFluxBatteryBlock;
 import com.klikli_dev.theurgy.content.apparatus.mercurycatalyst.MercuryCatalystBlock;
 import com.klikli_dev.theurgy.content.apparatus.mercuryfluxemitter.MercuryFluxEmitterBlock;
+import com.klikli_dev.theurgy.content.apparatus.mercuryfluxrelay.MercuryFluxRelayBlock;
 import com.klikli_dev.theurgy.content.apparatus.multiblock.bellows.BellowsBlock;
 import com.klikli_dev.theurgy.content.apparatus.multiblock.boiler.BoilerBlock;
 import com.klikli_dev.theurgy.content.apparatus.multiblock.centrifuge.CentrifugeCapBlock;
@@ -36,6 +36,7 @@ import com.klikli_dev.theurgy.content.apparatus.multiblock.digestionvessel.Diges
 import com.klikli_dev.theurgy.content.apparatus.multiblock.fermenter.FermenterBlock;
 import com.klikli_dev.theurgy.content.apparatus.multiblock.macerationvessel.MacerationVesselBlock;
 import com.klikli_dev.theurgy.content.apparatus.multiblock.distillationchamber.DistillationChamberBlock;
+import com.klikli_dev.theurgy.content.apparatus.multiblock.catalysation.ExcitationCoilBlock;
 import com.klikli_dev.theurgy.content.apparatus.multiblock.exaltation.AludelBlock;
 import com.klikli_dev.theurgy.content.apparatus.multiblock.incubation.CoagulationMoldBlock;
 import com.klikli_dev.theurgy.content.apparatus.multiblock.incubation.FluxCoilBlock;
@@ -162,6 +163,14 @@ public class BlockRegistry {
                     .sound(SoundType.METAL)
                     .strength(1.0f));
 
+    public static final DeferredBlock<MercuryFluxBatteryBlock> MERCURY_FLUX_BATTERY =
+            BLOCKS.registerBlock("mercury_flux_battery", MercuryFluxBatteryBlock::new, () -> BlockBehaviour.Properties.of()
+                    .mapColor(MapColor.METAL)
+                    .noOcclusion()
+                    .sound(SoundType.METAL)
+                    .strength(1.0f)
+                    .lightLevel(state -> state.getValue(MercuryFluxBatteryBlock.LIGHT_LEVEL) * 5));
+
     public static final DeferredBlock<CaloricFluxEmitterBlock> CALORIC_FLUX_EMITTER =
             BLOCKS.registerBlock("caloric_flux_emitter", CaloricFluxEmitterBlock::new, () -> BlockBehaviour.Properties.of()
                     .mapColor(MapColor.METAL)
@@ -181,7 +190,16 @@ public class BlockRegistry {
                     .mapColor(MapColor.METAL)
                     .noOcclusion()
                     .sound(SoundType.METAL)
-                    .strength(1.0f));
+                    .strength(1.0f)
+                    .lightLevel(state -> state.getValue(MercuryFluxEmitterBlock.ENABLED) ? 7 : 0));
+
+    public static final DeferredBlock<MercuryFluxRelayBlock> MERCURY_FLUX_RELAY =
+            BLOCKS.registerBlock("mercury_flux_relay", MercuryFluxRelayBlock::new, () -> BlockBehaviour.Properties.of()
+                    .mapColor(MapColor.METAL)
+                    .noOcclusion()
+                    .sound(SoundType.METAL)
+                    .strength(1.0f)
+                    .lightLevel(state -> state.getValue(MercuryFluxRelayBlock.ENABLED) ? 7 : 0));
 
     public static final DeferredBlock<ReformationSourcePedestalBlock> REFORMATION_SOURCE_PEDESTAL =
             BLOCKS.registerBlock("reformation_source_pedestal", ReformationSourcePedestalBlock::new, () -> BlockBehaviour.Properties.of()
@@ -231,26 +249,14 @@ public class BlockRegistry {
                     .noOcclusion()
                     .forceSolidOff());
 
-    public static final DeferredBlock<LogisticsItemInserterBlock> LOGISTICS_ITEM_INSERTER =
-            BLOCKS.registerBlock("logistics_item_inserter", LogisticsItemInserterBlock::new, () -> BlockBehaviour.Properties.of()
+    public static final DeferredBlock<LogisticsItemConnectorBlock> LOGISTICS_ITEM_CONNECTOR =
+            BLOCKS.registerBlock("logistics_item_connector", LogisticsItemConnectorBlock::new, () -> BlockBehaviour.Properties.of()
                     .strength(0.1f)
                     .noOcclusion()
                     .forceSolidOff());
 
-    public static final DeferredBlock<LogisticsItemExtractorBlock> LOGISTICS_ITEM_EXTRACTOR =
-            BLOCKS.registerBlock("logistics_item_extractor", LogisticsItemExtractorBlock::new, () -> BlockBehaviour.Properties.of()
-                    .strength(0.1f)
-                    .noOcclusion()
-                    .forceSolidOff());
-
-    public static final DeferredBlock<LogisticsFluidInserterBlock> LOGISTICS_FLUID_INSERTER =
-            BLOCKS.registerBlock("logistics_fluid_inserter", LogisticsFluidInserterBlock::new, () -> BlockBehaviour.Properties.of()
-                    .strength(0.1f)
-                    .noOcclusion()
-                    .forceSolidOff());
-
-    public static final DeferredBlock<LogisticsFluidExtractorBlock> LOGISTICS_FLUID_EXTRACTOR =
-            BLOCKS.registerBlock("logistics_fluid_extractor", LogisticsFluidExtractorBlock::new, () -> BlockBehaviour.Properties.of()
+    public static final DeferredBlock<LogisticsFluidConnectorBlock> LOGISTICS_FLUID_CONNECTOR =
+            BLOCKS.registerBlock("logistics_fluid_connector", LogisticsFluidConnectorBlock::new, () -> BlockBehaviour.Properties.of()
                     .strength(0.1f)
                     .noOcclusion()
                     .forceSolidOff());
@@ -259,7 +265,8 @@ public class BlockRegistry {
             BLOCKS.registerBlock("logistics_mercury_flux_connector", LogisticsMercuryFluxConnectorBlock::new, () -> BlockBehaviour.Properties.of()
                     .strength(0.1f)
                     .noOcclusion()
-                    .forceSolidOff());
+                    .forceSolidOff()
+                    .lightLevel(state -> state.getValue(LogisticsMercuryFluxConnectorBlock.ACTIVE) ? 5 : 0));
 
     public static final DeferredBlock<LogisticsCapabilityProbeBlock> LOGISTICS_CAPABILITY_PROBE =
             BLOCKS.registerBlock("logistics_capability_probe", LogisticsCapabilityProbeBlock::new, () -> BlockBehaviour.Properties.of()
@@ -629,4 +636,13 @@ public class BlockRegistry {
                     .requiresCorrectToolForDrops()
                     .strength(1.0f, 6.0f)
                     .sound(SoundType.COPPER));
+
+    public static final DeferredBlock<ExcitationCoilBlock> EXCITATION_COIL =
+            BLOCKS.registerBlock("excitation_coil", ExcitationCoilBlock::new, () -> BlockBehaviour.Properties.of()
+                    .mapColor(MapColor.METAL)
+                    .noOcclusion()
+                    .requiresCorrectToolForDrops()
+                    .strength(1.0f, 6.0f)
+                    .sound(SoundType.COPPER)
+                    .lightLevel(state -> state.getValue(ExcitationCoilBlock.ACTIVE) ? 7 : 0));
 }

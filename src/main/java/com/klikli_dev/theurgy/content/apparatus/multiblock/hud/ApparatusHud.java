@@ -9,6 +9,8 @@ import com.klikli_dev.theurgy.content.apparatus.multiblock.ApparatusBlock;
 import com.klikli_dev.theurgy.content.apparatus.multiblock.gearbox.GearboxBlock;
 import com.klikli_dev.theurgy.content.apparatus.multiblock.incubation.SulfurRegulatorBlock;
 import com.klikli_dev.theurgy.content.apparatus.multiblock.pipe.ApparatusPipe;
+import com.klikli_dev.theurgy.content.apparatus.logisticsmercuryfluxconnector.LogisticsMercuryFluxConnectorBlock;
+import com.klikli_dev.theurgy.content.apparatus.mercuryflux.MercuryFluxTransporterBlock;
 import com.klikli_dev.theurgy.content.apparatus.multiblock.pulley.PulleyBlock;
 import com.klikli_dev.theurgy.content.render.FluidRenderer;
 import com.klikli_dev.theurgy.network.Networking;
@@ -55,7 +57,8 @@ public class ApparatusHud implements GuiLayer {
 
     public static boolean isApparatusTarget(Block block) {
         return block instanceof ApparatusBlock || block instanceof ApparatusPipe
-                || block instanceof PulleyBlock || block instanceof GearboxBlock;
+                || block instanceof PulleyBlock || block instanceof GearboxBlock
+                || block instanceof MercuryFluxTransporterBlock || block instanceof LogisticsMercuryFluxConnectorBlock;
     }
 
     public ApparatusHudSnapshot getSnapshotFor(BlockPos pos) {
@@ -180,8 +183,11 @@ public class ApparatusHud implements GuiLayer {
 
         contents.mercuryFlux().ifPresent(flux -> {
             float fraction = flux.capacity() > 0 ? flux.amount() / (float) flux.capacity() : 0.0F;
+            Component label = flux.blocks() > 0
+                    ? Component.translatable("theurgy.apparatus.hud.mercury_flux_bank", flux.amount(), flux.capacity(), flux.blocks())
+                    : Component.translatable("theurgy.apparatus.hud.mercury_flux", flux.amount(), flux.capacity());
             rows.add(ApparatusInfoRow.withBar(
-                    Component.translatable("theurgy.apparatus.hud.mercury_flux", flux.amount(), flux.capacity()),
+                    label,
                     fraction,
                     ApparatusInfoRow.FLUX_COLOR
             ));

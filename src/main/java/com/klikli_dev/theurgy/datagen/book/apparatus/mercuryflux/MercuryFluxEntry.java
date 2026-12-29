@@ -10,6 +10,7 @@ import com.klikli_dev.modonomicon.api.datagen.EntryProvider;
 import com.klikli_dev.modonomicon.api.datagen.book.BookIconModel;
 import com.klikli_dev.modonomicon.api.datagen.book.page.BookTextPageModel;
 import com.klikli_dev.modonomicon.client.gui.book.theme.GuiSprite;
+import com.klikli_dev.theurgy.datagen.book.ApparatusCategory;
 import com.klikli_dev.theurgy.registry.ItemRegistry;
 
 public class MercuryFluxEntry extends EntryProvider {
@@ -26,9 +27,12 @@ public class MercuryFluxEntry extends EntryProvider {
                 .withText(this.context().pageText()));
         this.pageTitle("Mercury Flux");
         this.pageText("""
-                        **Mercury** represents the Energy contained in all matter. The Spagyrics processes for Mercury extraction yield {0}. In this Form it is not immediately useful as an energy source, so it must first be transformed - catalyzed - into [#]($PURPLE)Mercury Flux[#](), which is Mercury in it's natural Form.
+                        **Mercury** represents the Energy contained in all matter. The Spagyrics processes for Mercury extraction yield {0}. In this Form it is not immediately useful as an energy source, so it must first be transformed - catalyzed - into [#]($PURPLE)Mercury Flux[#](), which is Mercury in its natural Form.
+                        \\
+                        Catalysation is performed in the {1}.
                         """,
-                this.itemLink(ItemRegistry.MERCURY_SHARD.get())
+                this.itemLink(ItemRegistry.MERCURY_SHARD.get()),
+                this.entryLink("Mercury Catalyst", ApparatusCategory.CATEGORY_ID, CatalysationApparatusEntry.ENTRY_ID)
         );
     }
 

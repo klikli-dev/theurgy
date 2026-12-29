@@ -91,8 +91,8 @@ public class ListFilter extends Filter {
     }
 
     @Override
-    public boolean isEmpty() {
-        return this.filterItems.isEmpty();
+    public boolean restricts() {
+        return !this.filterItems.isEmpty() || !this.isDenyList;
     }
 
     private boolean testFilterFluidStack(FluidStack filterFluidStack, FluidStack stackToTest, boolean matchDataComponents) {

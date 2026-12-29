@@ -20,6 +20,7 @@ import com.mojang.serialization.Codec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
 import it.unimi.dsi.fastutil.objects.Object2ObjectOpenHashMap;
 import it.unimi.dsi.fastutil.objects.ObjectOpenHashSet;
+import net.minecraft.core.BlockPos;
 import net.minecraft.core.GlobalPos;
 import net.minecraft.resources.Identifier;
 import net.minecraft.server.MinecraftServer;
@@ -30,6 +31,7 @@ import net.minecraft.world.level.saveddata.SavedDataType;
 import net.neoforged.neoforge.capabilities.BlockCapability;
 import net.neoforged.neoforge.event.level.LevelEvent;
 import net.neoforged.neoforge.server.ServerLifecycleHooks;
+import org.jetbrains.annotations.Nullable;
 
 import java.lang.ref.WeakReference;
 import java.util.*;
@@ -423,6 +425,52 @@ public class Logistics extends SavedData {
         }
     }
 
+
+    /**
+     * Finds the shortest path between two logistics nodes that uses actual wire edges and only loaded chunks.
+     * Returns null if there is no wire path or any intermediate node is in an unloaded chunk.
+     */
+    public @Nullable List<BlockPos> findWirePath(Level level, BlockPos from, BlockPos to) {
+        if (from.equals(to)) {
+            return List.of(from.immutable());
+        }
+        var dimension = level.dimension();
+        var start = GlobalPos.of(dimension, from);
+        var goal = GlobalPos.of(dimension, to);
+        if (!this.graphNodes.contains(start) || !this.graphNodes.contains(goal)) {
+            return null;
+        }
+        var wires = Wires.get(level);
+        var queue = new ArrayDeque<GlobalPos>();
+        var cameFrom = new HashMap<GlobalPos, GlobalPos>();
+        queue.add(start);
+        cameFrom.put(start, null);
+        while (!queue.isEmpty()) {
+            var current = queue.poll();
+            if (current.equals(goal)) {
+                var path = new ArrayList<BlockPos>();
+                for (GlobalPos node = current; node != null; node = cameFrom.get(node)) {
+                    path.add(node.pos());
+                }
+                Collections.reverse(path);
+                return List.copyOf(path);
+            }
+            for (var neighbor : this.graph.adjacentNodes(current)) {
+                if (cameFrom.containsKey(neighbor) || !neighbor.dimension().equals(dimension)) {
+                    continue;
+                }
+                if (!level.hasChunkAt(neighbor.pos())) {
+                    continue;
+                }
+                if (wires.getWire(current.pos(), neighbor.pos()) == null) {
+                    continue;
+                }
+                cameFrom.put(neighbor, current);
+                queue.add(neighbor);
+            }
+        }
+        return null;
+    }
 
     private MutableGraph<GlobalPos> graph() {
         return this.graph;

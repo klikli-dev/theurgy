@@ -6,8 +6,11 @@ package com.klikli_dev.theurgy.content.apparatus.logisticsitemconnector.extracto
 
 import com.klikli_dev.theurgy.content.behaviour.filter.Filter;
 import com.klikli_dev.theurgy.content.behaviour.logistics.ExtractorNodeBehaviour;
+import com.klikli_dev.theurgy.content.behaviour.logistics.InsertTarget;
 import com.klikli_dev.theurgy.content.behaviour.logistics.LeafNodeBehaviour;
 import com.klikli_dev.theurgy.integration.occultism.OccultismIntegration;
+import com.klikli_dev.theurgy.logistics.LogisticsResourceType;
+import com.klikli_dev.theurgy.logistics.LogisticsTransferSync;
 import com.klikli_dev.theurgy.registry.CapabilityRegistry;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
@@ -29,8 +32,6 @@ public class LogisticsItemExtractorBehaviour extends ExtractorNodeBehaviour<Reso
     public static final int MAX_EXTRACTION_AMOUNT = 64; //how many items to extract per extraction tick
     private final int slowTickRandomOffset = (int) (Math.random() * 20);
     private int extractionAmount = MAX_EXTRACTION_AMOUNT;
-    private Direction directionOverride = null;
-    private boolean enabled = true;
 
     public LogisticsItemExtractorBehaviour(BlockEntity blockEntity) {
         super(blockEntity, CapabilityRegistry.ITEM_HANDLER);
@@ -48,23 +49,12 @@ public class LogisticsItemExtractorBehaviour extends ExtractorNodeBehaviour<Reso
                 this.blockEntity.getBlockState().getValue(BlockStateProperties.FACING);
     }
 
-    @Override
-    public boolean enabled() {
-        return this.enabled;
+    public int extractionAmount() {
+        return this.extractionAmount;
     }
 
-    @Override
-    public void enabled(boolean enabled) {
-        this.enabled = enabled;
-    }
-
-    public void directionOverride(Direction directionOverride) {
-        this.directionOverride = directionOverride;
-        this.rebuildExtractTargets();
-    }
-
-    public Direction directionOverride() {
-        return this.directionOverride;
+    public void extractionAmount(int extractionAmount) {
+        this.extractionAmount = extractionAmount;
     }
 
     @Override
@@ -80,23 +70,8 @@ public class LogisticsItemExtractorBehaviour extends ExtractorNodeBehaviour<Reso
     }
 
     @Override
-    public void writeNetwork(ValueOutput output) {
-        super.writeNetwork(output);
-        output.putBoolean("enabled", this.enabled);
-        if (this.directionOverride != null)
-            output.putInt("directionOverride", this.directionOverride.get3DDataValue());
-    }
-
-    @Override
-    public void readNetwork(ValueInput input) {
-        super.readNetwork(input);
-        input.getInt("directionOverride").ifPresent(direction -> this.directionOverride = Direction.from3DDataValue(direction));
-        this.enabled = input.getBooleanOr("enabled", this.enabled);
-    }
-
-    @Override
     public void tickServer() {
-        if (!this.enabled || this.extractTargets.isEmpty())
+        if (!this.enabled() || this.extractTargets.isEmpty())
             return;
 
         super.tickServer();
@@ -107,7 +82,7 @@ public class LogisticsItemExtractorBehaviour extends ExtractorNodeBehaviour<Reso
         this.distributor.tick(); //moved from super.tickServer() here because otherwise the distributor keeps moving targets despite not moving items
 
         var insertTarget = this.distributor.target();
-        if (insertTarget == null || !insertTarget.inserter().enabled()) //TODO: this should be improved, disabled targets should be skipped by the distributor
+        if (insertTarget == null || !insertTarget.inserter().enabled())
             return;
 
         var extractTarget = this.extractTargets.getFirst(); //we only support one target
@@ -122,14 +97,24 @@ public class LogisticsItemExtractorBehaviour extends ExtractorNodeBehaviour<Reso
         if (extractCap == null)
             return;
 
-        if (OccultismIntegration.get().tryPerformStorageActuatorExtraction(this.level(), extractCap, this.filter(), insertCap, insertTarget.inserter().filter(), this.extractionAmount))
+        if (OccultismIntegration.get().tryPerformStorageActuatorExtraction(this.level(), extractCap, this.filter(), insertCap, insertTarget.inserter().filter(), this.extractionAmount)) {
+            this.reportTransfer(insertTarget);
             return;
+        }
 
-        this.performExtraction(extractCap, this.filter(), insertCap, insertTarget.inserter().filter());
+        if (this.performExtraction(extractCap, this.filter(), insertCap, insertTarget.inserter().filter())) {
+            this.reportTransfer(insertTarget);
+        }
     }
 
-    protected void performExtraction(ResourceHandler<ItemResource> extractCap, Filter extractFilter, ResourceHandler<ItemResource> insertCap, Filter insertFilter) {
+    private void reportTransfer(InsertTarget<ResourceHandler<ItemResource>, @Nullable Direction> insertTarget) {
+        LogisticsTransferSync.get().reportTransfer(this.level(), this.blockEntity.getBlockPos(),
+                insertTarget.inserter().globalPos().pos(), LogisticsResourceType.ITEM);
+    }
+
+    protected boolean performExtraction(ResourceHandler<ItemResource> extractCap, Filter extractFilter, ResourceHandler<ItemResource> insertCap, Filter insertFilter) {
         var level = this.level();
+        boolean transferred = false;
 
         //iterate over all slots in the extract inventory, but only extract from the first matching slot.
         for (int extractSlot = 0; extractSlot < extractCap.size(); extractSlot++) {
@@ -160,9 +145,11 @@ public class LogisticsItemExtractorBehaviour extends ExtractorNodeBehaviour<Reso
                         continue;
 
                     tx.commit();
+                    transferred = true;
                     break; //we transfer maximum one stack per iteration
                 }
             }
         }
+        return transferred;
     }
 }

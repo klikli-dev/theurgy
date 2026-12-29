@@ -5,7 +5,7 @@
   },
   "id": "redstone",
   "show_title_separator": true,
-  "sort_number": 3,
+  "sort_number": 5,
   "text": "book.theurgy.the_hermetica.apparatus.mercury_flux_emitter.redstone.text",
   "title": "book.theurgy.the_hermetica.apparatus.mercury_flux_emitter.redstone.title"
 }

@@ -82,7 +82,7 @@ public abstract class SelectionBehaviour<T extends SelectedPoint<?>> {
         int removed = 0;
         for (var iterator = this.selectedPoints.iterator(); iterator.hasNext(); ) {
             var point = iterator.next();
-            if (point.getBlockPos().closerThan(pos, this.getBlockRange()))
+            if (this.isWithinRange(pos, point.getBlockPos()))
                 continue;
             iterator.remove();
             removed++;
@@ -183,6 +183,13 @@ public abstract class SelectionBehaviour<T extends SelectedPoint<?>> {
     protected abstract void displaySummary(BlockPos pos, Player player);
 
     protected abstract void sendPlacementPacket(BlockPos pos);
+
+    /**
+     * @return true if a selected point is still within range of the placed position.
+     */
+    protected boolean isWithinRange(BlockPos referencePos, BlockPos selectedPos) {
+        return selectedPos.closerThan(referencePos, this.getBlockRange());
+    }
 
     public abstract int getBlockRange();
 

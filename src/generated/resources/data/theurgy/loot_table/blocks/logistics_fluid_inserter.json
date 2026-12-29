@@ -11,7 +11,7 @@
       "entries": [
         {
           "type": "minecraft:item",
-          "name": "theurgy:logistics_fluid_inserter"
+          "name": "theurgy:logistics_fluid_connector"
         }
       ],
       "rolls": 1.0

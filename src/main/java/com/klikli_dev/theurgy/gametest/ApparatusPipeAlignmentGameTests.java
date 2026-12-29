@@ -9,6 +9,7 @@ import com.google.gson.JsonElement;
 import com.google.gson.JsonObject;
 import com.google.gson.JsonParser;
 import com.klikli_dev.theurgy.Theurgy;
+import com.klikli_dev.theurgy.content.apparatus.mercuryfluxbattery.MercuryFluxBatteryBlock;
 import com.klikli_dev.theurgy.content.apparatus.multiblock.ApparatusBlock;
 import com.klikli_dev.theurgy.content.apparatus.multiblock.ApparatusControllerBlockEntity;
 import com.klikli_dev.theurgy.content.apparatus.multiblock.hud.ApparatusHudSnapshot;
@@ -73,6 +74,9 @@ public class ApparatusPipeAlignmentGameTests {
         for (Block block : BuiltInRegistries.BLOCK) {
             if (!(block instanceof ApparatusBlock apparatus) || block instanceof ApparatusPipe) {
                 continue;
+            }
+            if (block instanceof MercuryFluxBatteryBlock) {
+                continue; // a jar without flanges: pipes reach in to it, checked by mercury_flux_battery_pipe_fit
             }
             String name = modelName(block);
             if (name == null) {
@@ -150,6 +154,9 @@ public class ApparatusPipeAlignmentGameTests {
         for (Block block : BuiltInRegistries.BLOCK) {
             if (!(block instanceof ApparatusBlock apparatus) || block instanceof ApparatusPipe) {
                 continue;
+            }
+            if (block instanceof MercuryFluxBatteryBlock) {
+                continue; // a jar without flanges: pipes reach in to it, checked by mercury_flux_battery_pipe_fit
             }
             String name = modelName(block);
             if (name == null) {

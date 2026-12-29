@@ -11,7 +11,6 @@ import com.klikli_dev.theurgy.Theurgy;
 import com.klikli_dev.theurgy.datagen.book.logistics.*;
 import com.klikli_dev.theurgy.registry.ItemRegistry;
 
-
 public class LogisticsCategory extends CategoryProvider {
 
     public static final String CATEGORY_ID = "logistics";
@@ -29,49 +28,26 @@ public class LogisticsCategory extends CategoryProvider {
         loreEntry.withParent(introEntry);
         this.layout().entry(loreEntry).above(introEntry, 2);
 
-        var wandEntry = this.add(new MercurialWandEntry(this).generate());
-        wandEntry.withParent(introEntry);
-        //TODO: add a brief tutorial entry for reconfiguring e.g. an oven setup with the wand to not use the default direction?
-        //      maybe after the network entry
-        this.layout().entry(wandEntry).below(introEntry, 2);
+        var itemConnectorEntry = this.add(new ItemConnectorEntry(this).generate());
+        itemConnectorEntry.withParent(introEntry);
+        this.layout().entry(itemConnectorEntry).rightOf(introEntry, 2);
 
         var wireEntry = this.add(new MercurialWireEntry(this).generate());
-        wireEntry.withParent(introEntry);
-        this.layout().entry(wireEntry).rightOf(introEntry, 6);
-
-        var extractorEntry = this.add(new ItemExtractorEntry(this).generate());
-        extractorEntry.withParent(introEntry);
-        this.layout().entry(extractorEntry).rightOf(introEntry, 4).below(2);
-
-        var inserterEntry = this.add(new ItemInserterEntry(this).generate());
-        inserterEntry.withParent(introEntry);
-        this.layout().entry(inserterEntry).rightOf(introEntry, 4).above(2);
-
-        var fluidExtractorEntry = this.add(new FluidExtractorEntry(this).generate());
-        fluidExtractorEntry.withParent(extractorEntry);
-        this.layout().entry(fluidExtractorEntry).below(extractorEntry, 2);
-
-        var fluidInserterEntry = this.add(new FluidInserterEntry(this).generate());
-        fluidInserterEntry.withParent(inserterEntry);
-        this.layout().entry(fluidInserterEntry).above(inserterEntry, 2);
+        wireEntry.withParent(itemConnectorEntry);
+        this.layout().entry(wireEntry).rightOf(itemConnectorEntry, 2);
 
         var networkEntry = this.add(new LogisticsNetworkEntry(this).generate());
         networkEntry.withParent(wireEntry);
-        networkEntry.withParent(extractorEntry);
-        networkEntry.withParent(inserterEntry);
+        networkEntry.withParent(itemConnectorEntry);
         this.layout().entry(networkEntry).rightOf(wireEntry, 2);
 
         var nodeEntry = this.add(new ConnectionNodeEntry(this).generate());
         nodeEntry.withParent(networkEntry);
-        this.layout().entry(nodeEntry).rightOf(networkEntry, 2).above(2);
-
-        var nexusEntry = this.add(new LogisticsNexusEntry(this).generate());
-        nexusEntry.withParent(nodeEntry);
-        this.layout().entry(nexusEntry).above(nodeEntry, 2);
+        this.layout().entry(nodeEntry).rightOf(networkEntry, 2);
 
         var listFilterEntry = this.add(new ListFilterEntry(this).generate());
-        listFilterEntry.withParent(networkEntry);
-        this.layout().entry(listFilterEntry).rightOf(networkEntry, 2).below(2);
+        listFilterEntry.withParent(itemConnectorEntry);
+        this.layout().entry(listFilterEntry).below(networkEntry, 2);
 
         var attributeFilterEntry = this.add(new AttributeFilterEntry(this).generate());
         attributeFilterEntry.withParent(listFilterEntry);
@@ -81,17 +57,33 @@ public class LogisticsCategory extends CategoryProvider {
         fluidListFilterEntry.withParent(attributeFilterEntry);
         this.layout().entry(fluidListFilterEntry).below(attributeFilterEntry, 2);
 
-        var frequencyEntry = this.add(new FrequencyEntry(this).generate());
-        frequencyEntry.withParent(networkEntry);
-        this.layout().entry(frequencyEntry).rightOf(networkEntry, 4);
+        var coloursEntry = this.add(new ConnectorColoursEntry(this).generate());
+        coloursEntry.withParent(networkEntry);
+        this.layout().entry(coloursEntry).rightOf(listFilterEntry, 2);
+
+        var redstoneEntry = this.add(new RedstoneEntry(this).generate());
+        redstoneEntry.withParent(itemConnectorEntry);
+        this.layout().entry(redstoneEntry).below(itemConnectorEntry, 2);
+
+        var wandEntry = this.add(new MercurialWandEntry(this).generate());
+        wandEntry.withParent(itemConnectorEntry);
+        this.layout().entry(wandEntry).rightOf(redstoneEntry, 2);
+
+        var fluidConnectorEntry = this.add(new FluidConnectorEntry(this).generate());
+        fluidConnectorEntry.withParent(itemConnectorEntry);
+        this.layout().entry(fluidConnectorEntry).below(wandEntry, 2);
 
         var mercuryFluxConnectorEntry = this.add(new MercuryFluxConnectorEntry(this).generate());
-        mercuryFluxConnectorEntry.withParent(frequencyEntry);
-        this.layout().entry(mercuryFluxConnectorEntry).below(frequencyEntry, 2);
+        mercuryFluxConnectorEntry.withParent(coloursEntry);
+        this.layout().entry(mercuryFluxConnectorEntry).below(coloursEntry, 2);
+
+        var nexusEntry = this.add(new LogisticsNexusEntry(this).generate());
+        nexusEntry.withParent(nodeEntry);
+        this.layout().entry(nexusEntry).rightOf(nodeEntry, 2);
 
         var capabilityProbeEntry = this.add(new CapabilityProbeEntry(this).generate());
-        capabilityProbeEntry.withParent(frequencyEntry);
-        this.layout().entry(capabilityProbeEntry).rightOf(frequencyEntry, 2).below(2);
+        capabilityProbeEntry.withParent(nodeEntry);
+        this.layout().entry(capabilityProbeEntry).below(nexusEntry, 2);
 
         var capabilityProxyEntry = this.add(new CapabilityProxyEntry(this).generate());
         capabilityProxyEntry.withParent(capabilityProbeEntry);

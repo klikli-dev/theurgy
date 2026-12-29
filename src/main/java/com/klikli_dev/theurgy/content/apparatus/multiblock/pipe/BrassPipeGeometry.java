@@ -32,6 +32,8 @@ public final class BrassPipeGeometry {
     public static final double CENTER = 8.0;
     public static final double HALF_SIZE = 2.0;
     public static final double JOG_DEPTH = 2.5;
+    public static final double COLLAR_DEPTH = 1.0;
+    public static final double COLLAR_HALF_SIZE = 2.6;
 
     private static final double EPSILON = 1e-6;
 
@@ -129,6 +131,44 @@ public final class BrassPipeGeometry {
             return best != null ? best : PipeLane.CENTER;
         }
         return PipeLane.CENTER;
+    }
+
+    /**
+     * @return how far the pipe has to reach into its apparatus neighbour in direction {@code dir}, in pixels
+     */
+    public static double partnerInset(BlockGetter level, BlockPos pos, Direction dir) {
+        BlockState neighbour = level.getBlockState(pos.relative(dir));
+        return neighbour.getBlock() instanceof ApparatusBlock apparatus && !(neighbour.getBlock() instanceof ApparatusPipe)
+                ? apparatus.getPipeInset(neighbour, dir.getOpposite())
+                : 0.0;
+    }
+
+    /**
+     * Computes the purely visual piece that continues an arm at the centre of the face into the neighbouring block:
+     * a tube with a collar at its end. Not part of the shape, because the neighbour owns that space.
+     */
+    public static List<Segment> insetSegments(Direction dir, double inset) {
+        if (inset <= 0.0) {
+            return List.of();
+        }
+        List<Segment> segments = new ArrayList<>();
+        double collar = Math.min(COLLAR_DEPTH, inset);
+        if (inset > collar) {
+            segments.add(new Segment(insetBox(dir, 0.0, inset - collar, HALF_SIZE), SegmentKind.TUBE, dir.getAxis(),
+                    faceBit(dir) | faceBit(dir.getOpposite()), null));
+        }
+        segments.add(new Segment(insetBox(dir, inset - collar, inset, COLLAR_HALF_SIZE), SegmentKind.JOG_BAND, dir.getAxis(), 0, null));
+        return segments;
+    }
+
+    private static double[] insetBox(Direction dir, double from, double to, double half) {
+        double[] box = {CENTER - half, CENTER - half, CENTER - half, CENTER + half, CENTER + half, CENTER + half};
+        int axis = dir.getAxis().ordinal();
+        int step = dir.getAxisDirection().getStep();
+        double face = step > 0 ? 16.0 : 0.0;
+        box[axis] = Math.min(face + step * from, face + step * to);
+        box[axis + 3] = Math.max(face + step * from, face + step * to);
+        return box;
     }
 
     /**

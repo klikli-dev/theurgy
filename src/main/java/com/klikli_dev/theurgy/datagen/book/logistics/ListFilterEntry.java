@@ -29,7 +29,7 @@ public class ListFilterEntry extends EntryProvider {
                 .withItem(Ingredient.of(ItemRegistry.LIST_FILTER.get()))
                 .withText(this.context().pageText()));
         this.pageText("""
-                Filters can be used to limit what items are inserted or extracted from a block.
+                Filters can be used to limit what items are inserted or extracted from a block. A filter on a connector applies in both directions.
                 """
         );
 
@@ -44,7 +44,7 @@ public class ListFilterEntry extends EntryProvider {
                 1. Right-click with the filter in hand to open the filter GUI.
                 2. Place items in the filter and set it to either allow or deny these items.
                 3. Optionally set the filter whether or not to match data components.
-                4. Right-click an inserter or extractor with the filter to apply it.
+                4. Right-click an item or fluid connector with the filter to apply it.
                 """
         );
 
@@ -53,7 +53,7 @@ public class ListFilterEntry extends EntryProvider {
                 .withText(this.context().pageText()));
         this.pageTitle("Removal");
         this.pageText("""
-                1. Sneak-right-click with an empty hand on an inserter or extractor to remove the filter.
+                1. Sneak-right-click with an empty hand on a connector to remove the filter.
                 2. The filter will be returned to the player's inventory.
                 """
         );

@@ -17,8 +17,10 @@ import com.klikli_dev.theurgy.content.apparatus.logisticsfluidconnector.Logistic
 import com.klikli_dev.theurgy.content.apparatus.logisticsitemconnector.LogisticsItemConnectorBlockItem;
 import com.klikli_dev.theurgy.content.apparatus.logisticsnexus.LogisticsNexusBlockItem;
 import com.klikli_dev.theurgy.content.apparatus.mercurycapacitor.MercuryCapacitorBlockItem;
+import com.klikli_dev.theurgy.content.apparatus.mercuryfluxbattery.MercuryFluxBatteryBlockItem;
 import com.klikli_dev.theurgy.content.apparatus.mercurycatalyst.MercuryCatalystBlockItem;
 import com.klikli_dev.theurgy.content.apparatus.mercuryfluxemitter.MercuryFluxEmitterBlockItem;
+import com.klikli_dev.theurgy.content.apparatus.mercuryfluxrelay.MercuryFluxRelayBlockItem;
 import com.klikli_dev.theurgy.content.apparatus.multiblock.boiler.BoilerGaugeLayer;
 import com.klikli_dev.theurgy.content.apparatus.multiblock.pulley.PulleyBlockItem;
 import com.klikli_dev.theurgy.content.apparatus.multiblock.pump.PumpBlockItem;
@@ -29,7 +31,6 @@ import com.klikli_dev.theurgy.content.item.book.TheHermeticaItem;
 import com.klikli_dev.theurgy.content.item.divinationrod.DivinationRodItem;
 import com.klikli_dev.theurgy.content.item.filter.FilterUiStyles;
 import com.klikli_dev.theurgy.content.item.mercurialwand.MercurialWandItem;
-import com.klikli_dev.theurgy.content.item.mercurialwand.mode.MercurialWandItemMode;
 import com.klikli_dev.theurgy.content.item.belt.DriveBeltItem;
 import com.klikli_dev.theurgy.content.item.principle.PrincipleMercuryItem;
 import com.klikli_dev.theurgy.content.item.principle.PrincipleSaltItem;
@@ -162,10 +163,7 @@ public class ItemRegistry {
             ITEMS.registerItem("copper_wire", p -> new WireItem(p, 32));
 
     public static final DeferredItem<MercurialWandItem> MERCURIAL_WAND =
-            ITEMS.registerItem("mercurial_wand", p -> new MercurialWandItem(p
-                    .component(DataComponentRegistry.MERCURIAL_WAND_ITEM_MODE.get(), MercurialWandItemMode.Type.CYCLE_DIRECTION.mode())
-                    .component(DataComponentRegistry.SELECTED_FREQUENCY.get(), 0)
-            ));
+            ITEMS.registerItem("mercurial_wand", MercurialWandItem::new);
 
     public static final DeferredItem<Item> LIST_FILTER = ITEMS.registerItem("list_filter", p -> new ListFilterItem(p, FilterUiStyles.THEURGY_LIST));
     public static final DeferredItem<Item> ATTRIBUTE_FILTER = ITEMS.registerItem("attribute_filter", p -> new AttributeFilterItem(p, FilterUiStyles.THEURGY_ATTRIBUTE));
@@ -301,6 +299,10 @@ public class ItemRegistry {
             ITEMS.registerItem("aludel", p -> ApparatusGeoBlockItem.withGlassAndHiddenBones(
                     BlockRegistry.ALUDEL.get(), p.useBlockDescriptionPrefix(), "aludel",
                     Set.of("mercury", "vapour_1", "vapour_2", "vapour_3", "vapour_4", "vapour_5", "vapour_6")));
+    public static final DeferredItem<BlockItem> EXCITATION_COIL =
+            ITEMS.registerItem("excitation_coil", p -> new ApparatusGeoBlockItem(
+                    BlockRegistry.EXCITATION_COIL.get(), p.useBlockDescriptionPrefix(),
+                    () -> ApparatusGeoModel.single("excitation_coil"), false, false, 1.0F, Set.of("shard"), null));
     public static final DeferredItem<BlockItem> REFORMATION_STILL =
             ITEMS.registerItem("reformation_still", p -> ApparatusGeoBlockItem.withGlassAndHiddenBones(
                     BlockRegistry.REFORMATION_STILL.get(), p.useBlockDescriptionPrefix(), "reformation_still",
@@ -352,6 +354,8 @@ public class ItemRegistry {
             ITEMS.registerItem("mercury_catalyst", p -> new MercuryCatalystBlockItem(BlockRegistry.MERCURY_CATALYST.get(), p.useBlockDescriptionPrefix()));
     public static final DeferredItem<MercuryCapacitorBlockItem> MERCURY_CAPACITOR =
             ITEMS.registerItem("mercury_capacitor", p -> new MercuryCapacitorBlockItem(BlockRegistry.MERCURY_CAPACITOR.get(), p.useBlockDescriptionPrefix()));
+    public static final DeferredItem<MercuryFluxBatteryBlockItem> MERCURY_FLUX_BATTERY =
+            ITEMS.registerItem("mercury_flux_battery", p -> new MercuryFluxBatteryBlockItem(BlockRegistry.MERCURY_FLUX_BATTERY.get(), p.useBlockDescriptionPrefix()));
     public static final DeferredItem<CaloricFluxEmitterBlockItem> CALORIC_FLUX_EMITTER =
             ITEMS.registerItem("caloric_flux_emitter", p -> new CaloricFluxEmitterBlockItem(BlockRegistry.CALORIC_FLUX_EMITTER.get(), p.useBlockDescriptionPrefix()));
     public static final DeferredItem<SulfuricFluxEmitterBlockItem> SULFURIC_FLUX_EMITTER =
@@ -359,6 +363,9 @@ public class ItemRegistry {
 
     public static final DeferredItem<MercuryFluxEmitterBlockItem> MERCURY_FLUX_EMITTER =
             ITEMS.registerItem("mercury_flux_emitter", p -> new MercuryFluxEmitterBlockItem(BlockRegistry.MERCURY_FLUX_EMITTER.get(), p.useBlockDescriptionPrefix()));
+
+    public static final DeferredItem<MercuryFluxRelayBlockItem> MERCURY_FLUX_RELAY =
+            ITEMS.registerItem("mercury_flux_relay", p -> new MercuryFluxRelayBlockItem(BlockRegistry.MERCURY_FLUX_RELAY.get(), p.useBlockDescriptionPrefix()));
 
     public static final DeferredItem<BlockItem> REFORMATION_SOURCE_PEDESTAL =
             ITEMS.registerItem("reformation_source_pedestal", p -> new BlockItem(BlockRegistry.REFORMATION_SOURCE_PEDESTAL.get(), p.useBlockDescriptionPrefix()));
@@ -378,17 +385,11 @@ public class ItemRegistry {
     public static final DeferredItem<BlockItem> LOGISTICS_CONNECTION_NODE =
             ITEMS.registerItem(BlockRegistry.LOGISTICS_CONNECTION_NODE.getId().getPath(), p -> new BlockItem(BlockRegistry.LOGISTICS_CONNECTION_NODE.get(), p.useBlockDescriptionPrefix()));
 
-    public static final DeferredItem<BlockItem> LOGISTICS_ITEM_INSERTER =
-            ITEMS.registerItem(BlockRegistry.LOGISTICS_ITEM_INSERTER.getId().getPath(), p -> new LogisticsItemConnectorBlockItem(BlockRegistry.LOGISTICS_ITEM_INSERTER.get(), p.useBlockDescriptionPrefix()));
+    public static final DeferredItem<BlockItem> LOGISTICS_ITEM_CONNECTOR =
+            ITEMS.registerItem(BlockRegistry.LOGISTICS_ITEM_CONNECTOR.getId().getPath(), p -> new LogisticsItemConnectorBlockItem(BlockRegistry.LOGISTICS_ITEM_CONNECTOR.get(), p.useBlockDescriptionPrefix()));
 
-    public static final DeferredItem<BlockItem> LOGISTICS_ITEM_EXTRACTOR =
-            ITEMS.registerItem(BlockRegistry.LOGISTICS_ITEM_EXTRACTOR.getId().getPath(), p -> new LogisticsItemConnectorBlockItem(BlockRegistry.LOGISTICS_ITEM_EXTRACTOR.get(), p.useBlockDescriptionPrefix()));
-
-    public static final DeferredItem<BlockItem> LOGISTICS_FLUID_INSERTER =
-            ITEMS.registerItem(BlockRegistry.LOGISTICS_FLUID_INSERTER.getId().getPath(), p -> new LogisticsFluidConnectorBlockItem(BlockRegistry.LOGISTICS_FLUID_INSERTER.get(), p.useBlockDescriptionPrefix()));
-
-    public static final DeferredItem<BlockItem> LOGISTICS_FLUID_EXTRACTOR =
-            ITEMS.registerItem(BlockRegistry.LOGISTICS_FLUID_EXTRACTOR.getId().getPath(), p -> new LogisticsFluidConnectorBlockItem(BlockRegistry.LOGISTICS_FLUID_EXTRACTOR.get(), p.useBlockDescriptionPrefix()));
+    public static final DeferredItem<BlockItem> LOGISTICS_FLUID_CONNECTOR =
+            ITEMS.registerItem(BlockRegistry.LOGISTICS_FLUID_CONNECTOR.getId().getPath(), p -> new LogisticsFluidConnectorBlockItem(BlockRegistry.LOGISTICS_FLUID_CONNECTOR.get(), p.useBlockDescriptionPrefix()));
 
     public static final DeferredItem<BlockItem> LOGISTICS_MERCURY_FLUX_CONNECTOR =
             ITEMS.registerItem(BlockRegistry.LOGISTICS_MERCURY_FLUX_CONNECTOR.getId().getPath(), p -> new BlockItem(BlockRegistry.LOGISTICS_MERCURY_FLUX_CONNECTOR.get(), p.useBlockDescriptionPrefix()));

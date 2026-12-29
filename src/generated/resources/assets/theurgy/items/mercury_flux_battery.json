@@ -1,0 +1,75 @@
+{
+  "model": {
+    "type": "minecraft:composite",
+    "models": [
+      {
+        "type": "minecraft:model",
+        "model": "theurgy:item/mercury_flux_battery_body"
+      },
+      {
+        "type": "minecraft:model",
+        "model": "theurgy:item/mercury_flux_battery_base"
+      },
+      {
+        "type": "minecraft:model",
+        "model": "theurgy:item/mercury_flux_battery_lid"
+      },
+      {
+        "type": "minecraft:model",
+        "model": "theurgy:item/mercury_flux_battery_coil_east"
+      },
+      {
+        "type": "minecraft:model",
+        "model": "theurgy:item/mercury_flux_battery_coil_east",
+        "transformation": {
+          "left_rotation": [
+            0.0,
+            1.0,
+            0.0,
+            -0.0
+          ],
+          "right_rotation": [
+            0.0,
+            0.0,
+            0.0,
+            1.0
+          ],
+          "scale": [
+            1.0,
+            1.0,
+            1.0
+          ],
+          "translation": [
+            1.0,
+            0.0,
+            1.0
+          ]
+        }
+      },
+      {
+        "type": "minecraft:select",
+        "cases": [
+          {
+            "model": {
+              "type": "minecraft:special",
+              "base": "theurgy:item/mercury_flux_battery",
+              "model": {
+                "type": "theurgy:mercury_flux_battery",
+                "icon": true
+              }
+            },
+            "when": "gui"
+          }
+        ],
+        "fallback": {
+          "type": "minecraft:special",
+          "base": "theurgy:item/mercury_flux_battery",
+          "model": {
+            "type": "theurgy:mercury_flux_battery"
+          }
+        },
+        "property": "minecraft:display_context"
+      }
+    ]
+  }
+}

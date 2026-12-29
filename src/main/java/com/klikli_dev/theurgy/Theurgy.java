@@ -8,6 +8,7 @@ import com.klikli_dev.theurgy.config.ClientConfig;
 import com.klikli_dev.theurgy.config.CommonConfig;
 import com.klikli_dev.theurgy.config.ServerConfig;
 import com.klikli_dev.theurgy.content.apparatus.calcinationoven.render.CalcinationOvenRenderer;
+import com.klikli_dev.theurgy.content.apparatus.logistics.legacy.LegacyLogisticsRegistry;
 import com.klikli_dev.theurgy.content.apparatus.multiblock.boiler.BoilerBlock;
 import com.klikli_dev.theurgy.content.apparatus.multiblock.boiler.BoilerBlockEntity;
 import com.klikli_dev.theurgy.content.apparatus.multiblock.boiler.BoilerGaugeLayer;
@@ -15,6 +16,7 @@ import com.klikli_dev.theurgy.content.apparatus.multiblock.calcinationkiln.Calci
 import com.klikli_dev.theurgy.content.apparatus.multiblock.calcinationkiln.CalcinationKilnBlockEntity;
 import com.klikli_dev.theurgy.content.apparatus.multiblock.crystallizer.CrystallizerRenderer;
 import com.klikli_dev.theurgy.content.apparatus.multiblock.digestionvessel.DigestionVesselRenderer;
+import com.klikli_dev.theurgy.content.apparatus.multiblock.catalysation.ExcitationCoilRenderer;
 import com.klikli_dev.theurgy.content.apparatus.multiblock.exaltation.AludelRenderer;
 import com.klikli_dev.theurgy.content.apparatus.multiblock.fermenter.FermenterRenderer;
 import com.klikli_dev.theurgy.content.apparatus.multiblock.macerationvessel.MacerationVesselBlock;
@@ -51,13 +53,18 @@ import com.klikli_dev.theurgy.content.apparatus.incubator.render.IncubatorMercur
 import com.klikli_dev.theurgy.content.apparatus.incubator.render.IncubatorSaltVesselRenderer;
 import com.klikli_dev.theurgy.content.apparatus.incubator.render.IncubatorSulfurVesselRenderer;
 import com.klikli_dev.theurgy.content.apparatus.liquefactioncauldron.render.LiquefactionCauldronRenderer;
+import com.klikli_dev.theurgy.content.apparatus.logistics.LogisticsConnectorKind;
+import com.klikli_dev.theurgy.content.apparatus.logistics.render.LogisticsConnectorRenderer;
 import com.klikli_dev.theurgy.content.apparatus.logisticsnexus.render.LogisticsNexusRenderer;
 import com.klikli_dev.theurgy.content.apparatus.mercurycapacitor.MercuryCapacitorBlock;
 import com.klikli_dev.theurgy.content.apparatus.mercurycapacitor.render.MercuryCapacitorRenderer;
+import com.klikli_dev.theurgy.content.apparatus.mercuryfluxbattery.render.MercuryFluxBatteryRenderer;
 import com.klikli_dev.theurgy.content.apparatus.mercurycatalyst.MercuryCatalystBlock;
+import com.klikli_dev.theurgy.content.apparatus.mercuryflux.MercuryFluxTransporterSelectionBehaviour;
+import com.klikli_dev.theurgy.content.apparatus.mercuryfluxemitter.render.MercuryFluxEmitterRenderer;
+import com.klikli_dev.theurgy.content.apparatus.mercuryfluxrelay.MercuryFluxRelayClientAim;
+import com.klikli_dev.theurgy.content.apparatus.mercuryfluxrelay.render.MercuryFluxRelayRenderer;
 import com.klikli_dev.theurgy.content.apparatus.pyromanticbrazier.PyromanticBrazierBlock;
-import com.klikli_dev.theurgy.content.item.HandlesOnLeftClick;
-import com.klikli_dev.theurgy.content.item.HandlesOnScroll;
 import com.klikli_dev.theurgy.content.item.derivative.AlchemicalDerivativeItem;
 import com.klikli_dev.theurgy.content.item.filter.FilterStyles;
 import com.klikli_dev.theurgy.content.item.renderer.DivinationDistanceProperty;
@@ -75,6 +82,10 @@ import com.klikli_dev.theurgy.gametest.GameTestRegistry;
 import com.klikli_dev.theurgy.integration.modonomicon.PageRenderers;
 import com.klikli_dev.theurgy.integration.modonomicon.TheurgyModonomiconPageTypeRegistry;
 import com.klikli_dev.theurgy.logistics.Logistics;
+import com.klikli_dev.theurgy.logistics.LogisticsConnectorTintSources;
+import com.klikli_dev.theurgy.logistics.LogisticsTransferManager;
+import com.klikli_dev.theurgy.logistics.LogisticsTransferSync;
+import com.klikli_dev.theurgy.logistics.MercuryFluxWirePulseSync;
 import com.klikli_dev.theurgy.content.apparatus.multiblock.motion.MotionGroups;
 import com.klikli_dev.theurgy.content.apparatus.multiblock.motion.belt.BeltRules;
 import com.klikli_dev.theurgy.content.apparatus.multiblock.motion.belt.BeltClientCache;
@@ -84,12 +95,10 @@ import com.klikli_dev.theurgy.logistics.WireRenderer;
 import com.klikli_dev.theurgy.logistics.WireSync;
 import com.klikli_dev.theurgy.logistics.Wires;
 import com.klikli_dev.theurgy.network.Networking;
-import com.klikli_dev.theurgy.network.messages.MessageOnLeftClickEmpty;
 import com.klikli_dev.theurgy.recipe.TheurgyRecipeManager;
 import com.klikli_dev.theurgy.recipe.TheurgyRecipeManagerClient;
 import com.klikli_dev.theurgy.registry.*;
 import com.klikli_dev.theurgy.tooltips.TooltipHandler;
-import com.klikli_dev.theurgy.util.ScrollHelper;
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.logging.LogUtils;
 import net.minecraft.client.Minecraft;
@@ -141,6 +150,7 @@ public class Theurgy {
         SaltRegistry.SALTS.register(modEventBus);
         BlockRegistry.BLOCKS.register(modEventBus);
         BlockEntityRegistry.BLOCKS.register(modEventBus);
+        LegacyLogisticsRegistry.register(modEventBus);
         FluidTypeRegistry.FLUID_TYPES.register(modEventBus);
         FluidRegistry.FLUIDS.register(modEventBus);
         ParticleRegistry.PARTICLES.register(modEventBus);
@@ -173,6 +183,11 @@ public class Theurgy {
         NeoForge.EVENT_BUS.addListener(WireSync.get()::onChunkUnWatch);
         NeoForge.EVENT_BUS.addListener(WireSync.get()::onServerTick);
         NeoForge.EVENT_BUS.addListener(WireSync.get()::onPlayerLoggedOut);
+        NeoForge.EVENT_BUS.addListener(MercuryFluxWirePulseSync.get()::onServerTick);
+        NeoForge.EVENT_BUS.addListener(MercuryFluxWirePulseSync.get()::onServerStopped);
+        NeoForge.EVENT_BUS.addListener(LogisticsTransferSync.get()::onChunkWatch);
+        NeoForge.EVENT_BUS.addListener(LogisticsTransferSync.get()::onServerTick);
+        NeoForge.EVENT_BUS.addListener(LogisticsTransferSync.get()::onServerStopped);
         NeoForge.EVENT_BUS.addListener(BeltSync.get()::onChunkWatch);
         NeoForge.EVENT_BUS.addListener(BeltSync.get()::onChunkUnWatch);
         NeoForge.EVENT_BUS.addListener(BeltSync.get()::onPlayerLoggedOut);
@@ -200,17 +215,20 @@ public class Theurgy {
             modEventBus.addListener(Client::onRegisterItemProperties);
             NeoForge.EVENT_BUS.addListener(Client::onRenderLevelStage);
             NeoForge.EVENT_BUS.addListener(Client::onClientTick);
-            NeoForge.EVENT_BUS.addListener(Client::onMouseScrolling);
             NeoForge.EVENT_BUS.addListener(Client::onRightClick);
             NeoForge.EVENT_BUS.addListener(Client::onLeftClick);
-            NeoForge.EVENT_BUS.addListener(Client::onLeftClickEmpty);
             NeoForge.EVENT_BUS.addListener(BlockHighlightRenderer::onRenderBlockHighlight);
-            NeoForge.EVENT_BUS.addListener(KeyMappingsRegistry::onKeyInput);
-            NeoForge.EVENT_BUS.addListener(KeyMappingsRegistry::onMouseInput);
             NeoForge.EVENT_BUS.addListener(TheurgyRecipeManagerClient::onRecipesReceived);
             NeoForge.EVENT_BUS.addListener(TheurgyRecipeManagerClient::onClientLogout);
             //belts only exist while the client is in a level, so the cache is dropped on logout
-            NeoForge.EVENT_BUS.addListener((ClientPlayerNetworkEvent.LoggingOut event) -> BeltClientCache.clear());
+            NeoForge.EVENT_BUS.addListener((ClientPlayerNetworkEvent.LoggingOut event) -> {
+                BeltClientCache.clear();
+                ExcitationCoilRenderer.clearFadeCache();
+                MercuryFluxEmitterRenderer.clearFadeCache();
+                MercuryFluxRelayClientAim.clear();
+                LogisticsTransferManager.get().clear();
+                LogisticsConnectorRenderer.clearStateCache();
+            });
 
             Client.registerConfigScreen(modContainer);
         }
@@ -267,7 +285,7 @@ public class Theurgy {
             Outliner.get().tick();
             BlockRegistry.CALORIC_FLUX_EMITTER.get().selectionBehaviour().tick(player);
             BlockRegistry.SULFURIC_FLUX_EMITTER.get().selectionBehaviour().tick(player);
-            BlockRegistry.MERCURY_FLUX_EMITTER.get().selectionBehaviour().tick(player);
+            MercuryFluxTransporterSelectionBehaviour.get().tick(player);
 
 
             WireItem.onClientTick(player);
@@ -345,8 +363,17 @@ public class Theurgy {
             event.registerBlockEntityRenderer(BlockEntityRegistry.INCUBATOR_SULFUR_VESSEL.get(), IncubatorSulfurVesselRenderer::new);
             event.registerBlockEntityRenderer(BlockEntityRegistry.INCUBATOR_SALT_VESSEL.get(), IncubatorSaltVesselRenderer::new);
             event.registerBlockEntityRenderer(BlockEntityRegistry.LOGISTICS_NEXUS.get(), LogisticsNexusRenderer::new);
+            event.registerBlockEntityRenderer(BlockEntityRegistry.LOGISTICS_ITEM_CONNECTOR.get(),
+                    context -> new LogisticsConnectorRenderer<>(LogisticsConnectorKind.ITEM));
+            event.registerBlockEntityRenderer(BlockEntityRegistry.LOGISTICS_FLUID_CONNECTOR.get(),
+                    context -> new LogisticsConnectorRenderer<>(LogisticsConnectorKind.FLUID));
+            event.registerBlockEntityRenderer(BlockEntityRegistry.LOGISTICS_MERCURY_FLUX_CONNECTOR.get(),
+                    context -> new LogisticsConnectorRenderer<>(LogisticsConnectorKind.FLUX));
             event.registerBlockEntityRenderer(BlockEntityRegistry.DIGESTION_VAT.get(), DigestionVatRenderer::new);
             event.registerBlockEntityRenderer(BlockEntityRegistry.MERCURY_CAPACITOR.get(), MercuryCapacitorRenderer::new);
+            event.registerBlockEntityRenderer(BlockEntityRegistry.MERCURY_FLUX_BATTERY.get(), MercuryFluxBatteryRenderer::new);
+            event.registerBlockEntityRenderer(BlockEntityRegistry.MERCURY_FLUX_EMITTER.get(), MercuryFluxEmitterRenderer::new);
+            event.registerBlockEntityRenderer(BlockEntityRegistry.MERCURY_FLUX_RELAY.get(), MercuryFluxRelayRenderer::new);
             event.registerBlockEntityRenderer(BlockEntityRegistry.STEAM_ENGINE.get(), ctx -> ApparatusGeoBlockRenderer.simple(ctx, "steam_engine"));
             event.registerBlockEntityRenderer(BlockEntityRegistry.MERCURIAL_ENGINE.get(), ctx -> new ApparatusGeoBlockRenderer<>(
                     ctx, ApparatusGeoModel.single("mercurial_engine"), be -> false, false, true, false));
@@ -369,6 +396,7 @@ public class Theurgy {
             event.registerBlockEntityRenderer(BlockEntityRegistry.DIGESTION_VESSEL.get(), DigestionVesselRenderer::new);
             event.registerBlockEntityRenderer(BlockEntityRegistry.FERMENTER.get(), FermenterRenderer::new);
             event.registerBlockEntityRenderer(BlockEntityRegistry.ALUDEL.get(), AludelRenderer::new);
+            event.registerBlockEntityRenderer(BlockEntityRegistry.EXCITATION_COIL.get(), ExcitationCoilRenderer::new);
             event.registerBlockEntityRenderer(BlockEntityRegistry.REFORMATION_STILL.get(), ReformationStillRenderer::new);
             event.registerBlockEntityRenderer(BlockEntityRegistry.SALT_VESSEL.get(), SaltVesselRenderer::new);
             event.registerBlockEntityRenderer(BlockEntityRegistry.MERCURY_VESSEL.get(), MercuryVesselRenderer::new);
@@ -415,11 +443,19 @@ public class Theurgy {
             //event.register(new DynamicFluidContainerModel.Colors(), ItemRegistry.SAL_AMMONIAC_BUCKET.get());
             event.register(Theurgy.loc("mercury_catalyst_tint"), MercuryCatalystBlock.ItemTintSource.MAP_CODEC);
             event.register(Theurgy.loc("mercury_capacitor_tint"), MercuryCapacitorBlock.ItemTintSource.MAP_CODEC);
+            event.register(Theurgy.loc("logistics_connector_tint"), LogisticsConnectorTintSources.ItemTint.MAP_CODEC);
         }
 
         public static void onRegisterBlockColors(RegisterColorHandlersEvent.BlockTintSources event) {
             event.register(List.of(new MercuryCatalystBlock.BlockTintSource()), BlockRegistry.MERCURY_CATALYST.get());
             event.register(List.of(new MercuryCapacitorBlock.BlockTintSource()), BlockRegistry.MERCURY_CAPACITOR.get());
+            event.register(List.of(new LogisticsConnectorTintSources.BlockTint()), BlockRegistry.LOGISTICS_ITEM_CONNECTOR.get());
+            event.register(List.of(new LogisticsConnectorTintSources.BlockTint()), BlockRegistry.LOGISTICS_FLUID_CONNECTOR.get());
+            event.register(List.of(new LogisticsConnectorTintSources.BlockTint()), BlockRegistry.LOGISTICS_MERCURY_FLUX_CONNECTOR.get());
+            event.register(List.of(new LogisticsConnectorTintSources.BlockTint()), LegacyLogisticsRegistry.LEGACY_LOGISTICS_ITEM_INSERTER.get());
+            event.register(List.of(new LogisticsConnectorTintSources.BlockTint()), LegacyLogisticsRegistry.LEGACY_LOGISTICS_ITEM_EXTRACTOR.get());
+            event.register(List.of(new LogisticsConnectorTintSources.BlockTint()), LegacyLogisticsRegistry.LEGACY_LOGISTICS_FLUID_INSERTER.get());
+            event.register(List.of(new LogisticsConnectorTintSources.BlockTint()), LegacyLogisticsRegistry.LEGACY_LOGISTICS_FLUID_EXTRACTOR.get());
         }
 
         public static void onRegisterGuiOverlays(RegisterGuiLayersEvent event) {
@@ -431,28 +467,12 @@ public class Theurgy {
         public static void onRegisterRenderPipelines(RegisterRenderPipelinesEvent event) {
             event.registerPipeline(RenderTypes.DISTANCE_LINES_PIPELINE);
             event.registerPipeline(RenderTypes.APPARATUS_GLASS_PIPELINE);
+            event.registerPipeline(RenderTypes.FLUX_LIGHT_PIPELINE);
+            event.registerPipeline(RenderTypes.LOGISTICS_GLOW_PIPELINE);
         }
 
         public static void onRegisterClientTooltipComponentFactories(RegisterClientTooltipComponentFactoriesEvent event) {
             event.register(ItemStacksTooltip.class, ClientItemStacksTooltip::new);
-        }
-
-        public static void onMouseScrolling(InputEvent.MouseScrollingEvent event) {
-            var minecraft = Minecraft.getInstance();
-            if (minecraft.player != null && minecraft.player.isShiftKeyDown()) {
-                double deltaY = event.getScrollDeltaY();
-                double deltaX = event.getScrollDeltaX();
-                double primaryDelta = (Math.abs(deltaY) >= Math.abs(deltaX)) ? deltaY : deltaX;
-                var stack = minecraft.player.getMainHandItem();
-
-                if (primaryDelta != 0 && stack.getItem() instanceof HandlesOnScroll scrollableItem) {
-                    int shift = ScrollHelper.scroll(primaryDelta);
-                    if (shift != 0) {
-                        scrollableItem.onScroll(minecraft.player, stack, shift);
-                    }
-                    event.setCanceled(true);
-                }
-            }
         }
 
         public static void onRightClick(PlayerInteractEvent.RightClickBlock event) {
@@ -475,7 +495,7 @@ public class Theurgy {
                 return;
             }
 
-            if (BlockRegistry.MERCURY_FLUX_EMITTER.get().selectionBehaviour().onRightClickBlock(event.getLevel(), event.getEntity(), event.getHand(), event.getPos(), event.getFace())) {
+            if (MercuryFluxTransporterSelectionBehaviour.get().onRightClickBlock(event.getLevel(), event.getEntity(), event.getHand(), event.getPos(), event.getFace())) {
                 event.setCanceled(true);
                 event.setCancellationResult(InteractionResult.SUCCESS);
             }
@@ -493,28 +513,10 @@ public class Theurgy {
                 return;
             }
 
-            if (BlockRegistry.MERCURY_FLUX_EMITTER.get().selectionBehaviour().onLeftClickBlock(event.getLevel(), event.getEntity(), event.getHand(), event.getPos(), event.getFace())) {
+            if (MercuryFluxTransporterSelectionBehaviour.get().onLeftClickBlock(event.getLevel(), event.getEntity(), event.getHand(), event.getPos(), event.getFace())) {
                 event.setCanceled(true);
-                return;
-            }
-
-
-            //filter for "abort" to avoid constant calls while held down
-            if (event.getAction() == PlayerInteractEvent.LeftClickBlock.Action.ABORT &&
-                    event.getItemStack().getItem() instanceof HandlesOnLeftClick leftClickableItem) {
-                if (leftClickableItem.onLeftClickBlock(event.getLevel(), event.getEntity(), event.getHand(), event.getPos(), event.getFace())) {
-                    event.setCanceled(true);
-                }
-            }
-        }
-
-        public static void onLeftClickEmpty(PlayerInteractEvent.LeftClickEmpty event) {
-            if (event.getItemStack().getItem() instanceof HandlesOnLeftClick leftClickableItem) {
-                leftClickableItem.onLeftClickEmpty(event.getLevel(), event.getEntity(), event.getHand());
-
-                //this event is only called on client, so we send it to the server if we have a left clickable item
-                Networking.sendToServer(new MessageOnLeftClickEmpty(event.getHand()));
             }
         }
     }
 }
+

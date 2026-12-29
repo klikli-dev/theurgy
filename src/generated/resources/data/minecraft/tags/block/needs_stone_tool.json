@@ -41,6 +41,9 @@
     "theurgy:flux_coil",
     "theurgy:centrifuge_motor",
     "theurgy:centrifuge_chamber",
-    "theurgy:centrifuge_cap"
+    "theurgy:centrifuge_cap",
+    "theurgy:excitation_coil",
+    "theurgy:mercury_flux_battery",
+    "theurgy:mercury_flux_relay"
   ]
 }

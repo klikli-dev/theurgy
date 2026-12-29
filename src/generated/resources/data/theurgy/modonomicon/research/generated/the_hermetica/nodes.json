@@ -347,6 +347,18 @@
     ]
   },
   {
+    "id": "theurgy:generated/the_hermetica/nodes/entry_viewed_once/apparatus_mercury_flux_battery",
+    "required_facts": [
+      "theurgy:generated/the_hermetica/facts/entry_viewed_once/apparatus_mercury_capacitor"
+    ]
+  },
+  {
+    "id": "theurgy:generated/the_hermetica/nodes/entry_viewed_once/apparatus_catalysation_apparatus",
+    "required_facts": [
+      "theurgy:generated/the_hermetica/facts/entry_viewed_once/apparatus_mercury_flux"
+    ]
+  },
+  {
     "id": "theurgy:generated/the_hermetica/nodes/entry_viewed_once/apparatus_caloric_flux_emitter",
     "required_facts": [
       "theurgy:generated/the_hermetica/facts/entry_viewed_once/apparatus_mercury_flux"
@@ -437,13 +449,19 @@
     ]
   },
   {
+    "id": "theurgy:generated/the_hermetica/nodes/entry_viewed_once/apparatus_mercury_flux_relay",
+    "required_facts": [
+      "theurgy:generated/the_hermetica/facts/entry_viewed_once/apparatus_mercury_flux_emitter"
+    ]
+  },
+  {
     "id": "theurgy:generated/the_hermetica/nodes/entry_viewed_once/logistics_lore",
     "required_facts": [
       "theurgy:generated/the_hermetica/facts/entry_viewed_once/logistics_intro"
     ]
   },
   {
-    "id": "theurgy:generated/the_hermetica/nodes/entry_viewed_once/logistics_mercurial_wand",
+    "id": "theurgy:generated/the_hermetica/nodes/entry_viewed_once/logistics_item_connector",
     "required_facts": [
       "theurgy:generated/the_hermetica/facts/entry_viewed_once/logistics_intro"
     ]
@@ -451,39 +469,14 @@
   {
     "id": "theurgy:generated/the_hermetica/nodes/entry_viewed_once/logistics_mercurial_wire",
     "required_facts": [
-      "theurgy:generated/the_hermetica/facts/entry_viewed_once/logistics_intro"
-    ]
-  },
-  {
-    "id": "theurgy:generated/the_hermetica/nodes/entry_viewed_once/logistics_item_extractor",
-    "required_facts": [
-      "theurgy:generated/the_hermetica/facts/entry_viewed_once/logistics_intro"
-    ]
-  },
-  {
-    "id": "theurgy:generated/the_hermetica/nodes/entry_viewed_once/logistics_item_inserter",
-    "required_facts": [
-      "theurgy:generated/the_hermetica/facts/entry_viewed_once/logistics_intro"
-    ]
-  },
-  {
-    "id": "theurgy:generated/the_hermetica/nodes/entry_viewed_once/logistics_fluid_extractor",
-    "required_facts": [
-      "theurgy:generated/the_hermetica/facts/entry_viewed_once/logistics_item_extractor"
-    ]
-  },
-  {
-    "id": "theurgy:generated/the_hermetica/nodes/entry_viewed_once/logistics_fluid_inserter",
-    "required_facts": [
-      "theurgy:generated/the_hermetica/facts/entry_viewed_once/logistics_item_inserter"
+      "theurgy:generated/the_hermetica/facts/entry_viewed_once/logistics_item_connector"
     ]
   },
   {
     "id": "theurgy:generated/the_hermetica/nodes/entry_viewed_once/logistics_logistics_network",
     "required_facts": [
       "theurgy:generated/the_hermetica/facts/entry_viewed_once/logistics_mercurial_wire",
-      "theurgy:generated/the_hermetica/facts/entry_viewed_once/logistics_item_extractor",
-      "theurgy:generated/the_hermetica/facts/entry_viewed_once/logistics_item_inserter"
+      "theurgy:generated/the_hermetica/facts/entry_viewed_once/logistics_item_connector"
     ]
   },
   {
@@ -493,15 +486,9 @@
     ]
   },
   {
-    "id": "theurgy:generated/the_hermetica/nodes/entry_viewed_once/logistics_logistics_nexus",
-    "required_facts": [
-      "theurgy:generated/the_hermetica/facts/entry_viewed_once/logistics_connection_node"
-    ]
-  },
-  {
     "id": "theurgy:generated/the_hermetica/nodes/entry_viewed_once/logistics_list_filter",
     "required_facts": [
-      "theurgy:generated/the_hermetica/facts/entry_viewed_once/logistics_logistics_network"
+      "theurgy:generated/the_hermetica/facts/entry_viewed_once/logistics_item_connector"
     ]
   },
   {
@@ -523,15 +510,39 @@
     ]
   },
   {
+    "id": "theurgy:generated/the_hermetica/nodes/entry_viewed_once/logistics_redstone",
+    "required_facts": [
+      "theurgy:generated/the_hermetica/facts/entry_viewed_once/logistics_item_connector"
+    ]
+  },
+  {
+    "id": "theurgy:generated/the_hermetica/nodes/entry_viewed_once/logistics_mercurial_wand",
+    "required_facts": [
+      "theurgy:generated/the_hermetica/facts/entry_viewed_once/logistics_item_connector"
+    ]
+  },
+  {
+    "id": "theurgy:generated/the_hermetica/nodes/entry_viewed_once/logistics_fluid_connector",
+    "required_facts": [
+      "theurgy:generated/the_hermetica/facts/entry_viewed_once/logistics_item_connector"
+    ]
+  },
+  {
     "id": "theurgy:generated/the_hermetica/nodes/entry_viewed_once/logistics_mercury_flux_connector",
     "required_facts": [
       "theurgy:generated/the_hermetica/facts/entry_viewed_once/logistics_frequency"
     ]
   },
   {
+    "id": "theurgy:generated/the_hermetica/nodes/entry_viewed_once/logistics_logistics_nexus",
+    "required_facts": [
+      "theurgy:generated/the_hermetica/facts/entry_viewed_once/logistics_connection_node"
+    ]
+  },
+  {
     "id": "theurgy:generated/the_hermetica/nodes/entry_viewed_once/logistics_capability_probe",
     "required_facts": [
-      "theurgy:generated/the_hermetica/facts/entry_viewed_once/logistics_frequency"
+      "theurgy:generated/the_hermetica/facts/entry_viewed_once/logistics_connection_node"
     ]
   },
   {

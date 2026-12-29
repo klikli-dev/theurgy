@@ -12,11 +12,12 @@ import com.klikli_dev.theurgy.content.apparatus.liquefactioncauldron.Liquefactio
 import com.klikli_dev.theurgy.content.apparatus.multiblock.boiler.BoilerBlockEntity;
 import com.klikli_dev.theurgy.content.apparatus.multiblock.grinder.GrinderBlockEntity;
 import com.klikli_dev.theurgy.content.apparatus.multiblock.calcinationkiln.CalcinationKilnBlockEntity;
+import com.klikli_dev.theurgy.content.apparatus.multiblock.catalysation.ExcitationCoilBlockEntity;
 import com.klikli_dev.theurgy.content.apparatus.multiblock.collector.CollectorBlockEntity;
 import com.klikli_dev.theurgy.content.apparatus.multiblock.heater.HeaterBlockEntity;
 import com.klikli_dev.theurgy.content.apparatus.multiblock.pump.PumpBlockEntity;
 import com.klikli_dev.theurgy.content.apparatus.multiblock.tank.TankBlockEntity;
-import com.klikli_dev.theurgy.content.apparatus.mercuryfluxemitter.MercuryFluxEmitterBlockEntity;
+import com.klikli_dev.theurgy.content.apparatus.mercuryflux.MercuryFluxTransporterBlockEntity;
 import com.klikli_dev.theurgy.content.capability.HeatProvider;
 import com.klikli_dev.theurgy.content.capability.HeatReceiver;
 import com.klikli_dev.theurgy.content.capability.MercuryFluxHandler;
@@ -24,6 +25,7 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.entity.BlockEntity;
+import net.minecraft.world.level.block.entity.BlockEntityType;
 import net.minecraft.world.level.block.state.properties.BlockStateProperties;
 import net.minecraft.world.level.block.state.properties.DoubleBlockHalf;
 import net.neoforged.neoforge.capabilities.BlockCapability;
@@ -82,6 +84,7 @@ public class CapabilityRegistry {
         registerLogisticsMercuryFluxConnector(event);
         registerMercuryCatalyst(event);
         registerMercuryCapacitor(event);
+        registerMercuryFluxBattery(event);
         registerPyromanticBrazier(event);
         registerReformationArray(event);
     }
@@ -275,6 +278,14 @@ public class CapabilityRegistry {
                 });
 
         event.registerBlockEntity(
+                ITEM_HANDLER,
+                BlockEntityRegistry.EXCITATION_COIL.get(),
+                (blockEntity, side) -> {
+                    var master = blockEntity.getMasterCoil();
+                    return master != null ? master.inputInsertOnly : blockEntity.inputInsertOnly;
+                });
+
+        event.registerBlockEntity(
                 FLUID_HANDLER,
                 BlockEntityRegistry.SAL_AMMONIAC_ACCUMULATOR.get(),
                 (blockEntity, side) -> blockEntity.tank);
@@ -410,6 +421,13 @@ public class CapabilityRegistry {
                 (blockEntity, side) -> blockEntity.getMercuryFluxHandler(side));
     }
 
+    public static void registerMercuryFluxBattery(RegisterCapabilitiesEvent event) {
+        event.registerBlockEntity(
+                MERCURY_FLUX_HANDLER,
+                BlockEntityRegistry.MERCURY_FLUX_BATTERY.get(),
+                (blockEntity, side) -> blockEntity.getMercuryFluxHandler(side));
+    }
+
     public static void registerPyromanticBrazier(RegisterCapabilitiesEvent event) {
         event.registerBlockEntity(
                 ITEM_HANDLER,
@@ -427,34 +445,8 @@ public class CapabilityRegistry {
                 BlockEntityRegistry.SULFURIC_FLUX_EMITTER.get(),
                 (blockEntity, side) -> blockEntity.mercuryFluxHandler);
 
-        event.registerBlockEntity(
-                MERCURY_FLUX_HANDLER,
-                BlockEntityRegistry.MERCURY_FLUX_EMITTER.get(),
-                (blockEntity, side) -> {
-                    MercuryFluxEmitterBlockEntity emitter = blockEntity;
-                    // Only expose capability on the side the emitter is attached to (opposite to FACING)
-                    var blockState = emitter.getBlockState();
-                    var facing = blockState.getValue(BlockStateProperties.FACING);
-                    var attachedSide = facing.getOpposite();
-                    if (side == null || side == attachedSide) {
-                        return emitter.mercuryFluxHandler;
-                    }
-                    return null;
-                });
-
-        event.registerBlockEntity(
-                Capabilities.Energy.BLOCK,
-                BlockEntityRegistry.MERCURY_FLUX_EMITTER.get(),
-                (blockEntity, side) -> {
-                    MercuryFluxEmitterBlockEntity emitter = blockEntity;
-                    var blockState = emitter.getBlockState();
-                    var facing = blockState.getValue(BlockStateProperties.FACING);
-                    var attachedSide = facing.getOpposite();
-                    if (side == null || side == attachedSide) {
-                        return emitter.energyStorage;
-                    }
-                    return null;
-                });
+        registerMercuryFluxTransporter(event, BlockEntityRegistry.MERCURY_FLUX_EMITTER.get());
+        registerMercuryFluxTransporter(event, BlockEntityRegistry.MERCURY_FLUX_RELAY.get());
 
         event.registerBlockEntity(
                 ITEM_HANDLER,
@@ -470,6 +462,34 @@ public class CapabilityRegistry {
                 ITEM_HANDLER,
                 BlockEntityRegistry.REFORMATION_SOURCE_PEDESTAL.get(),
                 (blockEntity, side) -> blockEntity.inputInventory);
+    }
+
+    private static <T extends MercuryFluxTransporterBlockEntity> void registerMercuryFluxTransporter(
+            RegisterCapabilitiesEvent event, BlockEntityType<T> type) {
+        event.registerBlockEntity(
+                MERCURY_FLUX_HANDLER,
+                type,
+                (blockEntity, side) -> {
+                    // Only expose the capability on the side opposite to FACING (the attached side), or unrestricted.
+                    var facing = blockEntity.getBlockState().getValue(BlockStateProperties.FACING);
+                    var attachedSide = facing.getOpposite();
+                    if (side == null || side == attachedSide) {
+                        return blockEntity.mercuryFluxHandler;
+                    }
+                    return null;
+                });
+
+        event.registerBlockEntity(
+                Capabilities.Energy.BLOCK,
+                type,
+                (blockEntity, side) -> {
+                    var facing = blockEntity.getBlockState().getValue(BlockStateProperties.FACING);
+                    var attachedSide = facing.getOpposite();
+                    if (side == null || side == attachedSide) {
+                        return blockEntity.energyStorage;
+                    }
+                    return null;
+                });
     }
 
 }

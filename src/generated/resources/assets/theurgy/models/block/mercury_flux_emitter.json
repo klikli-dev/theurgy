@@ -1,8 +1,5 @@
 {
-  "parent": "theurgy:block/mercury_flux_emitter_template",
   "textures": {
-    "emitter": "theurgy:block/mercury_flux_emitter",
-    "particle": "theurgy:block/emitter_socket",
-    "socket": "theurgy:block/emitter_socket"
+    "particle": "theurgy:block/mercury_flux_emitter"
   }
 }

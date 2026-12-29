@@ -252,6 +252,12 @@
     "trigger_type": "modonomicon:entry_viewed_once"
   },
   {
+    "fact_id": "theurgy:generated/the_hermetica/facts/entry_viewed_once/apparatus_mercury_capacitor",
+    "id": "theurgy:generated/the_hermetica/facts/entry_viewed_once/apparatus_mercury_capacitor_hook",
+    "trigger_target": "theurgy:apparatus/mercury_capacitor",
+    "trigger_type": "modonomicon:entry_viewed_once"
+  },
+  {
     "fact_id": "theurgy:generated/the_hermetica/facts/entry_viewed_once/apparatus_reformation_array",
     "id": "theurgy:generated/the_hermetica/facts/entry_viewed_once/apparatus_reformation_array_hook",
     "trigger_target": "theurgy:apparatus/reformation_array",
@@ -276,21 +282,21 @@
     "trigger_type": "modonomicon:entry_viewed_once"
   },
   {
+    "fact_id": "theurgy:generated/the_hermetica/facts/entry_viewed_once/apparatus_mercury_flux_emitter",
+    "id": "theurgy:generated/the_hermetica/facts/entry_viewed_once/apparatus_mercury_flux_emitter_hook",
+    "trigger_target": "theurgy:apparatus/mercury_flux_emitter",
+    "trigger_type": "modonomicon:entry_viewed_once"
+  },
+  {
     "fact_id": "theurgy:generated/the_hermetica/facts/entry_viewed_once/logistics_intro",
     "id": "theurgy:generated/the_hermetica/facts/entry_viewed_once/logistics_intro_hook",
     "trigger_target": "theurgy:logistics/intro",
     "trigger_type": "modonomicon:entry_viewed_once"
   },
   {
-    "fact_id": "theurgy:generated/the_hermetica/facts/entry_viewed_once/logistics_item_extractor",
-    "id": "theurgy:generated/the_hermetica/facts/entry_viewed_once/logistics_item_extractor_hook",
-    "trigger_target": "theurgy:logistics/item_extractor",
-    "trigger_type": "modonomicon:entry_viewed_once"
-  },
-  {
-    "fact_id": "theurgy:generated/the_hermetica/facts/entry_viewed_once/logistics_item_inserter",
-    "id": "theurgy:generated/the_hermetica/facts/entry_viewed_once/logistics_item_inserter_hook",
-    "trigger_target": "theurgy:logistics/item_inserter",
+    "fact_id": "theurgy:generated/the_hermetica/facts/entry_viewed_once/logistics_item_connector",
+    "id": "theurgy:generated/the_hermetica/facts/entry_viewed_once/logistics_item_connector_hook",
+    "trigger_target": "theurgy:logistics/item_connector",
     "trigger_type": "modonomicon:entry_viewed_once"
   },
   {
@@ -303,12 +309,6 @@
     "fact_id": "theurgy:generated/the_hermetica/facts/entry_viewed_once/logistics_logistics_network",
     "id": "theurgy:generated/the_hermetica/facts/entry_viewed_once/logistics_logistics_network_hook",
     "trigger_target": "theurgy:logistics/logistics_network",
-    "trigger_type": "modonomicon:entry_viewed_once"
-  },
-  {
-    "fact_id": "theurgy:generated/the_hermetica/facts/entry_viewed_once/logistics_connection_node",
-    "id": "theurgy:generated/the_hermetica/facts/entry_viewed_once/logistics_connection_node_hook",
-    "trigger_target": "theurgy:logistics/connection_node",
     "trigger_type": "modonomicon:entry_viewed_once"
   },
   {
@@ -327,6 +327,12 @@
     "fact_id": "theurgy:generated/the_hermetica/facts/entry_viewed_once/logistics_frequency",
     "id": "theurgy:generated/the_hermetica/facts/entry_viewed_once/logistics_frequency_hook",
     "trigger_target": "theurgy:logistics/frequency",
+    "trigger_type": "modonomicon:entry_viewed_once"
+  },
+  {
+    "fact_id": "theurgy:generated/the_hermetica/facts/entry_viewed_once/logistics_connection_node",
+    "id": "theurgy:generated/the_hermetica/facts/entry_viewed_once/logistics_connection_node_hook",
+    "trigger_target": "theurgy:logistics/connection_node",
     "trigger_type": "modonomicon:entry_viewed_once"
   },
   {

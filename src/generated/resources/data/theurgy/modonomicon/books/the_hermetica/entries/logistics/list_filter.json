@@ -26,10 +26,10 @@
   "name": "book.theurgy.the_hermetica.logistics.list_filter.name",
   "parents": [
     {
-      "entry": "theurgy:logistics/logistics_network"
+      "entry": "theurgy:logistics/item_connector"
     }
   ],
-  "sort_number": 11,
-  "x": 9,
+  "sort_number": 6,
+  "x": 5,
   "y": 1
 }

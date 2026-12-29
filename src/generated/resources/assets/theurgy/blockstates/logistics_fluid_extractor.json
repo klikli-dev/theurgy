@@ -2,7 +2,7 @@
   "multipart": [
     {
       "apply": {
-        "model": "theurgy:block/logistics_fluid_extractor",
+        "model": "theurgy:block/logistics_fluid_connector_takes_out",
         "x": 180
       },
       "when": {
@@ -21,7 +21,7 @@
     },
     {
       "apply": {
-        "model": "theurgy:block/logistics_fluid_extractor"
+        "model": "theurgy:block/logistics_fluid_connector_takes_out"
       },
       "when": {
         "facing": "up"
@@ -38,7 +38,7 @@
     },
     {
       "apply": {
-        "model": "theurgy:block/logistics_fluid_extractor",
+        "model": "theurgy:block/logistics_fluid_connector_takes_out",
         "x": 90
       },
       "when": {
@@ -57,7 +57,7 @@
     },
     {
       "apply": {
-        "model": "theurgy:block/logistics_fluid_extractor",
+        "model": "theurgy:block/logistics_fluid_connector_takes_out",
         "x": 90,
         "y": 180
       },
@@ -78,7 +78,7 @@
     },
     {
       "apply": {
-        "model": "theurgy:block/logistics_fluid_extractor",
+        "model": "theurgy:block/logistics_fluid_connector_takes_out",
         "x": 90,
         "y": 270
       },
@@ -99,7 +99,7 @@
     },
     {
       "apply": {
-        "model": "theurgy:block/logistics_fluid_extractor",
+        "model": "theurgy:block/logistics_fluid_connector_takes_out",
         "x": 90,
         "y": 90
       },

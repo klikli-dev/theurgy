@@ -637,6 +637,31 @@ public class ShapedRecipeProvider extends JsonRecipeProvider {
                 .define('m', ItemTagRegistry.ALCHEMICAL_MERCURIES)
         );
 
+        //The battery is an early mercury-flux store: glass, copper and brass only, no flux or legacy blocks.
+        this.makeRecipe(new ShapedRecipeBuilder(
+                ItemRegistry.MERCURY_FLUX_BATTERY.get(), 1)
+                .pattern("gcg")
+                .pattern("bBb")
+                .pattern("gcg")
+                .define('g', Tags.Items.GLASS_BLOCKS)
+                .define('c', Tags.Items.INGOTS_COPPER)
+                .define('b', ItemTagRegistry.INGOTS_BRASS)
+                .define('B', ItemTagRegistry.STORAGE_BLOCKS_BRASS)
+        );
+
+        //The excitation coil must be reachable before any mercury flux exists: no mercury items in its recipe.
+        this.makeRecipe(new ShapedRecipeBuilder(
+                ItemRegistry.EXCITATION_COIL.get(), 1)
+                .pattern("bRb")
+                .pattern("GCG")
+                .pattern("bIb")
+                .define('b', ItemTagRegistry.INGOTS_BRASS)
+                .define('R', Tags.Items.DUSTS_REDSTONE)
+                .define('G', Tags.Items.INGOTS_GOLD)
+                .define('C', Tags.Items.INGOTS_COPPER)
+                .define('I', Tags.Items.INGOTS_IRON)
+        );
+
         this.makeRecipe(this.name(ItemRegistry.CALORIC_FLUX_EMITTER.get()) + "_from_campfire", new ShapedRecipeBuilder(
                 ItemRegistry.CALORIC_FLUX_EMITTER.get(), 1)
                 .pattern(" h ")
@@ -667,6 +692,15 @@ public class ShapedRecipeProvider extends JsonRecipeProvider {
                 .define('g', Tags.Items.INGOTS_GOLD)
                 .define('s', Tags.Items.STONES)
                 .define('m', ItemTagRegistry.ALCHEMICAL_MERCURIES)
+        );
+
+        this.makeRecipe(new ShapedRecipeBuilder(
+                ItemRegistry.MERCURY_FLUX_RELAY.get(), 1)
+                .pattern(" b ")
+                .pattern("bEb")
+                .pattern(" b ")
+                .define('b', ItemTagRegistry.INGOTS_BRASS)
+                .define('E', ItemRegistry.MERCURY_FLUX_EMITTER.get())
         );
 
         this.makeRecipe(new ShapedRecipeBuilder(
@@ -752,7 +786,7 @@ public class ShapedRecipeProvider extends JsonRecipeProvider {
         );
 
         this.makeRecipe(new ShapedRecipeBuilder(
-                ItemRegistry.LOGISTICS_ITEM_INSERTER.get(), 1)
+                ItemRegistry.LOGISTICS_ITEM_CONNECTOR.get(), 1)
                 .pattern("m")
                 .pattern("c")
                 .define('m', ItemRegistry.MERCURY_SHARD)
@@ -760,28 +794,10 @@ public class ShapedRecipeProvider extends JsonRecipeProvider {
         );
 
         this.makeRecipe(new ShapedRecipeBuilder(
-                ItemRegistry.LOGISTICS_ITEM_EXTRACTOR.get(), 1)
-                .pattern("c")
-                .pattern("m")
-                .define('m', ItemRegistry.MERCURY_SHARD)
-                .define('c', Tags.Items.INGOTS_COPPER)
-        );
-
-        this.makeRecipe(new ShapedRecipeBuilder(
-                ItemRegistry.LOGISTICS_FLUID_INSERTER.get(), 1)
+                ItemRegistry.LOGISTICS_FLUID_CONNECTOR.get(), 1)
                 .pattern("d")
                 .pattern("m")
                 .pattern("c")
-                .define('d', Tags.Items.DYES_BLUE)
-                .define('m', ItemRegistry.MERCURY_SHARD)
-                .define('c', Tags.Items.INGOTS_COPPER)
-        );
-
-        this.makeRecipe(new ShapedRecipeBuilder(
-                ItemRegistry.LOGISTICS_FLUID_EXTRACTOR.get(), 1)
-                .pattern("d")
-                .pattern("c")
-                .pattern("m")
                 .define('d', Tags.Items.DYES_BLUE)
                 .define('m', ItemRegistry.MERCURY_SHARD)
                 .define('c', Tags.Items.INGOTS_COPPER)

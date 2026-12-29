@@ -8,12 +8,15 @@ import com.klikli_dev.theurgy.TheurgyConstants;
 import com.klikli_dev.theurgy.content.behaviour.logistics.HasLeafNodeBehaviour;
 import com.klikli_dev.theurgy.content.behaviour.logistics.HasWireEndPoint;
 import com.klikli_dev.theurgy.content.render.Color;
+import com.klikli_dev.theurgy.content.render.itemhud.ItemHUDProvider;
 import com.klikli_dev.theurgy.content.render.outliner.Outliner;
 import com.klikli_dev.theurgy.logistics.Logistics;
 import com.klikli_dev.theurgy.logistics.Wire;
 import com.klikli_dev.theurgy.logistics.WireEndPoint;
+import com.klikli_dev.theurgy.logistics.WireLinkState;
 import com.klikli_dev.theurgy.logistics.Wires;
 import net.minecraft.ChatFormatting;
+import net.minecraft.core.BlockPos;
 import net.minecraft.core.GlobalPos;
 import net.minecraft.network.chat.Component;
 import net.minecraft.world.InteractionHand;
@@ -25,13 +28,17 @@ import net.minecraft.world.item.TooltipFlag;
 import net.minecraft.world.item.component.TooltipDisplay;
 import net.minecraft.world.item.context.UseOnContext;
 import net.minecraft.world.level.Level;
+import net.minecraft.world.phys.BlockHitResult;
+import net.minecraft.world.phys.HitResult;
 import net.minecraft.world.phys.shapes.Shapes;
 import org.jetbrains.annotations.NotNull;
+import org.jetbrains.annotations.Nullable;
 
+import java.util.List;
 import java.util.Objects;
 import java.util.function.Consumer;
 
-public class WireItem extends Item {
+public class WireItem extends Item implements ItemHUDProvider {
 
     private final int maxRange;
 
@@ -53,40 +60,84 @@ public class WireItem extends Item {
                 Shapes.block().bounds().move(wirePoint.pos()), 1).colored(Color.YELLOW).lineWidth(1 / 32f);
     }
 
+    public int maxRange() {
+        return this.maxRange;
+    }
+
+    public static int distance(BlockPos from, BlockPos to) {
+        return from.distManhattan(to);
+    }
+
     @Override
     public @NotNull InteractionResult useOn(UseOnContext pContext) {
         var stack = pContext.getItemInHand();
+        var player = Objects.requireNonNull(pContext.getPlayer());
+        var level = pContext.getLevel();
 
-        //TODO: wires do not exist on client wire cache (only render cache)
-        //      so when we check for getWire we get null -> and thus we may return the wrong interactionresult and never run the serverside logkc
-
-        if (!this.isWireEndPoint(pContext)) {
-            if (Objects.requireNonNull(pContext.getPlayer()).isShiftKeyDown()) {
+        //Sneak-click cancels a chosen start point on any block, including another connector.
+        if (player.isShiftKeyDown()) {
+            if (WireEndPoint.load(stack) != null) {
                 WireEndPoint.removeFrom(stack);
+                if (!level.isClientSide()) {
+                    player.sendOverlayMessage(Component.translatable(TheurgyConstants.I18n.Message.WIRE_CANCELLED));
+                }
                 return InteractionResult.SUCCESS;
             }
             return InteractionResult.FAIL;
         }
 
-        var wirePoint = WireEndPoint.load(stack);
-
-        if (wirePoint != null) {
-            var existingWire = this.getWire(pContext, wirePoint);
-            if (existingWire != null) {
-                return this.disconnectWire(pContext, existingWire);
-            } else {
-                return this.connectWire(pContext, wirePoint);
-            }
-        } else {
-            return this.storeWireEndPoint(pContext);
+        if (!this.isWireEndPoint(pContext)) {
+            return InteractionResult.FAIL;
         }
+
+        var wirePoint = WireEndPoint.load(stack);
+        if (wirePoint == null) {
+            this.storeWireEndPoint(pContext);
+            return InteractionResult.SUCCESS;
+        }
+
+        var pos = pContext.getClickedPos();
+        var existingWire = this.getWire(pContext, wirePoint);
+        var state = WireLinkState.forEndpoint(wirePoint.level(), level.dimension(), wirePoint.pos(), pos, existingWire, this.maxRange);
+        return switch (state) {
+            case WRONG_DIMENSION -> {
+                if (!level.isClientSide()) {
+                    player.sendOverlayMessage(Component.translatable(TheurgyConstants.I18n.Message.WIRE_WRONG_DIMENSION)
+                            .withStyle(ChatFormatting.RED));
+                }
+                yield InteractionResult.FAIL;
+            }
+            case SAME_BLOCK -> {
+                if (!level.isClientSide()) {
+                    player.sendOverlayMessage(Component.translatable(TheurgyConstants.I18n.Message.WIRE_SAME_BLOCK)
+                            .withStyle(ChatFormatting.RED));
+                }
+                yield InteractionResult.FAIL;
+            }
+            case OUT_OF_RANGE -> {
+                if (!level.isClientSide()) {
+                    int distance = distance(wirePoint.pos(), pos);
+                    player.sendOverlayMessage(Component.translatable(TheurgyConstants.I18n.Message.WIRE_TOO_FAR,
+                            distance, this.maxRange).withStyle(ChatFormatting.RED));
+                }
+                yield InteractionResult.FAIL;
+            }
+            case REMOVE -> this.disconnectWire(pContext, existingWire);
+            case CONNECT -> this.connectWire(pContext, wirePoint);
+        };
     }
 
     @Override
     public @NotNull InteractionResult use(@NotNull Level level, @NotNull Player player, @NotNull InteractionHand usedHand) {
         if (usedHand == InteractionHand.MAIN_HAND && player.isShiftKeyDown()) {
-            WireEndPoint.removeFrom(player.getMainHandItem());
-            return InteractionResult.SUCCESS;
+            var stack = player.getMainHandItem();
+            if (WireEndPoint.load(stack) != null) {
+                WireEndPoint.removeFrom(stack);
+                if (!level.isClientSide()) {
+                    player.sendOverlayMessage(Component.translatable(TheurgyConstants.I18n.Message.WIRE_CANCELLED));
+                }
+                return InteractionResult.SUCCESS;
+            }
         }
 
         return super.use(level, player, usedHand);
@@ -105,6 +156,26 @@ public class WireItem extends Item {
         }
     }
 
+    @Override
+    public void appendHUDText(Player player, HitResult hitResult, ItemStack stack, @Nullable Level level, List<Component> lines) {
+        if (level == null || !(stack.getItem() instanceof WireItem wireItem)) {
+            return;
+        }
+        var wirePoint = WireEndPoint.load(stack);
+        if (wirePoint == null) {
+            return;
+        }
+        if (wirePoint.level() != level.dimension()) {
+            lines.add(Component.translatable(TheurgyConstants.I18n.Message.WIRE_WRONG_DIMENSION).withStyle(ChatFormatting.RED));
+            return;
+        }
+        if (hitResult instanceof BlockHitResult blockHitResult) {
+            int distance = distance(wirePoint.pos(), blockHitResult.getBlockPos());
+            lines.add(Component.translatable(TheurgyConstants.I18n.Message.WIRE_DISTANCE, distance, wireItem.maxRange)
+                    .withStyle(distance <= wireItem.maxRange ? ChatFormatting.GRAY : ChatFormatting.RED));
+        }
+    }
+
     protected Wire getWire(UseOnContext pContext, WireEndPoint wireEndPoint) {
         if (wireEndPoint.level() != pContext.getLevel().dimension())
             return null; //theoretically we could have a wire in place in the same spot in another dimension
@@ -120,25 +191,16 @@ public class WireItem extends Item {
     }
 
     protected InteractionResult connectWire(UseOnContext pContext, WireEndPoint wireEndPoint) {
-        if (wireEndPoint.level() != pContext.getLevel().dimension())
-            return InteractionResult.FAIL; //can't do cables across dimensions
-
         var pos = pContext.getClickedPos();
-        if (wireEndPoint.pos().equals(pos))
-            return InteractionResult.FAIL; //can't connect to self
-
-        if (wireEndPoint.pos().distManhattan(pos) > this.maxRange)
-            return InteractionResult.FAIL; //can't connect to points too far away
-
         var stack = pContext.getItemInHand();
+        var player = Objects.requireNonNull(pContext.getPlayer());
         WireEndPoint.removeFrom(stack);
 
-        if (!Objects.requireNonNull(pContext.getPlayer()).getAbilities().instabuild) {
+        if (!player.getAbilities().instabuild) {
             stack.shrink(1);
         }
 
         var level = pContext.getLevel();
-
         Wires.get(level).addWire(new Wire(wireEndPoint.pos(), pos));
 
         if (!level.isClientSide()) {
@@ -153,6 +215,9 @@ public class WireItem extends Item {
             if (level.getBlockEntity(posB.pos()) instanceof HasLeafNodeBehaviour<?, ?> blockEntity) {
                 blockEntity.leafNodes().forEach(Logistics.get()::add);
             }
+
+            player.sendOverlayMessage(Component.translatable(TheurgyConstants.I18n.Message.WIRE_CONNECTED,
+                    distance(wireEndPoint.pos(), pos)).withStyle(ChatFormatting.GREEN));
         }
 
         return InteractionResult.SUCCESS;
@@ -160,10 +225,11 @@ public class WireItem extends Item {
 
     protected InteractionResult disconnectWire(UseOnContext pContext, Wire wire) {
         var stack = pContext.getItemInHand();
+        var player = Objects.requireNonNull(pContext.getPlayer());
 
         WireEndPoint.removeFrom(stack); //removing the wire should also remove the stored wire endpoint, otherwise our next click creates a new wire from the start of this old wire.
 
-        if (!Objects.requireNonNull(pContext.getPlayer()).getAbilities().instabuild) {
+        if (!player.getAbilities().instabuild) {
             stack.grow(1); //return the wire item
         }
 
@@ -174,6 +240,8 @@ public class WireItem extends Item {
             var posA = GlobalPos.of(level.dimension(), wire.from());
             var posB = GlobalPos.of(level.dimension(), wire.to());
             Logistics.get().remove(posA, posB);
+            player.sendOverlayMessage(Component.translatable(TheurgyConstants.I18n.Message.WIRE_REMOVED)
+                    .withStyle(ChatFormatting.GREEN));
         }
 
         return InteractionResult.SUCCESS;
@@ -181,9 +249,14 @@ public class WireItem extends Item {
 
     protected InteractionResult storeWireEndPoint(UseOnContext pContext) {
         var stack = pContext.getItemInHand();
-
+        var player = Objects.requireNonNull(pContext.getPlayer());
         var wirePoint = new WireEndPoint(pContext.getClickedPos(), pContext.getLevel().dimension());
         wirePoint.save(stack);
+
+        if (!pContext.getLevel().isClientSide()) {
+            player.sendOverlayMessage(Component.translatable(TheurgyConstants.I18n.Message.WIRE_START_CHOSEN,
+                    wirePoint.pos().getX(), wirePoint.pos().getY(), wirePoint.pos().getZ()).withStyle(ChatFormatting.GREEN));
+        }
 
         return InteractionResult.SUCCESS;
     }

@@ -1,0 +1,16 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "key": {
+    "E": "theurgy:mercury_flux_emitter",
+    "b": "#c:ingots/brass"
+  },
+  "pattern": [
+    " b ",
+    "bEb",
+    " b "
+  ],
+  "result": {
+    "id": "theurgy:mercury_flux_relay"
+  }
+}

@@ -28,6 +28,7 @@ import net.minecraft.client.renderer.state.level.CameraRenderState;
 import net.minecraft.core.Direction;
 import net.minecraft.resources.Identifier;
 import net.minecraft.world.level.Level;
+import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
 import org.jspecify.annotations.Nullable;
 
@@ -62,6 +63,11 @@ public class SulfurRegulatorRenderer extends ApparatusGeoBlockRenderer<SulfurReg
                 be -> be.getDial() >= IncubationConstants.MIN_DIAL, true, false, false);
         this.itemModelResolver = context.itemModelResolver();
         this.withRenderLayer(new AspectRingTintLayer(this));
+    }
+
+    @Override
+    public AABB getRenderBoundingBox(SulfurRegulatorBlockEntity blockEntity) {
+        return super.getRenderBoundingBox(blockEntity).minmax(new AABB(blockEntity.getBlockPos()).inflate(BrassPipeRenderer.MAX_INSET));
     }
 
     @Override

@@ -11,6 +11,8 @@ import com.klikli_dev.theurgy.content.behaviour.logistics.ExtractorNodeBehaviour
 import com.klikli_dev.theurgy.content.behaviour.logistics.InserterNodeBehaviour;
 import com.klikli_dev.theurgy.content.behaviour.logistics.LeafNodeBehaviour;
 import com.klikli_dev.theurgy.content.behaviour.logistics.LeafNodeMode;
+import net.minecraft.world.item.DyeColor;
+import org.jetbrains.annotations.Nullable;
 import it.unimi.dsi.fastutil.objects.ObjectOpenHashSet;
 import net.minecraft.core.GlobalPos;
 import net.neoforged.neoforge.capabilities.BlockCapability;
@@ -23,31 +25,48 @@ import java.util.Set;
  * <p>
  * A network is simply a collection of nodes that are connected directly or indirectly.
  * The interesting feature of the network is the leaf nodes - only those are interacted with by the outside.
- * The leaf nodes form sub-networks that are defined by the capability type they support, and by a frequency.
+ * The leaf nodes form sub-networks that are defined by the capability type they support, and by a colour.
  */
 public class LogisticsNetwork {
     private final Set<GlobalPos> nodes = new ObjectOpenHashSet<>();
     private final Set<TrackedLeafNode> leafNodes = new ObjectOpenHashSet<>();
     private final SetMultimap<Key, GlobalPos> keyToLeafNodes = HashMultimap.create();
+    private long version;
 
     public Set<GlobalPos> nodes() {
         return this.nodes;
+    }
+
+    /**
+     * Monotonic change counter for caches that depend on the set of nodes, leaf nodes, frequencies or target
+     * capabilities of this network. Any mutation of those bumps the version.
+     */
+    public long version() {
+        return this.version;
+    }
+
+    private void bumpVersion() {
+        this.version++;
     }
 
     public Set<GlobalPos> getLeafNodes(Key key) {
         return this.keyToLeafNodes.get(key);
     }
 
-    public Set<GlobalPos> getLeafNodes(BlockCapability<?, ?> capability, int frequency) {
-        return this.getLeafNodes(new Key(capability, frequency));
+    public Set<GlobalPos> getLeafNodes(BlockCapability<?, ?> capability, @Nullable DyeColor colour) {
+        return this.getLeafNodes(new Key(capability, colour));
     }
 
     public void addNode(GlobalPos pos) {
-        this.nodes.add(pos);
+        if (this.nodes.add(pos)) {
+            this.bumpVersion();
+        }
     }
 
     public void removeNode(GlobalPos pos) {
-        this.nodes.remove(pos);
+        if (this.nodes.remove(pos)) {
+            this.bumpVersion();
+        }
     }
 
     public void addLeafNode(LeafNodeBehaviour<?, ?> leafNode) {
@@ -59,6 +78,7 @@ public class LogisticsNetwork {
         if (leafNode.mode() == LeafNodeMode.EXTRACT) {
             this.onLoadExtractNode(leafNode.asExtractor());
         }
+        this.bumpVersion();
     }
 
     public void removeLeafNode(LeafNodeBehaviour<?, ?> leafNode) {
@@ -70,6 +90,7 @@ public class LogisticsNetwork {
         if (leafNode.mode() == LeafNodeMode.EXTRACT) {
             this.onUnloadExtractNode(leafNode.asExtractor());
         }
+        this.bumpVersion();
     }
 
     /**
@@ -79,17 +100,20 @@ public class LogisticsNetwork {
     public void trackLeafNode(LeafNodeBehaviour<?, ?> leafNode) {
         var pos = leafNode.globalPos();
         this.leafNodes.add(new TrackedLeafNode(pos, leafNode.capabilityType()));
-        this.keyToLeafNodes.put(new Key(leafNode.capabilityType(), leafNode.frequency()), pos);
+        this.keyToLeafNodes.put(new Key(leafNode.capabilityType(), leafNode.colour()), pos);
+        this.bumpVersion();
     }
 
     public void untrackLeafNode(LeafNodeBehaviour<?, ?> leafNode) {
         var pos = leafNode.globalPos();
         this.leafNodes.remove(new TrackedLeafNode(pos, leafNode.capabilityType()));
-        this.keyToLeafNodes.remove(new Key(leafNode.capabilityType(), leafNode.frequency()), pos);
+        this.keyToLeafNodes.remove(new Key(leafNode.capabilityType(), leafNode.colour()), pos);
+        this.bumpVersion();
     }
 
     public <T, C> void onInserterNodeTargetAdded(GlobalPos targetPos, BlockCapabilityCache<T, C> capability, InserterNodeBehaviour<T, C> leafNode) {
-        var otherNodes = this.getLeafNodes(leafNode.capabilityType(), leafNode.frequency());
+        this.bumpVersion();
+        var otherNodes = this.getLeafNodes(leafNode.capabilityType(), leafNode.colour());
         for (var other : otherNodes) {
             if (other.equals(leafNode.globalPos())) { //skip self
                 continue;
@@ -106,7 +130,8 @@ public class LogisticsNetwork {
     }
 
     public <T, C> void onInserterNodeTargetRemoved(GlobalPos targetPos, InserterNodeBehaviour<T, C> leafNode) {
-        var otherNodes = this.getLeafNodes(leafNode.capabilityType(), leafNode.frequency());
+        this.bumpVersion();
+        var otherNodes = this.getLeafNodes(leafNode.capabilityType(), leafNode.colour());
         for (var other : otherNodes) {
             if (other.equals(leafNode.globalPos())) { //skip self
                 continue;
@@ -123,31 +148,32 @@ public class LogisticsNetwork {
     }
 
 
-    public <T, C> void onFrequencyChange(LeafNodeBehaviour<T, C> leafNode, BlockCapability<T, C> capability, int oldFrequency, int newFrequency) {
+    public <T, C> void onColourChange(LeafNodeBehaviour<T, C> leafNode, BlockCapability<T, C> capability, @Nullable DyeColor oldColour, @Nullable DyeColor newColour) {
         var pos = leafNode.globalPos();
-        var oldKey = new Key(capability, oldFrequency);
-        var newKey = new Key(capability, newFrequency);
+        var oldKey = new Key(capability, oldColour);
+        var newKey = new Key(capability, newColour);
 
         this.keyToLeafNodes.remove(oldKey, pos);
         this.keyToLeafNodes.put(newKey, pos);
+        this.bumpVersion();
 
         //Note: When we update the network, it only updates currently loaded leaf nodes.
         //      That is ok -> the unloaded ones re-query their status when they are loaded.
 
         if (leafNode.mode() == LeafNodeMode.INSERT) {
-            this.onInsertNodeFrequencyChange(leafNode.asInserter(), oldKey, newKey);
+            this.onInsertNodeColourChange(leafNode.asInserter(), oldKey, newKey);
         }
         if (leafNode.mode() == LeafNodeMode.EXTRACT) {
-            this.onExtractNodeFrequencyChange(leafNode.asExtractor(), oldKey, newKey);
+            this.onExtractNodeColourChange(leafNode.asExtractor(), oldKey, newKey);
         }
     }
 
-    protected <T, C> void onExtractNodeFrequencyChange(ExtractorNodeBehaviour<T, C> leafNode, Key oldKey, Key newKey) {
+    protected <T, C> void onExtractNodeColourChange(ExtractorNodeBehaviour<T, C> leafNode, Key oldKey, Key newKey) {
         this.onUnloadExtractNode(leafNode, oldKey);
         this.onLoadExtractNode(leafNode, newKey);
     }
 
-    protected <T, C> void onInsertNodeFrequencyChange(InserterNodeBehaviour<T, C> leafNode, Key oldKey, Key newKey) {
+    protected <T, C> void onInsertNodeColourChange(InserterNodeBehaviour<T, C> leafNode, Key oldKey, Key newKey) {
         this.onUnloadInsertNode(leafNode, oldKey);
         this.onLoadInsertNode(leafNode, newKey);
     }
@@ -155,10 +181,10 @@ public class LogisticsNetwork {
     /**
      * Shorthand for loads called from the node itself.
      * Does not need to provide the key separately, because it is unchanged.
-     * The main overload is also used for frequency changes so we need to be able to manually specify a key.
+     * The main overload is also used for colour changes so we need to be able to manually specify a key.
      */
     public <T, C> void onLoadExtractNode(ExtractorNodeBehaviour<T, C> leafNode) {
-        this.onLoadExtractNode(leafNode, new Key(leafNode.capabilityType(), leafNode.frequency()));
+        this.onLoadExtractNode(leafNode, new Key(leafNode.capabilityType(), leafNode.colour()));
     }
 
     /**
@@ -185,10 +211,10 @@ public class LogisticsNetwork {
     /**
      * Shorthand for unloads called from the node itself.
      * Does not need to provide the key separately, because it is unchanged.
-     * The main overload is also used for frequency changes so we need to be able to manually specify a key.
+     * The main overload is also used for colour changes so we need to be able to manually specify a key.
      */
     public <T, C> void onUnloadExtractNode(ExtractorNodeBehaviour<T, C> leafNode) {
-        this.onUnloadExtractNode(leafNode, new Key(leafNode.capabilityType(), leafNode.frequency()));
+        this.onUnloadExtractNode(leafNode, new Key(leafNode.capabilityType(), leafNode.colour()));
     }
 
     /**
@@ -202,10 +228,10 @@ public class LogisticsNetwork {
     /**
      * Shorthand for loads called from the node itself.
      * Does not need to provide the key separately, because it is unchanged.
-     * The main overload is also used for frequency changes so we need to be able to manually specify a key.
+     * The main overload is also used for colour changes so we need to be able to manually specify a key.
      */
     public <T, C> void onLoadInsertNode(InserterNodeBehaviour<T, C> leafNode) {
-        this.onLoadInsertNode(leafNode, new Key(leafNode.capabilityType(), leafNode.frequency()));
+        this.onLoadInsertNode(leafNode, new Key(leafNode.capabilityType(), leafNode.colour()));
     }
 
     /**
@@ -232,10 +258,10 @@ public class LogisticsNetwork {
     /**
      * Shorthand for unloads called from the node itself.
      * Does not need to provide the key separately, because it is unchanged.
-     * The main overload is also used for frequency changes so we need to be able to manually specify a key.
+     * The main overload is also used for colour changes so we need to be able to manually specify a key.
      */
     public <T, C> void onUnloadInsertNode(InserterNodeBehaviour<T, C> leafNode) {
-        this.onUnloadInsertNode(leafNode, new Key(leafNode.capabilityType(), leafNode.frequency()));
+        this.onUnloadInsertNode(leafNode, new Key(leafNode.capabilityType(), leafNode.colour()));
     }
 
     /**
@@ -266,6 +292,7 @@ public class LogisticsNetwork {
         this.nodes.addAll(other.nodes);
         this.leafNodes.addAll(other.leafNodes);
         this.keyToLeafNodes.putAll(other.keyToLeafNodes);
+        this.bumpVersion();
     }
 
     /**
@@ -300,9 +327,10 @@ public class LogisticsNetwork {
             }
         }
         Logistics.get().disableLeafNodeCache();
+        this.bumpVersion();
     }
 
-    public record Key(BlockCapability<?, ?> capability, int frequency) {
+    public record Key(BlockCapability<?, ?> capability, @Nullable DyeColor colour) {
     }
 
     public record TrackedLeafNode(GlobalPos pos, BlockCapability<?, ?> capability) {

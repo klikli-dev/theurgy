@@ -42,6 +42,13 @@ public abstract class Filter {
         return this.filterItemStack;
     }
 
+    /**
+     * Whether a filter item is attached, independently of whether its configuration currently restricts any matches.
+     */
+    public boolean hasFilterItem() {
+        return !this.filterItemStack.isEmpty();
+    }
+
     protected abstract void initFromFilterItemStack(HolderLookup.Provider provider, ItemStack filterItemStack);
 
     public boolean test(Level level, ItemStack stack) {
@@ -56,5 +63,9 @@ public abstract class Filter {
 
     public abstract boolean test(Level level, FluidStack stack, boolean matchDataComponents);
 
-    public abstract boolean isEmpty();
+    /**
+     * Whether this filter can reject matches. This is independent of {@link #hasFilterItem()}: an attached filter can be
+     * unconfigured and accept everything, and an attached empty allow-list restricts everything.
+     */
+    public abstract boolean restricts();
 }

@@ -89,6 +89,14 @@ public class ApparatusCategory extends CategoryProvider {
         mercuryCapacitorEntry.addParent(this.parent(mercuryCatalystEntry));
         this.layout().entry(mercuryCapacitorEntry).below(mercuryCatalystEntry, 2);
 
+        var mercuryFluxBatteryEntry = this.add(new MercuryFluxBatteryEntry(this).generate());
+        mercuryFluxBatteryEntry.addParent(this.parent(mercuryCapacitorEntry));
+        this.layout().entry(mercuryFluxBatteryEntry).rightOf(mercuryCapacitorEntry, 2);
+
+        var catalysationApparatusEntry = this.add(new CatalysationApparatusEntry(this).generate());
+        catalysationApparatusEntry.addParent(this.parent(mercuryFluxEntry));
+        this.layout().entry(catalysationApparatusEntry).below(mercuryCapacitorEntry, 2);
+
         var caloricFluxEmitterEntry = this.add(new CaloricFluxEmitterEntry(this).generate());
         caloricFluxEmitterEntry.addParent(this.parent(mercuryFluxEntry));
         this.layout().entry(caloricFluxEmitterEntry).above(mercuryFluxEntry, 2);
@@ -170,6 +178,11 @@ public class ApparatusCategory extends CategoryProvider {
         var reformationStillEntry = this.add(new ReformationStillEntry(this).generate());
         reformationStillEntry.addParent(this.parent(principlesEntry));
         this.layout().entry(reformationStillEntry).below(exaltationApparatusEntry, 2);
+
+        // Mercury flux relay appended last to preserve existing sort numbers.
+        var mercuryFluxRelayEntry = this.add(new MercuryFluxRelayEntry(this).generate());
+        mercuryFluxRelayEntry.addParent(this.parent(mercuryFluxEmitterEntry));
+        this.layout().entry(mercuryFluxRelayEntry).rightOf(mercuryFluxEmitterEntry, 2);
     }
 
     @Override

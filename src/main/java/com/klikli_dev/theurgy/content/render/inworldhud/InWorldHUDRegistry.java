@@ -6,6 +6,7 @@ package com.klikli_dev.theurgy.content.render.inworldhud;
 
 import com.klikli_dev.theurgy.Theurgy;
 import com.klikli_dev.theurgy.content.render.inworldhud.provider.*;
+import com.klikli_dev.theurgy.registry.BlockRegistry;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.server.level.ServerLevel;
@@ -39,6 +40,15 @@ public class InWorldHUDRegistry {
         registerGenericProvider(new ItemStorageInWorldHUDProvider());
 
         registerBlockProvider(MercuryCatalystInWorldHUDProvider.appliesBlock(), new MercuryCatalystInWorldHUDProvider());
+        var mercuryFluxInfrastructure = new MercuryFluxInfrastructureInWorldHUDProvider();
+        registerBlockProvider(BlockRegistry.MERCURY_FLUX_EMITTER.get(), mercuryFluxInfrastructure);
+        registerBlockProvider(BlockRegistry.MERCURY_FLUX_RELAY.get(), mercuryFluxInfrastructure);
+        registerBlockProvider(BlockRegistry.LOGISTICS_MERCURY_FLUX_CONNECTOR.get(), mercuryFluxInfrastructure);
+
+        var logisticsConnector = new LogisticsConnectorInWorldHUDProvider();
+        registerBlockProvider(BlockRegistry.LOGISTICS_ITEM_CONNECTOR.get(), logisticsConnector);
+        registerBlockProvider(BlockRegistry.LOGISTICS_FLUID_CONNECTOR.get(), logisticsConnector);
+        registerBlockProvider(BlockRegistry.LOGISTICS_CONNECTION_NODE.get(), new LogisticsNodeInWorldHUDProvider());
 
         defaultsRegistered = true;
     }

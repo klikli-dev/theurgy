@@ -20,8 +20,15 @@ import com.klikli_dev.theurgy.content.apparatus.multiblock.steamengine.SteamEngi
 import com.klikli_dev.theurgy.content.apparatus.multiblock.collector.CollectorBlock;
 import com.klikli_dev.theurgy.content.apparatus.multiblock.crystallizer.CrystallizerBlock;
 import com.klikli_dev.theurgy.content.apparatus.multiblock.heater.HeaterBlock;
+import com.klikli_dev.theurgy.content.apparatus.logistics.legacy.LegacyLogisticsRegistry;
+import com.klikli_dev.theurgy.content.apparatus.logisticsfluidconnector.LogisticsFluidConnectorBlock;
 import com.klikli_dev.theurgy.content.apparatus.logisticsitemconnector.LogisticsItemConnectorBlock;
+import com.klikli_dev.theurgy.content.apparatus.logisticsmercuryfluxconnector.LogisticsMercuryFluxConnectorBlock;
+import com.klikli_dev.theurgy.content.behaviour.logistics.LogisticsConnectorDirection;
+import com.klikli_dev.theurgy.logistics.LogisticsConnectorTintSources;
 import com.klikli_dev.theurgy.content.apparatus.mercurycapacitor.MercuryCapacitorBlock;
+import com.klikli_dev.theurgy.content.apparatus.mercuryfluxbattery.MercuryFluxBatteryBlock;
+import com.klikli_dev.theurgy.content.apparatus.mercuryfluxbattery.render.MercuryFluxBatteryItemRenderer;
 import com.klikli_dev.theurgy.content.apparatus.mercurycatalyst.MercuryCatalystBlock;
 import com.klikli_dev.theurgy.registry.BlockRegistry;
 import com.mojang.math.Quadrant;
@@ -34,9 +41,12 @@ import net.minecraft.client.data.models.model.ModelInstance;
 import net.minecraft.client.renderer.block.dispatch.Variant;
 import net.minecraft.client.renderer.block.dispatch.VariantMutator;
 import net.minecraft.client.renderer.item.CuboidItemModelWrapper;
+import net.minecraft.client.renderer.item.properties.select.DisplayContext;
 import net.minecraft.core.Direction;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.resources.Identifier;
+import net.minecraft.util.Mth;
+import net.minecraft.world.item.ItemDisplayContext;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.PipeBlock;
 import net.minecraft.world.level.block.state.properties.BlockStateProperties;
@@ -81,9 +91,11 @@ public class TheurgyBlockModelSubProvider {
         this.registerLogisticsNexus(blockModels, itemModels);
         this.registerMercuryCatalyst(blockModels, itemModels);
         this.registerMercuryCapacitor(blockModels, itemModels);
+        this.registerMercuryFluxBattery(blockModels, itemModels);
         this.registerCaloricFluxEmitter(blockModels, itemModels);
         this.registerSulfuricFluxEmitter(blockModels, itemModels);
         this.registerMercuryFluxEmitter(blockModels, itemModels);
+        this.registerMercuryFluxRelay(blockModels, itemModels);
         this.registerSimpleTemplateBlock(blockModels, itemModels, BlockRegistry.REFORMATION_SOURCE_PEDESTAL.get(), "block/reformation_source_pedestal_template", Map.of(
                 "texture", Theurgy.loc("block/reformation_source_pedestal"),
                 "particle", Identifier.withDefaultNamespace("block/copper_block")
@@ -98,12 +110,7 @@ public class TheurgyBlockModelSubProvider {
         ));
         this.registerFermentationVat(blockModels, itemModels);
         this.registerDigestionVat(blockModels, itemModels);
-        this.registerLogisticsConnectorFilter(blockModels);
-        this.registerLogisticsConnector(blockModels, itemModels, BlockRegistry.LOGISTICS_ITEM_INSERTER.get(), Theurgy.loc("block/logistics_item_inserter"));
-        this.registerLogisticsConnector(blockModels, itemModels, BlockRegistry.LOGISTICS_ITEM_EXTRACTOR.get(), Theurgy.loc("block/logistics_item_extractor"));
-        this.registerLogisticsConnector(blockModels, itemModels, BlockRegistry.LOGISTICS_FLUID_INSERTER.get(), Theurgy.loc("block/logistics_fluid_inserter"));
-        this.registerLogisticsConnector(blockModels, itemModels, BlockRegistry.LOGISTICS_FLUID_EXTRACTOR.get(), Theurgy.loc("block/logistics_fluid_extractor"));
-        this.registerLogisticsConnector(blockModels, itemModels, BlockRegistry.LOGISTICS_MERCURY_FLUX_CONNECTOR.get(), Theurgy.loc("block/logistics_mercury_flux_connector"));
+        this.registerLogisticsConnectors(blockModels, itemModels);
         this.registerLogisticsProbe(blockModels, itemModels, BlockRegistry.LOGISTICS_CAPABILITY_PROBE.get(), Theurgy.loc("block/logistics_capability_probe"));
         this.registerLogisticsCapabilityProxy(blockModels, itemModels, BlockRegistry.LOGISTICS_CAPABILITY_PROXY.get(), Theurgy.loc("block/logistics_proxy"));
         this.registerLogisticsNode(blockModels, itemModels);
@@ -156,6 +163,7 @@ public class TheurgyBlockModelSubProvider {
         this.registerGeoApparatus(blockModels, itemModels, BlockRegistry.DIGESTION_VESSEL.get(), brassParticle, this.northFacingGeoApparatusDisplay());
         this.registerGeoApparatus(blockModels, itemModels, BlockRegistry.FERMENTER.get(), brassParticle, this.northFacingGeoApparatusDisplay());
         this.registerGeoApparatus(blockModels, itemModels, BlockRegistry.ALUDEL.get(), brassParticle, this.northFacingGeoApparatusDisplay());
+        this.registerGeoApparatus(blockModels, itemModels, BlockRegistry.EXCITATION_COIL.get(), brassParticle, this.northFacingGeoApparatusDisplay());
         this.registerGeoApparatus(blockModels, itemModels, BlockRegistry.REFORMATION_STILL.get(), brassParticle, this.reformationStillDisplay());
         this.registerGeoApparatus(blockModels, itemModels, BlockRegistry.SALT_VESSEL.get(), brassParticle, this.northFacingGeoApparatusDisplay());
         this.registerGeoApparatus(blockModels, itemModels, BlockRegistry.MERCURY_VESSEL.get(), brassParticle, this.northFacingGeoApparatusDisplay());
@@ -342,6 +350,83 @@ public class TheurgyBlockModelSubProvider {
         itemModels.itemModelOutput.accept(block.asItem(), ItemModelUtils.tintedModel(this.itemModel(block), MercuryCapacitorBlock.ItemTintSource.INSTANCE));
     }
 
+    /**
+     * The jar is put together from parts that are edited in Blockbench (theurgy-assets, multiblocks/mercury_flux_battery)
+     * and exported to the block models used here. The light inside is drawn by the block entity and item renderers.
+     * West and north use the parts of east and south, turned around.
+     */
+    private void registerMercuryFluxBattery(BlockModelGenerators blockModels, ItemModelGenerators itemModels) {
+        var block = BlockRegistry.MERCURY_FLUX_BATTERY.get();
+        Identifier particle = Theurgy.loc("block/brass_block");
+        Identifier body = this.batteryPart("body");
+        Identifier base = this.batteryPart("base");
+        Identifier lid = this.batteryPart("lid");
+        Identifier coil = this.batteryPart("coil_east");
+        Identifier linkEast = this.batteryPart("link_east");
+        Identifier linkSouth = this.batteryPart("link_south");
+
+        // Has no shape. It comes first because the first part decides the particles, and the atlas of the jar has holes.
+        this.emitParticleModel(blockModels.modelOutput, this.blockModel(block), particle);
+        blockModels.blockStateOutput.accept(MultiPartGenerator.multiPart(block)
+                .with(BlockModelGenerators.variant(new Variant(this.blockModel(block))))
+                .with(BlockModelGenerators.variant(new Variant(body)))
+                .with(BlockModelGenerators.condition().term(MercuryFluxBatteryBlock.UP, true), BlockModelGenerators.variant(new Variant(this.batteryPart("up"))))
+                .with(BlockModelGenerators.condition().term(MercuryFluxBatteryBlock.UP, false), BlockModelGenerators.variant(new Variant(lid)))
+                .with(BlockModelGenerators.condition().term(MercuryFluxBatteryBlock.DOWN, true), BlockModelGenerators.variant(new Variant(this.batteryPart("down"))))
+                .with(BlockModelGenerators.condition().term(MercuryFluxBatteryBlock.DOWN, false), BlockModelGenerators.variant(new Variant(base)))
+                .with(BlockModelGenerators.condition().term(MercuryFluxBatteryBlock.EAST, true), BlockModelGenerators.variant(new Variant(linkEast)))
+                .with(BlockModelGenerators.condition().term(MercuryFluxBatteryBlock.EAST, false), BlockModelGenerators.variant(new Variant(coil)))
+                .with(BlockModelGenerators.condition().term(MercuryFluxBatteryBlock.WEST, true), BlockModelGenerators.variant(this.variant(linkEast, 0, 180, false)))
+                .with(BlockModelGenerators.condition().term(MercuryFluxBatteryBlock.WEST, false), BlockModelGenerators.variant(this.variant(coil, 0, 180, false)))
+                .with(BlockModelGenerators.condition().term(MercuryFluxBatteryBlock.SOUTH, true), BlockModelGenerators.variant(new Variant(linkSouth)))
+                .with(BlockModelGenerators.condition().term(MercuryFluxBatteryBlock.NORTH, true), BlockModelGenerators.variant(this.variant(linkSouth, 0, 180, false))));
+
+        JsonObject display = this.mercuryFluxBatteryDisplay();
+        this.emitBuiltinEntityModel(itemModels.modelOutput, this.itemModel(block), particle, display);
+        Transformation turned = new Transformation(new Vector3f(1.0F, 0.0F, 1.0F), new Quaternionf().rotationY(Mth.PI), null, null);
+        Identifier coilItem = this.batteryItemPart(itemModels, "coil_east", display);
+        itemModels.itemModelOutput.accept(block.asItem(), ItemModelUtils.composite(
+                ItemModelUtils.plainModel(this.batteryItemPart(itemModels, "body", display)),
+                ItemModelUtils.plainModel(this.batteryItemPart(itemModels, "base", display)),
+                ItemModelUtils.plainModel(this.batteryItemPart(itemModels, "lid", display)),
+                ItemModelUtils.plainModel(coilItem),
+                new CuboidItemModelWrapper.Unbaked(coilItem, Optional.of(turned), List.of()),
+                ItemModelUtils.select(new DisplayContext(),
+                        ItemModelUtils.specialModel(this.itemModel(block), new MercuryFluxBatteryItemRenderer.Unbaked(false)),
+                        ItemModelUtils.when(ItemDisplayContext.GUI,
+                                ItemModelUtils.specialModel(this.itemModel(block), new MercuryFluxBatteryItemRenderer.Unbaked(true))))
+        ));
+    }
+
+    private Identifier batteryPart(String part) {
+        return Theurgy.loc("block/mercury_flux_battery_" + part);
+    }
+
+    /**
+     * Item models take their display transforms from the model itself, so every part needs one that has them.
+     */
+    private Identifier batteryItemPart(ItemModelGenerators itemModels, String part, JsonObject display) {
+        Identifier model = Theurgy.loc("item/mercury_flux_battery_" + part);
+        this.emitParentModel(itemModels.modelOutput, model, this.batteryPart(part), Map.of(), display);
+        return model;
+    }
+
+    /**
+     * Like a block, but turned so that a glass pane faces the viewer with a winding on each side, instead of a rib.
+     */
+    private JsonObject mercuryFluxBatteryDisplay() {
+        JsonObject display = new JsonObject();
+        display.add("gui", displayTransform(24, 195, 0, 0, 0, 0, 0.75f));
+        display.add("ground", displayTransform(0, 0, 0, 0, 3, 0, 0.3f));
+        display.add("head", displayTransform(0, 180, 0, 0, 13.5f, 0, 0.8f));
+        display.add("fixed", displayTransform(0, 0, 0, 0, 0, 0, 0.6f));
+        display.add("thirdperson_righthand", displayTransform(75, 15, 0, 0, 2.5f, 0, 0.375f));
+        display.add("thirdperson_lefthand", displayTransform(75, 15, 0, 0, 2.5f, 0, 0.375f));
+        display.add("firstperson_righthand", displayTransform(0, 15, 0, 0, 0, 0, 0.4f));
+        display.add("firstperson_lefthand", displayTransform(0, 15, 0, 0, 0, 0, 0.4f));
+        return display;
+    }
+
     private void registerCaloricFluxEmitter(BlockModelGenerators blockModels, ItemModelGenerators itemModels) {
         this.registerEmitter(blockModels, itemModels, BlockRegistry.CALORIC_FLUX_EMITTER.get(), "block/caloric_flux_emitter_template", Theurgy.loc("block/caloric_flux_emitter"));
     }
@@ -351,7 +436,18 @@ public class TheurgyBlockModelSubProvider {
     }
 
     private void registerMercuryFluxEmitter(BlockModelGenerators blockModels, ItemModelGenerators itemModels) {
-        this.registerEmitter(blockModels, itemModels, BlockRegistry.MERCURY_FLUX_EMITTER.get(), "block/mercury_flux_emitter_template", Theurgy.loc("block/mercury_flux_emitter"));
+        this.registerMercuryFluxTransporter(blockModels, itemModels, BlockRegistry.MERCURY_FLUX_EMITTER.get(), "mercury_flux_emitter");
+    }
+
+    private void registerMercuryFluxRelay(BlockModelGenerators blockModels, ItemModelGenerators itemModels) {
+        this.registerMercuryFluxTransporter(blockModels, itemModels, BlockRegistry.MERCURY_FLUX_RELAY.get(), "mercury_flux_relay");
+    }
+
+    private void registerMercuryFluxTransporter(BlockModelGenerators blockModels, ItemModelGenerators itemModels, Block block, String name) {
+        Identifier particle = Theurgy.loc("block/" + name);
+        this.emitParticleModel(blockModels.modelOutput, this.blockModel(block), particle);
+        this.registerSingleStateBlock(blockModels, block, this.blockModel(block));
+        this.registerGeckolibItem(itemModels, block, particle, this.heaterDisplay());
     }
 
     private void registerEmitter(BlockModelGenerators blockModels, ItemModelGenerators itemModels, Block block, String parentPath, Identifier emitterTexture) {
@@ -435,23 +531,67 @@ public class TheurgyBlockModelSubProvider {
         itemModels.itemModelOutput.accept(BlockRegistry.DIGESTION_VAT.get().asItem(), ItemModelUtils.specialModel(this.itemModel(BlockRegistry.DIGESTION_VAT.get()), new DigestionVatItemRenderer.Unbaked()));
     }
 
-    private void registerLogisticsConnectorFilter(BlockModelGenerators blockModels) {
-        this.emitParentModel(blockModels.modelOutput, Theurgy.loc("block/logistics_connector_filter"), Theurgy.loc("block/logistics_connector_filter_template"), Map.of(
-                "texture", Theurgy.loc("block/logistics_connector_filter"),
-                "particle", Identifier.withDefaultNamespace("block/iron_block")
-        ));
+    private void registerLogisticsConnectors(BlockModelGenerators blockModels, ItemModelGenerators itemModels) {
+        Identifier itemPutsIn = Theurgy.loc("block/logistics_item_connector_puts_in");
+        Identifier itemPutsInActive = Theurgy.loc("block/logistics_item_connector_puts_in_active");
+        Identifier itemTakesOut = Theurgy.loc("block/logistics_item_connector_takes_out");
+        Identifier itemTakesOutActive = Theurgy.loc("block/logistics_item_connector_takes_out_active");
+        Identifier fluidPutsIn = Theurgy.loc("block/logistics_fluid_connector_puts_in");
+        Identifier fluidPutsInActive = Theurgy.loc("block/logistics_fluid_connector_puts_in_active");
+        Identifier fluidTakesOut = Theurgy.loc("block/logistics_fluid_connector_takes_out");
+        Identifier fluidTakesOutActive = Theurgy.loc("block/logistics_fluid_connector_takes_out_active");
+
+        this.registerLogisticsConnectorBlock(blockModels, BlockRegistry.LOGISTICS_ITEM_CONNECTOR.get(),
+                itemPutsIn, itemPutsInActive, itemTakesOut, itemTakesOutActive);
+        this.registerLogisticsConnectorBlock(blockModels, BlockRegistry.LOGISTICS_FLUID_CONNECTOR.get(),
+                fluidPutsIn, fluidPutsInActive, fluidTakesOut, fluidTakesOutActive);
+
+        this.registerLegacyLogisticsConnectorBlock(blockModels, LegacyLogisticsRegistry.LEGACY_LOGISTICS_ITEM_INSERTER.get(), itemPutsIn);
+        this.registerLegacyLogisticsConnectorBlock(blockModels, LegacyLogisticsRegistry.LEGACY_LOGISTICS_ITEM_EXTRACTOR.get(), itemTakesOut);
+        this.registerLegacyLogisticsConnectorBlock(blockModels, LegacyLogisticsRegistry.LEGACY_LOGISTICS_FLUID_INSERTER.get(), fluidPutsIn);
+        this.registerLegacyLogisticsConnectorBlock(blockModels, LegacyLogisticsRegistry.LEGACY_LOGISTICS_FLUID_EXTRACTOR.get(), fluidTakesOut);
+
+        Identifier fluxModel = Theurgy.loc("block/logistics_mercury_flux_connector");
+        Identifier fluxActiveModel = Theurgy.loc("block/logistics_mercury_flux_connector_active");
+        MultiPartGenerator fluxGenerator = MultiPartGenerator.multiPart(BlockRegistry.LOGISTICS_MERCURY_FLUX_CONNECTOR.get());
+        for (Direction direction : Direction.values()) {
+            Rotation rotation = this.connectorRotation(direction);
+            fluxGenerator = fluxGenerator.with(
+                    BlockModelGenerators.condition()
+                            .term(BlockStateProperties.FACING, direction)
+                            .term(LogisticsMercuryFluxConnectorBlock.ACTIVE, false),
+                    BlockModelGenerators.variant(this.variant(fluxModel, rotation.xDegrees, rotation.yDegrees, false))
+            );
+            fluxGenerator = fluxGenerator.with(
+                    BlockModelGenerators.condition()
+                            .term(BlockStateProperties.FACING, direction)
+                            .term(LogisticsMercuryFluxConnectorBlock.ACTIVE, true),
+                    BlockModelGenerators.variant(this.variant(fluxActiveModel, rotation.xDegrees, rotation.yDegrees, false))
+            );
+        }
+        blockModels.blockStateOutput.accept(fluxGenerator);
+
+        Identifier terminalPart = Theurgy.loc("item/logistics_connector_terminal_part");
+        this.emitParentModel(itemModels.modelOutput, terminalPart, Theurgy.loc("block/logistics_connector_terminal_static_front"), Map.of(), this.logisticsConnectorDisplay());
+        this.registerLogisticsCompositeItem(itemModels, BlockRegistry.LOGISTICS_ITEM_CONNECTOR.get(), "logistics_item_connector_part", itemPutsIn, terminalPart);
+        this.registerLogisticsCompositeItem(itemModels, BlockRegistry.LOGISTICS_FLUID_CONNECTOR.get(), "logistics_fluid_connector_part", fluidPutsIn, terminalPart);
+        this.registerLogisticsCompositeItem(itemModels, BlockRegistry.LOGISTICS_MERCURY_FLUX_CONNECTOR.get(), "logistics_mercury_flux_connector_part", fluxModel, terminalPart);
     }
 
-    private void registerLogisticsConnector(BlockModelGenerators blockModels, ItemModelGenerators itemModels, Block block, Identifier texture) {
-        this.emitParentModel(blockModels.modelOutput, this.blockModel(block), Theurgy.loc("block/logistics_connector_template"), Map.of(
-                "texture", texture,
-                "particle", Identifier.withDefaultNamespace("block/copper_block")
-        ));
-
+    private void registerLogisticsConnectorBlock(BlockModelGenerators blockModels, Block block,
+                                                 Identifier putsInModel, Identifier putsInActiveModel,
+                                                 Identifier takesOutModel, Identifier takesOutActiveModel) {
         MultiPartGenerator generator = MultiPartGenerator.multiPart(block);
         for (Direction direction : Direction.values()) {
             Rotation rotation = this.connectorRotation(direction);
-            generator = this.addFacingVariant(generator, BlockStateProperties.FACING, direction, this.blockModel(block), rotation.xDegrees, rotation.yDegrees, false);
+            generator = this.addDirectionalConnectorVariant(generator, block, direction, rotation,
+                    LogisticsConnectorDirection.PUTS_IN, false, putsInModel);
+            generator = this.addDirectionalConnectorVariant(generator, block, direction, rotation,
+                    LogisticsConnectorDirection.PUTS_IN, true, putsInActiveModel);
+            generator = this.addDirectionalConnectorVariant(generator, block, direction, rotation,
+                    LogisticsConnectorDirection.TAKES_OUT, false, takesOutModel);
+            generator = this.addDirectionalConnectorVariant(generator, block, direction, rotation,
+                    LogisticsConnectorDirection.TAKES_OUT, true, takesOutActiveModel);
             generator = generator.with(
                     BlockModelGenerators.condition()
                             .term(BlockStateProperties.FACING, direction)
@@ -460,8 +600,41 @@ public class TheurgyBlockModelSubProvider {
             );
         }
         blockModels.blockStateOutput.accept(generator);
+    }
 
-        this.registerParentedItemModel(itemModels, block, this.blockModel(block), this.logisticsConnectorDisplay());
+    private MultiPartGenerator addDirectionalConnectorVariant(MultiPartGenerator generator, Block block, Direction facing, Rotation rotation,
+                                                              LogisticsConnectorDirection direction, boolean active, Identifier model) {
+        return generator.with(
+                BlockModelGenerators.condition()
+                        .term(BlockStateProperties.FACING, facing)
+                        .term(LogisticsConnectorDirection.PROPERTY, direction)
+                        .term(LogisticsItemConnectorBlock.ACTIVE, active),
+                BlockModelGenerators.variant(this.variant(model, rotation.xDegrees, rotation.yDegrees, false))
+        );
+    }
+
+    private void registerLegacyLogisticsConnectorBlock(BlockModelGenerators blockModels, Block block, Identifier model) {
+        MultiPartGenerator generator = MultiPartGenerator.multiPart(block);
+        for (Direction direction : Direction.values()) {
+            Rotation rotation = this.connectorRotation(direction);
+            generator = this.addFacingVariant(generator, BlockStateProperties.FACING, direction, model, rotation.xDegrees, rotation.yDegrees, false);
+            generator = generator.with(
+                    BlockModelGenerators.condition()
+                            .term(BlockStateProperties.FACING, direction)
+                            .term(LogisticsItemConnectorBlock.HAS_FILTER, true),
+                    BlockModelGenerators.variant(this.variant(Theurgy.loc("block/logistics_connector_filter"), rotation.xDegrees, rotation.yDegrees, false))
+            );
+        }
+        blockModels.blockStateOutput.accept(generator);
+    }
+
+    private void registerLogisticsCompositeItem(ItemModelGenerators itemModels, Block block, String partName, Identifier connectorModel, Identifier terminalPart) {
+        Identifier part = Theurgy.loc("item/" + partName);
+        this.emitParentModel(itemModels.modelOutput, part, connectorModel, Map.of(), this.logisticsConnectorDisplay());
+        itemModels.itemModelOutput.accept(block.asItem(), ItemModelUtils.composite(
+                ItemModelUtils.tintedModel(part, LogisticsConnectorTintSources.ItemTint.INSTANCE),
+                ItemModelUtils.plainModel(terminalPart)
+        ));
     }
 
     private void registerLogisticsProbe(BlockModelGenerators blockModels, ItemModelGenerators itemModels, Block block, Identifier texture) {
@@ -497,20 +670,15 @@ public class TheurgyBlockModelSubProvider {
     }
 
     private void registerLogisticsNode(BlockModelGenerators blockModels, ItemModelGenerators itemModels) {
-        this.emitParentModel(blockModels.modelOutput, this.blockModel(BlockRegistry.LOGISTICS_CONNECTION_NODE.get()), Theurgy.loc("block/logistics_node_template"), Map.of(
-                "connector", Theurgy.loc("block/logistics_node_connector"),
-                "base", Theurgy.loc("block/logistics_node_base"),
-                "particle", Identifier.withDefaultNamespace("block/terracotta")
-        ));
-
+        Identifier model = this.blockModel(BlockRegistry.LOGISTICS_CONNECTION_NODE.get());
         MultiPartGenerator generator = MultiPartGenerator.multiPart(BlockRegistry.LOGISTICS_CONNECTION_NODE.get());
         for (Direction direction : Direction.values()) {
             Rotation rotation = this.connectorRotation(direction);
-            generator = this.addFacingVariant(generator, BlockStateProperties.FACING, direction, this.blockModel(BlockRegistry.LOGISTICS_CONNECTION_NODE.get()), rotation.xDegrees, rotation.yDegrees, false);
+            generator = this.addFacingVariant(generator, BlockStateProperties.FACING, direction, model, rotation.xDegrees, rotation.yDegrees, false);
         }
         blockModels.blockStateOutput.accept(generator);
 
-        this.registerParentedItemModel(itemModels, BlockRegistry.LOGISTICS_CONNECTION_NODE.get(), this.blockModel(BlockRegistry.LOGISTICS_CONNECTION_NODE.get()), this.logisticsConnectorDisplay());
+        this.registerParentedItemModel(itemModels, BlockRegistry.LOGISTICS_CONNECTION_NODE.get(), model, this.logisticsConnectorDisplay());
     }
 
     private Rotation connectorRotation(Direction direction) {

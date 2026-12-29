@@ -6,6 +6,7 @@ package com.klikli_dev.theurgy.content.behaviour.logistics;
 
 import com.klikli_dev.theurgy.content.behaviour.logistics.distribution.DistributionMode;
 import com.klikli_dev.theurgy.content.behaviour.logistics.distribution.Distributor;
+import com.klikli_dev.theurgy.logistics.Logistics;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.GlobalPos;
 import net.minecraft.resources.ResourceKey;
@@ -161,6 +162,22 @@ public abstract class ExtractorNodeBehaviour<T, C> extends LeafNodeBehaviour<T, 
     public void rebuildExtractTargets() {
         this.extractTargets.clear();
         this.extractTargets.addAll(this.buildTargetCapabilities(this.targets()));
+    }
+
+    @Override
+    protected void onBecameEnabled() {
+        this.rebuildExtractTargets();
+        Logistics.get().add(this);
+    }
+
+    @Override
+    protected void onBecameDisabled() {
+        Logistics.get().remove(this, false);
+    }
+
+    @Override
+    protected void onDirectionOverrideChanged() {
+        this.rebuildExtractTargets();
     }
 
     /**

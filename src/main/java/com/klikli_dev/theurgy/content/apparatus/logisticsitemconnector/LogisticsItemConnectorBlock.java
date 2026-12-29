@@ -5,7 +5,13 @@
 package com.klikli_dev.theurgy.content.apparatus.logisticsitemconnector;
 
 import com.klikli_dev.theurgy.content.apparatus.DirectionalBlockShape;
+import com.klikli_dev.theurgy.content.apparatus.logistics.LogisticsConnectorGeometry;
+import com.klikli_dev.theurgy.content.apparatus.logistics.LogisticsConnectorKind;
 import com.klikli_dev.theurgy.content.behaviour.logistics.HasWireEndPoint;
+import com.klikli_dev.theurgy.content.behaviour.logistics.LogisticsConnectorDirection;
+import com.klikli_dev.theurgy.content.behaviour.logistics.LogisticsConnectorInteractions;
+import com.klikli_dev.theurgy.registry.BlockEntityRegistry;
+import com.mojang.serialization.MapCodec;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.server.level.ServerLevel;
@@ -24,24 +30,72 @@ import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.DirectionalBlock;
 import net.minecraft.world.level.block.EntityBlock;
+import net.minecraft.world.level.block.entity.BlockEntity;
+import net.minecraft.world.level.block.entity.BlockEntityTicker;
+import net.minecraft.world.level.block.entity.BlockEntityType;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.StateDefinition;
 import net.minecraft.world.level.block.state.properties.BooleanProperty;
+import net.minecraft.world.level.redstone.Orientation;
 import net.minecraft.world.phys.BlockHitResult;
+import net.minecraft.world.phys.Vec3;
 import net.minecraft.world.phys.shapes.CollisionContext;
+import net.minecraft.world.phys.shapes.Shapes;
 import net.minecraft.world.phys.shapes.VoxelShape;
 import org.jetbrains.annotations.NotNull;
+import org.jetbrains.annotations.Nullable;
 
-public abstract class LogisticsItemConnectorBlock extends DirectionalBlock implements EntityBlock, HasWireEndPoint {
+public class LogisticsItemConnectorBlock extends DirectionalBlock implements EntityBlock, HasWireEndPoint {
+
+    public static final MapCodec<LogisticsItemConnectorBlock> CODEC = simpleCodec(LogisticsItemConnectorBlock::new);
 
     public static final BooleanProperty HAS_FILTER = BooleanProperty.create("has_filter");
+    public static final BooleanProperty ACTIVE = BooleanProperty.create("active");
 
-    public static final DirectionalBlockShape SHAPE = new DirectionalBlockShape(2, 2, 8);
+    public static final DirectionalBlockShape SHAPE = new DirectionalBlockShape(7, 7, 15.0F);
+    public static final DirectionalBlockShape TAKES_OUT_SHAPE = new DirectionalBlockShape(7, 7, 11.6F);
+    public static final DirectionalBlockShape FILTER_SHAPE = new DirectionalBlockShape(11, 11, 1.2F);
 
     public LogisticsItemConnectorBlock(Properties properties) {
         super(properties);
 
-        this.registerDefaultState(this.stateDefinition.any().setValue(FACING, Direction.UP).setValue(HAS_FILTER, false));
+        this.registerDefaultState(this.makeDefaultState());
+    }
+
+    /**
+     * The default state of this connector. Subclasses without an item filter or direction can replace the
+     * inherited properties by overriding both this method and {@link #createBlockStateDefinition}.
+     */
+    protected BlockState makeDefaultState() {
+        return this.stateDefinition.any()
+                .setValue(FACING, Direction.UP)
+                .setValue(HAS_FILTER, false)
+                .setValue(ACTIVE, false)
+                .setValue(LogisticsConnectorDirection.PROPERTY, LogisticsConnectorDirection.PUTS_IN);
+    }
+
+    @Override
+    protected @NotNull MapCodec<? extends DirectionalBlock> codec() {
+        return CODEC;
+    }
+
+    @Nullable
+    @Override
+    public BlockEntity newBlockEntity(@NotNull BlockPos pPos, @NotNull BlockState pState) {
+        return BlockEntityRegistry.LOGISTICS_ITEM_CONNECTOR.get().create(pPos, pState);
+    }
+
+    @Nullable
+    @Override
+    public <T extends BlockEntity> BlockEntityTicker<T> getTicker(Level pLevel, @NotNull BlockState pState, @NotNull BlockEntityType<T> pBlockEntityType) {
+        if (pLevel.isClientSide()) {
+            return null;
+        }
+        return (lvl, pos, blockState, t) -> {
+            if (t instanceof LogisticsItemConnectorBlockEntity blockEntity) {
+                blockEntity.tickServer();
+            }
+        };
     }
 
     @Override
@@ -54,16 +108,50 @@ public abstract class LogisticsItemConnectorBlock extends DirectionalBlock imple
         if (result != InteractionResult.PASS)
             return result;
 
-        if (!pPlayer.getItemInHand(pHand).isEmpty())
+        result = LogisticsConnectorInteractions.trySetColour(pStack, pPlayer, blockEntity);
+        if (result != InteractionResult.PASS)
+            return result;
+
+        if (!pStack.isEmpty())
             return InteractionResult.PASS;
 
-        // Filter is configured via the Mercurial Wand, not via a GUI menu
-        return InteractionResult.PASS;
+        if (pPlayer.isShiftKeyDown())
+            return InteractionResult.PASS;
+
+        if (!pLevel.isClientSide()) {
+            var next = pState.getValue(LogisticsConnectorDirection.PROPERTY).opposite();
+            pLevel.setBlock(pPos, pState.setValue(LogisticsConnectorDirection.PROPERTY, next), Block.UPDATE_ALL);
+            blockEntity.switchDirection(next);
+            pPlayer.sendOverlayMessage(LogisticsConnectorInteractions.directionMessage(next));
+        }
+        return InteractionResult.SUCCESS;
+    }
+
+    @SuppressWarnings("deprecation")
+    @Override
+    public void neighborChanged(BlockState pState, Level pLevel, BlockPos pPos, Block pBlock, @Nullable Orientation pOrientation, boolean pIsMoving) {
+        super.neighborChanged(pState, pLevel, pPos, pBlock, pOrientation, pIsMoving);
+        if (pLevel.getBlockEntity(pPos) instanceof LogisticsItemConnectorBlockEntity blockEntity) {
+            blockEntity.neighborChangedRedstone();
+        }
     }
 
     @Override
     public @NotNull VoxelShape getShape(BlockState pState, @NotNull BlockGetter pLevel, @NotNull BlockPos pPos, @NotNull CollisionContext pContext) {
-        return SHAPE.getShape(pState.getValue(FACING));
+        Direction facing = pState.getValue(FACING);
+        VoxelShape shape = pState.getValue(LogisticsConnectorDirection.PROPERTY) == LogisticsConnectorDirection.TAKES_OUT
+                ? TAKES_OUT_SHAPE.getShape(facing)
+                : SHAPE.getShape(facing);
+        if (pState.getValue(HAS_FILTER)) {
+            shape = Shapes.or(shape, FILTER_SHAPE.getShape(facing));
+        }
+        return shape;
+    }
+
+    @Override
+    public Vec3 getWireAttachment(BlockState state) {
+        return LogisticsConnectorGeometry.wireAttachmentLocal(state.getValue(FACING), LogisticsConnectorKind.ITEM,
+                state.getValue(LogisticsConnectorDirection.PROPERTY));
     }
 
     @Override
@@ -73,7 +161,7 @@ public abstract class LogisticsItemConnectorBlock extends DirectionalBlock imple
 
     @Override
     protected void createBlockStateDefinition(StateDefinition.Builder<Block, BlockState> pBuilder) {
-        pBuilder.add(FACING, HAS_FILTER);
+        pBuilder.add(FACING, HAS_FILTER, ACTIVE, LogisticsConnectorDirection.PROPERTY);
     }
 
     @Override

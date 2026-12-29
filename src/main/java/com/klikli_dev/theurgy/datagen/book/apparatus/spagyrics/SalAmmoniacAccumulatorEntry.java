@@ -12,7 +12,7 @@ import com.klikli_dev.modonomicon.api.datagen.book.page.*;
 import com.klikli_dev.modonomicon.client.gui.book.theme.GuiSprite;
 import com.klikli_dev.theurgy.Theurgy;
 import com.klikli_dev.theurgy.datagen.book.LogisticsCategory;
-import com.klikli_dev.theurgy.datagen.book.logistics.FluidExtractorEntry;
+import com.klikli_dev.theurgy.datagen.book.logistics.FluidConnectorEntry;
 import com.klikli_dev.theurgy.registry.ItemRegistry;
 import net.minecraft.world.item.crafting.Ingredient;
 
@@ -52,7 +52,7 @@ public class SalAmmoniacAccumulatorEntry extends EntryProvider {
                         Place the {0} directly on top of the {1}, and connect Brass Pipes to a side-by-side Pelican, a 3-block Centrifuge (powered by an Engine), and a Tank holding water.
                         \\
                         \\
-                        Crystallized Water and Crystallized Lava can also be inserted into the Pelican and will turn into their fluid forms in the Accumulator. That fluid can then be automated with a {3}.
+                        Crystallized Water and Crystallized Lava can also be inserted into the Pelican and will turn into their fluid forms in the Accumulator. That fluid can then be automated with a {3} set to takes out.
                         \\
                         \\
                         Optionally insert a {2} into the Pelican Vessel to increase yield tenfold.
@@ -63,7 +63,7 @@ public class SalAmmoniacAccumulatorEntry extends EntryProvider {
                 this.itemLink(ItemRegistry.SAL_AMMONIAC_CONDENSER.get()),
                 this.itemLink(ItemRegistry.SAL_AMMONIAC_ACCUMULATOR.get()),
                 this.itemLink(ItemRegistry.SAL_AMMONIAC_CRYSTAL.get()),
-                this.entryLink("Mercurial Fluid Extractor", LogisticsCategory.CATEGORY_ID, FluidExtractorEntry.ENTRY_ID),
+                this.entryLink("Mercurial Fluid Connector", LogisticsCategory.CATEGORY_ID, FluidConnectorEntry.ENTRY_ID),
                 this.itemLink(ItemRegistry.DRIVE_BELT.get()),
                 this.itemLink(ItemRegistry.PULLEY.get())
         );

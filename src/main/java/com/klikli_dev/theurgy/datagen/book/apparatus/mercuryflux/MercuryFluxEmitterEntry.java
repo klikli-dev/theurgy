@@ -13,6 +13,7 @@ import com.klikli_dev.modonomicon.api.datagen.book.page.BookSpotlightPageModel;
 import com.klikli_dev.modonomicon.api.datagen.book.page.BookTextPageModel;
 import com.klikli_dev.modonomicon.client.gui.book.theme.GuiSprite;
 import com.klikli_dev.theurgy.Theurgy;
+import com.klikli_dev.theurgy.datagen.book.ApparatusCategory;
 import com.klikli_dev.theurgy.registry.ItemRegistry;
 import net.minecraft.world.item.crafting.Ingredient;
 
@@ -31,9 +32,9 @@ public class MercuryFluxEmitterEntry extends EntryProvider {
                 .withText(this.context().pageText()));
         this.pageText(
                 """
-                        The {0} transfers [#]($PURPLE)Mercury Flux[#]() from the block it is attached to into another linked block.
+                        The {0} projects a crystal beam that transfers [#]($PURPLE)Mercury Flux[#]() from the block it is attached to, or from the Mercurial Logistics network, into a linked target block.
                         \\
-                        It can also transfer NeoForge Energy / FE, but won't convert between the two.
+                        It moves about **40 flux per tick** with a smooth beam. It can also transfer NeoForge Energy / FE on a separate channel, but never converts between the two.
                         """,
                 this.itemLink(ItemRegistry.MERCURY_FLUX_EMITTER.get())
         );
@@ -44,39 +45,61 @@ public class MercuryFluxEmitterEntry extends EntryProvider {
         this.pageTitle("Usage");
         this.pageText(
                 """
-                        Right-click the target block with the {0} until it is highlighted. Then place the Emitter onto a Mercury Flux source (**Sneak-Right-Click**!), such as a {1}.\\
-                        The maximum range is **8** blocks.\\
-                        As long as the attached block can provide mercury flux and the target can receive it, the emitter will transfer mercury flux between them.
+                        Right-click the target block with the {0} until it is highlighted. Then place the Emitter onto a Mercury Flux source (**Sneak-Right-Click**!), such as a {1}.
+                        \\
+                        The maximum range is **16** blocks and the beam needs an unobstructed line of sight. A blocked beam pauses and resumes when the path is clear again.
                         """,
                 this.itemLink(ItemRegistry.MERCURY_FLUX_EMITTER.get()),
                 this.itemLink(ItemRegistry.MERCURY_CATALYST.get())
         );
 
-        this.page("usage2", () -> BookTextPageModel.create()
+        this.page("relays", () -> BookTextPageModel.create()
                 .withTitle(this.context().pageTitle())
                 .withText(this.context().pageText()));
-        this.pageTitle("Placement Hint");
+        this.pageTitle("Relays and Loops");
         this.pageText(
                 """
-                        When placing the emitter onto a block that already contains mercury flux, use **Sneak-Right-Click**.\\
-                        A normal right-click would instead try to select that block as the emitter's target.
+                        An Emitter starts a beam and can target another Emitter or a {0}. The relay passes the received beam on with its own beam, so relays can turn corners and cover long distances.
+                        \\
+                        Use the {0} for chains and corners: its head aims at its target and its receiver points at the blocking sender, while the Emitter keeps its fixed crystal look. Both can be mixed freely.
+                        \\
+                        Loops are refused: a transporter will not transfer into a chain that leads back to itself, whether it is a direct A <-> B bounce or a longer mixed loop.
+                        """,
+                this.entryLink("Mercury Flux Relay", ApparatusCategory.CATEGORY_ID, MercuryFluxRelayEntry.ENTRY_ID)
+        );
+
+        this.page("wires", () -> BookTextPageModel.create()
+                .withTitle(this.context().pageTitle())
+                .withText(this.context().pageText()));
+        this.pageTitle("Cabled Emitters");
+        this.pageText(
+                """
+                        The Emitter is also a wire endpoint. Connect it to a {0} with Mercurial Wires and it becomes a flux sink on that colour network: a connector can send flux over the wires into the emitter, which then beams it to its target.
+                        \\
+                        Click with a dye to set or reset the emitter's wire colour. A redstone signal switches the emitter off. Item and fluid traffic does not pass through an emitter.
+                        """,
+                this.itemLink(ItemRegistry.LOGISTICS_MERCURY_FLUX_CONNECTOR.get())
+        );
+
+        this.page("retarget", () -> BookTextPageModel.create()
+                .withTitle(this.context().pageTitle())
+                .withText(this.context().pageText()));
+        this.pageTitle("Retargeting");
+        this.pageText(
+                """
+                        To retarget an already placed emitter, select the new target with the emitter item in hand and then right-click the placed emitter.
+                        \\
+                        The HUD, Jade and in-world info show the current flux flow, buffer, target and the reason whenever the beam is idle (no target, out of range, blocked or loop).
                         """
         );
 
         this.page("redstone", () -> BookTextPageModel.create()
                 .withTitle(this.context().pageTitle())
-                .withText(this.context().pageText())
-        );
+                .withText(this.context().pageText()));
         this.pageTitle("Redstone");
         this.pageText(
                 """
-                        By default the block is enabled.
-                        \\
-                        \\
-                        You can disable it with an active redstone signal.
-                        \\
-                        \\
-                        When disabled, the emitter will not transfer mercury flux or NeoForge Energy / FE to the target block.
+                        By default the emitter is active. An active redstone signal switches it off, stopping its mercury flux beam, its wire sink and its NeoForge Energy / FE channel until the signal is removed.
                         """
         );
 
@@ -91,7 +114,7 @@ public class MercuryFluxEmitterEntry extends EntryProvider {
 
     @Override
     protected String entryDescription() {
-        return "Transporting raw mercury flux";
+        return "Transporting raw mercury flux with crystal beams";
     }
 
     @Override

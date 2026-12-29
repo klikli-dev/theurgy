@@ -6,9 +6,12 @@ package com.klikli_dev.theurgy.content.apparatus.logisticsmercuryfluxconnector;
 
 import com.klikli_dev.theurgy.content.behaviour.logistics.InserterNodeBehaviour;
 import com.klikli_dev.theurgy.content.behaviour.logistics.LeafNodeMode;
+import com.klikli_dev.theurgy.content.behaviour.logistics.MercuryFluxNetworkNode;
 import com.klikli_dev.theurgy.content.capability.MercuryFluxHandler;
 import com.klikli_dev.theurgy.content.capability.SimpleMercuryFluxHandler;
 import com.klikli_dev.theurgy.logistics.Logistics;
+import com.klikli_dev.theurgy.logistics.LogisticsNetwork;
+import com.klikli_dev.theurgy.logistics.MercuryFluxWirePulseSync;
 import com.klikli_dev.theurgy.registry.CapabilityRegistry;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
@@ -21,6 +24,7 @@ import net.neoforged.neoforge.transfer.transaction.Transaction;
 import org.jetbrains.annotations.Nullable;
 
 import java.util.ArrayList;
+import java.util.HashSet;
 import java.util.List;
 import java.util.Set;
 
@@ -29,27 +33,42 @@ import java.util.Set;
  * <p>
  * Unlike item/fluid inserters and extractors, there is no inserter/extractor split.
  * The connector has its own internal buffer that source blocks (e.g., Mercury Catalyst) push
- * flux into. On tick, the connector forwards buffer contents to other connectors' attached
- * blocks (sinks) through the logistics network. This mirrors how NeoForge energy (FE) works:
- * the source block decides to push; the cable (connector) just forwards.
+ * flux into. On tick, the connector forwards buffer contents to understood network sinks
+ * (blocks attached to other connectors, or cabled emitters) of the same colour.
  * <p>
- * Flow: Source → Connector A buffer → (logistics network) → Connector B's attached block (sink)
+ * The target list is cached and invalidated through the {@link LogisticsNetwork} change version, so the forwarding
+ * pass does not rescan the whole graph every time it runs.
  */
-public class LogisticsMercuryFluxConnectorBehaviour extends InserterNodeBehaviour<MercuryFluxHandler, @Nullable Direction> {
+public class LogisticsMercuryFluxConnectorBehaviour extends InserterNodeBehaviour<MercuryFluxHandler, @Nullable Direction> implements MercuryFluxNetworkNode {
 
-    public static final int DEFAULT_TRANSFER_RATE = 100;
-    public static final int TRANSFER_EVERY_N_TICKS = 20; // 1 second
-    public static final int BUFFER_CAPACITY = 1000;
+    /**
+     * Average flux forwarded per tick for each target. A forwarding pass happens every
+     * {@link #TRANSFER_EVERY_N_TICKS} ticks, so one pass pushes up to
+     * {@link #TRANSFER_RATE_PER_TARGET_PER_TICK} * {@link #TRANSFER_EVERY_N_TICKS} per target.
+     */
+    public static final int TRANSFER_RATE_PER_TARGET_PER_TICK = 40;
+    /**
+     * Kept for compatibility with older callers/tests; equals the per-target per-tick rate.
+     */
+    public static final int DEFAULT_TRANSFER_RATE = TRANSFER_RATE_PER_TARGET_PER_TICK;
+    public static final int TRANSFER_EVERY_N_TICKS = 4;
+    public static final int TRANSFER_PER_TARGET_PER_PASS = TRANSFER_RATE_PER_TARGET_PER_TICK * TRANSFER_EVERY_N_TICKS;
+    public static final int BUFFER_CAPACITY = 4000;
+    private static final int FLOW_GRACE_TICKS = 12;
 
     private final int slowTickRandomOffset = (int) (Math.random() * TRANSFER_EVERY_N_TICKS);
     private final SimpleMercuryFluxHandler buffer;
-    private boolean enabled = true;
-    private Direction directionOverride = null;
+    private final Set<BlockPos> excludedTargets = new HashSet<>();
+
+    private @Nullable LogisticsNetwork cachedNetwork;
+    private long cachedNetworkVersion = -1;
+    private List<CachedSink> cachedSinks = List.of();
+    private long lastTransferTick = Long.MIN_VALUE;
+    private int lastTransferAmount;
 
     public LogisticsMercuryFluxConnectorBehaviour(BlockEntity blockEntity) {
         super(blockEntity, CapabilityRegistry.MERCURY_FLUX_HANDLER);
-        // High maxInsert so source blocks can fill the buffer quickly
-        this.buffer = new SimpleMercuryFluxHandler(BUFFER_CAPACITY, BUFFER_CAPACITY, DEFAULT_TRANSFER_RATE);
+        this.buffer = new SimpleMercuryFluxHandler(BUFFER_CAPACITY, BUFFER_CAPACITY, TRANSFER_PER_TARGET_PER_PASS);
     }
 
     /**
@@ -61,47 +80,21 @@ public class LogisticsMercuryFluxConnectorBehaviour extends InserterNodeBehaviou
     }
 
     @Override
-    public boolean enabled() {
-        return this.enabled;
+    protected void onBecameEnabled() {
+        super.onBecameEnabled();
+        this.invalidateSinkCache();
     }
 
     @Override
-    public void enabled(boolean enabled) {
-        if (this.enabled == enabled) {
-            return;
-        }
-
-        this.enabled = enabled;
-        this.onEnabledChanged();
+    protected void onBecameDisabled() {
+        super.onBecameDisabled();
+        this.invalidateSinkCache();
     }
 
-    public void directionOverride(Direction directionOverride) {
-        this.directionOverride = directionOverride;
-
-        //first notify the network to remove the old target capabilities
-        this.targetCapabilities.forEach(c -> this.onCapabilityInvalidated(c.pos(), true));
-
-        //then build the new capabilities
-        this.rebuildTargetCapabilities();
-
-        //then notify the network to add the new target capabilities
-        this.targetCapabilities.forEach(this::notifyTargetCapabilityCacheCreated);
-    }
-
-    public Direction directionOverride() {
-        return this.directionOverride;
-    }
-
-    protected void onEnabledChanged() {
-        //a disabled logistics node is equivalent to one not existing
-        if (this.enabled) {
-            this.rebuildTargetCapabilities();
-            Logistics.get().add(this);
-        } else {
-            this.targetCapabilities.forEach(c -> this.onCapabilityInvalidated(c.pos(), true));
-            this.deactivateTargetCapabilities();
-            Logistics.get().remove(this, false);
-        }
+    private void invalidateSinkCache() {
+        this.cachedNetwork = null;
+        this.cachedNetworkVersion = -1;
+        this.cachedSinks = List.of();
     }
 
     @Override
@@ -119,78 +112,189 @@ public class LogisticsMercuryFluxConnectorBehaviour extends InserterNodeBehaviou
                 this.blockEntity.getBlockState().getValue(BlockStateProperties.FACING);
     }
 
-    /**
-     * Called every server tick to forward flux from this connector's buffer
-     * to other connectors' attached blocks (sinks) in the logistics network.
-     * <p>
-     * This follows the conduit pattern: source blocks push into the connector's buffer,
-     * and the connector forwards the buffer contents to remote sinks via the network.
-     * <p>
-     * Note: This currently iterates over all leaf nodes in the network, resulting in O(N²)
-     * complexity for N connectors. This is acceptable for typical use cases (small networks),
-     * but could be optimized in the future with a network-level controller or sink caching.
-     */
-    public void tickServer() {
-        if (!this.enabled) return;
-        if (this.buffer.getAmountAsInt() <= 0) return;
+    @Override
+    public boolean isActiveForNetworkFlux() {
+        return this.enabled() && this.blockEntity.getLevel() != null && !this.blockEntity.isRemoved();
+    }
 
-        // Slow tick to avoid processing every tick
-        if ((this.slowTickRandomOffset + this.blockEntity.getLevel().getGameTime()) % TRANSFER_EVERY_N_TICKS != 0)
-            return;
-
-        // Collect all valid sink targets from other connectors in the same network
-        var network = Logistics.get().getNetwork(this.globalPos());
-        if (network == null) return;
-
-        Set<GlobalPos> otherNodes = network.getLeafNodes(this.capabilityType(), this.frequency());
-        List<MercuryFluxHandler> sinks = new ArrayList<>();
-
-        for (var other : otherNodes) {
-            if (other.equals(this.globalPos())) continue;
-
-            var otherNode = Logistics.get().getLeafNode(other, LeafNodeMode.INSERT, this.capabilityType());
-            if (otherNode == null || !(otherNode instanceof LogisticsMercuryFluxConnectorBehaviour otherConnector))
-                continue;
-
-            if (!otherConnector.enabled()) continue;
-
-            // Get the MercuryFluxHandler of the block the other connector is attached to (the sink)
-            var otherTargetCaps = otherConnector.availableTargetCapabilities();
-            if (otherTargetCaps.isEmpty()) continue;
-
-            var sinkCap = otherTargetCaps.getFirst().getCapability();
-            if (sinkCap != null && this.canAcceptFlux(sinkCap)) {
-                sinks.add(sinkCap);
+    @Override
+    public List<FluxSink> networkFluxSinks() {
+        if (!this.isActiveForNetworkFlux()) {
+            return List.of();
+        }
+        List<FluxSink> sinks = new ArrayList<>();
+        for (var cache : this.availableTargetCapabilities()) {
+            var capability = cache.getCapability();
+            if (capability != null) {
+                sinks.add(new FluxSink(this.blockEntity.getBlockPos(), cache.pos(), capability));
             }
         }
+        return sinks;
+    }
 
-        if (sinks.isEmpty()) return;
+    /**
+     * Called every server tick to forward flux from this connector's buffer
+     * to other connectors' or emitters' sinks in the logistics network.
+     */
+    public void tickServer() {
+        if (!this.enabled()) {
+            return;
+        }
+        var level = this.blockEntity.getLevel();
+        if (level == null) {
+            return;
+        }
+        long gameTime = level.getGameTime();
+        if ((this.slowTickRandomOffset + gameTime) % TRANSFER_EVERY_N_TICKS != 0) {
+            return;
+        }
+        if (this.buffer.getAmountAsInt() <= 0) {
+            this.lastTransferAmount = 0;
+            return;
+        }
 
-        // Distribute buffer contents evenly among all sinks (same pattern as MercuryCapacitor)
-        int totalToPush = Math.min(this.buffer.getAmountAsInt(), DEFAULT_TRANSFER_RATE * sinks.size());
-        if (totalToPush <= 0) return;
+        List<FluxSink> sinks = this.activeSinks();
+        if (sinks.isEmpty()) {
+            this.lastTransferAmount = 0;
+            return;
+        }
+
+        int totalToPush = Math.min(this.buffer.getAmountAsInt(), TRANSFER_PER_TARGET_PER_PASS * sinks.size());
+        if (totalToPush <= 0) {
+            return;
+        }
 
         int perTarget = totalToPush / sinks.size();
         int remainder = totalToPush % sinks.size();
+        int movedTotal = 0;
 
         for (int i = 0; i < sinks.size(); i++) {
             int amount = perTarget + (i < remainder ? 1 : 0);
-            if (amount <= 0) continue;
-
+            if (amount <= 0) {
+                continue;
+            }
+            FluxSink sink = sinks.get(i);
             try (Transaction tx = Transaction.openRoot()) {
-                int received = sinks.get(i).insert(amount, tx);
-                if (received > 0) {
-                    this.buffer.extract(received, tx);
-                    tx.commit();
+                int extracted = this.buffer.extract(amount, tx);
+                if (extracted <= 0) {
+                    continue;
                 }
+                int inserted = sink.handler().insert(extracted, tx);
+                if (inserted <= 0) {
+                    continue;
+                }
+                int refund = extracted - inserted;
+                if (refund > 0 && this.buffer.insert(refund, tx) != refund) {
+                    continue;
+                }
+                tx.commit();
+                movedTotal += inserted;
+                MercuryFluxWirePulseSync.get().reportFlow(level, this.blockEntity.getBlockPos(), sink.nodePos());
+            } catch (RuntimeException ignored) {
+                //A misbehaving sink must never corrupt the buffer or abort the whole pass; the transaction rolls back.
             }
         }
+
+        this.lastTransferTick = gameTime;
+        this.lastTransferAmount = movedTotal;
     }
 
-    private boolean canAcceptFlux(MercuryFluxHandler sinkCap) {
-        try (Transaction tx = Transaction.openRoot()) {
-            return sinkCap.insert(1, tx) > 0;
+    /**
+     * Builds the cached sink view for the current network, refreshing it only if the network object or its version
+     * changed. Returns the sinks whose owning node is currently active and whose target block is not the block this
+     * connector is attached to (flux must never be returned to the block it came from).
+     */
+    private List<FluxSink> activeSinks() {
+        var network = Logistics.get().getNetwork(this.globalPos());
+        if (network == null) {
+            this.cachedNetwork = null;
+            this.cachedNetworkVersion = -1;
+            this.cachedSinks = List.of();
+            return List.of();
         }
+
+        if (network != this.cachedNetwork || network.version() != this.cachedNetworkVersion) {
+            this.rebuildSinkCache(network);
+        }
+
+        List<FluxSink> active = new ArrayList<>(this.cachedSinks.size());
+        for (CachedSink cached : this.cachedSinks) {
+            if (cached.node().isActiveForNetworkFlux()) {
+                active.add(cached.sink());
+            }
+        }
+        return active;
+    }
+
+    private void rebuildSinkCache(LogisticsNetwork network) {
+        this.cachedNetwork = network;
+        this.cachedNetworkVersion = network.version();
+        List<CachedSink> result = new ArrayList<>();
+
+        this.excludedTargets.clear();
+        this.excludedTargets.addAll(this.targets);
+        //Also exclude the position of the block this connector is attached to if it is not in the target list yet.
+        if (this.blockEntity.getLevel() != null) {
+            var state = this.blockEntity.getBlockState();
+            if (state.hasProperty(BlockStateProperties.FACING)) {
+                this.excludedTargets.add(this.blockEntity.getBlockPos().relative(state.getValue(BlockStateProperties.FACING).getOpposite()));
+            }
+        }
+
+        Set<BlockPos> seenTargets = new HashSet<>();
+        var otherNodes = network.getLeafNodes(this.capabilityType(), this.colour());
+        for (var other : otherNodes) {
+            if (other.equals(this.globalPos())) {
+                continue;
+            }
+            var otherNode = Logistics.get().getLeafNode(other, LeafNodeMode.INSERT, this.capabilityType());
+            if (!(otherNode instanceof MercuryFluxNetworkNode fluxNode)) {
+                continue;
+            }
+            if (!fluxNode.isActiveForNetworkFlux()) {
+                continue;
+            }
+            for (FluxSink sink : fluxNode.networkFluxSinks()) {
+                if (this.excludedTargets.contains(sink.targetPos())) {
+                    continue;
+                }
+                if (!seenTargets.add(sink.targetPos())) {
+                    continue;
+                }
+                result.add(new CachedSink(fluxNode, sink));
+            }
+        }
+        this.cachedSinks = List.copyOf(result);
+    }
+
+    /**
+     * @return number of currently active sinks in the cached target list; inactive sinks (for example switched-off
+     * connectors or removed targets) are not counted.
+     */
+    public int cachedSinkCount() {
+        return this.activeSinks().size();
+    }
+
+    public List<BlockPos> cachedSinkTargets() {
+        return this.activeSinks().stream().map(FluxSink::targetPos).toList();
+    }
+
+    /**
+     * @return flux per tick forwarded in the last pass, or 0 if the connector has been idle for a few ticks.
+     */
+    public int getFlowRatePerTick() {
+        var level = this.blockEntity.getLevel();
+        if (level == null || this.lastTransferAmount <= 0) {
+            return 0;
+        }
+        if (level.getGameTime() - this.lastTransferTick > FLOW_GRACE_TICKS) {
+            return 0;
+        }
+        return (int) Math.round(this.lastTransferAmount / (double) TRANSFER_EVERY_N_TICKS);
+    }
+
+    public boolean isRecentlyFlowing() {
+        return this.getFlowRatePerTick() > 0;
     }
 
     @Override
@@ -207,20 +311,9 @@ public class LogisticsMercuryFluxConnectorBehaviour extends InserterNodeBehaviou
     public void loadAdditional(ValueInput input) {
         super.loadAdditional(input);
         input.child("buffer").ifPresent(this.buffer::deserialize);
+        this.invalidateSinkCache();
     }
 
-    @Override
-    public void writeNetwork(ValueOutput output) {
-        super.writeNetwork(output);
-        output.putBoolean("enabled", this.enabled);
-        if (this.directionOverride != null)
-            output.putInt("directionOverride", this.directionOverride.get3DDataValue());
-    }
-
-    @Override
-    public void readNetwork(ValueInput input) {
-        super.readNetwork(input);
-        this.enabled = input.getBooleanOr("enabled", this.enabled);
-        input.getInt("directionOverride").ifPresent(direction -> this.directionOverride = Direction.from3DDataValue(direction));
+    private record CachedSink(MercuryFluxNetworkNode node, FluxSink sink) {
     }
 }

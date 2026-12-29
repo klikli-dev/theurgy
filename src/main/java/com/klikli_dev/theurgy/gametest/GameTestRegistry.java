@@ -62,6 +62,123 @@ public class GameTestRegistry {
 
     public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> CAPACITOR_SIDE_MODES =
             TEST_FUNCTIONS.register("mercury_capacitor_side_modes", () -> MercuryCapacitorGameTests::sideModesCanBeConfigured);
+    // --- Mercury Flux Battery ---
+
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> BATTERY_PLACEMENT =
+            TEST_FUNCTIONS.register("mercury_flux_battery_placement", () -> MercuryFluxBatteryGameTests::placementDefaultStateAndShape);
+
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> BATTERY_CONNECTIONS =
+            TEST_FUNCTIONS.register("mercury_flux_battery_connections", () -> MercuryFluxBatteryGameTests::connectionPropertiesPlaceRemoveAndRotate);
+
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> BATTERY_MERGE =
+            TEST_FUNCTIONS.register("mercury_flux_battery_merge", () -> MercuryFluxBatteryGameTests::bankMergeSplitAndConservation);
+
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> BATTERY_NO_MERGE =
+            TEST_FUNCTIONS.register("mercury_flux_battery_no_merge", () -> MercuryFluxBatteryGameTests::doesNotMergeWithCapacitorsAndNoPingPong);
+
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> BATTERY_SIDE_MODES =
+            TEST_FUNCTIONS.register("mercury_flux_battery_side_modes", () -> MercuryFluxBatteryGameTests::sideModesAndRedstone);
+
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> BATTERY_SAVE_LOAD =
+            TEST_FUNCTIONS.register("mercury_flux_battery_save_load", () -> MercuryFluxBatteryGameTests::saveLoadPreservesSharesAndSideModes);
+
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> BATTERY_COLUMN =
+            TEST_FUNCTIONS.register("mercury_flux_battery_column_connections", () -> MercuryFluxBatteryGameTests::columnIndexAndConnectionsAreCachedAndInvalidated);
+
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> BATTERY_SYNC =
+            TEST_FUNCTIONS.register("mercury_flux_battery_sync", () -> MercuryFluxBatteryGameTests::syncedFillFractionAndLight);
+
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> BATTERY_APPARATUS =
+            TEST_FUNCTIONS.register("mercury_flux_battery_apparatus", () -> MercuryFluxBatteryGameTests::apparatusRolePipesAndDirectLinks);
+
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> BATTERY_GENERATOR =
+            TEST_FUNCTIONS.register("mercury_flux_battery_generator", () -> MercuryFluxBatteryGameTests::generatorFillsBatteryBank);
+
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> BATTERY_SIZE_LIMIT =
+            TEST_FUNCTIONS.register("mercury_flux_battery_size_limit", () -> MercuryFluxBatteryGameTests::bankSizeLimitAndLongTotals);
+
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> BATTERY_RECIPE =
+            TEST_FUNCTIONS.register("mercury_flux_battery_recipe", () -> MercuryFluxBatteryGameTests::recipeUsesGlassCopperBrassWithoutFluxOrLegacy);
+
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> BATTERY_TRANSACTIONS =
+            TEST_FUNCTIONS.register("mercury_flux_battery_transactions", () -> MercuryFluxBatteryGameTests::nestedTransactionsConserveShares);
+
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> BATTERY_COMPONENTS =
+            TEST_FUNCTIONS.register("mercury_flux_battery_components", () -> MercuryFluxBatteryGameTests::itemComponentsAndCreativePick);
+
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> BATTERY_POWERED_PLACEMENT =
+            TEST_FUNCTIONS.register("mercury_flux_battery_powered_placement", () -> MercuryFluxBatteryGameTests::placingIntoPoweredBankKeepsDisabled);
+
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> BATTERY_LIGHT_QUIET =
+            TEST_FUNCTIONS.register("mercury_flux_battery_light_quiet", () -> MercuryFluxBatteryGameTests::lightChangeDoesNotUpdateNeighbours);
+
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> BATTERY_PISTON =
+            TEST_FUNCTIONS.register("mercury_flux_battery_piston", () -> MercuryFluxBatteryGameTests::pistonCannotMoveOrLoseFlux);
+
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> BATTERY_LEADER_HANDOFF =
+            TEST_FUNCTIONS.register("mercury_flux_battery_leader_handoff", () -> MercuryFluxBatteryGameTests::leaderLossKeepsRemainingBankSynced);
+
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> BATTERY_INDIRECT_ROUTE =
+            TEST_FUNCTIONS.register("mercury_flux_battery_indirect_route", () -> MercuryFluxBatteryGameTests::indirectRouteBetweenCapacitorAndBattery);
+
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> BATTERY_LIGHT_SEAMS =
+            TEST_FUNCTIONS.register("mercury_flux_battery_light_seams", () -> MercuryFluxBatteryVisualGameTests::lightIsContinuousAcrossStackedBlocks);
+
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> BATTERY_LIGHT_LINKS =
+            TEST_FUNCTIONS.register("mercury_flux_battery_light_links", () -> MercuryFluxBatteryVisualGameTests::linkPulsesMeetInTheMiddle);
+
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> BATTERY_LIGHT_MOTION =
+            TEST_FUNCTIONS.register("mercury_flux_battery_light_motion", () -> MercuryFluxBatteryVisualGameTests::lightIsDeterministicAndSmooth);
+
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> BATTERY_LIGHT_BOUNDS =
+            TEST_FUNCTIONS.register("mercury_flux_battery_light_bounds", () -> MercuryFluxBatteryVisualGameTests::lightStaysInsideTheJar);
+
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> BATTERY_LIGHT_BUDGET =
+            TEST_FUNCTIONS.register("mercury_flux_battery_light_budget", () -> MercuryFluxBatteryVisualGameTests::lightStaysInsideItsVertexBudget);
+
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> BATTERY_MODEL_PARTS =
+            TEST_FUNCTIONS.register("mercury_flux_battery_model_parts", () -> MercuryFluxBatteryVisualGameTests::everyStateHasItsParts);
+
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> BATTERY_PIPE_FIT =
+            TEST_FUNCTIONS.register("mercury_flux_battery_pipe_fit", () -> MercuryFluxBatteryVisualGameTests::pipesMeetTheJar);
+
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> BATTERY_LIGHT_QUALITY =
+            TEST_FUNCTIONS.register("mercury_flux_battery_light_quality", () -> MercuryFluxBatteryVisualGameTests::lightConfigDefaultsAndQualityOptions);
+
+    // --- Excitation Coil (Mercury Catalyst multiblock) ---
+
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> EC_MINIMAL =
+            TEST_FUNCTIONS.register("excitation_coil_minimal", () -> ExcitationCoilGameTests::minimalBuildAndMissingBattery);
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> EC_RATE =
+            TEST_FUNCTIONS.register("excitation_coil_rate", () -> ExcitationCoilGameTests::baseRateAndConservation);
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> EC_GRINDER =
+            TEST_FUNCTIONS.register("excitation_coil_grinder", () -> ExcitationCoilGameTests::grinderMotionRateAndBonus);
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> EC_PARALLEL =
+            TEST_FUNCTIONS.register("excitation_coil_parallel", () -> ExcitationCoilGameTests::parallelCoils);
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> EC_BANK_FULL =
+            TEST_FUNCTIONS.register("excitation_coil_bank_full", () -> ExcitationCoilGameTests::bankFullPauseAndResume);
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> EC_TWO_BANKS =
+            TEST_FUNCTIONS.register("excitation_coil_two_banks", () -> ExcitationCoilGameTests::twoBanksFillFairly);
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> EC_SHARED_BANK =
+            TEST_FUNCTIONS.register("excitation_coil_shared_bank", () -> ExcitationCoilGameTests::sharedBankHint);
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> EC_BREAK =
+            TEST_FUNCTIONS.register("excitation_coil_break", () -> ExcitationCoilGameTests::breakPartsMidProcess);
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> EC_BREAK_BEFORE_FLUX =
+            TEST_FUNCTIONS.register("excitation_coil_break_before_flux", () -> ExcitationCoilGameTests::breakBeforeAnyFluxReturnsSourceItem);
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> EC_DISABLED =
+            TEST_FUNCTIONS.register("excitation_coil_disabled_battery", () -> ExcitationCoilGameTests::disabledBatteriesPauseWithoutLoss);
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> EC_SAVE_LOAD =
+            TEST_FUNCTIONS.register("excitation_coil_save_load", () -> ExcitationCoilGameTests::saveLoadMidJob);
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> EC_HOPPER =
+            TEST_FUNCTIONS.register("excitation_coil_hopper", () -> ExcitationCoilGameTests::hopperAndHandInput);
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> EC_REDSTONE =
+            TEST_FUNCTIONS.register("excitation_coil_redstone", () -> ExcitationCoilGameTests::redstonePausesAndResumes);
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> EC_PREVIEW =
+            TEST_FUNCTIONS.register("excitation_coil_preview", () -> ExcitationCoilGameTests::previewLayoutsAndHudDiagnostics);
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> EC_GEOMETRY =
+            TEST_FUNCTIONS.register("excitation_coil_geometry", () -> ExcitationCoilGameTests::geometryAnchors);
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> EC_END_TO_END =
+            TEST_FUNCTIONS.register("excitation_coil_end_to_end", () -> ExcitationCoilGameTests::endToEndToEnginePedestal);
 
     // --- Liquefaction Cauldron ---
 
@@ -889,7 +1006,86 @@ public class GameTestRegistry {
             TEST_FUNCTIONS.register("mercury_flux_emitter_linking", () -> MercuryFluxEmitterGameTests::linkTarget);
 
     public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> MFE_FLUX_TRANSFER =
-            TEST_FUNCTIONS.register("mercury_flux_emitter_flux_transfer", () -> MercuryFluxEmitterGameTests::transferFluxFromCatalystToCapacitor);
+            TEST_FUNCTIONS.register("mercury_flux_emitter_flux_transfer", () -> MercuryFluxEmitterGameTests::transferFluxFromCatalystToBattery);
+
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> MFE_RATE_CONSERVATION =
+            TEST_FUNCTIONS.register("mercury_flux_emitter_rate_conservation", () -> MercuryFluxEmitterGameTests::rateAndConservation);
+
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> MFE_LINE_OF_SIGHT =
+            TEST_FUNCTIONS.register("mercury_flux_emitter_line_of_sight", () -> MercuryFluxEmitterGameTests::lineOfSightBlockedAndResumes);
+
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> MFE_REDSTONE =
+            TEST_FUNCTIONS.register("mercury_flux_emitter_redstone", () -> MercuryFluxEmitterGameTests::redstoneDisablesAndResumes);
+
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> MFE_RELAY =
+            TEST_FUNCTIONS.register("mercury_flux_emitter_relay", () -> MercuryFluxEmitterGameTests::relayThroughEmitters);
+
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> MFE_LOOP_PREVENTION =
+            TEST_FUNCTIONS.register("mercury_flux_emitter_loop_prevention", () -> MercuryFluxEmitterGameTests::loopPrevention);
+
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> MFE_WIRE_TO_BANK =
+            TEST_FUNCTIONS.register("mercury_flux_emitter_wire_to_battery_bank", () -> MercuryFluxEmitterGameTests::wireToEmitterToBatteryBank);
+
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> MFE_COLOUR_SEPARATION =
+            TEST_FUNCTIONS.register("mercury_flux_emitter_colour_separation", () -> MercuryFluxEmitterGameTests::colourSeparation);
+
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> MFE_FE_CHANNEL =
+            TEST_FUNCTIONS.register("mercury_flux_emitter_fe_channel", () -> MercuryFluxEmitterGameTests::feChannelStillWorks);
+
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> MFE_SAVE_LOAD =
+            TEST_FUNCTIONS.register("mercury_flux_emitter_save_load", () -> MercuryFluxEmitterGameTests::saveLoadAndOldData);
+
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> MFE_BEAM_GEOMETRY =
+            TEST_FUNCTIONS.register("mercury_flux_emitter_beam_geometry", () -> MercuryFluxEmitterGameTests::beamGeometry);
+
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> MFE_INCLUSIVE_RANGE =
+            TEST_FUNCTIONS.register("mercury_flux_emitter_inclusive_range", () -> MercuryFluxEmitterGameTests::inclusiveRangeBoundary);
+
+    // --- Mercury Flux Relay ---
+
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> MFR_PLACEMENT =
+            TEST_FUNCTIONS.register("mercury_flux_relay_placement", () -> MercuryFluxRelayGameTests::placementWithFacing);
+
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> MFR_TRANSFER =
+            TEST_FUNCTIONS.register("mercury_flux_relay_transfer", () -> MercuryFluxRelayGameTests::transferAndRate);
+
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> MFR_CHAIN =
+            TEST_FUNCTIONS.register("mercury_flux_relay_chain", () -> MercuryFluxRelayGameTests::emitterToRelayToRelayToBatteryBank);
+
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> MFR_LOOPS =
+            TEST_FUNCTIONS.register("mercury_flux_relay_loops", () -> MercuryFluxRelayGameTests::mixedLoopsRejected);
+
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> MFR_RECEIVING =
+            TEST_FUNCTIONS.register("mercury_flux_relay_receiving", () -> MercuryFluxRelayGameTests::receivingSourceChosenKeptSwitchedAndExpired);
+
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> MFR_RECEIVING_EXPIRE =
+            TEST_FUNCTIONS.register("mercury_flux_relay_receiving_expire", () -> MercuryFluxRelayGameTests::receivingSourceExpiresOnUnlinkRemovedAndUnload);
+
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> MFR_REDSTONE =
+            TEST_FUNCTIONS.register("mercury_flux_relay_redstone", () -> MercuryFluxRelayGameTests::redstoneDisablesAndResumes);
+
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> MFR_WIRE_ENDPOINT =
+            TEST_FUNCTIONS.register("mercury_flux_relay_rejects_wire_and_removes_legacy_wire",
+                    () -> MercuryFluxRelayGameTests::wireCannotAttachAndLegacyWireRemoved);
+
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> MFR_OLD_DATA =
+            TEST_FUNCTIONS.register("mercury_flux_relay_old_data_beam",
+                    () -> MercuryFluxRelayGameTests::oldRelayDataLoadsAndBeamStillWorks);
+
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> MFR_SAVE_LOAD =
+            TEST_FUNCTIONS.register("mercury_flux_relay_save_load", () -> MercuryFluxRelayGameTests::saveLoadPreservesReceivingSender);
+
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> MFR_AIMING =
+            TEST_FUNCTIONS.register("mercury_flux_relay_aiming", () -> MercuryFluxRelayGameTests::aimingMath);
+
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> MFR_AIM_ANIMATION =
+            TEST_FUNCTIONS.register("mercury_flux_relay_aim_animation", () -> MercuryFluxRelayGameTests::aimingAnimation);
+
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> MFR_DROPS =
+            TEST_FUNCTIONS.register("mercury_flux_relay_drops", () -> MercuryFluxRelayGameTests::dropsWithComponents);
+
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> MFR_RECIPE =
+            TEST_FUNCTIONS.register("mercury_flux_relay_recipe", () -> MercuryFluxRelayGameTests::recipeCraftable);
 
     // --- Reformation Pedestals ---
 
@@ -922,11 +1118,11 @@ public class GameTestRegistry {
     public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> LOG_NODE_PLACEMENT =
             TEST_FUNCTIONS.register("logistics_node_placement", () -> LogisticsGameTests::connectionNodePlacement);
 
-    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> LOG_INSERTER_PLACEMENT =
-            TEST_FUNCTIONS.register("logistics_inserter_placement", () -> LogisticsGameTests::itemInserterPlacement);
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> LOG_ITEM_CONNECTOR_PLACEMENT =
+            TEST_FUNCTIONS.register("logistics_item_connector_placement", () -> LogisticsGameTests::itemConnectorPlacement);
 
-    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> LOG_EXTRACTOR_PLACEMENT =
-            TEST_FUNCTIONS.register("logistics_extractor_placement", () -> LogisticsGameTests::itemExtractorPlacement);
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> LOG_ITEM_CONNECTOR_TAKES_OUT_PLACEMENT =
+            TEST_FUNCTIONS.register("logistics_item_connector_takes_out_placement", () -> LogisticsGameTests::itemConnectorPlacementTakesOut);
 
     public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> LOG_FLUID_EXTRACTS_WORLD_SOURCE =
             TEST_FUNCTIONS.register("logistics_fluid_extracts_world_source", () -> LogisticsGameTests::fluidExtractorPullsFromWorldSource);
@@ -952,6 +1148,119 @@ public class GameTestRegistry {
     public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> LOG_NEXUS_BE_ACCEPTS_ITEM_UUID =
             TEST_FUNCTIONS.register("logistics_nexus_be_accepts_item_uuid", () -> LogisticsGameTests::logisticsNexusBlockEntityAcceptsItemUuid);
 
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> LOG_ITEM_CONNECTOR_FLIPS_AND_MOVES =
+            TEST_FUNCTIONS.register("logistics_item_connector_flips_and_moves_both_ways", () -> LogisticsGameTests::itemConnectorFlipsDirectionAndMovesItemsBothWays);
+
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> LOG_FLUID_CONNECTOR_FLIPS_AND_MOVES =
+            TEST_FUNCTIONS.register("logistics_fluid_connector_flips_and_moves_both_ways", () -> LogisticsGameTests::fluidConnectorFlipsDirectionAndMovesFluidsBothWays);
+
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> LOG_CONNECTOR_FLIP_KEEPS_STATE =
+            TEST_FUNCTIONS.register("logistics_connector_flip_keeps_filter_colour_targets_wires", () -> LogisticsGameTests::connectorFlipKeepsFilterColourTargetsAndWires);
+
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> LOG_CONNECTOR_DYE_SET_RESET =
+            TEST_FUNCTIONS.register("logistics_connector_dye_set_reset_not_consumed", () -> LogisticsGameTests::connectorDyeSetResetAndNotConsumed);
+
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> LOG_ITEM_CONNECTOR_EMPTY_LIST_FILTER =
+            TEST_FUNCTIONS.register("logistics_item_connector_empty_list_filter_attach_remove_drop_save",
+                    () -> LogisticsGameTests::itemConnectorEmptyListFilterAttachRemoveDropAndSave);
+
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> LOG_FLUID_CONNECTOR_EMPTY_LIST_FILTER =
+            TEST_FUNCTIONS.register("logistics_fluid_connector_empty_list_filter_attach_remove_drop_save",
+                    () -> LogisticsGameTests::fluidConnectorEmptyListFilterAttachRemoveDropAndSave);
+
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> LOG_ITEM_CONNECTOR_COLOUR_SEPARATION =
+            TEST_FUNCTIONS.register("logistics_item_connector_colour_separation", () -> LogisticsGameTests::itemConnectorColourSeparation);
+
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> LOG_FLUID_CONNECTOR_COLOUR_SEPARATION =
+            TEST_FUNCTIONS.register("logistics_fluid_connector_colour_separation", () -> LogisticsGameTests::fluidConnectorColourSeparation);
+
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> LOG_ITEM_CONNECTOR_REDSTONE =
+            TEST_FUNCTIONS.register("logistics_item_connector_redstone_off_both_directions", () -> LogisticsGameTests::itemConnectorRedstoneOffBothDirections);
+
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> LOG_FLUID_CONNECTOR_REDSTONE =
+            TEST_FUNCTIONS.register("logistics_fluid_connector_redstone_off_both_directions", () -> LogisticsGameTests::fluidConnectorRedstoneOffBothDirections);
+
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> LOG_LEGACY_CONVERSION =
+            TEST_FUNCTIONS.register("logistics_legacy_connectors_convert_on_load", () -> LogisticsGameTests::legacyConnectorsConvertOnLoad);
+
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> LOG_LEGACY_ITEMS_AND_WIRES =
+            TEST_FUNCTIONS.register("logistics_legacy_items_and_wires_survive_conversion", () -> LogisticsGameTests::legacyItemsAndWiresSurviveConversion);
+
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> LOG_LEGACY_ITEM_STACKS =
+            TEST_FUNCTIONS.register("logistics_legacy_item_stacks_convert_on_load", () -> LogisticsGameTests::legacyItemStacksConvertOnLoadFromContainers);
+
+    // --- Logistics Wand, Status, Wire Linking and Pulses ---
+
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> LOG_WAND_SIDES_DEFAULT =
+            TEST_FUNCTIONS.register("logistics_wand_side_cycle_default_order", () -> LogisticsSimplifyGameTests::wandCyclesConnectorSidesOnlyValidDefaultFirst);
+
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> LOG_WAND_SIDES_SINGLE =
+            TEST_FUNCTIONS.register("logistics_wand_side_cycle_single_valid", () -> LogisticsSimplifyGameTests::wandCyclesOnlyValidFluxSidesAndReportsOneSide);
+
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> LOG_WAND_CAPACITOR =
+            TEST_FUNCTIONS.register("logistics_wand_capacitor_and_unrelated", () -> LogisticsSimplifyGameTests::wandCyclesCapacitorAndLeavesOtherBlocksAlone);
+
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> LOG_WAND_LEGACY =
+            TEST_FUNCTIONS.register("logistics_wand_legacy_stacks_load", () -> LogisticsSimplifyGameTests::oldWandStacksWithLegacyComponentsLoad);
+
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> LOG_STATUS_DISABLED =
+            TEST_FUNCTIONS.register("logistics_connector_status_disabled_reasons", () -> LogisticsSimplifyGameTests::connectorStatusRedstoneAndLegacyDisabled);
+
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> LOG_STATUS_NO_WIRE =
+            TEST_FUNCTIONS.register("logistics_connector_status_no_wire_no_target_no_matching", () -> LogisticsSimplifyGameTests::connectorStatusNoWireNoTargetAndNoMatching);
+
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> LOG_STATUS_MOVE =
+            TEST_FUNCTIONS.register("logistics_connector_status_move_filter_full", () -> LogisticsSimplifyGameTests::connectorStatusNothingToMoveFilterBlockedAndFull);
+
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> LOG_STATUS_FLUID =
+            TEST_FUNCTIONS.register("logistics_connector_status_fluid_reasons", () -> LogisticsSimplifyGameTests::fluidConnectorStatusReasons);
+
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> LOG_TARGET_POS_FALLBACK =
+            TEST_FUNCTIONS.register("logistics_connector_target_pos_without_synced_targets",
+                    () -> LogisticsSimplifyGameTests::connectorTargetPosFallsBackToFacingWithoutSyncedTargets);
+
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> LOG_NODE_COUNTS =
+            TEST_FUNCTIONS.register("logistics_node_counts_wires_and_connectors", () -> LogisticsSimplifyGameTests::connectionNodeCountsWiresAndConnectors);
+
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> LOG_WIRE_LINK_BASIC =
+            TEST_FUNCTIONS.register("logistics_wire_link_connect_remove_refund", () -> LogisticsSimplifyGameTests::wireLinkingConnectsRemovesAndRefunds);
+
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> LOG_WIRE_LINK_INVALID =
+            TEST_FUNCTIONS.register("logistics_wire_link_too_far_same_block_wrong_dimension_cancel", () -> LogisticsSimplifyGameTests::wireLinkingTooFarSameBlockWrongDimensionAndCancel);
+
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> LOG_WIRE_CURVE =
+            TEST_FUNCTIONS.register("logistics_wire_curve_matches_pulses_both_orders_and_vertical",
+                    () -> LogisticsSimplifyGameTests::wireCurveSharedByWiresAndPulsesInBothDirections);
+
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> LOG_WIRE_PULSE_ITEM =
+            TEST_FUNCTIONS.register("logistics_wire_pulse_item_path_direction", () -> LogisticsSimplifyGameTests::itemTransferReportsPulsePathInDirection);
+
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> LOG_WIRE_PULSE_FLUID =
+            TEST_FUNCTIONS.register("logistics_wire_pulse_fluid_path_direction", () -> LogisticsSimplifyGameTests::fluidTransferReportsPulsePathInDirection);
+
+    // --- Logistics Connector Visuals ---
+
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> LOG_VISUAL_ATTACHMENTS =
+            TEST_FUNCTIONS.register("logistics_connector_visual_attachments", () -> LogisticsConnectorVisualGameTests::attachmentPointsPerFacingAndDirection);
+
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> LOG_VISUAL_FLIP_WIRE =
+            TEST_FUNCTIONS.register("logistics_connector_visual_flip_moves_wire", () -> LogisticsConnectorVisualGameTests::flipMovesWireAttachmentImmediately);
+
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> LOG_VISUAL_EFFECT_GEOMETRY =
+            TEST_FUNCTIONS.register("logistics_connector_visual_effect_geometry", () -> LogisticsConnectorVisualGameTests::effectGeometryFollowsSpec);
+
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> LOG_VISUAL_TRANSFER_MANAGER =
+            TEST_FUNCTIONS.register("logistics_connector_visual_transfer_manager", () -> LogisticsConnectorVisualGameTests::transferSignalClientManagerBothEnds);
+
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> LOG_VISUAL_TRANSFER_SERVER =
+            TEST_FUNCTIONS.register("logistics_connector_visual_transfer_server", () -> LogisticsConnectorVisualGameTests::transferSignalServerSetHeldExpiresBothEnds);
+
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> LOG_VISUAL_TRANSFER_INTEGRATION =
+            TEST_FUNCTIONS.register("logistics_connector_visual_transfer_integration", () -> LogisticsConnectorVisualGameTests::itemExtractorReportsTransferBothEnds);
+
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> LOG_VISUAL_WIRE_INDEX =
+            TEST_FUNCTIONS.register("logistics_connector_visual_wire_index", () -> LogisticsConnectorVisualGameTests::wireIndexAndState);
+
     // --- Logistics Capability Proxy ---
 
     public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> LCP_PLACEMENT =
@@ -975,10 +1284,37 @@ public class GameTestRegistry {
             TEST_FUNCTIONS.register("mercury_flux_connector_exposes_capability", () -> MercuryFluxConnectorGameTests::exposesFluxCapability);
 
     public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> MFC_FORWARDS_FLUX =
-            TEST_FUNCTIONS.register("mercury_flux_connector_forwards_flux", () -> MercuryFluxConnectorGameTests::forwardsFluxFromCatalystToCapacitor);
+            TEST_FUNCTIONS.register("mercury_flux_connector_forwards_flux", () -> MercuryFluxConnectorGameTests::forwardsFluxFromCatalystToBattery);
 
     public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> MFC_FORWARDS_TO_MULTIPLE =
-            TEST_FUNCTIONS.register("mercury_flux_connector_forwards_to_multiple", () -> MercuryFluxConnectorGameTests::forwardsFluxToMultipleCapacitors);
+            TEST_FUNCTIONS.register("mercury_flux_connector_forwards_to_multiple", () -> MercuryFluxConnectorGameTests::forwardsFluxToMultipleBatteries);
+
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> MFC_RATE_FAIR_CONSERVATION =
+            TEST_FUNCTIONS.register("mercury_flux_connector_rate_fair_conservation", () -> MercuryFluxConnectorGameTests::rateFairDistributionAndConservation);
+
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> MFC_NO_RETURN_TO_SOURCE =
+            TEST_FUNCTIONS.register("mercury_flux_connector_no_return_to_source", () -> MercuryFluxConnectorGameTests::doesNotReturnFluxToSourceBlock);
+
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> MFC_CACHED_TARGETS =
+            TEST_FUNCTIONS.register("mercury_flux_connector_cached_targets", () -> MercuryFluxConnectorGameTests::cachedTargetsInvalidatedAfterWireRemovalAndBlockRemoval);
+
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> MFC_FE_CHANNEL =
+            TEST_FUNCTIONS.register("mercury_flux_connector_fe_channel", () -> MercuryFluxConnectorGameTests::feChannelStillWorks);
+
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> MFC_STATUS =
+            TEST_FUNCTIONS.register("mercury_flux_connector_status_active_sinks", () -> MercuryFluxConnectorGameTests::statusCountsOnlyActiveSinksAndDistinguishesReasons);
+
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> MFC_SAVE_LOAD =
+            TEST_FUNCTIONS.register("mercury_flux_connector_save_load", () -> MercuryFluxConnectorGameTests::saveLoadAndOldData);
+
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> MFC_REDSTONE =
+            TEST_FUNCTIONS.register("mercury_flux_connector_redstone", () -> MercuryFluxConnectorGameTests::redstoneDisablesFlux);
+
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> MFC_COLOUR_SEPARATION =
+            TEST_FUNCTIONS.register("mercury_flux_connector_colour_separation", () -> MercuryFluxConnectorGameTests::colourSeparation);
+
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> MFC_DYE =
+            TEST_FUNCTIONS.register("mercury_flux_connector_dye_set_reset", () -> MercuryFluxConnectorGameTests::dyeSetsResetsColourAndEmitterWireColour);
 
     // --- Divination Rods ---
 
@@ -1003,6 +1339,8 @@ public class GameTestRegistry {
         registerReformationStillTests(event);
         registerMercuryCatalystTests(event);
         registerMercuryCapacitorTests(event);
+        registerMercuryFluxBatteryTests(event);
+        registerExcitationCoilTests(event);
         registerCalcinationOvenTests(event);
         registerPyromanticBrazierTests(event);
         registerLiquefactionCauldronTests(event);
@@ -1022,6 +1360,7 @@ public class GameTestRegistry {
         registerCaloricFluxEmitterTests(event);
         registerSulfuricFluxEmitterTests(event);
         registerMercuryFluxEmitterTests(event);
+        registerMercuryFluxRelayTests(event);
         registerReformationPedestalTests(event);
         registerLogisticsTests(event);
         registerMercuryFluxConnectorTests(event);
@@ -1049,6 +1388,37 @@ public class GameTestRegistry {
         registerTest(event, CAPACITOR_RECEIVES_FLUX, environment, structure, 200, 0);
         registerTest(event, CAPACITOR_HAS_CORRECT_CAPACITY, environment, structure, 40, 0);
         registerTest(event, CAPACITOR_DISABLED_DOES_NOT_RECEIVE_FLUX, environment, structure, 100, 0);
+    }
+    private static void registerMercuryFluxBatteryTests(RegisterGameTestsEvent event) {
+        var environment = event.registerEnvironment(Theurgy.loc("mercury_flux_battery"));
+        var structure = Theurgy.loc("mercury_flux_battery_test");
+
+        registerTest(event, BATTERY_PLACEMENT, environment, structure, 40, 0);
+        registerTest(event, BATTERY_CONNECTIONS, environment, structure, 80, 0);
+        registerTest(event, BATTERY_MERGE, environment, structure, 80, 0);
+        registerTest(event, BATTERY_NO_MERGE, environment, structure, 120, 0);
+        registerTest(event, BATTERY_SIDE_MODES, environment, structure, 80, 0);
+        registerTest(event, BATTERY_SAVE_LOAD, environment, structure, 60, 0);
+        registerTest(event, BATTERY_COLUMN, environment, structure, 80, 0);
+        registerTest(event, BATTERY_SYNC, environment, structure, 60, 0);
+        registerTest(event, BATTERY_APPARATUS, environment, structure, 40, 0);
+        registerTest(event, BATTERY_GENERATOR, environment, structure, 100, 0);
+        registerTest(event, BATTERY_SIZE_LIMIT, environment, structure, 160, 0);
+        registerTest(event, BATTERY_RECIPE, environment, structure, 40, 0);
+        registerTest(event, BATTERY_TRANSACTIONS, environment, structure, 40, 0);
+        registerTest(event, BATTERY_COMPONENTS, environment, structure, 40, 0);
+        registerTest(event, BATTERY_POWERED_PLACEMENT, environment, structure, 40, 0);
+        registerTest(event, BATTERY_LIGHT_QUIET, environment, structure, 80, 0);
+        registerTest(event, BATTERY_PISTON, environment, structure, 60, 0);
+        registerTest(event, BATTERY_LEADER_HANDOFF, environment, structure, 80, 0);
+        registerTest(event, BATTERY_INDIRECT_ROUTE, environment, structure, 120, 0);
+        registerTest(event, BATTERY_LIGHT_SEAMS, environment, structure, 40, 0);
+        registerTest(event, BATTERY_LIGHT_LINKS, environment, structure, 40, 0);
+        registerTest(event, BATTERY_LIGHT_MOTION, environment, structure, 40, 0);
+        registerTest(event, BATTERY_LIGHT_BOUNDS, environment, structure, 40, 0);
+        registerTest(event, BATTERY_LIGHT_BUDGET, environment, structure, 40, 0);
+        registerTest(event, BATTERY_MODEL_PARTS, environment, structure, 40, 0);
+        registerTest(event, BATTERY_PIPE_FIT, environment, structure, 40, 0);
     }
 
     private static void registerLiquefactionCauldronTests(RegisterGameTestsEvent event) {
@@ -1969,12 +2339,43 @@ public class GameTestRegistry {
 
     private static void registerMercuryFluxEmitterTests(RegisterGameTestsEvent event) {
         var environment = event.registerEnvironment(Theurgy.loc("mercury_flux_emitter"));
-        var structure = Theurgy.loc("mercury_flux_emitter_test");
+        var structure = Theurgy.loc("mercury_flux_battery_test");
 
         registerTest(event, MFE_PLACEMENT, environment, structure, 40, 0);
         registerTest(event, MFE_ENERGY, environment, structure, 40, 0);
         registerTest(event, MFE_LINKING, environment, structure, 40, 0);
         registerTest(event, MFE_FLUX_TRANSFER, environment, structure, 200, 0);
+        registerTest(event, MFE_RATE_CONSERVATION, environment, structure, 120, 0);
+        registerTest(event, MFE_LINE_OF_SIGHT, environment, structure, 240, 0);
+        registerTest(event, MFE_REDSTONE, environment, structure, 120, 0);
+        registerTest(event, MFE_RELAY, environment, structure, 320, 0);
+        registerTest(event, MFE_LOOP_PREVENTION, environment, structure, 200, 0);
+        registerTest(event, MFE_WIRE_TO_BANK, environment, structure, 320, 0);
+        registerTest(event, MFE_COLOUR_SEPARATION, environment, structure, 320, 0);
+        registerTest(event, MFE_FE_CHANNEL, environment, structure, 140, 0);
+        registerTest(event, MFE_SAVE_LOAD, environment, structure, 80, 0);
+        registerTest(event, MFE_BEAM_GEOMETRY, environment, structure, 40, 0);
+        registerTest(event, MFE_INCLUSIVE_RANGE, environment, structure, 140, 0);
+    }
+
+    private static void registerMercuryFluxRelayTests(RegisterGameTestsEvent event) {
+        var environment = event.registerEnvironment(Theurgy.loc("mercury_flux_relay"));
+        var structure = Theurgy.loc("mercury_flux_battery_test");
+
+        registerTest(event, MFR_PLACEMENT, environment, structure, 40, 0);
+        registerTest(event, MFR_TRANSFER, environment, structure, 140, 0);
+        registerTest(event, MFR_CHAIN, environment, structure, 400, 0);
+        registerTest(event, MFR_LOOPS, environment, structure, 220, 0);
+        registerTest(event, MFR_RECEIVING, environment, structure, 260, 0);
+        registerTest(event, MFR_RECEIVING_EXPIRE, environment, structure, 220, 0);
+        registerTest(event, MFR_REDSTONE, environment, structure, 120, 0);
+        registerTest(event, MFR_WIRE_ENDPOINT, environment, structure, 120, 0);
+        registerTest(event, MFR_OLD_DATA, environment, structure, 200, 0);
+        registerTest(event, MFR_SAVE_LOAD, environment, structure, 120, 0);
+        registerTest(event, MFR_AIMING, environment, structure, 80, 0);
+        registerTest(event, MFR_AIM_ANIMATION, environment, structure, 80, 0);
+        registerTest(event, MFR_DROPS, environment, structure, 80, 0);
+        registerTest(event, MFR_RECIPE, environment, structure, 40, 0);
     }
 
     private static void registerReformationPedestalTests(RegisterGameTestsEvent event) {
@@ -1996,9 +2397,9 @@ public class GameTestRegistry {
         var structure = Theurgy.loc("logistics_test");
 
         registerTest(event, LOG_NODE_PLACEMENT, environment, structure, 40, 0);
-        registerTest(event, LOG_INSERTER_PLACEMENT, environment, structure, 40, 0);
-        registerTest(event, LOG_EXTRACTOR_PLACEMENT, environment, structure, 40, 0);
-        registerTest(event, LOG_FLUID_EXTRACTS_WORLD_SOURCE, environment, structure, 80, 0);
+        registerTest(event, LOG_ITEM_CONNECTOR_PLACEMENT, environment, structure, 40, 0);
+        registerTest(event, LOG_ITEM_CONNECTOR_TAKES_OUT_PLACEMENT, environment, structure, 40, 0);
+        registerTest(event, LOG_FLUID_EXTRACTS_WORLD_SOURCE, environment, structure, 100, 0);
         registerTest(event, LOG_ITEM_EXTRACTOR_TARGETS_IN_ANY_REGISTRATION_ORDER, environment, structure, 40, 0);
         registerTest(event, LOG_ITEM_EXTRACTOR_TARGETS_IN_ANY_REGISTRATION_ORDER_REVERSED, environment, structure, 40, 0);
         registerTest(event, LOG_ITEM_CONNECTOR_RESTORES_ATTACHED_TARGET_ON_LOAD, environment, structure, 40, 0);
@@ -2006,6 +2407,41 @@ public class GameTestRegistry {
         registerTest(event, LOG_NEXUS_PAIRS_ACROSS_PLACEMENT, environment, structure, 40, 0);
         registerTest(event, LOG_NODE_ONLY_CONNECTS_WHEN_ATTACHED_TO_NEXUS, environment, structure, 40, 0);
         registerTest(event, LOG_NEXUS_BE_ACCEPTS_ITEM_UUID, environment, structure, 40, 0);
+        registerTest(event, LOG_ITEM_CONNECTOR_FLIPS_AND_MOVES, environment, structure, 200, 0);
+        registerTest(event, LOG_FLUID_CONNECTOR_FLIPS_AND_MOVES, environment, structure, 240, 0);
+        registerTest(event, LOG_CONNECTOR_FLIP_KEEPS_STATE, environment, structure, 60, 0);
+        registerTest(event, LOG_CONNECTOR_DYE_SET_RESET, environment, structure, 40, 0);
+        registerTest(event, LOG_ITEM_CONNECTOR_EMPTY_LIST_FILTER, environment, structure, 60, 0);
+        registerTest(event, LOG_FLUID_CONNECTOR_EMPTY_LIST_FILTER, environment, structure, 60, 0);
+        registerTest(event, LOG_ITEM_CONNECTOR_COLOUR_SEPARATION, environment, structure, 120, 0);
+        registerTest(event, LOG_FLUID_CONNECTOR_COLOUR_SEPARATION, environment, structure, 200, 0);
+        registerTest(event, LOG_ITEM_CONNECTOR_REDSTONE, environment, structure, 240, 0);
+        registerTest(event, LOG_FLUID_CONNECTOR_REDSTONE, environment, structure, 280, 0);
+        registerTest(event, LOG_LEGACY_CONVERSION, environment, structure, 100, 0);
+        registerTest(event, LOG_LEGACY_ITEMS_AND_WIRES, environment, structure, 100, 0);
+        registerTest(event, LOG_LEGACY_ITEM_STACKS, environment, structure, 60, 0);
+        registerTest(event, LOG_WAND_SIDES_DEFAULT, environment, structure, 60, 0);
+        registerTest(event, LOG_WAND_SIDES_SINGLE, environment, structure, 60, 0);
+        registerTest(event, LOG_WAND_CAPACITOR, environment, structure, 60, 0);
+        registerTest(event, LOG_WAND_LEGACY, environment, structure, 40, 0);
+        registerTest(event, LOG_STATUS_DISABLED, environment, structure, 60, 0);
+        registerTest(event, LOG_STATUS_NO_WIRE, environment, structure, 80, 0);
+        registerTest(event, LOG_STATUS_MOVE, environment, structure, 80, 0);
+        registerTest(event, LOG_STATUS_FLUID, environment, structure, 80, 0);
+        registerTest(event, LOG_TARGET_POS_FALLBACK, environment, structure, 40, 0);
+        registerTest(event, LOG_NODE_COUNTS, environment, structure, 80, 0);
+        registerTest(event, LOG_WIRE_LINK_BASIC, environment, structure, 60, 0);
+        registerTest(event, LOG_WIRE_LINK_INVALID, environment, structure, 60, 0);
+        registerTest(event, LOG_WIRE_CURVE, environment, structure, 40, 0);
+        registerTest(event, LOG_WIRE_PULSE_ITEM, environment, structure, 120, 0);
+        registerTest(event, LOG_WIRE_PULSE_FLUID, environment, structure, 120, 0);
+        registerTest(event, LOG_VISUAL_ATTACHMENTS, environment, structure, 40, 0);
+        registerTest(event, LOG_VISUAL_FLIP_WIRE, environment, structure, 40, 0);
+        registerTest(event, LOG_VISUAL_EFFECT_GEOMETRY, environment, structure, 40, 0);
+        registerTest(event, LOG_VISUAL_TRANSFER_MANAGER, environment, structure, 40, 0);
+        registerTest(event, LOG_VISUAL_TRANSFER_SERVER, environment, structure, 80, 0);
+        registerTest(event, LOG_VISUAL_TRANSFER_INTEGRATION, environment, structure, 120, 0);
+        registerTest(event, LOG_VISUAL_WIRE_INDEX, environment, structure, 40, 0);
         registerTest(event, LCP_PLACEMENT, environment, structure, 40, 0);
         registerTest(event, LCP_FLUID_FORWARDING, environment, structure, 100, 0);
         registerTest(event, LCP_FLUID_ROUND_ROBIN, environment, structure, 100, 0);
@@ -2013,13 +2449,22 @@ public class GameTestRegistry {
 
     private static void registerMercuryFluxConnectorTests(RegisterGameTestsEvent event) {
         var environment = event.registerEnvironment(Theurgy.loc("mercury_flux_connector"));
-        var structure = Theurgy.loc("mercury_capacitor_test");
+        var structure = Theurgy.loc("mercury_flux_battery_test");
 
         registerTest(event, MFC_PLACEMENT, environment, structure, 40, 0);
         registerTest(event, MFC_BUFFER_EMPTY, environment, structure, 40, 0);
         registerTest(event, MFC_EXPOSES_CAPABILITY, environment, structure, 40, 0);
         registerTest(event, MFC_FORWARDS_FLUX, environment, structure, 400, 0);
         registerTest(event, MFC_FORWARDS_TO_MULTIPLE, environment, structure, 400, 0);
+        registerTest(event, MFC_RATE_FAIR_CONSERVATION, environment, structure, 240, 0);
+        registerTest(event, MFC_NO_RETURN_TO_SOURCE, environment, structure, 140, 0);
+        registerTest(event, MFC_CACHED_TARGETS, environment, structure, 260, 0);
+        registerTest(event, MFC_FE_CHANNEL, environment, structure, 160, 0);
+        registerTest(event, MFC_STATUS, environment, structure, 120, 0);
+        registerTest(event, MFC_SAVE_LOAD, environment, structure, 80, 0);
+        registerTest(event, MFC_REDSTONE, environment, structure, 200, 0);
+        registerTest(event, MFC_COLOUR_SEPARATION, environment, structure, 200, 0);
+        registerTest(event, MFC_DYE, environment, structure, 60, 0);
     }
 
     // --- Principles ---
@@ -2422,6 +2867,28 @@ public class GameTestRegistry {
         registerTest(event, FERM_BATCHED_E2E, environment, structure, 40, 0);
         registerTest(event, FERM_PARTIAL_PLANKS, environment, structure, 40, 0);
         registerTest(event, FERM_PREVIEW_VALID, environment, structure, 40, 0);
+    }
+
+    private static void registerExcitationCoilTests(RegisterGameTestsEvent event) {
+        var environment = event.registerEnvironment(Theurgy.loc("excitation_coil"));
+        var structure = Theurgy.loc("motion_belt_test");
+
+        registerTest(event, EC_MINIMAL, environment, structure, 60, 0);
+        registerTest(event, EC_RATE, environment, structure, 200, 0);
+        registerTest(event, EC_GRINDER, environment, structure, 200, 0);
+        registerTest(event, EC_PARALLEL, environment, structure, 80, 0);
+        registerTest(event, EC_BANK_FULL, environment, structure, 120, 0);
+        registerTest(event, EC_TWO_BANKS, environment, structure, 100, 0);
+        registerTest(event, EC_SHARED_BANK, environment, structure, 80, 0);
+        registerTest(event, EC_BREAK, environment, structure, 120, 0);
+        registerTest(event, EC_BREAK_BEFORE_FLUX, environment, structure, 80, 0);
+        registerTest(event, EC_DISABLED, environment, structure, 120, 0);
+        registerTest(event, EC_SAVE_LOAD, environment, structure, 80, 0);
+        registerTest(event, EC_HOPPER, environment, structure, 80, 0);
+        registerTest(event, EC_REDSTONE, environment, structure, 120, 0);
+        registerTest(event, EC_PREVIEW, environment, structure, 80, 0);
+        registerTest(event, EC_GEOMETRY, environment, structure, 40, 0);
+        registerTest(event, EC_END_TO_END, environment, structure, 500, 0);
     }
 
     // --- Exaltation Apparatus ---

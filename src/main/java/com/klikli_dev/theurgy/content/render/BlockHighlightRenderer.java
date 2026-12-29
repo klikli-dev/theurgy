@@ -7,7 +7,7 @@
 
 package com.klikli_dev.theurgy.content.render;
 
-import com.klikli_dev.theurgy.registry.DataComponentRegistry;
+import com.klikli_dev.theurgy.content.item.mercurialwand.MercurialWandHighlightRenderer;
 import com.klikli_dev.theurgy.registry.ItemRegistry;
 import net.minecraft.client.Camera;
 import net.minecraft.client.Minecraft;
@@ -29,10 +29,6 @@ public class BlockHighlightRenderer {
         if (!stack.is(ItemRegistry.MERCURIAL_WAND.get()))
             return;
 
-        var mode = stack.get(DataComponentRegistry.MERCURIAL_WAND_ITEM_MODE.get());
-        if (mode == null)
-            return;
-
         BlockHitResult rayTraceResult = event.getHitResult();
         Camera camera = event.getCamera();
         boolean translucentPass = event.isInTranslucentPass();
@@ -41,7 +37,7 @@ public class BlockHighlightRenderer {
                 return false;
             }
 
-            mode.renderHandler().renderBlockHighlight(rayTraceResult, poseStack, buffer, camera);
+            MercurialWandHighlightRenderer.renderBlockHighlight(rayTraceResult, poseStack, buffer, camera);
             return false;
         });
     }

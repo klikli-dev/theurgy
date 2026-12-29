@@ -126,6 +126,9 @@
     "id": "theurgy:generated/the_hermetica/facts/entry_viewed_once/apparatus_mercury_catalyst"
   },
   {
+    "id": "theurgy:generated/the_hermetica/facts/entry_viewed_once/apparatus_mercury_capacitor"
+  },
+  {
     "id": "theurgy:generated/the_hermetica/facts/entry_viewed_once/apparatus_reformation_array"
   },
   {
@@ -138,22 +141,19 @@
     "id": "theurgy:generated/the_hermetica/facts/entry_viewed_once/apparatus_principles"
   },
   {
+    "id": "theurgy:generated/the_hermetica/facts/entry_viewed_once/apparatus_mercury_flux_emitter"
+  },
+  {
     "id": "theurgy:generated/the_hermetica/facts/entry_viewed_once/logistics_intro"
   },
   {
-    "id": "theurgy:generated/the_hermetica/facts/entry_viewed_once/logistics_item_extractor"
-  },
-  {
-    "id": "theurgy:generated/the_hermetica/facts/entry_viewed_once/logistics_item_inserter"
+    "id": "theurgy:generated/the_hermetica/facts/entry_viewed_once/logistics_item_connector"
   },
   {
     "id": "theurgy:generated/the_hermetica/facts/entry_viewed_once/logistics_mercurial_wire"
   },
   {
     "id": "theurgy:generated/the_hermetica/facts/entry_viewed_once/logistics_logistics_network"
-  },
-  {
-    "id": "theurgy:generated/the_hermetica/facts/entry_viewed_once/logistics_connection_node"
   },
   {
     "id": "theurgy:generated/the_hermetica/facts/entry_viewed_once/logistics_list_filter"
@@ -163,6 +163,9 @@
   },
   {
     "id": "theurgy:generated/the_hermetica/facts/entry_viewed_once/logistics_frequency"
+  },
+  {
+    "id": "theurgy:generated/the_hermetica/facts/entry_viewed_once/logistics_connection_node"
   },
   {
     "id": "theurgy:generated/the_hermetica/facts/entry_viewed_once/logistics_capability_probe"

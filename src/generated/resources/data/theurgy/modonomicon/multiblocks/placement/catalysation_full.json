@@ -1,0 +1,48 @@
+{
+  "type": "modonomicon:dense",
+  "mapping": {
+    "*": {
+      "type": "modonomicon:display",
+      "display": "minecraft:basalt"
+    },
+    "+": {
+      "type": "modonomicon:display",
+      "display": "minecraft:stone"
+    },
+    "0": {
+      "type": "modonomicon:block",
+      "block": "theurgy:excitation_coil",
+      "display": "theurgy:excitation_coil[facing=north]"
+    },
+    "1": {
+      "type": "modonomicon:block",
+      "block": "theurgy:excitation_coil",
+      "display": "theurgy:excitation_coil[facing=north]"
+    },
+    "c": {
+      "type": "modonomicon:block",
+      "block": "theurgy:mercury_flux_battery"
+    },
+    "g": {
+      "type": "modonomicon:block",
+      "block": "theurgy:grinder",
+      "display": "theurgy:grinder[facing=north]"
+    },
+    "p": {
+      "type": "modonomicon:block",
+      "block": "theurgy:brass_pipe"
+    }
+  },
+  "pattern": [
+    [
+      "_________",
+      "_0cpgp1c_",
+      "_________"
+    ],
+    [
+      "*+*+*+*+*",
+      "+*+*+*+*+",
+      "*+*+*+*+*"
+    ]
+  ]
+}

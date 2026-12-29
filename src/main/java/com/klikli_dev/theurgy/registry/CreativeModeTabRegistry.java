@@ -133,11 +133,14 @@ public class CreativeModeTabRegistry {
                 output.accept(ItemRegistry.LOGISTICS_NEXUS.get());
 
                 output.accept(ItemRegistry.MERCURY_CATALYST.get());
+                output.accept(ItemRegistry.EXCITATION_COIL.get());
                 output.accept(ItemRegistry.MERCURY_CAPACITOR.get());
+                output.accept(ItemRegistry.MERCURY_FLUX_BATTERY.get());
                 output.accept(ItemRegistry.CALORIC_FLUX_EMITTER.get());
 
                 output.accept(ItemRegistry.SULFURIC_FLUX_EMITTER.get());
                 output.accept(ItemRegistry.MERCURY_FLUX_EMITTER.get());
+                output.accept(ItemRegistry.MERCURY_FLUX_RELAY.get());
                 output.accept(ItemRegistry.REFORMATION_SOURCE_PEDESTAL.get());
                 output.accept(ItemRegistry.REFORMATION_TARGET_PEDESTAL.get());
                 output.accept(ItemRegistry.REFORMATION_RESULT_PEDESTAL.get());
@@ -145,12 +148,10 @@ public class CreativeModeTabRegistry {
                 output.accept(ItemRegistry.FERMENTATION_VAT.get());
                 output.accept(ItemRegistry.DIGESTION_VAT.get());
 
-                output.accept(ItemRegistry.LOGISTICS_ITEM_INSERTER.get());
-                output.accept(ItemRegistry.LOGISTICS_ITEM_EXTRACTOR.get());
+                output.accept(ItemRegistry.LOGISTICS_ITEM_CONNECTOR.get());
                 output.accept(ItemRegistry.LOGISTICS_CONNECTION_NODE.get());
 
-                output.accept(ItemRegistry.LOGISTICS_FLUID_INSERTER.get());
-                output.accept(ItemRegistry.LOGISTICS_FLUID_EXTRACTOR.get());
+                output.accept(ItemRegistry.LOGISTICS_FLUID_CONNECTOR.get());
                 output.accept(ItemRegistry.LOGISTICS_CAPABILITY_PROBE.get());
                 output.accept(ItemRegistry.LOGISTICS_CAPABILITY_PROXY.get());
                 output.accept(ItemRegistry.LOGISTICS_MERCURY_FLUX_CONNECTOR.get());

@@ -75,8 +75,8 @@ public class FilterBehaviour {
         if (pHand != InteractionHand.MAIN_HAND)
             return InteractionResult.PASS;
 
-        if (this.filter().isEmpty()) {
-            //if we have an empty filter, we can try to set one from the item in hand.
+        if (!this.filter().hasFilterItem()) {
+            //if we have no filter item attached, we can try to set one from the item in hand.
 
             //if the item is hand is empty, we pass back to other interaction behaviours
             if (pStack.isEmpty() || !(pStack.getItem() instanceof FilterItem))
@@ -84,7 +84,7 @@ public class FilterBehaviour {
 
             var filter = Filter.of(pPlayer.registryAccess(), pStack.copyWithCount(1));
 
-            if (!filter.isEmpty()) {
+            if (filter.hasFilterItem()) {
                 this.filter(filter);
                 pStack.consume(1, pPlayer);
             }
@@ -105,7 +105,7 @@ public class FilterBehaviour {
     }
 
     public void onRemove(BlockState pState, Level pLevel, BlockPos pPos, BlockState pNewState, boolean pIsMoving) {
-        if (!this.filter.isEmpty()) {
+        if (this.filter.hasFilterItem()) {
             var stack = this.filter().item().copy();
 
             this.filter(Filter.empty(), false);

@@ -1,6 +1,9 @@
 {
   "model": {
-    "type": "minecraft:model",
-    "model": "theurgy:item/mercury_flux_emitter"
+    "type": "minecraft:special",
+    "base": "theurgy:item/mercury_flux_emitter",
+    "model": {
+      "type": "geckolib:geckolib"
+    }
   }
 }

@@ -1,0 +1,18 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "key": {
+    "B": "#c:storage_blocks/brass",
+    "b": "#c:ingots/brass",
+    "c": "#c:ingots/copper",
+    "g": "#c:glass_blocks"
+  },
+  "pattern": [
+    "gcg",
+    "bBb",
+    "gcg"
+  ],
+  "result": {
+    "id": "theurgy:mercury_flux_battery"
+  }
+}

@@ -74,7 +74,7 @@ public class MercuryCatalystEntry extends EntryProvider {
 
     @Override
     protected String entryName() {
-        return "Mercury Catalyst";
+        return "Legacy Mercury Catalyst";
     }
 
     @Override

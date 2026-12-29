@@ -25,6 +25,7 @@ import com.klikli_dev.theurgy.content.apparatus.multiblock.digestionvessel.Diges
 import com.klikli_dev.theurgy.content.apparatus.multiblock.fermenter.FermenterBlockEntity;
 import com.klikli_dev.theurgy.content.apparatus.multiblock.macerationvessel.MacerationVesselBlockEntity;
 import com.klikli_dev.theurgy.content.apparatus.multiblock.distillationchamber.DistillationChamberBlockEntity;
+import com.klikli_dev.theurgy.content.apparatus.multiblock.catalysation.ExcitationCoilBlockEntity;
 import com.klikli_dev.theurgy.content.apparatus.multiblock.exaltation.AludelBlockEntity;
 import com.klikli_dev.theurgy.content.apparatus.multiblock.incubation.CoagulationMoldBlockEntity;
 import com.klikli_dev.theurgy.content.apparatus.multiblock.incubation.FluxCoilBlockEntity;
@@ -53,15 +54,15 @@ import com.klikli_dev.theurgy.content.apparatus.multiblock.heater.MercurialHeate
 import com.klikli_dev.theurgy.content.apparatus.multiblock.pipe.BrassPipeBlockEntity;
 import com.klikli_dev.theurgy.content.apparatus.multiblock.tank.TankBlockEntity;
 import com.klikli_dev.theurgy.content.apparatus.logisticscapabilityproxy.LogisticsCapabilityProxyBlockEntity;
-import com.klikli_dev.theurgy.content.apparatus.logisticsfluidconnector.extractor.LogisticsFluidExtractorBlockEntity;
-import com.klikli_dev.theurgy.content.apparatus.logisticsfluidconnector.inserter.LogisticsFluidInserterBlockEntity;
-import com.klikli_dev.theurgy.content.apparatus.logisticsitemconnector.extractor.LogisticsItemExtractorBlockEntity;
-import com.klikli_dev.theurgy.content.apparatus.logisticsitemconnector.inserter.LogisticsItemInserterBlockEntity;
+import com.klikli_dev.theurgy.content.apparatus.logisticsfluidconnector.LogisticsFluidConnectorBlockEntity;
+import com.klikli_dev.theurgy.content.apparatus.logisticsitemconnector.LogisticsItemConnectorBlockEntity;
 import com.klikli_dev.theurgy.content.apparatus.logisticsmercuryfluxconnector.LogisticsMercuryFluxConnectorBlockEntity;
 import com.klikli_dev.theurgy.content.apparatus.logisticsnexus.LogisticsNexusBlockEntity;
 import com.klikli_dev.theurgy.content.apparatus.mercurycapacitor.MercuryCapacitorBlockEntity;
+import com.klikli_dev.theurgy.content.apparatus.mercuryfluxbattery.MercuryFluxBatteryBlockEntity;
 import com.klikli_dev.theurgy.content.apparatus.mercurycatalyst.MercuryCatalystBlockEntity;
 import com.klikli_dev.theurgy.content.apparatus.mercuryfluxemitter.MercuryFluxEmitterBlockEntity;
+import com.klikli_dev.theurgy.content.apparatus.mercuryfluxrelay.MercuryFluxRelayBlockEntity;
 import com.klikli_dev.theurgy.content.apparatus.pyromanticbrazier.PyromanticBrazierBlockEntity;
 import com.klikli_dev.theurgy.content.apparatus.reformationarray.ReformationResultPedestalBlockEntity;
 import com.klikli_dev.theurgy.content.apparatus.reformationarray.ReformationSourcePedestalBlockEntity;
@@ -121,6 +122,10 @@ public class BlockEntityRegistry {
             BLOCKS.register("mercury_capacitor", () ->
                     new BlockEntityType<>(MercuryCapacitorBlockEntity::new, Set.of(BlockRegistry.MERCURY_CAPACITOR.get())));
 
+    public static final Supplier<BlockEntityType<MercuryFluxBatteryBlockEntity>> MERCURY_FLUX_BATTERY =
+            BLOCKS.register("mercury_flux_battery", () ->
+                    new BlockEntityType<>(MercuryFluxBatteryBlockEntity::new, Set.of(BlockRegistry.MERCURY_FLUX_BATTERY.get())));
+
     public static final Supplier<BlockEntityType<CaloricFluxEmitterBlockEntity>> CALORIC_FLUX_EMITTER =
             BLOCKS.register("caloric_flux_emitter", () ->
                     new BlockEntityType<>(CaloricFluxEmitterBlockEntity::new, Set.of(BlockRegistry.CALORIC_FLUX_EMITTER.get())));
@@ -145,6 +150,10 @@ public class BlockEntityRegistry {
             BLOCKS.register("mercury_flux_emitter", () ->
                     new BlockEntityType<>(MercuryFluxEmitterBlockEntity::new, Set.of(BlockRegistry.MERCURY_FLUX_EMITTER.get())));
 
+    public static final Supplier<BlockEntityType<MercuryFluxRelayBlockEntity>> MERCURY_FLUX_RELAY =
+            BLOCKS.register("mercury_flux_relay", () ->
+                    new BlockEntityType<>(MercuryFluxRelayBlockEntity::new, Set.of(BlockRegistry.MERCURY_FLUX_RELAY.get())));
+
     public static final Supplier<BlockEntityType<FermentationVatBlockEntity>> FERMENTATION_VAT =
             BLOCKS.register("fermentation_vat", () ->
                     new BlockEntityType<>(FermentationVatBlockEntity::new, Set.of(BlockRegistry.FERMENTATION_VAT.get())));
@@ -153,21 +162,13 @@ public class BlockEntityRegistry {
             BLOCKS.register("digestion_vat", () ->
                     new BlockEntityType<>(DigestionVatBlockEntity::new, Set.of(BlockRegistry.DIGESTION_VAT.get())));
 
-    public static final Supplier<BlockEntityType<LogisticsItemInserterBlockEntity>> LOGISTICS_ITEM_INSERTER =
-            BLOCKS.register(BlockRegistry.LOGISTICS_ITEM_INSERTER.getId().getPath(), () ->
-                    new BlockEntityType<>(LogisticsItemInserterBlockEntity::new, Set.of(BlockRegistry.LOGISTICS_ITEM_INSERTER.get())));
+    public static final Supplier<BlockEntityType<LogisticsItemConnectorBlockEntity>> LOGISTICS_ITEM_CONNECTOR =
+            BLOCKS.register(BlockRegistry.LOGISTICS_ITEM_CONNECTOR.getId().getPath(), () ->
+                    new BlockEntityType<>(LogisticsItemConnectorBlockEntity::new, Set.of(BlockRegistry.LOGISTICS_ITEM_CONNECTOR.get())));
 
-    public static final Supplier<BlockEntityType<LogisticsItemExtractorBlockEntity>> LOGISTICS_ITEM_EXTRACTOR =
-            BLOCKS.register(BlockRegistry.LOGISTICS_ITEM_EXTRACTOR.getId().getPath(), () ->
-                    new BlockEntityType<>(LogisticsItemExtractorBlockEntity::new, Set.of(BlockRegistry.LOGISTICS_ITEM_EXTRACTOR.get())));
-
-    public static final Supplier<BlockEntityType<LogisticsFluidInserterBlockEntity>> LOGISTICS_FLUID_INSERTER =
-            BLOCKS.register(BlockRegistry.LOGISTICS_FLUID_INSERTER.getId().getPath(), () ->
-                    new BlockEntityType<>(LogisticsFluidInserterBlockEntity::new, Set.of(BlockRegistry.LOGISTICS_FLUID_INSERTER.get())));
-
-    public static final Supplier<BlockEntityType<LogisticsFluidExtractorBlockEntity>> LOGISTICS_FLUID_EXTRACTOR =
-            BLOCKS.register(BlockRegistry.LOGISTICS_FLUID_EXTRACTOR.getId().getPath(), () ->
-                    new BlockEntityType<>(LogisticsFluidExtractorBlockEntity::new, Set.of(BlockRegistry.LOGISTICS_FLUID_EXTRACTOR.get())));
+    public static final Supplier<BlockEntityType<LogisticsFluidConnectorBlockEntity>> LOGISTICS_FLUID_CONNECTOR =
+            BLOCKS.register(BlockRegistry.LOGISTICS_FLUID_CONNECTOR.getId().getPath(), () ->
+                    new BlockEntityType<>(LogisticsFluidConnectorBlockEntity::new, Set.of(BlockRegistry.LOGISTICS_FLUID_CONNECTOR.get())));
 
     public static final Supplier<BlockEntityType<LogisticsCapabilityProxyBlockEntity>> LOGISTICS_CAPABILITY_PROXY =
             BLOCKS.register(BlockRegistry.LOGISTICS_CAPABILITY_PROXY.getId().getPath(), () ->
@@ -292,6 +293,10 @@ public class BlockEntityRegistry {
     public static final Supplier<BlockEntityType<AludelBlockEntity>> ALUDEL =
             BLOCKS.register("aludel", () ->
                     new BlockEntityType<>(AludelBlockEntity::new, Set.of(BlockRegistry.ALUDEL.get())));
+
+    public static final Supplier<BlockEntityType<ExcitationCoilBlockEntity>> EXCITATION_COIL =
+            BLOCKS.register("excitation_coil", () ->
+                    new BlockEntityType<>(ExcitationCoilBlockEntity::new, Set.of(BlockRegistry.EXCITATION_COIL.get())));
 
     public static final Supplier<BlockEntityType<ReformationStillBlockEntity>> REFORMATION_STILL =
             BLOCKS.register("reformation_still", () ->

@@ -5,7 +5,7 @@
   },
   "id": "direction",
   "show_title_separator": true,
-  "sort_number": 4,
+  "sort_number": 5,
   "text": "book.theurgy.the_hermetica.logistics.mercury_flux_connector.direction.text",
   "title": "book.theurgy.the_hermetica.logistics.mercury_flux_connector.direction.title"
 }

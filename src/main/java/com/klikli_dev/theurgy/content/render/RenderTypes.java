@@ -5,9 +5,15 @@
 package com.klikli_dev.theurgy.content.render;
 
 import com.klikli_dev.theurgy.Theurgy;
+import com.mojang.blaze3d.pipeline.BlendFunction;
+import com.mojang.blaze3d.pipeline.ColorTargetState;
 import com.mojang.blaze3d.pipeline.DepthStencilState;
 import com.mojang.blaze3d.pipeline.RenderPipeline;
 import com.mojang.blaze3d.platform.CompareOp;
+import com.mojang.blaze3d.systems.RenderSystem;
+import com.mojang.blaze3d.textures.FilterMode;
+import com.mojang.blaze3d.vertex.DefaultVertexFormat;
+import com.mojang.blaze3d.vertex.VertexFormat;
 import net.minecraft.client.renderer.RenderPipelines;
 import net.minecraft.client.renderer.rendertype.LayeringTransform;
 import net.minecraft.client.renderer.rendertype.OutputTarget;
@@ -41,6 +47,37 @@ public class RenderTypes {
             .withLocation(Theurgy.loc("pipeline/apparatus_glass"))
             .withDepthStencilState(new DepthStencilState(CompareOp.LESS_THAN_OR_EQUAL, false))
             .build();
+    /**
+     * Light that is added to what is behind it: no lighting, no culling, no depth writes, and dimmed by fog.
+     * Vertices need a position, a texture coordinate and a colour. The order of the quads does not matter.
+     */
+    public static final RenderPipeline FLUX_LIGHT_PIPELINE = RenderPipelines.LIGHTNING.toBuilder()
+            .withLocation(Theurgy.loc("pipeline/flux_light"))
+            .withVertexShader(Theurgy.loc("rendertype_flux_light"))
+            .withFragmentShader(Theurgy.loc("rendertype_flux_light"))
+            .withSampler("Sampler0")
+            .withVertexFormat(DefaultVertexFormat.POSITION_TEX_COLOR, VertexFormat.Mode.QUADS)
+            .withColorTargetState(new ColorTargetState(BlendFunction.LIGHTNING))
+            .withDepthStencilState(new DepthStencilState(CompareOp.LESS_THAN_OR_EQUAL, false))
+            .withCull(false)
+            .build();
+    /**
+     * Additive glow for logistics connector effects. Derived from the entity translucent pipeline so it accepts the
+     * standard entity vertex format and is submitted through the same custom geometry path. Writes no depth and passes
+     * on equal depth.
+     */
+    public static final RenderPipeline LOGISTICS_GLOW_PIPELINE = RenderPipelines.ENTITY_TRANSLUCENT.toBuilder()
+            .withLocation(Theurgy.loc("pipeline/logistics_glow"))
+            .withColorTargetState(new ColorTargetState(BlendFunction.ADDITIVE))
+            .withDepthStencilState(new DepthStencilState(CompareOp.LESS_THAN_OR_EQUAL, false))
+            .withCull(true)
+            .build();
+    private static final Function<Identifier, RenderType> FLUX_LIGHT = Util.memoize((Identifier texture) ->
+            RenderType.create(
+                    "theurgy_flux_light",
+                    RenderSetup.builder(FLUX_LIGHT_PIPELINE)
+                            .withTexture("Sampler0", texture, () -> RenderSystem.getSamplerCache().getClampToEdge(FilterMode.LINEAR))
+                            .createRenderSetup()));
     private static final Function<Identifier, RenderType> APPARATUS_GLASS = Util.memoize((Identifier texture) ->
             RenderType.create(
                     "theurgy_apparatus_glass",
@@ -103,6 +140,18 @@ public class RenderTypes {
 
     public static RenderType distanceLines() {
         return DISTANCE_LINES;
+    }
+
+    public static RenderType lines() {
+        return net.minecraft.client.renderer.rendertype.RenderTypes.lines();
+    }
+
+    public static RenderType fluxLight(Identifier texture) {
+        return FLUX_LIGHT.apply(texture);
+    }
+
+    public static RenderPipeline logisticsGlowPipeline() {
+        return LOGISTICS_GLOW_PIPELINE;
     }
 
     public static RenderType apparatusGlass(Identifier texture) {

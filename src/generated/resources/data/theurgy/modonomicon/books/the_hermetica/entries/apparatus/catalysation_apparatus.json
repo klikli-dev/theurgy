@@ -1,0 +1,35 @@
+{
+  "type": "modonomicon:content",
+  "background": {
+    "height": 26,
+    "sprite": "modonomicon:modonomicon/themes/default/node/entry_backgrounds/square_gold",
+    "width": 26
+  },
+  "category": "theurgy:apparatus",
+  "condition": {
+    "type": "modonomicon:research_node_unlocked",
+    "node_id": "theurgy:generated/the_hermetica/nodes/entry_viewed_once/apparatus_catalysation_apparatus",
+    "tooltip": {
+      "translate": "tooltip.modonomicon.condition.entry_unlocked",
+      "with": [
+        {
+          "translate": "book.theurgy.the_hermetica.apparatus.catalysation_apparatus.name"
+        }
+      ]
+    }
+  },
+  "description": "book.theurgy.the_hermetica.apparatus.catalysation_apparatus.description",
+  "icon": {
+    "id": "theurgy:excitation_coil"
+  },
+  "id": "theurgy:apparatus/catalysation_apparatus",
+  "name": "book.theurgy.the_hermetica.apparatus.catalysation_apparatus.name",
+  "parents": [
+    {
+      "entry": "theurgy:apparatus/mercury_flux"
+    }
+  ],
+  "sort_number": 15,
+  "x": -7,
+  "y": 3
+}

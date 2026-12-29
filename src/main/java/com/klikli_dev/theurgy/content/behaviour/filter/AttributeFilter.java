@@ -37,7 +37,7 @@ public class AttributeFilter extends Filter {
     }
 
     @Override
-    public boolean isEmpty() {
-        return this.filterItemStack.isEmpty();
+    public boolean restricts() {
+        return !this.state.rules().isEmpty();
     }
 }

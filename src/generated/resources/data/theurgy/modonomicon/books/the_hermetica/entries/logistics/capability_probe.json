@@ -26,10 +26,10 @@
   "name": "book.theurgy.the_hermetica.logistics.capability_probe.name",
   "parents": [
     {
-      "entry": "theurgy:logistics/frequency"
+      "entry": "theurgy:logistics/connection_node"
     }
   ],
-  "sort_number": 16,
-  "x": 13,
+  "sort_number": 15,
+  "x": 9,
   "y": 1
 }

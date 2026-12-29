@@ -7,7 +7,10 @@
 
 package com.klikli_dev.theurgy.logistics;
 
+import net.minecraft.util.Mth;
 import net.minecraft.world.phys.Vec3;
+
+import java.util.List;
 
 public class WireSlackHelper {
     public static Vec3[] getInterpolatedDifferences(Vec3 vector) {
@@ -36,7 +39,36 @@ public class WireSlackHelper {
         return list;
     }
 
+    /**
+     * The shared wire curve. Endpoints are ordered by height first so the curve (including its sag) is identical
+     * regardless of the order the endpoints are passed in.
+     */
     public static Vec3[] getInterpolatedPoints(Vec3 a, Vec3 b) {
+        if (a.y() > b.y()) {
+            Vec3 swap = a;
+            a = b;
+            b = swap;
+        }
+        return interpolateCanonical(a, b);
+    }
+
+    /**
+     * The shared wire curve in the given travel direction, e.g. for pulses travelling from source to destination.
+     */
+    public static Vec3[] getDirectedInterpolatedPoints(Vec3 from, Vec3 to) {
+        boolean reversed = from.y() > to.y();
+        Vec3[] points = getInterpolatedPoints(from, to);
+        if (!reversed) {
+            return points;
+        }
+        Vec3[] directed = new Vec3[points.length];
+        for (int i = 0; i < points.length; i++) {
+            directed[i] = points[points.length - 1 - i];
+        }
+        return directed;
+    }
+
+    private static Vec3[] interpolateCanonical(Vec3 a, Vec3 b) {
         Vec3 diff = b.subtract(a);
         Vec3[] diffs = getInterpolatedDifferences(diff);
         Vec3[] points = new Vec3[diffs.length];
@@ -44,6 +76,31 @@ public class WireSlackHelper {
             points[i] = a.add(diffs[i]);
         }
         return points;
+    }
+
+    public static double polylineLength(List<Vec3> points) {
+        double length = 0.0;
+        for (int i = 0; i + 1 < points.size(); i++) {
+            length += points.get(i).distanceTo(points.get(i + 1));
+        }
+        return length;
+    }
+
+    public static Vec3 pointAlong(List<Vec3> points, double totalLength, double distance) {
+        double remaining = Mth.clamp((float) distance, 0.0F, (float) totalLength);
+        for (int i = 0; i + 1 < points.size(); i++) {
+            Vec3 a = points.get(i);
+            Vec3 b = points.get(i + 1);
+            double segment = a.distanceTo(b);
+            if (segment <= 1.0e-6) {
+                continue;
+            }
+            if (remaining <= segment || i + 2 == points.size()) {
+                return a.lerp(b, Mth.clamp((float) (remaining / segment), 0.0F, 1.0F));
+            }
+            remaining -= segment;
+        }
+        return points.getLast();
     }
 
     public static double getFractionalLerp(int current, int max) {

@@ -28,6 +28,7 @@ public class WireSync {
 
     private final Map<UUID, PlayerWireState> playerWireStates = new Object2ObjectOpenHashMap<>();
     private final SetMultimap<Wire, UUID> wireToWatchingPlayers = HashMultimap.create();
+    private final SetMultimap<ChunkPos, UUID> chunkWatchers = HashMultimap.create();
 
     public static WireSync get() {
         return instance;
@@ -40,10 +41,21 @@ public class WireSync {
     }
 
     /**
+     * @return UUIDs of players currently watching the chunk of any of the given wires.
+     */
+    public Set<UUID> watchingPlayers(Set<Wire> wires) {
+        var result = new ObjectOpenHashSet<UUID>();
+        for (Wire wire : wires) {
+            result.addAll(this.wireToWatchingPlayers.get(wire));
+        }
+        return result;
+    }
+
+    /**
      * Needs to be called BEFORE the wire has been removed from the serverside wire multimaps
      */
     public void sendRemoveWireToWatchingPlayers(ServerLevel level, Wire wire) {
-        var players = this.wireToWatchingPlayers.get(wire);
+        var players = Set.copyOf(this.wireToWatchingPlayers.get(wire));
         var message = new MessageRemoveWires(Set.of(wire));
 
         for (var playerUUID : players) {
@@ -51,19 +63,36 @@ public class WireSync {
             if (player != null) {
                 Networking.sendTo(player, message);
             }
+            var state = this.playerWireStates.get(playerUUID);
+            if (state != null) {
+                state.watchedWireCounts.removeInt(wire);
+                state.pendingRemovals.remove(wire);
+            }
         }
+        this.wireToWatchingPlayers.removeAll(wire);
     }
 
     /**
      * Needs to be called AFTER the wire has been added to the serverside wire multimaps
      */
     public void sendAddWireToWatchingPlayers(ServerLevel level, Wire wire) {
-        var players = this.wireToWatchingPlayers.get(wire);
+        var wires = Wires.get(level);
+        var watching = new ObjectOpenHashSet<UUID>();
+        for (ChunkPos chunk : wires.getChunks(wire)) {
+            for (UUID playerUUID : this.chunkWatchers.get(chunk)) {
+                var state = this.playerWireStates.get(playerUUID);
+                if (state != null) {
+                    state.watchedWireCounts.addTo(wire, 1);
+                    state.pendingRemovals.remove(wire);
+                    watching.add(playerUUID);
+                }
+            }
+        }
         var message = new MessageAddWires(Set.of(wire));
-
-        for (var playerUUID : players) {
+        for (var playerUUID : watching) {
             var player = level.getServer().getPlayerList().getPlayer(playerUUID);
             if (player != null) {
+                this.wireToWatchingPlayers.put(wire, playerUUID);
                 Networking.sendTo(player, message);
             }
         }
@@ -75,6 +104,7 @@ public class WireSync {
         if (!state.watchedChunks.add(chunkPos)) {
             return;
         }
+        this.chunkWatchers.put(chunkPos, player.getUUID());
 
         Set<Wire> wiresToAdd = new ObjectOpenHashSet<>();
         for (Wire wire : Wires.get(player.level()).getWires(chunkPos)) {
@@ -100,6 +130,7 @@ public class WireSync {
         if (!state.watchedChunks.remove(chunkPos)) {
             return;
         }
+        this.chunkWatchers.remove(chunkPos, player.getUUID());
 
         for (Wire wire : Wires.get(player.level()).getWires(chunkPos)) {
             int oldCount = state.watchedWireCounts.getInt(wire);
@@ -143,6 +174,9 @@ public class WireSync {
     public void onPlayerLoggedOut(PlayerEvent.PlayerLoggedOutEvent event) {
         PlayerWireState state = this.playerWireStates.remove(event.getEntity().getUUID());
         if (state != null) {
+            for (ChunkPos chunk : state.watchedChunks) {
+                this.chunkWatchers.remove(chunk, event.getEntity().getUUID());
+            }
             for (Wire wire : state.watchedWireCounts.keySet()) {
                 this.wireToWatchingPlayers.remove(wire, event.getEntity().getUUID());
             }

@@ -51,6 +51,14 @@ public interface PipeAnchorProvider {
     }
 
     /**
+     * How far, in pixels, a pipe has to reach into this block to meet its body. Blocks that fill their face, or have a
+     * flange on it, return 0. For any other value the pipe is extended and ends in a collar. This is only visual.
+     */
+    default double getPipeInset(BlockState state, Direction face) {
+        return 0.0;
+    }
+
+    /**
      * @return the number of clockwise quarter turns from north to the block's HORIZONTAL_FACING, or 0 if it has none.
      */
     static int quarterTurns(BlockState state) {

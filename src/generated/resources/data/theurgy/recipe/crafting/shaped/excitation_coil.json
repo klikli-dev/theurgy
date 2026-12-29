@@ -1,0 +1,19 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "key": {
+    "C": "#c:ingots/copper",
+    "G": "#c:ingots/gold",
+    "I": "#c:ingots/iron",
+    "R": "#c:dusts/redstone",
+    "b": "#c:ingots/brass"
+  },
+  "pattern": [
+    "bRb",
+    "GCG",
+    "bIb"
+  ],
+  "result": {
+    "id": "theurgy:excitation_coil"
+  }
+}

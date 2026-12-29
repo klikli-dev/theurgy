@@ -1,6 +1,20 @@
 {
   "model": {
-    "type": "minecraft:model",
-    "model": "theurgy:item/logistics_mercury_flux_connector"
+    "type": "minecraft:composite",
+    "models": [
+      {
+        "type": "minecraft:model",
+        "model": "theurgy:item/logistics_mercury_flux_connector_part",
+        "tints": [
+          {
+            "type": "theurgy:logistics_connector_tint"
+          }
+        ]
+      },
+      {
+        "type": "minecraft:model",
+        "model": "theurgy:item/logistics_connector_terminal_part"
+      }
+    ]
   }
 }

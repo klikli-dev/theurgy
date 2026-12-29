@@ -6,8 +6,11 @@ package com.klikli_dev.theurgy.content.apparatus.logisticsfluidconnector.extract
 
 import com.klikli_dev.theurgy.content.behaviour.filter.Filter;
 import com.klikli_dev.theurgy.content.behaviour.logistics.ExtractorNodeBehaviour;
+import com.klikli_dev.theurgy.content.behaviour.logistics.InsertTarget;
 import com.klikli_dev.theurgy.content.behaviour.logistics.LeafNodeBehaviour;
 import com.klikli_dev.theurgy.content.storage.FluidStorageHelper;
+import com.klikli_dev.theurgy.logistics.LogisticsResourceType;
+import com.klikli_dev.theurgy.logistics.LogisticsTransferSync;
 import com.klikli_dev.theurgy.registry.CapabilityRegistry;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
@@ -28,8 +31,6 @@ public class LogisticsFluidExtractorBehaviour extends ExtractorNodeBehaviour<Res
     public static final int MAX_EXTRACTION_AMOUNT = 1000 * 5; //how much fluid to extract per extraction tick
     private final int slowTickRandomOffset = (int) (Math.random() * 20);
     private int extractionAmount = MAX_EXTRACTION_AMOUNT;
-    private Direction directionOverride = null;
-    private boolean enabled = true;
 
     public LogisticsFluidExtractorBehaviour(BlockEntity blockEntity) {
         super(blockEntity, CapabilityRegistry.FLUID_HANDLER);
@@ -47,23 +48,12 @@ public class LogisticsFluidExtractorBehaviour extends ExtractorNodeBehaviour<Res
                 this.blockEntity.getBlockState().getValue(BlockStateProperties.FACING);
     }
 
-    @Override
-    public boolean enabled() {
-        return this.enabled;
+    public int extractionAmount() {
+        return this.extractionAmount;
     }
 
-    @Override
-    public void enabled(boolean enabled) {
-        this.enabled = enabled;
-    }
-
-    public void directionOverride(Direction directionOverride) {
-        this.directionOverride = directionOverride;
-        this.rebuildExtractTargets();
-    }
-
-    public Direction directionOverride() {
-        return this.directionOverride;
+    public void extractionAmount(int extractionAmount) {
+        this.extractionAmount = extractionAmount;
     }
 
     @Override
@@ -79,25 +69,10 @@ public class LogisticsFluidExtractorBehaviour extends ExtractorNodeBehaviour<Res
     }
 
     @Override
-    public void writeNetwork(ValueOutput output) {
-        super.writeNetwork(output);
-        output.putBoolean("enabled", this.enabled);
-        if (this.directionOverride != null)
-            output.putInt("directionOverride", this.directionOverride.get3DDataValue());
-    }
-
-    @Override
-    public void readNetwork(ValueInput input) {
-        super.readNetwork(input);
-        input.getInt("directionOverride").ifPresent(direction -> this.directionOverride = Direction.from3DDataValue(direction));
-        this.enabled = input.getBooleanOr("enabled", this.enabled);
-    }
-
-    @Override
     public void tickServer() {
         //TODO: extraction should happen on a low tick, and in bulk.
 
-        if (!this.enabled || this.extractTargets.isEmpty())
+        if (!this.enabled() || this.extractTargets.isEmpty())
             return;
 
         super.tickServer();
@@ -108,7 +83,7 @@ public class LogisticsFluidExtractorBehaviour extends ExtractorNodeBehaviour<Res
         this.distributor.tick(); //moved from super.tickServer() here because otherwise the distributor keeps moving targets despite not moving items
 
         var insertTarget = this.distributor.target();
-        if (insertTarget == null || !insertTarget.inserter().enabled()) //TODO: this should be improved, disabled targets should be skipped by the distributor
+        if (insertTarget == null || !insertTarget.inserter().enabled())
             return;
 
         var extractTarget = this.extractTargets.getFirst(); //we only support one target
@@ -121,7 +96,9 @@ public class LogisticsFluidExtractorBehaviour extends ExtractorNodeBehaviour<Res
 
         var extractPos = extractTarget.pos();
         if (this.level().getBlockEntity(extractPos) == null && this.isInfiniteSourceFluid(extractPos)) {
-            this.performWorldExtraction(extractPos, this.filter(), insertCap, insertTarget.inserter().filter());
+            if (this.performWorldExtraction(extractPos, this.filter(), insertCap, insertTarget.inserter().filter())) {
+                this.reportTransfer(insertTarget);
+            }
             return;
         }
 
@@ -129,28 +106,35 @@ public class LogisticsFluidExtractorBehaviour extends ExtractorNodeBehaviour<Res
         if (extractCap == null)
             return;
 
-        this.performExtraction(extractCap, this.filter(), insertCap, insertTarget.inserter().filter());
+        if (this.performExtraction(extractCap, this.filter(), insertCap, insertTarget.inserter().filter())) {
+            this.reportTransfer(insertTarget);
+        }
     }
 
-    protected void performWorldExtraction(BlockPos extractPos, Filter extractFilter, ResourceHandler<FluidResource> insertCap, Filter insertFilter) {
+    private void reportTransfer(InsertTarget<ResourceHandler<FluidResource>, @Nullable Direction> insertTarget) {
+        LogisticsTransferSync.get().reportTransfer(this.level(), this.blockEntity.getBlockPos(),
+                insertTarget.inserter().globalPos().pos(), LogisticsResourceType.FLUID);
+    }
+
+    protected boolean performWorldExtraction(BlockPos extractPos, Filter extractFilter, ResourceHandler<FluidResource> insertCap, Filter insertFilter) {
         var extractStack = this.getWorldExtractStack(extractPos);
         if (extractStack.isEmpty())
-            return;
+            return false;
 
         if (!extractFilter.test(this.level(), extractStack) || !insertFilter.test(this.level(), extractStack))
-            return;
+            return false;
 
-        FluidStorageHelper.fill(insertCap, extractStack, false);
+        return FluidStorageHelper.fill(insertCap, extractStack, false) > 0;
     }
 
-    protected void performExtraction(ResourceHandler<FluidResource> extractCap, Filter extractFilter, ResourceHandler<FluidResource> insertCap, Filter insertFilter) {
+    protected boolean performExtraction(ResourceHandler<FluidResource> extractCap, Filter extractFilter, ResourceHandler<FluidResource> insertCap, Filter insertFilter) {
         //first simulate extraction, this tells us how much we can extract
         var extractStack = FluidStorageHelper.drain(extractCap, this.extractionAmount, true);
         if (extractStack.isEmpty())
-            return;
+            return false;
 
         if (!extractFilter.test(this.level(), extractStack) || !insertFilter.test(this.level(), extractStack))
-            return;
+            return false;
 
         //and insertion
         var inserted = FluidStorageHelper.fill(insertCap, extractStack, true);
@@ -158,8 +142,12 @@ public class LogisticsFluidExtractorBehaviour extends ExtractorNodeBehaviour<Res
         //then if anything was inserted during the simulation, perform the real extraction and insertion
         if (inserted > 0) {
             inserted = FluidStorageHelper.fill(insertCap, extractStack, false);
+            if (inserted <= 0)
+                return false;
             FluidStorageHelper.drain(extractCap, inserted, false);
+            return true;
         }
+        return false;
     }
 
     protected boolean isInfiniteSourceFluid(BlockPos targetPos) {

@@ -5,8 +5,8 @@
 package com.klikli_dev.theurgy.network.messages;
 
 import com.klikli_dev.theurgy.Theurgy;
+import com.klikli_dev.theurgy.content.apparatus.mercuryflux.MercuryFluxTransporterSelectionBehaviour;
 import com.klikli_dev.theurgy.network.Message;
-import com.klikli_dev.theurgy.registry.BlockRegistry;
 import net.minecraft.client.Minecraft;
 import net.minecraft.core.BlockPos;
 import net.minecraft.network.RegistryFriendlyByteBuf;
@@ -34,7 +34,7 @@ public class MessageRequestMercuryFluxEmitterSelection implements Message {
 
     @Override
     public void onClientReceived(Minecraft minecraft, Player player) {
-        BlockRegistry.MERCURY_FLUX_EMITTER.get().selectionBehaviour().onPlace(this.blockPos, player);
+        MercuryFluxTransporterSelectionBehaviour.get().onPlace(this.blockPos, player);
     }
 
     @Override

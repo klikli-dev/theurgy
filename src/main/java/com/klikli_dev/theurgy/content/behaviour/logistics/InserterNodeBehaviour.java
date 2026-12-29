@@ -43,6 +43,26 @@ public abstract class InserterNodeBehaviour<T, C> extends LeafNodeBehaviour<T, C
     }
 
     @Override
+    protected void onBecameEnabled() {
+        this.rebuildTargetCapabilities();
+        Logistics.get().add(this);
+    }
+
+    @Override
+    protected void onBecameDisabled() {
+        this.targetCapabilities.forEach(cache -> this.onCapabilityInvalidated(cache.pos(), true));
+        this.deactivateTargetCapabilities();
+        Logistics.get().remove(this, false);
+    }
+
+    @Override
+    protected void onDirectionOverrideChanged() {
+        this.targetCapabilities.forEach(cache -> this.onCapabilityInvalidated(cache.pos(), true));
+        this.rebuildTargetCapabilities();
+        this.targetCapabilities.forEach(this::notifyTargetCapabilityCacheCreated);
+    }
+
+    @Override
     public void onChunkUnload() {
         this.targetCapabilityCachesActive = false;
         super.onChunkUnload();

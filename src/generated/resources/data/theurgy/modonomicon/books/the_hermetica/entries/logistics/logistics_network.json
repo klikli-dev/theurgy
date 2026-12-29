@@ -27,13 +27,10 @@
       "entry": "theurgy:logistics/mercurial_wire"
     },
     {
-      "entry": "theurgy:logistics/item_extractor"
-    },
-    {
-      "entry": "theurgy:logistics/item_inserter"
+      "entry": "theurgy:logistics/item_connector"
     }
   ],
-  "sort_number": 8,
-  "x": 7,
+  "sort_number": 4,
+  "x": 5,
   "y": -1
 }

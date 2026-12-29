@@ -79,16 +79,6 @@ public class ShapelessRecipeProvider extends JsonRecipeProvider {
                         .requires(ItemRegistry.SAL_AMMONIAC_BUCKET.get())
         );
 
-        this.makeRecipe("logistics_item_extractor_from_inserter",
-                new ShapelessRecipeBuilder(ItemRegistry.LOGISTICS_ITEM_EXTRACTOR.get(), 1)
-                        .requires(ItemRegistry.LOGISTICS_ITEM_INSERTER.get())
-        );
-
-        this.makeRecipe("logistics_item_inserter_from_extractor",
-                new ShapelessRecipeBuilder(ItemRegistry.LOGISTICS_ITEM_INSERTER.get(), 1)
-                        .requires(ItemRegistry.LOGISTICS_ITEM_EXTRACTOR.get())
-        );
-
         this.makeRecipe(
                 new ShapelessRecipeBuilder(ItemRegistry.MERCURY_SHARD.get(), 4)
                         .requires(ItemRegistry.MERCURY_CRYSTAL.get())

@@ -4,6 +4,11 @@
 
 package com.klikli_dev.theurgy.content.apparatus.multiblock.hud;
 
+import com.klikli_dev.theurgy.content.apparatus.logisticsmercuryfluxconnector.LogisticsMercuryFluxConnectorBlockEntity;
+import com.klikli_dev.theurgy.content.apparatus.mercuryfluxbattery.MercuryFluxBatteryBlockEntity;
+import com.klikli_dev.theurgy.content.behaviour.logistics.LogisticsColourSetter;
+import com.klikli_dev.theurgy.logistics.LogisticsColours;
+import com.klikli_dev.theurgy.content.apparatus.mercuryflux.MercuryFluxTransporterBlockEntity;
 import com.klikli_dev.theurgy.content.apparatus.multiblock.ApparatusBlock;
 import com.klikli_dev.theurgy.content.apparatus.multiblock.ApparatusControllerBlockEntity;
 import com.klikli_dev.theurgy.content.apparatus.multiblock.ApparatusDiagnostics;
@@ -12,6 +17,7 @@ import com.klikli_dev.theurgy.content.apparatus.multiblock.ApparatusNetwork;
 import com.klikli_dev.theurgy.content.apparatus.multiblock.bellows.BellowsBlockEntity;
 import com.klikli_dev.theurgy.content.apparatus.multiblock.boiler.BoilerBlockEntity;
 import com.klikli_dev.theurgy.content.apparatus.multiblock.calcinationkiln.CalcinationKilnBlockEntity;
+import com.klikli_dev.theurgy.content.apparatus.multiblock.catalysation.ExcitationCoilBlockEntity;
 import com.klikli_dev.theurgy.content.apparatus.multiblock.centrifuge.CentrifugeMotorBlockEntity;
 import com.klikli_dev.theurgy.content.apparatus.multiblock.crystallizer.CrystallizerBlockEntity;
 import com.klikli_dev.theurgy.content.apparatus.multiblock.reformation.ReformationStillBlockEntity;
@@ -130,6 +136,11 @@ public record ApparatusHudSnapshot(
             return endpointSnapshot(level, lookedAt);
         }
 
+        BlockEntity lookedAtEntity = level.getBlockEntity(lookedAt);
+        if (lookedAtEntity instanceof MercuryFluxTransporterBlockEntity || lookedAtEntity instanceof LogisticsMercuryFluxConnectorBlockEntity) {
+            return mercuryFluxInfrastructureSnapshot(level, lookedAt, lookedAtEntity);
+        }
+
         BlockPos pos = ApparatusNetwork.resolveNodePos(level, lookedAt);
         Component blockName = level.getBlockState(pos).getBlock().getName();
         BlockContents contents = gatherBlockContents(level, pos);
@@ -148,6 +159,10 @@ public record ApparatusHudSnapshot(
             if (level.getBlockEntity(pos) instanceof PumpBlockEntity pump) {
                 return pumpSnapshot(level, pump, network, blockName, contents);
             }
+            if (level.getBlockEntity(pos) instanceof MercuryFluxBatteryBlockEntity) {
+                // A battery bank works standalone; the flux row already carries amount, capacity and block count.
+                return new ApparatusHudSnapshot(blockName, false, true, false, -1.0F, Optional.empty(), contents, PartStatus.NONE);
+            }
             Optional<Component> error = findLookedAtError(level, network, pos, null, false);
             PartStatus part = regulatorPartStatus(level, pos);
             if (part == PartStatus.NONE) {
@@ -162,6 +177,9 @@ public record ApparatusHudSnapshot(
                 blockName.copy().withStyle(ChatFormatting.GOLD));
         if (!status.valid()) {
             Optional<Component> error = findLookedAtError(level, network, pos, controller, false);
+            if (error.isEmpty() && !status.problems().isEmpty()) {
+                error = Optional.of(status.problems().getFirst());
+            }
             PartStatus part = regulatorPartStatus(level, pos);
             if (part == PartStatus.NONE) {
                 part = reformationPartStatus(level, pos);
@@ -197,7 +215,63 @@ public record ApparatusHudSnapshot(
         if (part == PartStatus.NONE) {
             part = reformationPartStatus(level, pos);
         }
+        if (part == PartStatus.NONE && controller instanceof ExcitationCoilBlockEntity catalysation) {
+            part = new PartStatus(Optional.of(catalysation.hudStatus(network)), Optional.empty(), Optional.empty());
+        }
         return new ApparatusHudSnapshot(title, true, false, true, progress, blocker, contents, part);
+    }
+
+    private static ApparatusHudSnapshot mercuryFluxInfrastructureSnapshot(LevelReader level, BlockPos pos, BlockEntity be) {
+        Component blockName = level.getBlockState(pos).getBlock().getName();
+        BlockContents contents = gatherBlockContents(level, pos);
+        Optional<Component> blocker = Optional.empty();
+        Optional<Component> status;
+        Optional<Component> group;
+        Optional<Component> extra;
+        if (be instanceof MercuryFluxTransporterBlockEntity emitter) {
+            status = Optional.of(Component.translatable("theurgy.apparatus.hud.mercury_flux_flow", emitter.getFlowRatePerTick()));
+            if (!emitter.getStatus().isActive()) {
+                blocker = Optional.of(emitter.getStatus().displayName());
+            }
+            BlockPos target = emitter.getBeamTargetPos();
+            if (target == null) {
+                group = Optional.of(Component.translatable("theurgy.apparatus.hud.mercury_flux_emitter.no_target"));
+            } else {
+                group = Optional.of(Component.translatable("theurgy.apparatus.hud.mercury_flux_emitter.target",
+                        targetName(level, target), target.getX(), target.getY(), target.getZ()));
+            }
+            extra = emitter instanceof LogisticsColourSetter colourSetter
+                    ? Optional.of(Component.translatable("theurgy.apparatus.hud.mercury_flux_colour",
+                    LogisticsColours.displayName(colourSetter.colour())))
+                    : Optional.empty();
+        } else {
+            LogisticsMercuryFluxConnectorBlockEntity connector = (LogisticsMercuryFluxConnectorBlockEntity) be;
+            status = Optional.of(Component.translatable("theurgy.apparatus.hud.mercury_flux_flow", connector.getFlowRatePerTick()));
+            if (!connector.isEnabled()) {
+                blocker = Optional.of(Component.translatable("theurgy.apparatus.mercury_flux_connector.status.disabled"));
+            } else if (connector.leafNode().buffer().getAmountAsInt() <= 0) {
+                blocker = Optional.of(Component.translatable("theurgy.apparatus.mercury_flux_connector.status.no_flux"));
+            } else if (connector.getCachedSinkCount() <= 0) {
+                blocker = Optional.of(Component.translatable("theurgy.apparatus.mercury_flux_connector.status.no_targets"));
+            } else if (connector.getFlowRatePerTick() <= 0) {
+                blocker = Optional.of(Component.translatable("theurgy.apparatus.mercury_flux_connector.status.targets_full"));
+            }
+            group = Optional.of(Component.translatable("theurgy.apparatus.hud.mercury_flux_connector.targets", connector.getCachedSinkCount()));
+            extra = Optional.of(Component.translatable("theurgy.apparatus.hud.mercury_flux_colour",
+                    LogisticsColours.displayName(connector.colour())));
+        }
+        return new ApparatusHudSnapshot(blockName, false, true, false, -1.0F, blocker, contents,
+                new PartStatus(status, group, extra));
+    }
+
+    private static Component targetName(LevelReader level, BlockPos pos) {
+        if (level instanceof Level concrete && concrete.hasChunkAt(pos)) {
+            var state = concrete.getBlockState(pos);
+            if (!state.isAir()) {
+                return state.getBlock().getName();
+            }
+        }
+        return Component.literal("?");
     }
 
     private static PartStatus reformationPartStatus(LevelReader level, BlockPos pos) {
@@ -472,7 +546,10 @@ public record ApparatusHudSnapshot(
         Optional<FluxEntry> mercuryFlux = Optional.empty();
         var fluxHandler = level.getCapability(CapabilityRegistry.MERCURY_FLUX_HANDLER, pos, state, be, null);
         if (fluxHandler != null && fluxHandler.getCapacityAsInt() > 0) {
-            mercuryFlux = Optional.of(new FluxEntry(fluxHandler.getAmountAsInt(), fluxHandler.getCapacityAsInt()));
+            int blocks = be instanceof MercuryFluxBatteryBlockEntity battery
+                    ? battery.getBankBlockCount()
+                    : 0;
+            mercuryFlux = Optional.of(new FluxEntry(fluxHandler.getAmountAsInt(), fluxHandler.getCapacityAsInt(), blocks));
         }
 
         return new BlockContents(items, fluids, mercuryFlux);
@@ -501,10 +578,14 @@ public record ApparatusHudSnapshot(
         );
     }
 
-    public record FluxEntry(int amount, int capacity) {
+    /**
+     * @param blocks bank block count for a mercury flux battery bank, or 0 for other mercury flux handlers
+     */
+    public record FluxEntry(int amount, int capacity, int blocks) {
         public static final StreamCodec<RegistryFriendlyByteBuf, FluxEntry> STREAM_CODEC = StreamCodec.composite(
                 ByteBufCodecs.VAR_INT, FluxEntry::amount,
                 ByteBufCodecs.VAR_INT, FluxEntry::capacity,
+                ByteBufCodecs.VAR_INT, FluxEntry::blocks,
                 FluxEntry::new
         );
     }

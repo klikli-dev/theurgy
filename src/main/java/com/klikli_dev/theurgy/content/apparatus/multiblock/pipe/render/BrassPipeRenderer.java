@@ -27,6 +27,7 @@ import net.minecraft.core.Vec3i;
 import net.minecraft.resources.Identifier;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
 import org.jetbrains.annotations.Nullable;
 
@@ -40,6 +41,9 @@ public class BrassPipeRenderer implements BlockEntityRenderer<BrassPipeBlockEnti
 
     private static final Identifier TEXTURE = Theurgy.loc("textures/block/brass_pipe.png");
     private static final float TEX_SIZE = 64.0f;
+
+    /** Largest supported reach of a pipe into its neighbour, in blocks. */
+    public static final double MAX_INSET = 0.25;
 
     private static final float[] UV_BORE = uv(0, 6, 4, 10);
     private static final float[] UV_HUB_SIDE = uv(16, 0, 20, 4);
@@ -88,7 +92,18 @@ public class BrassPipeRenderer implements BlockEntityRenderer<BrassPipeBlockEnti
             for (BrassPipeGeometry.Segment seg : BrassPipeGeometry.armSegments(dir, anchor)) {
                 addSegmentBox(out, seg);
             }
+            for (BrassPipeGeometry.Segment seg : BrassPipeGeometry.insetSegments(dir, BrassPipeGeometry.partnerInset(level, pos, dir))) {
+                addSegmentBox(out, seg);
+            }
         }
+    }
+
+    /**
+     * Pipes can reach a little into the block they connect to.
+     */
+    @Override
+    public AABB getRenderBoundingBox(BrassPipeBlockEntity blockEntity) {
+        return new AABB(blockEntity.getBlockPos()).inflate(MAX_INSET);
     }
 
     @Override

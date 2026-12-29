@@ -8,6 +8,7 @@ import com.klikli_dev.modonomicon.api.datagen.AbstractModonomiconLanguageProvide
 import com.klikli_dev.modonomicon.api.datagen.LanguageProviderCache;
 import com.klikli_dev.theurgy.Theurgy;
 import com.klikli_dev.theurgy.TheurgyConstants;
+import com.klikli_dev.theurgy.content.apparatus.logistics.legacy.LegacyLogisticsRegistry;
 import com.klikli_dev.theurgy.content.behaviour.filter.attribute.*;
 import com.klikli_dev.theurgy.content.item.derivative.AlchemicalDerivativeTier;
 import com.klikli_dev.theurgy.content.item.niter.AlchemicalNiterItem;
@@ -49,7 +50,6 @@ public class ENUSProvider extends AbstractModonomiconLanguageProvider implements
 
     private void addKeys() {
         this.add(TheurgyConstants.I18n.Key.CATEGORY, "Theurgy");
-        this.add(TheurgyConstants.I18n.Key.CHANGE_ITEM_MODE, "Change Item Mode");
         this.add(TheurgyConstants.I18n.Key.SHOW_HELD_STACK_FIT_OUTLINE, "Show Held Stack Fit Outline");
     }
 
@@ -147,6 +147,8 @@ public class ENUSProvider extends AbstractModonomiconLanguageProvider implements
         this.add(TheurgyConstants.I18n.Behaviour.SELECTION_MODE_MERCURY_FLUX_EMITTER, "Transfer mercury flux to: ");
         this.add(TheurgyConstants.I18n.Behaviour.SELECTION_SUMMARY_MERCURY_FLUX_EMITTER, "Mercury Flux Emitter targets %1$s.");
         this.add(TheurgyConstants.I18n.Behaviour.SELECTION_SUMMARY_MERCURY_FLUX_EMITTER_NO_SELECTION, "Mercury Flux Emitter has no target.");
+        this.add(TheurgyConstants.I18n.Behaviour.SELECTION_SUMMARY_MERCURY_FLUX_RELAY, "Mercury Flux Relay targets %1$s.");
+        this.add(TheurgyConstants.I18n.Behaviour.SELECTION_SUMMARY_MERCURY_FLUX_RELAY_NO_SELECTION, "Mercury Flux Relay has no target.");
         this.add(TheurgyConstants.I18n.Behaviour.INTERACTION_FERMENTATION_VAT_NO_RECIPE, "Cannot close vat, the items in it do not form a valid fermentation recipe.");
         this.add(TheurgyConstants.I18n.Behaviour.INTERACTION_FERMENTATION_VAT_CLOSED, "Cannot add or remove items or fluids from the vat while it is closed. Sneak+Click to open.");
 
@@ -160,6 +162,10 @@ public class ENUSProvider extends AbstractModonomiconLanguageProvider implements
         this.add(TheurgyConstants.I18n.JEI.SALT_DIGESTION_CATEGORY, "Salt Digestion");
         this.add(TheurgyConstants.I18n.JEI.MATTER_FERMENTATION_CATEGORY, "Matter Fermentation");
         this.add(TheurgyConstants.I18n.JEI.MERCURY_EXALTATION_CATEGORY, "Mercury Exaltation");
+        this.add(TheurgyConstants.I18n.JEI.CATALYSATION_CATEGORY, "Mercury Catalysation");
+        this.add(TheurgyConstants.I18n.JEI.CATALYSATION_TOTAL, "Total: %s mercury flux");
+        this.add(TheurgyConstants.I18n.JEI.CATALYSATION_RATE, "Coil: %s flux/t, Legacy: %s flux/t");
+        this.add(TheurgyConstants.I18n.JEI.CATALYSATION_GROUND, "Ground: +%s%% yield (%s -> %s flux)");
         this.add(TheurgyConstants.I18n.JEI.LIQUEFACTION_CATEGORY, "Liquefaction");
         this.add(TheurgyConstants.I18n.JEI.SULFUR_EXTRACTION_CATEGORY, "Sulfur Extraction");
         this.add(TheurgyConstants.I18n.JEI.DISTILLATION_CATEGORY, "Alchemical Distillation");
@@ -274,6 +280,17 @@ public class ENUSProvider extends AbstractModonomiconLanguageProvider implements
         this.add("theurgy.apparatus.role.sulfur_regulator", "Sulfur Regulator");
         this.add("theurgy.apparatus.role.coagulation_mold", "Coagulation Mold");
         this.add("theurgy.apparatus.role.flux_coil", "Flux Coil");
+        this.add("theurgy.apparatus.role.mercury_flux_battery", "Mercury Flux Battery");
+        this.add("theurgy.apparatus.role.excitation_coil", "Excitation Coil");
+        this.add("theurgy.apparatus.machine.catalysation", "Mercury Catalyst");
+        this.add("theurgy.apparatus.catalysation.status.parts", "Excitation Coils: %s, Grinders: %s, Battery Banks: %s, Active Jobs: %s");
+        this.add("theurgy.apparatus.catalysation.status.rate", "Output: %s");
+        this.add("theurgy.apparatus.catalysation.hud.status", "%s flux/t, %s active job(s), %s battery bank(s)");
+        this.add("theurgy.apparatus.catalysation.blocked.bank_full", "The battery bank is full. Generation pauses without losing input or progress.");
+        this.add("theurgy.apparatus.catalysation.blocked.redstone", "Redstone signal pauses all excitation coils.");
+        this.add("theurgy.apparatus.catalysation.blocked.unknown_item", "This item cannot be catalysed.");
+        this.add("theurgy.apparatus.catalysation.diagnostic.shared_bank", "This battery bank is shared with another machine (%s). Give each machine its own separate battery bank.");
+        this.add("theurgy.apparatus.catalysation.hint.ground_bonus", "A powered grinder pre-grinds items for more speed and +%s%% mercury flux.");
         this.add("theurgy.apparatus.machine.sal_ammoniac_accumulator", "Sal Ammoniac Apparatus");
         this.add("theurgy.apparatus.machine.incubation_chamber", "Incubation Apparatus");
         this.add("theurgy.apparatus.machine.digestion_vessel", "Digestion Apparatus");
@@ -384,6 +401,53 @@ public class ENUSProvider extends AbstractModonomiconLanguageProvider implements
         this.add("theurgy.apparatus.hud.fluid", "%s: %s / %s mB");
         this.add("theurgy.apparatus.hud.fluid_empty", "Empty: 0 / %s mB");
         this.add("theurgy.apparatus.hud.mercury_flux", "Mercury Flux: %s / %s MF");
+        this.add("theurgy.apparatus.hud.mercury_flux_bank", "Mercury Flux: %s / %s MF (%s blocks)");
+        this.add("theurgy.apparatus.hud.mercury_flux_flow", "Flux Flow: %s MF/t");
+        this.add("theurgy.apparatus.hud.mercury_flux_colour", "Colour: %s");
+        this.add("theurgy.logistics.colour.uncoloured", "Uncoloured");
+        this.add(TheurgyConstants.I18n.Message.LOGISTICS_CONNECTOR_PUTS_IN, "Connector now puts in");
+        this.add(TheurgyConstants.I18n.Message.LOGISTICS_CONNECTOR_TAKES_OUT, "Connector now takes out");
+        this.add(TheurgyConstants.I18n.Message.LOGISTICS_COLOUR_SET, "Colour set to %s");
+        this.add(TheurgyConstants.I18n.Message.LOGISTICS_COLOUR_RESET, "Colour reset (uncoloured)");
+        this.add("theurgy.apparatus.hud.mercury_flux_emitter.no_target", "Target: none");
+        this.add("theurgy.apparatus.hud.mercury_flux_emitter.target", "Target: %s (%s, %s, %s)");
+        this.add("theurgy.apparatus.hud.mercury_flux_relay.receiving", "Receiving from: %s (%s, %s, %s)");
+        this.add("theurgy.apparatus.hud.mercury_flux_connector.targets", "Targets: %s");
+        this.add("theurgy.apparatus.mercury_flux_emitter.status.active", "Transferring mercury flux");
+        this.add("theurgy.apparatus.mercury_flux_emitter.status.disabled", "Switched off by redstone");
+        this.add("theurgy.apparatus.mercury_flux_emitter.status.no_target", "No target selected");
+        this.add("theurgy.apparatus.mercury_flux_emitter.status.out_of_range", "Target is out of range (maximum 16 blocks)");
+        this.add("theurgy.apparatus.mercury_flux_emitter.status.blocked", "Line of sight to the target is blocked");
+        this.add("theurgy.apparatus.mercury_flux_emitter.status.loop", "Target would create a relay loop");
+        this.add("theurgy.apparatus.mercury_flux_emitter.status.no_flux", "No mercury flux in the buffer");
+        this.add("theurgy.apparatus.mercury_flux_emitter.status.target_full", "Target cannot accept mercury flux right now");
+        this.add("theurgy.apparatus.mercury_flux_emitter.status.target_invalid", "Target cannot receive mercury flux");
+        this.add("theurgy.apparatus.mercury_flux_connector.status.disabled", "Switched off by redstone");
+        this.add("theurgy.apparatus.mercury_flux_connector.status.legacy_disabled", "Still switched off from before the update - pulse it with redstone to switch it back on");
+        this.add("theurgy.apparatus.mercury_flux_connector.status.no_targets", "No flux targets in this colour network");
+        this.add("theurgy.apparatus.mercury_flux_connector.status.no_flux", "No mercury flux in the buffer");
+        this.add("theurgy.apparatus.mercury_flux_connector.status.targets_full", "Targets cannot accept mercury flux right now");
+        this.add(TheurgyConstants.I18n.Message.CONNECTOR_STATUS_PREFIX + "transferring", "Transferring");
+        this.add(TheurgyConstants.I18n.Message.CONNECTOR_STATUS_PREFIX + "waiting", "Waiting to transfer");
+        this.add(TheurgyConstants.I18n.Message.CONNECTOR_STATUS_PREFIX + "redstone_disabled", "Switched off by redstone");
+        this.add(TheurgyConstants.I18n.Message.CONNECTOR_STATUS_PREFIX + "legacy_disabled", "Still switched off from before the update - pulse it with redstone to switch it back on");
+        this.add(TheurgyConstants.I18n.Message.CONNECTOR_STATUS_PREFIX + "no_wire", "No wire connected");
+        this.add(TheurgyConstants.I18n.Message.CONNECTOR_STATUS_PREFIX + "no_inventory", "Target has no inventory");
+        this.add(TheurgyConstants.I18n.Message.CONNECTOR_STATUS_PREFIX + "no_tank", "Target has no tank");
+        this.add(TheurgyConstants.I18n.Message.CONNECTOR_STATUS_PREFIX + "no_matching_connector", "No matching connector of this colour");
+        this.add(TheurgyConstants.I18n.Message.CONNECTOR_STATUS_PREFIX + "nothing_to_move", "Nothing to move");
+        this.add(TheurgyConstants.I18n.Message.CONNECTOR_STATUS_PREFIX + "filter_blocked", "Filter lets nothing through");
+        this.add(TheurgyConstants.I18n.Message.CONNECTOR_STATUS_PREFIX + "destinations_full", "Destinations full");
+        this.add(TheurgyConstants.I18n.Message.CONNECTOR_HUD_DIRECTION, "Direction: %s");
+        this.add(TheurgyConstants.I18n.Message.CONNECTOR_HUD_PUTS_IN, "Puts in");
+        this.add(TheurgyConstants.I18n.Message.CONNECTOR_HUD_TAKES_OUT, "Takes out");
+        this.add(TheurgyConstants.I18n.Message.CONNECTOR_HUD_TARGET, "Target: %s (%s, %s, %s)");
+        this.add(TheurgyConstants.I18n.Message.CONNECTOR_HUD_SIDE, "Side: %s");
+        this.add(TheurgyConstants.I18n.Message.CONNECTOR_HUD_FILTER, "Filter: %s");
+        this.add(TheurgyConstants.I18n.Message.CONNECTOR_HUD_FILTER_NONE, "None");
+        this.add(TheurgyConstants.I18n.Message.LOGISTICS_NODE_WIRES, "Wires: %s");
+        this.add(TheurgyConstants.I18n.Message.LOGISTICS_NODE_CONNECTORS, "Connectors: %s");
+        this.add("theurgy.jade.mercury_flux_bank_blocks", "Bank: %s blocks");
         this.add("theurgy.apparatus.hud.item_count", "%s x%s");
         this.add("theurgy.apparatus.hud.error.needs_pipe", "Requires a brass pipe connection.");
         this.add("theurgy.apparatus.hud.error.adjacency", "Needs a %s directly %s of it.");
@@ -686,21 +750,38 @@ public class ENUSProvider extends AbstractModonomiconLanguageProvider implements
                         """
         );
 
-        this.addBlock(BlockRegistry.MERCURY_CATALYST, "Mercury Catalyst");
+        this.addBlock(BlockRegistry.MERCURY_CATALYST, "Legacy Mercury Catalyst");
         this.addTooltip(BlockRegistry.MERCURY_CATALYST.get()::asItem,
-                "Converts mercury from it's crystal form into it's flux form.",
+                "The legacy single-block catalyst. Converts mercury from its crystal form into its flux form at 20 flux/tick.",
                 "Mercury in flux form is pure energy and may be used as an energy source for certain processes.",
                 this.f("""
                                 {0} with mercury shards to add them to the catalyst.
                                 They will be slowly consumed to fill the internal energy storage of the catalyst with mercury flux.
+                                For a faster multiblock generator, build the Mercury Catalyst with Excitation Coils and Mercury Flux Batteries.
                                 """,
                         this.green("Right-Click")));
+
+        this.addBlock(BlockRegistry.EXCITATION_COIL, "Excitation Coil");
+        this.addTooltip(BlockRegistry.EXCITATION_COIL.get()::asItem,
+                "Controller of the Mercury Catalyst multiblock. Converts a mercury shard into 800 flux at 40 flux/tick, twice the legacy catalyst.",
+                "Place it next to or piped to a Mercury Flux Battery bank. More coils work in parallel; a powered Grinder pre-grinds for more speed and +25% flux.",
+                this.f("""
+                                {0} with mercury shards (or use hoppers) to insert them.
+                                {1} the front with an empty hand to take waiting input out.
+                                The generated flux goes straight into the network battery bank(s).
+                                """, this.green("Right-Click"), this.green("Right-Click")));
 
         this.addBlock(BlockRegistry.MERCURY_CAPACITOR, "Mercury Capacitor");
         this.addTooltip(BlockRegistry.MERCURY_CAPACITOR.get()::asItem,
                 "A large mercury flux storage unit.",
                 "Stores up to 10x the mercury flux of a Mercury Catalyst.",
                 "Can receive and send mercury flux to adjacent blocks.");
+
+        this.addBlock(BlockRegistry.MERCURY_FLUX_BATTERY, "Mercury Flux Battery");
+        this.addTooltip(BlockRegistry.MERCURY_FLUX_BATTERY.get()::asItem,
+                "A tall mercury flux storage tank that stores 500,000 mercury flux per block.",
+                "Face-adjacent batteries merge into one bank of any shape (up to 256 blocks), sharing storage and capacity. Faces touching the legacy Mercury Capacitor are inert; route flux through an emitter, relay or connector.",
+                "Outer faces can be input, output, both or none; a redstone signal disables that block's own faces.");
 
         this.addBlock(BlockRegistry.CALORIC_FLUX_EMITTER, "Caloric Flux Emitter");
         this.addTooltip(BlockRegistry.CALORIC_FLUX_EMITTER.get()::asItem,
@@ -727,12 +808,24 @@ public class ENUSProvider extends AbstractModonomiconLanguageProvider implements
 
         this.addBlock(BlockRegistry.MERCURY_FLUX_EMITTER, "Mercury Flux Emitter");
         this.addTooltip(BlockRegistry.MERCURY_FLUX_EMITTER.get()::asItem,
-                "Transfers Mercury Flux from the attached block to a target block.",
-                "Used to move Mercury Flux between blocks.",
+                "Starts a crystal beam that transfers 40 mercury flux per tick to a target within 16 blocks.",
+                "Needs line of sight; a redstone signal switches it off. Emitters and relays can pass the beam on; only the emitter is a wire flux sink.",
                 this.f("""
-                                {0} on a target block to link it to the emitter.
-                                Then place the emitter on a Mercury Flux source block.
-                                View The Hermetica for more information.
+                                {0} a target block, then place the emitter on a Mercury Flux source block.
+                                To change the target of a placed emitter, {0} the new target and then {0} the emitter.
+                                It keeps its separate NeoForge Energy / FE channel. View The Hermetica for more information.
+                                """,
+                        this.green("Right-Click"))
+        );
+
+        this.addBlock(BlockRegistry.MERCURY_FLUX_RELAY, "Mercury Flux Relay");
+        this.addTooltip(BlockRegistry.MERCURY_FLUX_RELAY.get()::asItem,
+                "Aiming relay that passes a beam on, transferring 40 mercury flux per tick to a target within 16 blocks.",
+                "Its head points at its target and its receiver points at the emitter or relay feeding it. Needs line of sight; a redstone signal switches it off. Beam-only: not a wire endpoint and has no colour.",
+                this.f("""
+                                {0} a target block, then place the relay like an emitter. Use relays in chains instead of bare emitters so the beam visibly aims and the receiver shows where the flux comes from.
+                                To change the target of a placed relay, {0} the new target and then {0} the relay.
+                                It keeps its separate NeoForge Energy / FE channel. View The Hermetica for more information.
                                 """,
                         this.green("Right-Click"))
         );
@@ -836,31 +929,21 @@ public class ENUSProvider extends AbstractModonomiconLanguageProvider implements
         this.addBlock(BlockRegistry.CENTRIFUGE_CHAMBER, "Centrifuge Chamber");
         this.addBlock(BlockRegistry.CENTRIFUGE_CAP, "Centrifuge Cap");
 
-        this.addBlock(BlockRegistry.LOGISTICS_ITEM_INSERTER, "Mercurial Item Inserter");
-        this.addTooltip(BlockRegistry.LOGISTICS_ITEM_INSERTER.get()::asItem,
-                "Allows to insert items into a block from a Mercurial Logistics Network",
-                null,
+        this.addBlock(BlockRegistry.LOGISTICS_ITEM_CONNECTOR, "Mercurial Item Connector");
+        this.addTooltip(BlockRegistry.LOGISTICS_ITEM_CONNECTOR.get()::asItem,
+                "Moves items between a block and a Mercurial Logistics Network, either putting items in or taking them out.",
+                "Click with an empty hand to switch between puts in and takes out. Click with a dye to set or reset its colour. A redstone signal switches it off.",
                 this.f(
                         """
-                                {0} the target block with the inserter to place it.
-                                Then {0} the inserter with a cable to connect it to the network.
+                                {0} the target block with the connector to place it.
+                                Then {0} the connector with a copper wire to connect it to the network.
                                 """,
                         this.green("Right-Click")
                 )
         );
 
-        this.addBlock(BlockRegistry.LOGISTICS_ITEM_EXTRACTOR, "Mercurial Item Extractor");
-        this.addTooltip(BlockRegistry.LOGISTICS_ITEM_EXTRACTOR.get()::asItem,
-                "Allows to extract items from a block into a Mercurial Logistics Network",
-                null,
-                this.f(
-                        """
-                                {0} the target block with the extractor to place it.
-                                Then {0} the extractor with a cable to connect it to the network.
-                                """,
-                        this.green("Right-Click")
-                )
-        );
+        this.addBlock(LegacyLogisticsRegistry.LEGACY_LOGISTICS_ITEM_INSERTER, "Mercurial Item Inserter (Legacy)");
+        this.addBlock(LegacyLogisticsRegistry.LEGACY_LOGISTICS_ITEM_EXTRACTOR, "Mercurial Item Extractor (Legacy)");
 
         this.addBlock(BlockRegistry.LOGISTICS_CONNECTION_NODE, "Mercurial Connection Node");
         this.addTooltip(BlockRegistry.LOGISTICS_CONNECTION_NODE.get()::asItem,
@@ -874,31 +957,21 @@ public class ENUSProvider extends AbstractModonomiconLanguageProvider implements
                 )
         );
 
-        this.addBlock(BlockRegistry.LOGISTICS_FLUID_INSERTER, "Mercurial Fluid Inserter");
-        this.addTooltip(BlockRegistry.LOGISTICS_FLUID_INSERTER.get()::asItem,
-                "Allows to insert fluids into a block from a Mercurial Logistics Network",
-                null,
+        this.addBlock(BlockRegistry.LOGISTICS_FLUID_CONNECTOR, "Mercurial Fluid Connector");
+        this.addTooltip(BlockRegistry.LOGISTICS_FLUID_CONNECTOR.get()::asItem,
+                "Moves fluids between a block and a Mercurial Logistics Network, either putting fluids in or taking them out.",
+                "Click with an empty hand to switch between puts in and takes out. Click with a dye to set or reset its colour. A redstone signal switches it off.",
                 this.f(
                         """
-                                {0} the target block with the inserter to place it.
-                                Then {0} the inserter with a cable to connect it to the network.
+                                {0} the target block with the connector to place it.
+                                Then {0} the connector with a copper wire to connect it to the network.
                                 """,
                         this.green("Right-Click")
                 )
         );
 
-        this.addBlock(BlockRegistry.LOGISTICS_FLUID_EXTRACTOR, "Mercurial Fluid Extractor");
-        this.addTooltip(BlockRegistry.LOGISTICS_FLUID_EXTRACTOR.get()::asItem,
-                "Allows to extract fluids from a block into a Mercurial Logistics Network",
-                null,
-                this.f(
-                        """
-                                {0} the target block with the extractor to place it.
-                                Then {0} the extractor with a cable to connect it to the network.
-                                """,
-                        this.green("Right-Click")
-                )
-        );
+        this.addBlock(LegacyLogisticsRegistry.LEGACY_LOGISTICS_FLUID_INSERTER, "Mercurial Fluid Inserter (Legacy)");
+        this.addBlock(LegacyLogisticsRegistry.LEGACY_LOGISTICS_FLUID_EXTRACTOR, "Mercurial Fluid Extractor (Legacy)");
 
         this.addBlock(BlockRegistry.LOGISTICS_CAPABILITY_PROBE, "Logistics Capability Probe");
         this.addTooltip(BlockRegistry.LOGISTICS_CAPABILITY_PROBE.get()::asItem,
@@ -928,13 +1001,13 @@ public class ENUSProvider extends AbstractModonomiconLanguageProvider implements
 
         this.addBlock(BlockRegistry.LOGISTICS_MERCURY_FLUX_CONNECTOR, "Mercurial Flux Connector");
         this.addTooltip(BlockRegistry.LOGISTICS_MERCURY_FLUX_CONNECTOR.get()::asItem,
-                "Transfers Mercury Flux or NeoForge Energy / FE between blocks via a Mercurial Logistics Network",
-                null,
+                "Transfers Mercury Flux at about 40 flux per tick per target, or NeoForge Energy / FE, via a Mercurial Logistics Network",
+                "Distributes fairly across targets of the same colour and can feed cabled Mercury Flux Emitters.",
                 this.f(
                         """
                                 {0} the target block with the connector to place it.
-                                Then {0} the connector with a cable to connect it to the network.
-                                Connectors automatically balance flux between connected blocks. NeoForge Energy / FE is supported through a separate transfer channel and is not converted to Mercury Flux.
+                                Then {0} the connector with a copper wire to connect it to the network. Glowing pulses travel along the wires while flux flows.
+                                Click with a dye to set or reset its colour. A redstone signal switches it off. NeoForge Energy / FE uses a separate transfer channel and is not converted to Mercury Flux.
                                 """,
                         this.green("Right-Click")
                 )
@@ -1539,30 +1612,31 @@ public class ENUSProvider extends AbstractModonomiconLanguageProvider implements
         );
         this.addDynamicTooltip(ItemRegistry.COPPER_WIRE,
                 this.f("""
-                                Linked to %1$s (Highlighted in yellow in the world).
+                                Start point: %1$s (Highlighted in yellow in the world).
                                 
-                                {0} another connector block to create wire connection.
-                                {1} the air or a non-connector block to unlink.
-                                {0} another connector block already wired to %1$s to remove the wire.
+                                {0} another connector block to connect the wire (range: 32 blocks).
+                                {1} to cancel the start point.
+                                {0} a connector already wired to %1$s to remove the wire.
                                 """,
                         this.green("Right-Click"),
                         this.green("Sneak-Right-Click")
                 )
         );
+        this.add(TheurgyConstants.I18n.Message.WIRE_START_CHOSEN, "Start point set to (%s, %s, %s). Right-click another connector to connect, sneak-click to cancel.");
+        this.add(TheurgyConstants.I18n.Message.WIRE_CANCELLED, "Wire start point cancelled");
+        this.add(TheurgyConstants.I18n.Message.WIRE_CONNECTED, "Wire connected (%s blocks)");
+        this.add(TheurgyConstants.I18n.Message.WIRE_REMOVED, "Wire removed");
+        this.add(TheurgyConstants.I18n.Message.WIRE_TOO_FAR, "Too far: %s blocks away (maximum %s blocks)");
+        this.add(TheurgyConstants.I18n.Message.WIRE_WRONG_DIMENSION, "Cannot connect wires across dimensions");
+        this.add(TheurgyConstants.I18n.Message.WIRE_SAME_BLOCK, "Cannot connect a connector to itself");
+        this.add(TheurgyConstants.I18n.Message.WIRE_DISTANCE, "Distance: %s / %s blocks");
 
         this.addItem(ItemRegistry.MERCURIAL_WAND, "Mercurial Wand");
         var wandUsage = this.f("""
-                        {0} to use current mode.
-                        Hold {1} and {3} to cycle through modes.
+                        {0} a connector to cycle the side of the target block it uses.
+                        {0} a mercury capacitor or battery face to cycle its input/output mode.
                         """,
-//these two are only relevant if we use the "Select Direction Mode" again, which we currently don't
-//                        Hold {1} and {2} and {3} to use "Select Direction Mode".
-//                        {0} without any keys held down in case a mode gets stuck.
-//                        """,
-                this.green("Right-Click"),
-                this.green("Crouch"),
-                this.green("Right Mouse Button"),
-                this.green("Scroll")
+                this.green("Right-Click")
         );
         this.addTooltip(ItemRegistry.MERCURIAL_WAND,
                 "Definitely not just a wrench.",
@@ -1571,26 +1645,14 @@ public class ENUSProvider extends AbstractModonomiconLanguageProvider implements
         );
 
 
-        this.add(TheurgyConstants.I18n.Item.Mode.MERCURIAL_WAND_SELECT_DIRECTION, "Select direction (Currently: %s)");
-        this.add(TheurgyConstants.I18n.Item.Mode.MERCURIAL_WAND_SELECT_DIRECTION_SUCCESS, "Direction: %s");
-        this.add(TheurgyConstants.I18n.Item.Mode.MERCURIAL_WAND_SET_SELECTED_DIRECTION, "Set direction to %s");
-        this.add(TheurgyConstants.I18n.Item.Mode.MERCURIAL_WAND_SET_SELECTED_DIRECTION_WITH_TARGET, "Set direction from %s to %s");
-        this.add(TheurgyConstants.I18n.Item.Mode.MERCURIAL_WAND_SET_SELECTED_DIRECTION_SUCCESS, "Set direction to %s");
-        this.add(TheurgyConstants.I18n.Item.Mode.MERCURIAL_WAND_CYCLE_SELECTED_DIRECTION, "Cycle selected direction");
-        this.add(TheurgyConstants.I18n.Item.Mode.MERCURIAL_WAND_CYCLE_SELECTED_DIRECTION_WITH_TARGET, "Set direction from %s to %s");
-        this.add(TheurgyConstants.I18n.Item.Mode.MERCURIAL_WAND_CYCLE_SELECTED_DIRECTION_SUCCESS, "Cycle direction to %s");
-        this.add(TheurgyConstants.I18n.Item.Mode.MERCURIAL_WAND_SWITCH_LOGISTICS_ENABLED, "Enable/Disable");
-        this.add(TheurgyConstants.I18n.Item.Mode.MERCURIAL_WAND_SWITCH_LOGISTICS_ENABLED_HUD, " (Currently: %s)");
-        this.add(TheurgyConstants.I18n.Item.Mode.MERCURIAL_WAND_SWITCH_LOGISTICS_ENABLED_SUCCESS, "Logistics Connector is now %s");
-        this.add(TheurgyConstants.I18n.Item.Mode.MERCURIAL_WAND_ENABLED, "Enabled");
-        this.add(TheurgyConstants.I18n.Item.Mode.MERCURIAL_WAND_DISABLED, "Disabled");
-        this.add(TheurgyConstants.I18n.Item.Mode.MERCURIAL_WAND_SELECT_FREQUENCY, "Selected frequency: %s");
-        this.add(TheurgyConstants.I18n.Item.Mode.MERCURIAL_WAND_SET_SELECTED_FREQUENCY, "Set frequency to %s");
-        this.add(TheurgyConstants.I18n.Item.Mode.MERCURIAL_WAND_SET_SELECTED_FREQUENCY_WITH_TARGET, "Set frequency from %s to %s");
-        this.add(TheurgyConstants.I18n.Item.Mode.MERCURIAL_WAND_SET_SELECTED_FREQUENCY_SUCCESS, "Set frequency to %s");
-        this.add(TheurgyConstants.I18n.Item.Mode.MERCURIAL_WAND_CYCLE_CAPACITOR_SIDE, "Cycle capacitor side");
-        this.add(TheurgyConstants.I18n.Item.Mode.MERCURIAL_WAND_CYCLE_CAPACITOR_SIDE_WITH_TARGET, "Set %s from %s to %s");
-        this.add(TheurgyConstants.I18n.Item.Mode.MERCURIAL_WAND_CYCLE_CAPACITOR_SIDE_SUCCESS, "%s set to %s");
+        this.add(TheurgyConstants.I18n.Message.MERCURIAL_WAND_SIDE, "Side: %s (next: %s)");
+        this.add(TheurgyConstants.I18n.Message.MERCURIAL_WAND_SIDE_ONLY, "Only %s works here");
+        this.add(TheurgyConstants.I18n.Message.MERCURIAL_WAND_SIDE_NO_CAPABILITY, "This block has no %s");
+        this.add(TheurgyConstants.I18n.Message.MERCURIAL_WAND_CAPACITOR_SIDE, "Set %s from %s to %s");
+        this.add(TheurgyConstants.I18n.Message.MERCURIAL_WAND_CAPACITOR_SIDE_SUCCESS, "%s set to %s");
+        this.add(TheurgyConstants.I18n.Message.MERCURIAL_WAND_TARGET_INVENTORY, "inventory");
+        this.add(TheurgyConstants.I18n.Message.MERCURIAL_WAND_TARGET_TANK, "tank");
+        this.add(TheurgyConstants.I18n.Message.MERCURIAL_WAND_TARGET_FLUX, "mercury flux storage");
         this.add("theurgy.side_mode.none", "None");
         this.add("theurgy.side_mode.input", "Input");
         this.add("theurgy.side_mode.output", "Output");
@@ -1606,20 +1668,22 @@ public class ENUSProvider extends AbstractModonomiconLanguageProvider implements
         this.addUsageTooltip(ItemRegistry.LIST_FILTER,
                 this.f("""
                                 {0} the air to open the filter GUI and add items.
-                                {0} a logistics inserter or extractor to apply the filter.
-                                {0} a filtered block with an empty hand to remove the filter.
+                                {0} a logistics connector to apply the filter.
+                                {1} a filtered connector with an empty hand to remove the filter.
                                 """,
-                        this.green("Right-Click")
+                        this.green("Right-Click"),
+                        this.green("Sneak-Right-Click")
                 )
         );
         this.addItem(ItemRegistry.ATTRIBUTE_FILTER, "Mercurial Attribute Filter");
         this.addUsageTooltip(ItemRegistry.ATTRIBUTE_FILTER,
                 this.f("""
                                 {0} the air to open the filter GUI and add items.
-                                {0} a logistics inserter or extractor to apply the filter.
-                                {0} a filtered block with an empty hand to remove the filter.
+                                {0} an item connector to apply the filter.
+                                {1} a filtered connector with an empty hand to remove the filter.
                                 """,
-                        this.green("Right-Click")
+                        this.green("Right-Click"),
+                        this.green("Sneak-Right-Click")
                 )
         );
 
@@ -1730,6 +1794,12 @@ public class ENUSProvider extends AbstractModonomiconLanguageProvider implements
         this.addConfig("enableInWorldHUD", "Enable In-World HUD");
         this.addConfig("enableHeldStackFitOutline", "Enable Held Stack Fit Outline");
         this.addConfig("heldStackFitOutlineRenderMode", "Held Stack Fit Outline Render Mode");
+        this.addConfig("enableConnectorEffects", "Enable Connector Effects");
+        this.addConfig("enableWireFluxPulses", "Enable Wire Flux Pulses");
+        this.addConfig("batteryLightQuality", "Battery Light Quality");
+        this.addConfig("batteryLightNearDistance", "Battery Light Near Distance");
+        this.addConfig("batteryLightMidDistance", "Battery Light Mid Distance");
+        this.addConfig("batteryLightMaxDistance", "Battery Light Max Distance");
         this.addConfig("hudScale", "HUD Scale");
 
         this.addConfig("misc", "Misc Settings");

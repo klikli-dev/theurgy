@@ -46,4 +46,16 @@ public enum SideMode {
             return NONE;
         }
     }
+
+    /**
+     * @return the next mode in the wand cycle order: NONE, INPUT, OUTPUT, BOTH, NONE.
+     */
+    public SideMode next() {
+        return switch (this) {
+            case NONE -> INPUT;
+            case INPUT -> OUTPUT;
+            case OUTPUT -> BOTH;
+            case BOTH -> NONE;
+        };
+    }
 }

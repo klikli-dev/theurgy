@@ -4,6 +4,7 @@
 
 package com.klikli_dev.theurgy.datagen.loot;
 
+import com.klikli_dev.theurgy.content.apparatus.logistics.legacy.LegacyLogisticsRegistry;
 import com.klikli_dev.theurgy.registry.BlockRegistry;
 import com.klikli_dev.theurgy.registry.DataComponentRegistry;
 import com.klikli_dev.theurgy.registry.ItemRegistry;
@@ -63,7 +64,13 @@ public class TheurgyBlockLootSubProvider extends BlockLootSubProvider {
         this.dropSelfWithComponents(BlockRegistry.MERCURY_FLUX_EMITTER.get(),
                 DataComponentRegistry.MERCURY_FLUX_STORAGE.get()
         );
+        this.dropSelfWithComponents(BlockRegistry.MERCURY_FLUX_RELAY.get(),
+                DataComponentRegistry.MERCURY_FLUX_STORAGE.get()
+        );
         this.dropSelfWithComponents(BlockRegistry.MERCURY_CAPACITOR.get(),
+                DataComponentRegistry.MERCURY_FLUX_STORAGE.get()
+        );
+        this.dropSelfWithComponents(BlockRegistry.MERCURY_FLUX_BATTERY.get(),
                 DataComponentRegistry.MERCURY_FLUX_STORAGE.get()
         );
         this.dropSelf(BlockRegistry.REFORMATION_SOURCE_PEDESTAL.get());
@@ -73,13 +80,13 @@ public class TheurgyBlockLootSubProvider extends BlockLootSubProvider {
         this.dropSelf(BlockRegistry.FERMENTATION_VAT.get());
         this.dropSelf(BlockRegistry.DIGESTION_VAT.get());
 
-        this.dropSelf(BlockRegistry.LOGISTICS_ITEM_EXTRACTOR.get());
-        this.dropSelf(BlockRegistry.LOGISTICS_ITEM_INSERTER.get());
+        this.dropSelf(BlockRegistry.LOGISTICS_ITEM_CONNECTOR.get());
         this.dropSelf(BlockRegistry.LOGISTICS_CONNECTION_NODE.get());
-        this.dropSelf(BlockRegistry.LOGISTICS_FLUID_EXTRACTOR.get());
-
-        this.dropSelf(BlockRegistry.LOGISTICS_FLUID_EXTRACTOR.get());
-        this.dropSelf(BlockRegistry.LOGISTICS_FLUID_INSERTER.get());
+        this.dropSelf(BlockRegistry.LOGISTICS_FLUID_CONNECTOR.get());
+        this.dropOther(LegacyLogisticsRegistry.LEGACY_LOGISTICS_ITEM_INSERTER.get(), ItemRegistry.LOGISTICS_ITEM_CONNECTOR.get());
+        this.dropOther(LegacyLogisticsRegistry.LEGACY_LOGISTICS_ITEM_EXTRACTOR.get(), ItemRegistry.LOGISTICS_ITEM_CONNECTOR.get());
+        this.dropOther(LegacyLogisticsRegistry.LEGACY_LOGISTICS_FLUID_INSERTER.get(), ItemRegistry.LOGISTICS_FLUID_CONNECTOR.get());
+        this.dropOther(LegacyLogisticsRegistry.LEGACY_LOGISTICS_FLUID_EXTRACTOR.get(), ItemRegistry.LOGISTICS_FLUID_CONNECTOR.get());
         this.dropSelf(BlockRegistry.LOGISTICS_CAPABILITY_PROBE.get());
         this.dropSelf(BlockRegistry.LOGISTICS_CAPABILITY_PROXY.get());
         this.dropSelf(BlockRegistry.LOGISTICS_MERCURY_FLUX_CONNECTOR.get());
@@ -121,6 +128,7 @@ public class TheurgyBlockLootSubProvider extends BlockLootSubProvider {
         this.dropSelf(BlockRegistry.DIGESTION_VESSEL.get());
         this.dropSelf(BlockRegistry.FERMENTER.get());
         this.dropSelf(BlockRegistry.ALUDEL.get());
+        this.dropSelf(BlockRegistry.EXCITATION_COIL.get());
         this.dropSelf(BlockRegistry.REFORMATION_STILL.get());
         this.dropSelf(BlockRegistry.SALT_VESSEL.get());
         this.dropSelf(BlockRegistry.MERCURY_VESSEL.get());

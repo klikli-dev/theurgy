@@ -90,8 +90,8 @@ public class BasicVatAutomationEntry extends EntryProvider {
         this.pageText(
                 """
                         The most convenient way to extract the results and refill the ingredients is to set up a basic {0}.
-                        1. Set up an *extractor* that targets the *bottom* of the vat and connect it to an inserter that is placed on a chest which will hold the output.
-                        2. Set up an *inserter* that targets the *top* of the vat and connect it to an extractor that is placed on a chest which will hold the recipe input.
+                        1. Set up a *takes out* item connector that targets the *bottom* of the vat and connect it to a *puts in* connector on a chest that will hold the output.
+                        2. Set up a *puts in* item connector that targets the *top* of the vat and connect it to a *takes out* connector on a chest that will hold the recipe input.
                         """,
                 this.categoryLink("Mercurial Logistics System", LogisticsCategory.CATEGORY_ID)
         );

@@ -8,7 +8,6 @@ package com.klikli_dev.theurgy.registry;
 
 import com.klikli_dev.theurgy.Theurgy;
 import com.klikli_dev.theurgy.content.behaviour.filter.FilterMode;
-import com.klikli_dev.theurgy.content.item.mercurialwand.mode.MercurialWandItemMode;
 import com.klikli_dev.theurgy.logistics.WireEndPoint;
 import com.klikli_dev.theurgy.util.TheurgyExtraCodecs;
 import com.klikli_dev.theurgy.util.TheurgyExtraStreamCodecs;
@@ -125,9 +124,12 @@ public class DataComponentRegistry {
             .cacheEncoding()
     );
 
-    public static final DeferredHolder<DataComponentType<?>, DataComponentType<MercurialWandItemMode>> MERCURIAL_WAND_ITEM_MODE = DATA_COMPONENTS.registerComponentType("mercurial_wand_item_mode", builder -> builder
-            .persistent(MercurialWandItemMode.CODEC)
-            .networkSynchronized(MercurialWandItemMode.STREAM_CODEC)
+    @Deprecated(forRemoval = true)
+    // TODO remove in the next Minecraft version once old wand item stacks no longer exist.
+    // Kept registered as a plain string so stacks saved with the old wand mode component still load without errors.
+    public static final DeferredHolder<DataComponentType<?>, DataComponentType<String>> MERCURIAL_WAND_ITEM_MODE = DATA_COMPONENTS.registerComponentType("mercurial_wand_item_mode", builder -> builder
+            .persistent(Codec.STRING)
+            .networkSynchronized(ByteBufCodecs.STRING_UTF8)
             .cacheEncoding()
     );
 
@@ -180,6 +182,8 @@ public class DataComponentRegistry {
             .cacheEncoding()
     );
 
+    @Deprecated(forRemoval = true)
+    // TODO remove in the next Minecraft version once old wand item stacks no longer exist.
     public static final DeferredHolder<DataComponentType<?>, DataComponentType<Integer>> SELECTED_FREQUENCY = DATA_COMPONENTS.registerComponentType("selected_frequency", builder -> builder
             .persistent(Codec.INT)
             .networkSynchronized(ByteBufCodecs.INT)

@@ -33,7 +33,7 @@ public class CapabilityProxyEntry extends EntryProvider {
                 The Logistics Capability Proxy gives you a new place to connect to a block that already has a probe on it.
                 \\
                 \\
-                Hoppers, pipes, and Mercurial logistics inserters or extractors connected to the proxy behave as if they were connected directly to the block targeted by the probe.
+                Hoppers, pipes, and Mercurial logistics connectors connected to the proxy behave as if they were connected directly to the block targeted by the probe.
                 """
         );
 

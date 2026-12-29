@@ -4,6 +4,7 @@
 
 package com.klikli_dev.theurgy.integration.jade;
 
+import com.klikli_dev.theurgy.content.apparatus.mercuryfluxbattery.MercuryFluxBatteryBlockEntity;
 import net.minecraft.ChatFormatting;
 import net.minecraft.client.renderer.RenderPipelines;
 import net.minecraft.network.chat.Component;
@@ -53,6 +54,10 @@ public class MercuryFluxEnergyClientProvider<T extends Accessor<?>> extends Merc
         ClientViewGroup.tooltip(tooltip, groups, renderGroup, (theTooltip, group) -> {
             if (renderGroup) {
                 group.renderHeader(theTooltip);
+            }
+            if (accessor instanceof BlockAccessor blockAccessor
+                    && blockAccessor.getBlockEntity() instanceof MercuryFluxBatteryBlockEntity battery) {
+                theTooltip.add(Component.translatable("theurgy.jade.mercury_flux_bank_blocks", battery.getSyncedBankBlocks()).withStyle(ChatFormatting.GRAY));
             }
 
             for (EnergyView view : group.views) {

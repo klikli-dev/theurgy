@@ -26,10 +26,10 @@
   "name": "book.theurgy.the_hermetica.logistics.mercurial_wand.name",
   "parents": [
     {
-      "entry": "theurgy:logistics/intro"
+      "entry": "theurgy:logistics/item_connector"
     }
   ],
-  "sort_number": 2,
-  "x": -1,
+  "sort_number": 11,
+  "x": 3,
   "y": 1
 }

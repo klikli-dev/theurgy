@@ -45,7 +45,7 @@ import java.util.List;
 public class LogisticsConnectionNodeBlock extends DirectionalBlock implements HasWireEndPoint {
     public static final MapCodec<LogisticsConnectionNodeBlock> CODEC = simpleCodec(LogisticsConnectionNodeBlock::new);
 
-    public static final DirectionalBlockShape SHAPE = new DirectionalBlockShape(6, 6, 8);
+    public static final DirectionalBlockShape SHAPE = new DirectionalBlockShape(7, 7, 9.92F);
 
 
     public LogisticsConnectionNodeBlock(Properties properties) {
@@ -75,7 +75,7 @@ public class LogisticsConnectionNodeBlock extends DirectionalBlock implements Ha
             if (connected != null) {
                 for (var block : connected.nodes()) {
                     if (block.dimension().equals(pLevel.dimension())) {
-                        result.add(Pair.of(block.pos(), 0xFFFFF00));
+                        result.add(Pair.of(block.pos(), 0xFFFF00));
                     }
                 }
                 Networking.sendTo((ServerPlayer) pPlayer, new MessageShowLogisticsNodeStatus(result));

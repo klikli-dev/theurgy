@@ -1,0 +1,97 @@
+{
+  "multipart": [
+    {
+      "apply": {
+        "model": "theurgy:block/mercury_flux_battery"
+      }
+    },
+    {
+      "apply": {
+        "model": "theurgy:block/mercury_flux_battery_body"
+      }
+    },
+    {
+      "apply": {
+        "model": "theurgy:block/mercury_flux_battery_up"
+      },
+      "when": {
+        "up": "true"
+      }
+    },
+    {
+      "apply": {
+        "model": "theurgy:block/mercury_flux_battery_lid"
+      },
+      "when": {
+        "up": "false"
+      }
+    },
+    {
+      "apply": {
+        "model": "theurgy:block/mercury_flux_battery_down"
+      },
+      "when": {
+        "down": "true"
+      }
+    },
+    {
+      "apply": {
+        "model": "theurgy:block/mercury_flux_battery_base"
+      },
+      "when": {
+        "down": "false"
+      }
+    },
+    {
+      "apply": {
+        "model": "theurgy:block/mercury_flux_battery_link_east"
+      },
+      "when": {
+        "east": "true"
+      }
+    },
+    {
+      "apply": {
+        "model": "theurgy:block/mercury_flux_battery_coil_east"
+      },
+      "when": {
+        "east": "false"
+      }
+    },
+    {
+      "apply": {
+        "model": "theurgy:block/mercury_flux_battery_link_east",
+        "y": 180
+      },
+      "when": {
+        "west": "true"
+      }
+    },
+    {
+      "apply": {
+        "model": "theurgy:block/mercury_flux_battery_coil_east",
+        "y": 180
+      },
+      "when": {
+        "west": "false"
+      }
+    },
+    {
+      "apply": {
+        "model": "theurgy:block/mercury_flux_battery_link_south"
+      },
+      "when": {
+        "south": "true"
+      }
+    },
+    {
+      "apply": {
+        "model": "theurgy:block/mercury_flux_battery_link_south",
+        "y": 180
+      },
+      "when": {
+        "north": "true"
+      }
+    }
+  ]
+}

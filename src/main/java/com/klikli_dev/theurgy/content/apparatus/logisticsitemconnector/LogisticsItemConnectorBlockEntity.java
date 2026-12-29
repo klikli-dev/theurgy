@@ -4,19 +4,37 @@
 
 package com.klikli_dev.theurgy.content.apparatus.logisticsitemconnector;
 
+import com.klikli_dev.theurgy.content.apparatus.logisticsitemconnector.extractor.LogisticsItemExtractorBehaviour;
+import com.klikli_dev.theurgy.content.apparatus.logisticsitemconnector.inserter.LogisticsItemInserterBehaviour;
 import com.klikli_dev.theurgy.content.behaviour.filter.FilterBehaviour;
 import com.klikli_dev.theurgy.content.behaviour.filter.HasFilterBehaviour;
 import com.klikli_dev.theurgy.content.behaviour.logistics.HasLeafNodeBehaviour;
 import com.klikli_dev.theurgy.content.behaviour.logistics.LeafNodeBehaviour;
-import com.klikli_dev.theurgy.content.item.mode.EnabledSetter;
-import com.klikli_dev.theurgy.content.item.mode.FrequencySetter;
-import com.klikli_dev.theurgy.content.item.mode.TargetDirectionSetter;
+import com.klikli_dev.theurgy.content.behaviour.logistics.LeafNodeMode;
+import com.klikli_dev.theurgy.content.behaviour.logistics.LogisticsColourSetter;
+import com.klikli_dev.theurgy.content.behaviour.logistics.LogisticsConnectorDirection;
+import com.klikli_dev.theurgy.content.behaviour.logistics.LogisticsConnectorVisual;
+import com.klikli_dev.theurgy.content.behaviour.logistics.LogisticsConnectorSideCycler;
+import com.klikli_dev.theurgy.content.behaviour.logistics.LogisticsSideConfigurable;
+import com.klikli_dev.theurgy.content.apparatus.logistics.LogisticsConnectorKind;
+import com.klikli_dev.theurgy.logistics.LogisticsTransferSync;
 import com.klikli_dev.theurgy.logistics.Wires;
+import com.klikli_dev.theurgy.registry.BlockEntityRegistry;
 import com.klikli_dev.theurgy.registry.ItemRegistry;
+import com.klikli_dev.theurgy.util.NetworkTagHelper;
 import com.mojang.datafixers.util.Pair;
+import net.minecraft.client.multiplayer.ClientLevel;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
+import net.minecraft.core.HolderLookup;
+import net.minecraft.core.SectionPos;
+import net.minecraft.nbt.CompoundTag;
+import net.minecraft.network.Connection;
+import net.minecraft.network.protocol.Packet;
+import net.minecraft.network.protocol.game.ClientGamePacketListener;
+import net.minecraft.network.protocol.game.ClientboundBlockEntityDataPacket;
 import net.minecraft.world.Clearable;
+import net.minecraft.world.item.DyeColor;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.entity.BlockEntity;
@@ -31,21 +49,34 @@ import org.jetbrains.annotations.Nullable;
 
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Objects;
 
-public abstract class LogisticsItemConnectorBlockEntity extends BlockEntity implements Clearable, HasLeafNodeBehaviour<ResourceHandler<ItemResource>, @Nullable Direction>, HasFilterBehaviour, TargetDirectionSetter, EnabledSetter, FrequencySetter {
+public class LogisticsItemConnectorBlockEntity extends BlockEntity implements Clearable, HasLeafNodeBehaviour<ResourceHandler<ItemResource>, @Nullable Direction>, HasFilterBehaviour, LogisticsSideConfigurable, LogisticsColourSetter, LogisticsConnectorVisual {
 
     protected LeafNodeBehaviour<ResourceHandler<ItemResource>, @Nullable Direction> leafNodeBehaviour;
     protected FilterBehaviour filterBehaviour;
 
+    public LogisticsItemConnectorBlockEntity(BlockPos pPos, BlockState pBlockState) {
+        this(BlockEntityRegistry.LOGISTICS_ITEM_CONNECTOR.get(), pPos, pBlockState);
+    }
+
     protected LogisticsItemConnectorBlockEntity(BlockEntityType<?> pType, BlockPos pPos, BlockState pBlockState) {
         super(pType, pPos, pBlockState);
-        //the leaf node behaviour is set in child
         this.filterBehaviour = new FilterBehaviour(this).withCallback(
                 (filter) -> {
                     this.updateBlockStateToMatchFilter();
-                    this.leafNode().filter(filter);
+                    if (this.leafNodeBehaviour != null) {
+                        this.leafNodeBehaviour.filter(filter);
+                    }
                 }
         );
+        this.leafNodeBehaviour = this.createLeafNode(pBlockState.getValue(LogisticsConnectorDirection.PROPERTY));
+    }
+
+    protected LeafNodeBehaviour<ResourceHandler<ItemResource>, @Nullable Direction> createLeafNode(LogisticsConnectorDirection direction) {
+        return direction.toLeafNodeMode() == LeafNodeMode.EXTRACT
+                ? new LogisticsItemExtractorBehaviour(this)
+                : new LogisticsItemInserterBehaviour(this);
     }
 
     @Override
@@ -54,30 +85,26 @@ public abstract class LogisticsItemConnectorBlockEntity extends BlockEntity impl
     }
 
     @Override
+    public LeafNodeBehaviour<ResourceHandler<ItemResource>, @Nullable Direction> leafNode() {
+        return this.leafNodeBehaviour;
+    }
+
+    @Override
     public List<Pair<BlockPos, Integer>> getStatusHighlights() {
-        if (this.level.isClientSide())
+        if (this.level == null || this.level.isClientSide())
             return List.of();
 
         List<Pair<BlockPos, Integer>> result = new ArrayList<>();
 
-        var targets = this.leafNode().targets();
-        for (var target : targets) {
+        for (var target : this.leafNode().targets()) {
             result.add(Pair.of(target, 0x00FFFF));
         }
 
-        //also show network?
-//        var connected = Logistics.get().getNetwork(GlobalPos.of(this.level.dimension(), this.getBlockPos()));
-//        if (connected != null) {
-//            var shape = Shapes.block();
-//            for (var block : connected.nodes()) {
-//                if (block.dimension().equals(this.level.dimension())) {
-//                    Outliner.get().showAABB(block, shape.bounds()
-//                                    .move(block.pos()), 20 * 5)
-//                            .colored(0x00FF00)
-//                            .lineWidth(1 / 16f);
-//                }
-//            }
-//        }
+        if (this.leafNode() instanceof LogisticsItemExtractorBehaviour extractor) {
+            for (var target : extractor.insertTargets()) {
+                result.add(Pair.of(target.capability().pos(), 0xFFFF00));
+            }
+        }
 
         return result;
     }
@@ -86,11 +113,15 @@ public abstract class LogisticsItemConnectorBlockEntity extends BlockEntity impl
     public void onLoad() {
         super.onLoad();
 
-        if (!this.level.isClientSide()) {
+        if (this.level != null && !this.level.isClientSide()) {
             this.ensureAttachedTarget();
+            this.leafNode().updateRedstonePowered(this.level.hasNeighborSignal(this.getBlockPos()));
+            if (this.leafNode().clearLegacyDisabledIfPowered()) {
+                this.setChanged();
+            }
             this.leafNode().onLoad();
-
             this.updateBlockStateToMatchFilter();
+            this.setActiveState(this.isEnabled() && LogisticsTransferSync.get().isConnectorActive(this.level, this.getBlockPos()));
         }
     }
 
@@ -98,7 +129,7 @@ public abstract class LogisticsItemConnectorBlockEntity extends BlockEntity impl
     public void onChunkUnloaded() {
         super.onChunkUnloaded();
 
-        if (!this.level.isClientSide()) {
+        if (this.level != null && !this.level.isClientSide()) {
             this.leafNode().onChunkUnload();
         }
     }
@@ -119,8 +150,117 @@ public abstract class LogisticsItemConnectorBlockEntity extends BlockEntity impl
     }
 
     @Override
-    public LeafNodeBehaviour<ResourceHandler<ItemResource>, @Nullable Direction> leafNode() {
-        return this.leafNodeBehaviour;
+    public @NotNull CompoundTag getUpdateTag(HolderLookup.@NotNull Provider pRegistries) {
+        return NetworkTagHelper.write(pRegistries, this::writeNetwork);
+    }
+
+    @Override
+    public void handleUpdateTag(@NotNull ValueInput input) {
+        this.readNetwork(input);
+    }
+
+    @Nullable
+    @Override
+    public Packet<ClientGamePacketListener> getUpdatePacket() {
+        return ClientboundBlockEntityDataPacket.create(this);
+    }
+
+    @Override
+    public void onDataPacket(@NotNull Connection connection, @NotNull ValueInput input) {
+        this.readNetwork(input);
+    }
+
+    public void readNetwork(ValueInput input) {
+        var previousColour = this.colour();
+        this.leafNode().readNetwork(input);
+        this.filter().readNetwork(input);
+        if (!Objects.equals(previousColour, this.colour()) && this.level instanceof ClientLevel clientLevel) {
+            this.markSectionDirty(clientLevel);
+        }
+    }
+
+    private void markSectionDirty(ClientLevel level) {
+        BlockPos pos = this.getBlockPos();
+        int sectionX = SectionPos.blockToSectionCoord(pos.getX());
+        int sectionY = SectionPos.blockToSectionCoord(pos.getY());
+        int sectionZ = SectionPos.blockToSectionCoord(pos.getZ());
+        level.setSectionRangeDirty(sectionX, sectionY, sectionZ, sectionX, sectionY, sectionZ);
+    }
+
+    public void writeNetwork(ValueOutput output) {
+        this.leafNode().writeNetwork(output);
+        this.filter().writeNetwork(output);
+    }
+
+    protected void sendBlockUpdated() {
+        if (this.getLevel() != null && !this.getLevel().isClientSide())
+            this.getLevel().sendBlockUpdated(this.getBlockPos(), this.getBlockState(), this.getBlockState(), Block.UPDATE_CLIENTS);
+    }
+
+    public void tickServer() {
+        this.leafNode().tickServer();
+    }
+
+    public void switchDirection(LogisticsConnectorDirection direction) {
+        var oldLeaf = this.leafNodeBehaviour;
+        var newLeaf = this.createLeafNode(direction);
+        newLeaf.copyStateFrom(oldLeaf);
+        oldLeaf.onChunkUnload();
+        this.leafNodeBehaviour = newLeaf;
+        this.ensureAttachedTarget();
+        this.leafNodeBehaviour.onLoad();
+        this.setChanged();
+        this.sendBlockUpdated();
+    }
+
+    public boolean isEnabled() {
+        return this.leafNode().enabled();
+    }
+
+    public boolean isRedstonePowered() {
+        return this.getLevel() != null && this.getLevel().hasNeighborSignal(this.getBlockPos());
+    }
+
+    public void neighborChangedRedstone() {
+        var level = this.getLevel();
+        if (level == null || level.isClientSide()) {
+            return;
+        }
+        boolean changed = this.leafNode().updateRedstonePowered(level.hasNeighborSignal(this.getBlockPos()));
+        changed |= this.leafNode().clearLegacyDisabledIfPowered();
+        this.leafNode().refreshEnabledState();
+        this.setActiveState(this.isEnabled() && LogisticsTransferSync.get().isConnectorActive(level, this.getBlockPos()));
+        if (changed) {
+            this.setChanged();
+            this.sendBlockUpdated();
+        }
+    }
+
+    protected void setActiveState(boolean active) {
+        var level = this.getLevel();
+        if (level == null || level.isClientSide()) {
+            return;
+        }
+        var state = this.getBlockState();
+        if (state.hasProperty(LogisticsItemConnectorBlock.ACTIVE) && state.getValue(LogisticsItemConnectorBlock.ACTIVE) != active) {
+            level.setBlock(this.getBlockPos(), state.setValue(LogisticsItemConnectorBlock.ACTIVE, active), Block.UPDATE_CLIENTS);
+        }
+    }
+
+    @Override
+    public @Nullable DyeColor colour() {
+        return this.leafNode().colour();
+    }
+
+    @Override
+    public void colour(@Nullable DyeColor colour) {
+        if (this.getLevel() != null && !this.getLevel().isClientSide()) {
+            this.leafNode().colour(colour);
+        } else {
+            this.leafNode().restoreColour(colour);
+        }
+        this.setChanged();
+        this.sendBlockUpdated();
     }
 
     protected void updateBlockStateToMatchFilter() {
@@ -128,9 +268,9 @@ public abstract class LogisticsItemConnectorBlockEntity extends BlockEntity impl
             return;
         }
 
-        var isEmpty = !this.getBlockState().getValue(LogisticsItemConnectorBlock.HAS_FILTER);
-        if (this.filter().filter().isEmpty() != isEmpty) {
-            var newState = this.getBlockState().setValue(LogisticsItemConnectorBlock.HAS_FILTER, !this.filter().filter().isEmpty());
+        var hasFilter = this.filter().filter().hasFilterItem();
+        if (this.getBlockState().getValue(LogisticsItemConnectorBlock.HAS_FILTER) != hasFilter) {
+            var newState = this.getBlockState().setValue(LogisticsItemConnectorBlock.HAS_FILTER, hasFilter);
             this.level.setBlock(this.getBlockPos(), newState, Block.UPDATE_ALL);
         }
     }
@@ -164,4 +304,56 @@ public abstract class LogisticsItemConnectorBlockEntity extends BlockEntity impl
         this.filterBehaviour.clearContent();
     }
 
+    @Override
+    public LogisticsConnectorKind kind() {
+        return LogisticsConnectorKind.ITEM;
+    }
+
+    @Override
+    public Direction defaultTargetSide() {
+        return this.getBlockState().getValue(LogisticsItemConnectorBlock.FACING);
+    }
+
+    @Override
+    public Direction currentTargetSide() {
+        var override = this.leafNode().directionOverride();
+        return override != null ? override : this.defaultTargetSide();
+    }
+
+    @Override
+    public @Nullable Direction directionOverride() {
+        return this.leafNode().directionOverride();
+    }
+
+    @Override
+    public void setTargetSide(@Nullable Direction side) {
+        this.targetDirection(side);
+    }
+
+    @Override
+    public List<Direction> validTargetSides() {
+        if (this.getLevel() == null) {
+            return List.of();
+        }
+        return LogisticsConnectorSideCycler.validTargetSides(this.getLevel(), this.leafNode().capabilityType(),
+                this.targetPos(), this.defaultTargetSide());
+    }
+
+    public void targetDirection(@Nullable Direction direction) {
+        this.leafNode().directionOverride(direction);
+        this.setChanged();
+        this.sendBlockUpdated();
+    }
+
+    public Direction targetDirection() {
+        return this.currentTargetSide();
+    }
+
+    @Override
+    public BlockPos targetPos() {
+        var targets = this.leafNode().targets();
+        return targets.isEmpty()
+                ? this.getBlockPos().relative(this.getBlockState().getValue(LogisticsItemConnectorBlock.FACING).getOpposite())
+                : targets.getFirst();
+    }
 }

@@ -49,6 +49,8 @@ public record ApparatusRole(Identifier id) {
     public static final ApparatusRole FERMENTER = of("fermenter");
     public static final ApparatusRole ALUDEL = of("aludel");
     public static final ApparatusRole REFORMATION_STILL = of("reformation_still");
+    public static final ApparatusRole MERCURY_FLUX_BATTERY = of("mercury_flux_battery");
+    public static final ApparatusRole EXCITATION_COIL = of("excitation_coil");
 
     public static ApparatusRole of(String path) {
         return new ApparatusRole(Theurgy.loc(path));

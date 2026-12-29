@@ -31,8 +31,6 @@ public class LogisticsMercuryFluxConnectorEnergyBehaviour extends InserterNodeBe
 
     private final int slowTickRandomOffset = (int) (Math.random() * TRANSFER_EVERY_N_TICKS);
     private final EnergyBuffer buffer;
-    private boolean enabled = true;
-    private Direction directionOverride = null;
 
     public LogisticsMercuryFluxConnectorEnergyBehaviour(BlockEntity blockEntity) {
         super(blockEntity, Capabilities.Energy.BLOCK);
@@ -41,44 +39,6 @@ public class LogisticsMercuryFluxConnectorEnergyBehaviour extends InserterNodeBe
 
     public EnergyHandler buffer() {
         return this.buffer;
-    }
-
-    @Override
-    public boolean enabled() {
-        return this.enabled;
-    }
-
-    @Override
-    public void enabled(boolean enabled) {
-        if (this.enabled == enabled) {
-            return;
-        }
-
-        this.enabled = enabled;
-        this.onEnabledChanged();
-    }
-
-    public void directionOverride(Direction directionOverride) {
-        this.directionOverride = directionOverride;
-
-        this.targetCapabilities.forEach(c -> this.onCapabilityInvalidated(c.pos(), true));
-        this.rebuildTargetCapabilities();
-        this.targetCapabilities.forEach(this::notifyTargetCapabilityCacheCreated);
-    }
-
-    public Direction directionOverride() {
-        return this.directionOverride;
-    }
-
-    protected void onEnabledChanged() {
-        if (this.enabled) {
-            this.rebuildTargetCapabilities();
-            Logistics.get().add(this);
-        } else {
-            this.targetCapabilities.forEach(c -> this.onCapabilityInvalidated(c.pos(), true));
-            this.deactivateTargetCapabilities();
-            Logistics.get().remove(this, false);
-        }
     }
 
     @Override
@@ -94,7 +54,7 @@ public class LogisticsMercuryFluxConnectorEnergyBehaviour extends InserterNodeBe
     }
 
     public void tickServer() {
-        if (!this.enabled || this.buffer.getAmountAsInt() <= 0) {
+        if (!this.enabled() || this.buffer.getAmountAsInt() <= 0) {
             return;
         }
 
@@ -107,7 +67,7 @@ public class LogisticsMercuryFluxConnectorEnergyBehaviour extends InserterNodeBe
             return;
         }
 
-        Set<GlobalPos> otherNodes = network.getLeafNodes(this.capabilityType(), this.frequency());
+        Set<GlobalPos> otherNodes = network.getLeafNodes(this.capabilityType(), this.colour());
         List<EnergyHandler> sinks = new ArrayList<>();
 
         for (var other : otherNodes) {

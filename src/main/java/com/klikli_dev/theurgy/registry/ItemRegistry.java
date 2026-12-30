@@ -21,6 +21,7 @@ import com.klikli_dev.theurgy.content.apparatus.mercuryfluxbattery.MercuryFluxBa
 import com.klikli_dev.theurgy.content.apparatus.mercurycatalyst.MercuryCatalystBlockItem;
 import com.klikli_dev.theurgy.content.apparatus.mercuryfluxemitter.MercuryFluxEmitterBlockItem;
 import com.klikli_dev.theurgy.content.apparatus.mercuryfluxrelay.MercuryFluxRelayBlockItem;
+import com.klikli_dev.theurgy.content.apparatus.mercuryfluxreceiver.MercuryFluxReceiverBlockItem;
 import com.klikli_dev.theurgy.content.apparatus.multiblock.boiler.BoilerGaugeLayer;
 import com.klikli_dev.theurgy.content.apparatus.multiblock.pulley.PulleyBlockItem;
 import com.klikli_dev.theurgy.content.apparatus.multiblock.pump.PumpBlockItem;
@@ -243,7 +244,10 @@ public class ItemRegistry {
                     p.useBlockDescriptionPrefix(),
                     () -> ApparatusGeoModel.staticModel("mercurial_engine_pedestal"),
                     false,
-                    false));
+                    false,
+                    1.0F,
+                    Set.of("flux_port_east", "flux_port_west"),
+                    null));
     public static final DeferredItem<BlockItem> BELLOWS =
             ITEMS.registerItem("bellows", p -> ApparatusGeoBlockItem.simple(BlockRegistry.BELLOWS.get(), p.useBlockDescriptionPrefix(), "bellows"));
     public static final DeferredItem<BlockItem> GRINDER =
@@ -366,6 +370,9 @@ public class ItemRegistry {
 
     public static final DeferredItem<MercuryFluxRelayBlockItem> MERCURY_FLUX_RELAY =
             ITEMS.registerItem("mercury_flux_relay", p -> new MercuryFluxRelayBlockItem(BlockRegistry.MERCURY_FLUX_RELAY.get(), p.useBlockDescriptionPrefix()));
+
+    public static final DeferredItem<MercuryFluxReceiverBlockItem> MERCURY_FLUX_RECEIVER =
+            ITEMS.registerItem("mercury_flux_receiver", p -> new MercuryFluxReceiverBlockItem(BlockRegistry.MERCURY_FLUX_RECEIVER.get(), p.useBlockDescriptionPrefix()));
 
     public static final DeferredItem<BlockItem> REFORMATION_SOURCE_PEDESTAL =
             ITEMS.registerItem("reformation_source_pedestal", p -> new BlockItem(BlockRegistry.REFORMATION_SOURCE_PEDESTAL.get(), p.useBlockDescriptionPrefix()));

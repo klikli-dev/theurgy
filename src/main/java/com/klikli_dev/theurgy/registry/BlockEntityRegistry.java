@@ -63,6 +63,7 @@ import com.klikli_dev.theurgy.content.apparatus.mercuryfluxbattery.MercuryFluxBa
 import com.klikli_dev.theurgy.content.apparatus.mercurycatalyst.MercuryCatalystBlockEntity;
 import com.klikli_dev.theurgy.content.apparatus.mercuryfluxemitter.MercuryFluxEmitterBlockEntity;
 import com.klikli_dev.theurgy.content.apparatus.mercuryfluxrelay.MercuryFluxRelayBlockEntity;
+import com.klikli_dev.theurgy.content.apparatus.mercuryfluxreceiver.MercuryFluxReceiverBlockEntity;
 import com.klikli_dev.theurgy.content.apparatus.pyromanticbrazier.PyromanticBrazierBlockEntity;
 import com.klikli_dev.theurgy.content.apparatus.reformationarray.ReformationResultPedestalBlockEntity;
 import com.klikli_dev.theurgy.content.apparatus.reformationarray.ReformationSourcePedestalBlockEntity;
@@ -153,6 +154,10 @@ public class BlockEntityRegistry {
     public static final Supplier<BlockEntityType<MercuryFluxRelayBlockEntity>> MERCURY_FLUX_RELAY =
             BLOCKS.register("mercury_flux_relay", () ->
                     new BlockEntityType<>(MercuryFluxRelayBlockEntity::new, Set.of(BlockRegistry.MERCURY_FLUX_RELAY.get())));
+
+    public static final Supplier<BlockEntityType<MercuryFluxReceiverBlockEntity>> MERCURY_FLUX_RECEIVER =
+            BLOCKS.register("mercury_flux_receiver", () ->
+                    new BlockEntityType<>(MercuryFluxReceiverBlockEntity::new, Set.of(BlockRegistry.MERCURY_FLUX_RECEIVER.get())));
 
     public static final Supplier<BlockEntityType<FermentationVatBlockEntity>> FERMENTATION_VAT =
             BLOCKS.register("fermentation_vat", () ->

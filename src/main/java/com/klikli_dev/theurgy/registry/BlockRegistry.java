@@ -27,6 +27,7 @@ import com.klikli_dev.theurgy.content.apparatus.mercuryfluxbattery.MercuryFluxBa
 import com.klikli_dev.theurgy.content.apparatus.mercurycatalyst.MercuryCatalystBlock;
 import com.klikli_dev.theurgy.content.apparatus.mercuryfluxemitter.MercuryFluxEmitterBlock;
 import com.klikli_dev.theurgy.content.apparatus.mercuryfluxrelay.MercuryFluxRelayBlock;
+import com.klikli_dev.theurgy.content.apparatus.mercuryfluxreceiver.MercuryFluxReceiverBlock;
 import com.klikli_dev.theurgy.content.apparatus.multiblock.bellows.BellowsBlock;
 import com.klikli_dev.theurgy.content.apparatus.multiblock.boiler.BoilerBlock;
 import com.klikli_dev.theurgy.content.apparatus.multiblock.centrifuge.CentrifugeCapBlock;
@@ -85,148 +86,149 @@ import net.neoforged.neoforge.registries.DeferredRegister;
 public class BlockRegistry {
     public static final DeferredRegister.Blocks BLOCKS = DeferredRegister.createBlocks(Theurgy.MODID);
 
+    /**
+     * Shared break properties of functional blocks: same destroy time and explosion resistance as a crafting
+     * table. No tool is required so breaking by hand always drops the block, while pickaxes speed it up
+     * (all functional blocks are added to the mineable/pickaxe tag in TheurgyBlockTagsProvider).
+     */
+    public static final float FUNCTIONAL_BLOCK_DESTROY_TIME = 2.5f;
+    public static final float FUNCTIONAL_BLOCK_EXPLOSION_RESISTANCE = 6.0f;
+
+    public static BlockBehaviour.Properties functionalBlockProperties() {
+        return BlockBehaviour.Properties.of()
+                .strength(FUNCTIONAL_BLOCK_DESTROY_TIME, FUNCTIONAL_BLOCK_EXPLOSION_RESISTANCE);
+    }
+
     public static final DeferredBlock<CalcinationOvenBlock> CALCINATION_OVEN =
-            BLOCKS.registerBlock("calcination_oven", CalcinationOvenBlock::new, () -> BlockBehaviour.Properties.of()
+            BLOCKS.registerBlock("calcination_oven", CalcinationOvenBlock::new, () -> functionalBlockProperties()
                     .mapColor(MapColor.METAL)
                     .noOcclusion()
-                    .sound(SoundType.COPPER)
-                    .strength(1.0f));
+                    .sound(SoundType.COPPER));
 
     public static final DeferredBlock<PyromanticBrazierBlock> PYROMANTIC_BRAZIER =
-            BLOCKS.registerBlock("pyromantic_brazier", PyromanticBrazierBlock::new, () -> BlockBehaviour.Properties.of()
+            BLOCKS.registerBlock("pyromantic_brazier", PyromanticBrazierBlock::new, () -> functionalBlockProperties()
                     .mapColor(MapColor.METAL)
                     .noOcclusion()
                     .sound(SoundType.COPPER)
-                    .strength(1.0f)
                     .lightLevel((state) -> state.getValue(BlockStateProperties.LIT) ? 14 : 0));
 
     public static final DeferredBlock<LiquefactionCauldronBlock> LIQUEFACTION_CAULDRON =
-            BLOCKS.registerBlock("liquefaction_cauldron", LiquefactionCauldronBlock::new, () -> BlockBehaviour.Properties.of()
+            BLOCKS.registerBlock("liquefaction_cauldron", LiquefactionCauldronBlock::new, () -> functionalBlockProperties()
                     .mapColor(MapColor.METAL)
                     .noOcclusion()
-                    .sound(SoundType.COPPER)
-                    .strength(1.0f));
+                    .sound(SoundType.COPPER));
 
     public static final DeferredBlock<DistillerBlock> DISTILLER =
-            BLOCKS.registerBlock("distiller", DistillerBlock::new, () -> BlockBehaviour.Properties.of()
+            BLOCKS.registerBlock("distiller", DistillerBlock::new, () -> functionalBlockProperties()
                     .mapColor(MapColor.METAL)
                     .noOcclusion()
-                    .sound(SoundType.COPPER)
-                    .strength(1.0f));
+                    .sound(SoundType.COPPER));
 
     public static final DeferredBlock<IncubatorBlock> INCUBATOR =
-            BLOCKS.registerBlock("incubator", IncubatorBlock::new, () -> BlockBehaviour.Properties.of()
+            BLOCKS.registerBlock("incubator", IncubatorBlock::new, () -> functionalBlockProperties()
                     .mapColor(MapColor.METAL)
                     .noOcclusion()
-                    .sound(SoundType.WOOD)
-                    .strength(1.0f));
+                    .sound(SoundType.WOOD));
 
     public static final DeferredBlock<IncubatorMercuryVesselBlock> INCUBATOR_MERCURY_VESSEL =
-            BLOCKS.registerBlock("incubator_mercury_vessel", IncubatorMercuryVesselBlock::new, () -> BlockBehaviour.Properties.of()
+            BLOCKS.registerBlock("incubator_mercury_vessel", IncubatorMercuryVesselBlock::new, () -> functionalBlockProperties()
                     .mapColor(MapColor.METAL)
                     .noOcclusion()
-                    .sound(SoundType.WOOD)
-                    .strength(1.0f));
+                    .sound(SoundType.WOOD));
 
     public static final DeferredBlock<IncubatorSaltVesselBlock> INCUBATOR_SALT_VESSEL =
-            BLOCKS.registerBlock("incubator_salt_vessel", IncubatorSaltVesselBlock::new, () -> BlockBehaviour.Properties.of()
+            BLOCKS.registerBlock("incubator_salt_vessel", IncubatorSaltVesselBlock::new, () -> functionalBlockProperties()
                     .mapColor(MapColor.METAL)
                     .noOcclusion()
-                    .sound(SoundType.WOOD)
-                    .strength(1.0f));
+                    .sound(SoundType.WOOD));
 
     public static final DeferredBlock<IncubatorSulfurVesselBlock> INCUBATOR_SULFUR_VESSEL =
-            BLOCKS.registerBlock("incubator_sulfur_vessel", IncubatorSulfurVesselBlock::new, () -> BlockBehaviour.Properties.of()
+            BLOCKS.registerBlock("incubator_sulfur_vessel", IncubatorSulfurVesselBlock::new, () -> functionalBlockProperties()
                     .mapColor(MapColor.METAL)
                     .noOcclusion()
-                    .sound(SoundType.WOOD)
-                    .strength(1.0f));
+                    .sound(SoundType.WOOD));
 
     public static final DeferredBlock<LogisticsNexusBlock> LOGISTICS_NEXUS =
-            BLOCKS.registerBlock("logistics_nexus", LogisticsNexusBlock::new, () -> BlockBehaviour.Properties.of()
+            BLOCKS.registerBlock("logistics_nexus", LogisticsNexusBlock::new, () -> functionalBlockProperties()
                     .mapColor(MapColor.METAL)
                     .noOcclusion()
-                    .sound(SoundType.COPPER)
-                    .strength(1.0f));
+                    .sound(SoundType.COPPER));
 
     public static final DeferredBlock<MercuryCatalystBlock> MERCURY_CATALYST =
-            BLOCKS.registerBlock("mercury_catalyst", MercuryCatalystBlock::new, () -> BlockBehaviour.Properties.of()
+            BLOCKS.registerBlock("mercury_catalyst", MercuryCatalystBlock::new, () -> functionalBlockProperties()
                     .mapColor(MapColor.METAL)
                     .noOcclusion()
-                    .sound(SoundType.METAL)
-                    .strength(1.0f));
+                    .sound(SoundType.METAL));
 
     public static final DeferredBlock<MercuryCapacitorBlock> MERCURY_CAPACITOR =
-            BLOCKS.registerBlock("mercury_capacitor", MercuryCapacitorBlock::new, () -> BlockBehaviour.Properties.of()
+            BLOCKS.registerBlock("mercury_capacitor", MercuryCapacitorBlock::new, () -> functionalBlockProperties()
                     .mapColor(MapColor.METAL)
                     .noOcclusion()
-                    .sound(SoundType.METAL)
-                    .strength(1.0f));
+                    .sound(SoundType.METAL));
 
     public static final DeferredBlock<MercuryFluxBatteryBlock> MERCURY_FLUX_BATTERY =
-            BLOCKS.registerBlock("mercury_flux_battery", MercuryFluxBatteryBlock::new, () -> BlockBehaviour.Properties.of()
+            BLOCKS.registerBlock("mercury_flux_battery", MercuryFluxBatteryBlock::new, () -> functionalBlockProperties()
                     .mapColor(MapColor.METAL)
                     .noOcclusion()
                     .sound(SoundType.METAL)
-                    .strength(1.0f)
                     .lightLevel(state -> state.getValue(MercuryFluxBatteryBlock.LIGHT_LEVEL) * 5));
 
     public static final DeferredBlock<CaloricFluxEmitterBlock> CALORIC_FLUX_EMITTER =
-            BLOCKS.registerBlock("caloric_flux_emitter", CaloricFluxEmitterBlock::new, () -> BlockBehaviour.Properties.of()
+            BLOCKS.registerBlock("caloric_flux_emitter", CaloricFluxEmitterBlock::new, () -> functionalBlockProperties()
                     .mapColor(MapColor.METAL)
                     .noOcclusion()
-                    .sound(SoundType.METAL)
-                    .strength(1.0f));
+                    .sound(SoundType.METAL));
 
     public static final DeferredBlock<SulfuricFluxEmitterBlock> SULFURIC_FLUX_EMITTER =
-            BLOCKS.registerBlock("sulfuric_flux_emitter", SulfuricFluxEmitterBlock::new, () -> BlockBehaviour.Properties.of()
+            BLOCKS.registerBlock("sulfuric_flux_emitter", SulfuricFluxEmitterBlock::new, () -> functionalBlockProperties()
                     .mapColor(MapColor.METAL)
                     .noOcclusion()
-                    .sound(SoundType.METAL)
-                    .strength(1.0f));
+                    .sound(SoundType.METAL));
 
+    //Displayed as "Mercury Flux Transmitter"; the id keeps the old "emitter" name for world compatibility.
     public static final DeferredBlock<MercuryFluxEmitterBlock> MERCURY_FLUX_EMITTER =
-            BLOCKS.registerBlock("mercury_flux_emitter", MercuryFluxEmitterBlock::new, () -> BlockBehaviour.Properties.of()
+            BLOCKS.registerBlock("mercury_flux_emitter", MercuryFluxEmitterBlock::new, () -> functionalBlockProperties()
                     .mapColor(MapColor.METAL)
                     .noOcclusion()
                     .sound(SoundType.METAL)
-                    .strength(1.0f)
                     .lightLevel(state -> state.getValue(MercuryFluxEmitterBlock.ENABLED) ? 7 : 0));
 
     public static final DeferredBlock<MercuryFluxRelayBlock> MERCURY_FLUX_RELAY =
-            BLOCKS.registerBlock("mercury_flux_relay", MercuryFluxRelayBlock::new, () -> BlockBehaviour.Properties.of()
+            BLOCKS.registerBlock("mercury_flux_relay", MercuryFluxRelayBlock::new, () -> functionalBlockProperties()
                     .mapColor(MapColor.METAL)
                     .noOcclusion()
                     .sound(SoundType.METAL)
-                    .strength(1.0f)
                     .lightLevel(state -> state.getValue(MercuryFluxRelayBlock.ENABLED) ? 7 : 0));
 
-    public static final DeferredBlock<ReformationSourcePedestalBlock> REFORMATION_SOURCE_PEDESTAL =
-            BLOCKS.registerBlock("reformation_source_pedestal", ReformationSourcePedestalBlock::new, () -> BlockBehaviour.Properties.of()
+    public static final DeferredBlock<MercuryFluxReceiverBlock> MERCURY_FLUX_RECEIVER =
+            BLOCKS.registerBlock("mercury_flux_receiver", MercuryFluxReceiverBlock::new, () -> functionalBlockProperties()
                     .mapColor(MapColor.METAL)
                     .noOcclusion()
-                    .sound(SoundType.STONE)
-                    .strength(1.0f));
+                    .sound(SoundType.METAL)
+                    .lightLevel(state -> state.getValue(MercuryFluxReceiverBlock.ENABLED) ? 7 : 0));
+
+    public static final DeferredBlock<ReformationSourcePedestalBlock> REFORMATION_SOURCE_PEDESTAL =
+            BLOCKS.registerBlock("reformation_source_pedestal", ReformationSourcePedestalBlock::new, () -> functionalBlockProperties()
+                    .mapColor(MapColor.METAL)
+                    .noOcclusion()
+                    .sound(SoundType.STONE));
 
     public static final DeferredBlock<ReformationTargetPedestalBlock> REFORMATION_TARGET_PEDESTAL =
-            BLOCKS.registerBlock("reformation_target_pedestal", ReformationTargetPedestalBlock::new, () -> BlockBehaviour.Properties.of()
+            BLOCKS.registerBlock("reformation_target_pedestal", ReformationTargetPedestalBlock::new, () -> functionalBlockProperties()
                     .mapColor(MapColor.METAL)
                     .noOcclusion()
-                    .sound(SoundType.STONE)
-                    .strength(1.0f));
+                    .sound(SoundType.STONE));
 
     public static final DeferredBlock<ReformationResultPedestalBlock> REFORMATION_RESULT_PEDESTAL =
-            BLOCKS.registerBlock("reformation_result_pedestal", ReformationResultPedestalBlock::new, () -> BlockBehaviour.Properties.of()
+            BLOCKS.registerBlock("reformation_result_pedestal", ReformationResultPedestalBlock::new, () -> functionalBlockProperties()
                     .mapColor(MapColor.METAL)
                     .noOcclusion()
-                    .sound(SoundType.STONE)
-                    .strength(1.0f));
+                    .sound(SoundType.STONE));
 
     public static final DeferredBlock<FermentationVatBlock> FERMENTATION_VAT =
-            BLOCKS.registerBlock("fermentation_vat", FermentationVatBlock::new, () -> BlockBehaviour.Properties.of()
+            BLOCKS.registerBlock("fermentation_vat", FermentationVatBlock::new, () -> functionalBlockProperties()
                     .mapColor(MapColor.METAL)
                     .sound(SoundType.METAL)
-                    .strength(1.0f)
                     //The vat only outputs redstone on its front (see VatRedstoneHasOutputBehaviour).
                     //As a full cube it would otherwise conduct that signal to all sides
                     //(SignalGetter.getSignal returns max(own signal, conducted direct signals)
@@ -234,49 +236,42 @@ public class BlockRegistry {
                     .isRedstoneConductor((state, level, pos) -> false));
 
     public static final DeferredBlock<DigestionVatBlock> DIGESTION_VAT =
-            BLOCKS.registerBlock("digestion_vat", DigestionVatBlock::new, () -> BlockBehaviour.Properties.of()
+            BLOCKS.registerBlock("digestion_vat", DigestionVatBlock::new, () -> functionalBlockProperties()
                     .noOcclusion()
                     .mapColor(MapColor.CLAY)
                     .sound(SoundType.DECORATED_POT)
-                    .strength(1.0f)
                     //Same as fermentation vat: only output redstone on the front,
                     //never conduct it to other sides.
                     .isRedstoneConductor((state, level, pos) -> false));
 
     public static final DeferredBlock<LogisticsConnectionNodeBlock> LOGISTICS_CONNECTION_NODE =
-            BLOCKS.registerBlock("logistics_connector_node", LogisticsConnectionNodeBlock::new, () -> BlockBehaviour.Properties.of()
-                    .strength(0.1f)
+            BLOCKS.registerBlock("logistics_connector_node", LogisticsConnectionNodeBlock::new, () -> functionalBlockProperties()
                     .noOcclusion()
                     .forceSolidOff());
 
     public static final DeferredBlock<LogisticsItemConnectorBlock> LOGISTICS_ITEM_CONNECTOR =
-            BLOCKS.registerBlock("logistics_item_connector", LogisticsItemConnectorBlock::new, () -> BlockBehaviour.Properties.of()
-                    .strength(0.1f)
+            BLOCKS.registerBlock("logistics_item_connector", LogisticsItemConnectorBlock::new, () -> functionalBlockProperties()
                     .noOcclusion()
                     .forceSolidOff());
 
     public static final DeferredBlock<LogisticsFluidConnectorBlock> LOGISTICS_FLUID_CONNECTOR =
-            BLOCKS.registerBlock("logistics_fluid_connector", LogisticsFluidConnectorBlock::new, () -> BlockBehaviour.Properties.of()
-                    .strength(0.1f)
+            BLOCKS.registerBlock("logistics_fluid_connector", LogisticsFluidConnectorBlock::new, () -> functionalBlockProperties()
                     .noOcclusion()
                     .forceSolidOff());
 
     public static final DeferredBlock<LogisticsMercuryFluxConnectorBlock> LOGISTICS_MERCURY_FLUX_CONNECTOR =
-            BLOCKS.registerBlock("logistics_mercury_flux_connector", LogisticsMercuryFluxConnectorBlock::new, () -> BlockBehaviour.Properties.of()
-                    .strength(0.1f)
+            BLOCKS.registerBlock("logistics_mercury_flux_connector", LogisticsMercuryFluxConnectorBlock::new, () -> functionalBlockProperties()
                     .noOcclusion()
                     .forceSolidOff()
                     .lightLevel(state -> state.getValue(LogisticsMercuryFluxConnectorBlock.ACTIVE) ? 5 : 0));
 
     public static final DeferredBlock<LogisticsCapabilityProbeBlock> LOGISTICS_CAPABILITY_PROBE =
-            BLOCKS.registerBlock("logistics_capability_probe", LogisticsCapabilityProbeBlock::new, () -> BlockBehaviour.Properties.of()
-                    .strength(0.1f)
+            BLOCKS.registerBlock("logistics_capability_probe", LogisticsCapabilityProbeBlock::new, () -> functionalBlockProperties()
                     .noOcclusion()
                     .forceSolidOff());
 
     public static final DeferredBlock<LogisticsCapabilityProxyBlock> LOGISTICS_CAPABILITY_PROXY =
-            BLOCKS.registerBlock("logistics_capability_proxy", LogisticsCapabilityProxyBlock::new, () -> BlockBehaviour.Properties.of()
-                    .strength(0.1f)
+            BLOCKS.registerBlock("logistics_capability_proxy", LogisticsCapabilityProxyBlock::new, () -> functionalBlockProperties()
                     .noOcclusion()
                     .forceSolidOff());
 
@@ -304,6 +299,7 @@ public class BlockRegistry {
                             UniformInt.of(2, 5), p),
                     () -> BlockBehaviour.Properties.of()
                             .mapColor(MapColor.DEEPSLATE)
+                            .requiresCorrectToolForDrops()
                             .strength(4.5f, 3.0f)
                             .sound(SoundType.DEEPSLATE));
 
@@ -334,12 +330,10 @@ public class BlockRegistry {
                     .sound(SoundType.METAL));
 
     public static final DeferredBlock<BrassPipeBlock> BRASS_PIPE =
-            BLOCKS.registerBlock("brass_pipe", BrassPipeBlock::new, () -> BlockBehaviour.Properties.of()
+            BLOCKS.registerBlock("brass_pipe", BrassPipeBlock::new, () -> functionalBlockProperties()
                     .mapColor(MapColor.GOLD)
                     .noOcclusion()
                     .forceSolidOn()
-                    .requiresCorrectToolForDrops()
-                    .strength(1.0f, 6.0f)
                     .sound(SoundType.COPPER));
 
     public static final DeferredBlock<Block> BRASS_BLOCK =
@@ -350,299 +344,225 @@ public class BlockRegistry {
                     .sound(SoundType.METAL));
 
     public static final DeferredBlock<HeaterBlock> HEATER =
-            BLOCKS.registerBlock("heater", HeaterBlock::new, () -> BlockBehaviour.Properties.of()
+            BLOCKS.registerBlock("heater", HeaterBlock::new, () -> functionalBlockProperties()
                     .mapColor(MapColor.METAL)
                     .noOcclusion()
-                    .requiresCorrectToolForDrops()
-                    .strength(1.0f, 6.0f)
                     .sound(SoundType.COPPER));
 
     public static final DeferredBlock<MercurialHeaterBlock> MERCURIAL_HEATER =
-            BLOCKS.registerBlock("mercurial_heater", MercurialHeaterBlock::new, () -> BlockBehaviour.Properties.of()
+            BLOCKS.registerBlock("mercurial_heater", MercurialHeaterBlock::new, () -> functionalBlockProperties()
                     .mapColor(MapColor.METAL)
                     .noOcclusion()
-                    .requiresCorrectToolForDrops()
-                    .strength(1.0f, 6.0f)
                     .sound(SoundType.COPPER));
 
     public static final DeferredBlock<CalcinationKilnBlock> CALCINATION_KILN =
-            BLOCKS.registerBlock("calcination_kiln", CalcinationKilnBlock::new, () -> BlockBehaviour.Properties.of()
+            BLOCKS.registerBlock("calcination_kiln", CalcinationKilnBlock::new, () -> functionalBlockProperties()
                     .mapColor(MapColor.TERRACOTTA_ORANGE)
                     .noOcclusion()
-                    .requiresCorrectToolForDrops()
-                    .strength(1.0f, 6.0f)
                     .sound(SoundType.STONE));
 
     public static final DeferredBlock<TankBlock> TANK =
-            BLOCKS.registerBlock("tank", TankBlock::new, () -> BlockBehaviour.Properties.of()
+            BLOCKS.registerBlock("tank", TankBlock::new, () -> functionalBlockProperties()
                     .mapColor(MapColor.METAL)
                     .noOcclusion()
-                    .requiresCorrectToolForDrops()
-                    .strength(1.0f, 6.0f)
                     .sound(SoundType.GLASS));
 
     public static final DeferredBlock<CollectorBlock> COLLECTOR =
-            BLOCKS.registerBlock("collector", CollectorBlock::new, () -> BlockBehaviour.Properties.of()
+            BLOCKS.registerBlock("collector", CollectorBlock::new, () -> functionalBlockProperties()
                     .mapColor(MapColor.METAL)
                     .noOcclusion()
-                    .requiresCorrectToolForDrops()
-                    .strength(1.0f, 6.0f)
                     .sound(SoundType.COPPER));
 
     public static final DeferredBlock<CrystallizerBlock> CRYSTALLIZER =
-            BLOCKS.registerBlock("crystallizer", CrystallizerBlock::new, () -> BlockBehaviour.Properties.of()
+            BLOCKS.registerBlock("crystallizer", CrystallizerBlock::new, () -> functionalBlockProperties()
                     .mapColor(MapColor.METAL)
                     .noOcclusion()
-                    .requiresCorrectToolForDrops()
-                    .strength(1.0f, 6.0f)
                     .sound(SoundType.COPPER));
 
     public static final DeferredBlock<SteamEngineBlock> STEAM_ENGINE =
-            BLOCKS.registerBlock("steam_engine", SteamEngineBlock::new, () -> BlockBehaviour.Properties.of()
+            BLOCKS.registerBlock("steam_engine", SteamEngineBlock::new, () -> functionalBlockProperties()
                     .mapColor(MapColor.METAL)
                     .noOcclusion()
-                    .requiresCorrectToolForDrops()
-                    .strength(1.0f, 6.0f)
                     .sound(SoundType.METAL));
 
     public static final DeferredBlock<MercurialEngineBlock> MERCURIAL_ENGINE =
-            BLOCKS.registerBlock("mercurial_engine", MercurialEngineBlock::new, () -> BlockBehaviour.Properties.of()
+            BLOCKS.registerBlock("mercurial_engine", MercurialEngineBlock::new, () -> functionalBlockProperties()
                     .mapColor(MapColor.METAL)
                     .noOcclusion()
-                    .requiresCorrectToolForDrops()
-                    .strength(1.0f, 6.0f)
                     .sound(SoundType.METAL));
 
     public static final DeferredBlock<MercurialEnginePedestalBlock> MERCURIAL_ENGINE_PEDESTAL =
-            BLOCKS.registerBlock("mercurial_engine_pedestal", MercurialEnginePedestalBlock::new, () -> BlockBehaviour.Properties.of()
+            BLOCKS.registerBlock("mercurial_engine_pedestal", MercurialEnginePedestalBlock::new, () -> functionalBlockProperties()
                     .mapColor(MapColor.METAL)
                     .noOcclusion()
-                    .requiresCorrectToolForDrops()
-                    .strength(1.0f, 6.0f)
                     .sound(SoundType.METAL));
 
     public static final DeferredBlock<BellowsBlock> BELLOWS =
-            BLOCKS.registerBlock("bellows", BellowsBlock::new, () -> BlockBehaviour.Properties.of()
+            BLOCKS.registerBlock("bellows", BellowsBlock::new, () -> functionalBlockProperties()
                     .mapColor(MapColor.WOOD)
                     .noOcclusion()
-                    .requiresCorrectToolForDrops()
-                    .strength(1.0f, 6.0f)
                     .sound(SoundType.WOOD));
 
     public static final DeferredBlock<GrinderBlock> GRINDER =
-            BLOCKS.registerBlock("grinder", GrinderBlock::new, () -> BlockBehaviour.Properties.of()
+            BLOCKS.registerBlock("grinder", GrinderBlock::new, () -> functionalBlockProperties()
                     .mapColor(MapColor.STONE)
                     .noOcclusion()
-                    .requiresCorrectToolForDrops()
-                    .strength(1.0f, 6.0f)
                     .sound(SoundType.STONE));
 
     public static final DeferredBlock<PumpBlock> PUMP =
-            BLOCKS.registerBlock("pump", PumpBlock::new, () -> BlockBehaviour.Properties.of()
+            BLOCKS.registerBlock("pump", PumpBlock::new, () -> functionalBlockProperties()
                     .mapColor(MapColor.METAL)
                     .noOcclusion()
-                    .requiresCorrectToolForDrops()
-                    .strength(1.0f, 6.0f)
                     .sound(SoundType.COPPER));
 
     public static final DeferredBlock<PulleyBlock> PULLEY =
-            BLOCKS.registerBlock("pulley", PulleyBlock::new, () -> BlockBehaviour.Properties.of()
+            BLOCKS.registerBlock("pulley", PulleyBlock::new, () -> functionalBlockProperties()
                     .mapColor(MapColor.METAL)
                     .noOcclusion()
-                    .requiresCorrectToolForDrops()
-                    .strength(1.0f, 6.0f)
                     .sound(SoundType.METAL));
 
     public static final DeferredBlock<GearboxBlock> GEARBOX =
-            BLOCKS.registerBlock("gearbox", GearboxBlock::new, () -> BlockBehaviour.Properties.of()
+            BLOCKS.registerBlock("gearbox", GearboxBlock::new, () -> functionalBlockProperties()
                     .mapColor(MapColor.METAL)
                     .noOcclusion()
-                    .requiresCorrectToolForDrops()
-                    .strength(1.0f, 6.0f)
                     .sound(SoundType.METAL));
 
     public static final DeferredBlock<BoilerBlock> BOILER =
-            BLOCKS.registerBlock("boiler", BoilerBlock::new, () -> BlockBehaviour.Properties.of()
+            BLOCKS.registerBlock("boiler", BoilerBlock::new, () -> functionalBlockProperties()
                     .mapColor(MapColor.METAL)
                     .noOcclusion()
-                    .requiresCorrectToolForDrops()
-                    .strength(1.0f, 6.0f)
                     .sound(SoundType.COPPER));
 
     public static final DeferredBlock<DistillationChamberBlock> DISTILLATION_CHAMBER =
-            BLOCKS.registerBlock("distillation_chamber", DistillationChamberBlock::new, () -> BlockBehaviour.Properties.of()
+            BLOCKS.registerBlock("distillation_chamber", DistillationChamberBlock::new, () -> functionalBlockProperties()
                     .mapColor(MapColor.METAL)
                     .noOcclusion()
-                    .requiresCorrectToolForDrops()
-                    .strength(1.0f, 6.0f)
                     .sound(SoundType.COPPER));
 
     public static final DeferredBlock<CentrifugeMotorBlock> CENTRIFUGE_MOTOR =
-            BLOCKS.registerBlock("centrifuge_motor", CentrifugeMotorBlock::new, () -> BlockBehaviour.Properties.of()
+            BLOCKS.registerBlock("centrifuge_motor", CentrifugeMotorBlock::new, () -> functionalBlockProperties()
                     .mapColor(MapColor.METAL)
                     .noOcclusion()
-                    .requiresCorrectToolForDrops()
-                    .strength(1.0f, 6.0f)
                     .sound(SoundType.METAL));
 
     public static final DeferredBlock<CentrifugeChamberBlock> CENTRIFUGE_CHAMBER =
-            BLOCKS.registerBlock("centrifuge_chamber", CentrifugeChamberBlock::new, () -> BlockBehaviour.Properties.of()
+            BLOCKS.registerBlock("centrifuge_chamber", CentrifugeChamberBlock::new, () -> functionalBlockProperties()
                     .mapColor(MapColor.METAL)
                     .noOcclusion()
-                    .requiresCorrectToolForDrops()
-                    .strength(1.0f, 6.0f)
                     .sound(SoundType.COPPER));
 
     public static final DeferredBlock<CentrifugeCapBlock> CENTRIFUGE_CAP =
-            BLOCKS.registerBlock("centrifuge_cap", CentrifugeCapBlock::new, () -> BlockBehaviour.Properties.of()
+            BLOCKS.registerBlock("centrifuge_cap", CentrifugeCapBlock::new, () -> functionalBlockProperties()
                     .mapColor(MapColor.METAL)
                     .noOcclusion()
-                    .requiresCorrectToolForDrops()
-                    .strength(1.0f, 6.0f)
                     .sound(SoundType.COPPER));
 
     public static final DeferredBlock<MacerationVesselBlock> MACERATION_VESSEL =
-            BLOCKS.registerBlock("maceration_vessel", MacerationVesselBlock::new, () -> BlockBehaviour.Properties.of()
+            BLOCKS.registerBlock("maceration_vessel", MacerationVesselBlock::new, () -> functionalBlockProperties()
                     .mapColor(MapColor.METAL)
                     .noOcclusion()
-                    .requiresCorrectToolForDrops()
-                    .strength(1.0f, 6.0f)
                     .sound(SoundType.COPPER));
 
     public static final DeferredBlock<PelicanVesselBlock> PELICAN_VESSEL =
-            BLOCKS.registerBlock("pelican_vessel", PelicanVesselBlock::new, () -> BlockBehaviour.Properties.of()
+            BLOCKS.registerBlock("pelican_vessel", PelicanVesselBlock::new, () -> functionalBlockProperties()
                     .mapColor(MapColor.METAL)
                     .noOcclusion()
-                    .requiresCorrectToolForDrops()
-                    .strength(1.0f, 6.0f)
                     .sound(SoundType.COPPER));
 
     public static final DeferredBlock<PelicanSiphonBlock> PELICAN_SIPHON =
-            BLOCKS.registerBlock("pelican_siphon", PelicanSiphonBlock::new, () -> BlockBehaviour.Properties.of()
+            BLOCKS.registerBlock("pelican_siphon", PelicanSiphonBlock::new, () -> functionalBlockProperties()
                     .mapColor(MapColor.METAL)
                     .noOcclusion()
-                    .requiresCorrectToolForDrops()
-                    .strength(1.0f, 6.0f)
                     .sound(SoundType.COPPER));
 
     public static final DeferredBlock<SalAmmoniacAccumulatorBlock> SAL_AMMONIAC_ACCUMULATOR =
-            BLOCKS.registerBlock("sal_ammoniac_accumulator", SalAmmoniacAccumulatorBlock::new, () -> BlockBehaviour.Properties.of()
+            BLOCKS.registerBlock("sal_ammoniac_accumulator", SalAmmoniacAccumulatorBlock::new, () -> functionalBlockProperties()
                     .mapColor(MapColor.METAL)
                     .noOcclusion()
-                    .requiresCorrectToolForDrops()
-                    .strength(1.0f, 6.0f)
                     .sound(SoundType.COPPER));
 
     public static final DeferredBlock<SalAmmoniacCondenserBlock> SAL_AMMONIAC_CONDENSER =
-            BLOCKS.registerBlock("sal_ammoniac_condenser", SalAmmoniacCondenserBlock::new, () -> BlockBehaviour.Properties.of()
+            BLOCKS.registerBlock("sal_ammoniac_condenser", SalAmmoniacCondenserBlock::new, () -> functionalBlockProperties()
                     .mapColor(MapColor.METAL)
                     .noOcclusion()
-                    .requiresCorrectToolForDrops()
-                    .strength(1.0f, 6.0f)
                     .sound(SoundType.GLASS));
 
     public static final DeferredBlock<IncubationPedestalBlock> INCUBATION_PEDESTAL =
-            BLOCKS.registerBlock("incubation_pedestal", IncubationPedestalBlock::new, () -> BlockBehaviour.Properties.of()
+            BLOCKS.registerBlock("incubation_pedestal", IncubationPedestalBlock::new, () -> functionalBlockProperties()
                     .mapColor(MapColor.METAL)
                     .noOcclusion()
-                    .requiresCorrectToolForDrops()
-                    .strength(1.0f, 6.0f)
                     .sound(SoundType.COPPER));
 
     public static final DeferredBlock<IncubationChamberBlock> INCUBATION_CHAMBER =
-            BLOCKS.registerBlock("incubation_chamber", IncubationChamberBlock::new, () -> BlockBehaviour.Properties.of()
+            BLOCKS.registerBlock("incubation_chamber", IncubationChamberBlock::new, () -> functionalBlockProperties()
                     .mapColor(MapColor.METAL)
                     .noOcclusion()
-                    .requiresCorrectToolForDrops()
-                    .strength(1.0f, 6.0f)
                     .sound(SoundType.GLASS));
 
     public static final DeferredBlock<DigestionVesselBlock> DIGESTION_VESSEL =
-            BLOCKS.registerBlock("digestion_vessel", DigestionVesselBlock::new, () -> BlockBehaviour.Properties.of()
+            BLOCKS.registerBlock("digestion_vessel", DigestionVesselBlock::new, () -> functionalBlockProperties()
                     .mapColor(MapColor.METAL)
                     .noOcclusion()
-                    .requiresCorrectToolForDrops()
-                    .strength(1.0f, 6.0f)
                     .sound(SoundType.COPPER));
 
     public static final DeferredBlock<FermenterBlock> FERMENTER =
-            BLOCKS.registerBlock("fermenter", FermenterBlock::new, () -> BlockBehaviour.Properties.of()
+            BLOCKS.registerBlock("fermenter", FermenterBlock::new, () -> functionalBlockProperties()
                     .mapColor(MapColor.METAL)
                     .noOcclusion()
-                    .requiresCorrectToolForDrops()
-                    .strength(1.0f, 6.0f)
                     .sound(SoundType.COPPER));
 
     public static final DeferredBlock<AludelBlock> ALUDEL =
-            BLOCKS.registerBlock("aludel", AludelBlock::new, () -> BlockBehaviour.Properties.of()
+            BLOCKS.registerBlock("aludel", AludelBlock::new, () -> functionalBlockProperties()
                     .mapColor(MapColor.METAL)
                     .noOcclusion()
-                    .requiresCorrectToolForDrops()
-                    .strength(1.0f, 6.0f)
                     .sound(SoundType.COPPER));
 
     public static final DeferredBlock<ReformationStillBlock> REFORMATION_STILL =
-            BLOCKS.registerBlock("reformation_still", ReformationStillBlock::new, () -> BlockBehaviour.Properties.of()
+            BLOCKS.registerBlock("reformation_still", ReformationStillBlock::new, () -> functionalBlockProperties()
                     .mapColor(MapColor.METAL)
                     .noOcclusion()
-                    .requiresCorrectToolForDrops()
-                    .strength(1.0f, 6.0f)
                     .sound(SoundType.COPPER));
 
     public static final DeferredBlock<SaltVesselBlock> SALT_VESSEL =
-            BLOCKS.registerBlock("salt_vessel", SaltVesselBlock::new, () -> BlockBehaviour.Properties.of()
+            BLOCKS.registerBlock("salt_vessel", SaltVesselBlock::new, () -> functionalBlockProperties()
                     .mapColor(MapColor.METAL)
                     .noOcclusion()
-                    .requiresCorrectToolForDrops()
-                    .strength(1.0f, 6.0f)
                     .sound(SoundType.GLASS));
 
     public static final DeferredBlock<MercuryVesselBlock> MERCURY_VESSEL =
-            BLOCKS.registerBlock("mercury_vessel", MercuryVesselBlock::new, () -> BlockBehaviour.Properties.of()
+            BLOCKS.registerBlock("mercury_vessel", MercuryVesselBlock::new, () -> functionalBlockProperties()
                     .mapColor(MapColor.METAL)
                     .noOcclusion()
-                    .requiresCorrectToolForDrops()
-                    .strength(1.0f, 6.0f)
                     .sound(SoundType.GLASS));
 
     public static final DeferredBlock<SulfurVesselBlock> SULFUR_VESSEL =
-            BLOCKS.registerBlock("sulfur_vessel", SulfurVesselBlock::new, () -> BlockBehaviour.Properties.of()
+            BLOCKS.registerBlock("sulfur_vessel", SulfurVesselBlock::new, () -> functionalBlockProperties()
                     .mapColor(MapColor.METAL)
                     .noOcclusion()
-                    .requiresCorrectToolForDrops()
-                    .strength(1.0f, 6.0f)
                     .sound(SoundType.GLASS));
 
     public static final DeferredBlock<SulfurRegulatorBlock> SULFUR_REGULATOR =
-            BLOCKS.registerBlock("sulfur_regulator", SulfurRegulatorBlock::new, () -> BlockBehaviour.Properties.of()
+            BLOCKS.registerBlock("sulfur_regulator", SulfurRegulatorBlock::new, () -> functionalBlockProperties()
                     .mapColor(MapColor.METAL)
                     .noOcclusion()
-                    .requiresCorrectToolForDrops()
-                    .strength(1.0f, 6.0f)
                     .sound(SoundType.COPPER));
 
     public static final DeferredBlock<CoagulationMoldBlock> COAGULATION_MOLD =
-            BLOCKS.registerBlock("coagulation_mold", CoagulationMoldBlock::new, () -> BlockBehaviour.Properties.of()
+            BLOCKS.registerBlock("coagulation_mold", CoagulationMoldBlock::new, () -> functionalBlockProperties()
                     .mapColor(MapColor.METAL)
                     .noOcclusion()
-                    .requiresCorrectToolForDrops()
-                    .strength(1.0f, 6.0f)
                     .sound(SoundType.COPPER));
 
     public static final DeferredBlock<FluxCoilBlock> FLUX_COIL =
-            BLOCKS.registerBlock("flux_coil", FluxCoilBlock::new, () -> BlockBehaviour.Properties.of()
+            BLOCKS.registerBlock("flux_coil", FluxCoilBlock::new, () -> functionalBlockProperties()
                     .mapColor(MapColor.METAL)
                     .noOcclusion()
-                    .requiresCorrectToolForDrops()
-                    .strength(1.0f, 6.0f)
                     .sound(SoundType.COPPER));
 
     public static final DeferredBlock<ExcitationCoilBlock> EXCITATION_COIL =
-            BLOCKS.registerBlock("excitation_coil", ExcitationCoilBlock::new, () -> BlockBehaviour.Properties.of()
+            BLOCKS.registerBlock("excitation_coil", ExcitationCoilBlock::new, () -> functionalBlockProperties()
                     .mapColor(MapColor.METAL)
                     .noOcclusion()
-                    .requiresCorrectToolForDrops()
-                    .strength(1.0f, 6.0f)
                     .sound(SoundType.COPPER)
                     .lightLevel(state -> state.getValue(ExcitationCoilBlock.ACTIVE) ? 7 : 0));
 }

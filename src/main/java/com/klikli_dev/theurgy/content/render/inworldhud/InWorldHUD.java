@@ -59,7 +59,7 @@ public class InWorldHUD implements GuiLayer {
             this.nextRequestTick = 0;
         }
 
-        if (this.isMinimalApparatusMode(minecraft.level.getBlockState(this.currentPos).getBlock())) {
+        if (this.isCoveredByApparatusHud(minecraft.level.getBlockState(this.currentPos).getBlock())) {
             this.serverSnapshot = InWorldHUDSnapshot.EMPTY;
             return;
         }
@@ -88,11 +88,13 @@ public class InWorldHUD implements GuiLayer {
             return;
         }
 
+        if (this.isCoveredByApparatusHud(minecraft.level.getBlockState(this.currentPos).getBlock())) {
+            return;
+        }
+
         InWorldHUDBuilder builder = new InWorldHUDBuilder();
         builder.append(InWorldHUDRegistry.gatherClientSnapshot(minecraft.level, this.currentPos));
-        if (!this.isMinimalApparatusMode(minecraft.level.getBlockState(this.currentPos).getBlock())) {
-            builder.append(this.serverSnapshot);
-        }
+        builder.append(this.serverSnapshot);
 
         InWorldHUDSnapshot snapshot = builder.build();
         if (snapshot.isEmpty()) {
@@ -118,10 +120,14 @@ public class InWorldHUD implements GuiLayer {
         guiGraphics.tooltip(minecraft.font, components, guiGraphics.guiWidth() / 2, TOP_PADDING, TopCenterTooltipPositioner.INSTANCE, null);
     }
 
-    private boolean isMinimalApparatusMode(Block block) {
+    /**
+     * Apparatus targets are shown by the crosshair HUD and/or Jade's Theurgy rows. The top-centre InWorldHUD is the
+     * fallback only when neither is enabled.
+     */
+    private boolean isCoveredByApparatusHud(Block block) {
+        var rendering = ClientConfig.get().rendering;
         return ApparatusHud.isApparatusTarget(block)
-                && ClientConfig.get().rendering.enableApparatusCrosshairHUD.get()
-                && !ClientConfig.get().rendering.enableApparatusJadeInfo.get();
+                && (rendering.enableApparatusCrosshairHUD.get() || rendering.enableApparatusJadeInfo.get());
     }
 
     private boolean canRun(Minecraft minecraft) {

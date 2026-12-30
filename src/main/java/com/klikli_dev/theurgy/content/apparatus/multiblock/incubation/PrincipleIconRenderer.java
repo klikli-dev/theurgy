@@ -19,7 +19,7 @@ import org.jetbrains.annotations.Nullable;
 
 /**
  * Shared helper for rendering a principle item's icon flat on the north-facing front face
- * of the incubation vessels (salt, mercury, sulfur) and the sulfur regulator.
+ * of the incubation vessels (salt, mercury, sulfur), the sulfur regulator, the digestion vessel and the crystallizer.
  * <p>
  * Coordinates are given in the north-facing local block frame (0..1) and rotated around the
  * block centre to match {@code facing} so icons appear upright and un-mirrored in all four facings.
@@ -91,8 +91,8 @@ public final class PrincipleIconRenderer {
         poseStack.translate(-0.5F, 0.0F, -0.5F);
 
         poseStack.translate(placement.centerX(), placement.centerY(), placement.northZ());
-        // ItemDisplayContext.FIXED faces +Z (south); rotate 180° around Y so the front faces -Z (north) un-mirrored.
-        poseStack.mulPose(Axis.YP.rotationDegrees(180.0F));
+        // The "fixed" display transform of generated items already turns their front to -Z (north), so another
+        // half turn here would show the mirrored back.
         poseStack.scale(placement.size(), placement.size(), 0.002F);
 
         itemState.submit(poseStack, submitNodeCollector, renderLight, OverlayTexture.NO_OVERLAY, 0);

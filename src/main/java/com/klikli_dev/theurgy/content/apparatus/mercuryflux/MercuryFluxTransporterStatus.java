@@ -21,6 +21,7 @@ public enum MercuryFluxTransporterStatus {
     LOOP,
     NO_FLUX,
     TARGET_FULL,
+    NEEDS_RECEIVER,
     TARGET_INVALID;
 
     public String translationKey() {
@@ -30,7 +31,7 @@ public enum MercuryFluxTransporterStatus {
     public Component displayName() {
         ChatFormatting color = switch (this) {
             case ACTIVE -> ChatFormatting.AQUA;
-            case DISABLED, NO_TARGET, OUT_OF_RANGE, BLOCKED, LOOP, TARGET_INVALID -> ChatFormatting.YELLOW;
+            case DISABLED, NO_TARGET, OUT_OF_RANGE, BLOCKED, LOOP, NEEDS_RECEIVER, TARGET_INVALID -> ChatFormatting.YELLOW;
             case NO_FLUX, TARGET_FULL -> ChatFormatting.GRAY;
         };
         return Component.translatable(this.translationKey()).withStyle(color);

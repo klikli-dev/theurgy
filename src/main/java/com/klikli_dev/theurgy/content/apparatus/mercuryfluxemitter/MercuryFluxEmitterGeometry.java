@@ -39,6 +39,10 @@ public final class MercuryFluxEmitterGeometry {
      * Rotation pivot in model pixels: the block centre.
      */
     public static final Vec3 MODEL_PIVOT_PX = MercuryFluxTransporterGeometry.MODEL_PIVOT_PX;
+    /**
+     * Distance in model pixels from the block-centre aim pivot to the crystal tip, where the aimed beam leaves.
+     */
+    public static final double AIMED_TIP_DISTANCE_PX = BEAM_ORIGIN_MODEL_PX.y - MODEL_PIVOT_PX.y;
 
     private static final double MODEL_MIN_X = -4.75;
     private static final double MODEL_MIN_Y = 0.0;

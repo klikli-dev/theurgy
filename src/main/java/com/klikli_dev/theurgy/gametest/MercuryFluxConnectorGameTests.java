@@ -7,7 +7,7 @@ package com.klikli_dev.theurgy.gametest;
 import com.klikli_dev.theurgy.content.apparatus.logisticsmercuryfluxconnector.LogisticsMercuryFluxConnectorBlock;
 import com.klikli_dev.theurgy.content.apparatus.logisticsmercuryfluxconnector.LogisticsMercuryFluxConnectorBlockEntity;
 import com.klikli_dev.theurgy.content.apparatus.mercuryfluxbattery.MercuryFluxBatteryBlockEntity;
-import com.klikli_dev.theurgy.content.render.inworldhud.provider.MercuryFluxInfrastructureInWorldHUDProvider;
+import com.klikli_dev.theurgy.content.apparatus.multiblock.hud.ApparatusHudSnapshot;
 import com.klikli_dev.theurgy.content.apparatus.mercurycatalyst.MercuryCatalystBlockEntity;
 import com.klikli_dev.theurgy.content.apparatus.mercuryfluxemitter.MercuryFluxEmitterBlockEntity;
 import com.klikli_dev.theurgy.content.capability.MercuryFluxHandler;
@@ -301,7 +301,7 @@ public class MercuryFluxConnectorGameTests {
             // Empty buffer is "no flux", not "targets full".
             helper.assertTrue(
                     "theurgy.apparatus.mercury_flux_connector.status.no_flux".equals(
-                            MercuryFluxInfrastructureInWorldHUDProvider.connectorIdleReasonKey(connectorA)),
+                            ApparatusHudSnapshot.connectorIdleReasonKey(connectorA)),
                     "Empty buffer should report no flux");
             batteryC.setStoredFlux(MercuryFluxBatteryBlockEntity.CAPACITY);
             helper.runAfterDelay(5, () -> {
@@ -310,7 +310,7 @@ public class MercuryFluxConnectorGameTests {
                     var refreshedA = helper.getBlockEntity(layout.connectorA(), LogisticsMercuryFluxConnectorBlockEntity.class);
                     helper.assertTrue(
                             "theurgy.apparatus.mercury_flux_connector.status.targets_full".equals(
-                                    MercuryFluxInfrastructureInWorldHUDProvider.connectorIdleReasonKey(refreshedA)),
+                                    ApparatusHudSnapshot.connectorIdleReasonKey(refreshedA)),
                             "Non-empty buffer with only full targets should report targets full");
 
                     var refreshedC = helper.getBlockEntity(layout.connectorC(), LogisticsMercuryFluxConnectorBlockEntity.class);
@@ -320,7 +320,7 @@ public class MercuryFluxConnectorGameTests {
                             "No active sinks should leave a zero target count, got " + refreshedA.leafNode().cachedSinkCount());
                     helper.assertTrue(
                             "theurgy.apparatus.mercury_flux_connector.status.no_targets".equals(
-                                    MercuryFluxInfrastructureInWorldHUDProvider.connectorIdleReasonKey(refreshedA)),
+                                    ApparatusHudSnapshot.connectorIdleReasonKey(refreshedA)),
                             "Non-empty buffer without active sinks should report no targets");
                     helper.succeed();
                 });

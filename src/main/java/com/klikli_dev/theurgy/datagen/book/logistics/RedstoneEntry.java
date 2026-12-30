@@ -41,9 +41,9 @@ public class RedstoneEntry extends EntryProvider {
                 .withText(this.context().pageText()));
         this.pageTitle("Other Logistics Blocks");
         this.pageText("""
-                A redstone signal also switches off a {0} or {1}, stopping its beam until the signal is removed. On the emitter it also switches off its wire sink.
+                A redstone signal also switches off a {0} or {1}, stopping its beam until the signal is removed. On the transmitter it also switches off its wire sink.
                 """,
-                this.entryLink("Mercury Flux Emitter", ApparatusCategory.CATEGORY_ID, MercuryFluxEmitterEntry.ENTRY_ID),
+                this.entryLink("Mercury Flux Transmitter", ApparatusCategory.CATEGORY_ID, MercuryFluxEmitterEntry.ENTRY_ID),
                 this.entryLink("Mercury Flux Relay", ApparatusCategory.CATEGORY_ID, MercuryFluxRelayEntry.ENTRY_ID)
         );
 
@@ -52,7 +52,7 @@ public class RedstoneEntry extends EntryProvider {
                 .withText(this.context().pageText()));
         this.pageTitle("Old Worlds");
         this.pageText("""
-                Connectors and emitters that were switched off before the update stay off until they receive a redstone signal. Pulse one with redstone to switch it back on. Relays are beam-only now, so a relay that was switched off before the update works again without a pulse.
+                Connectors and transmitters that were switched off before the update stay off until they receive a redstone signal. Pulse one with redstone to switch it back on. Relays are beam-only now, so a relay that was switched off before the update works again without a pulse.
                 """
         );
     }

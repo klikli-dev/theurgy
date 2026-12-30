@@ -87,6 +87,28 @@ public class LogisticsCapabilityProxyBlockEntity extends BlockEntity implements 
         return this.pickConnectedProbe(probePos -> LogisticsCapabilityProbeBlock.resolveSidedCapability(this.level, probePos, capability));
     }
 
+    /**
+     * Resolves a capability for read-only display (HUD/Jade) without advancing the round-robin index.
+     */
+    public <T> @Nullable T peekProbeCapability(BlockCapability<T, @Nullable Direction> capability) {
+        if (this.level == null) {
+            return null;
+        }
+        var probes = this.getConnectedProbes();
+        if (probes.isEmpty()) {
+            return null;
+        }
+        int startIndex = Math.floorMod(this.roundRobinIndex, probes.size());
+        for (int offset = 0; offset < probes.size(); offset++) {
+            int index = (startIndex + offset) % probes.size();
+            var resolved = LogisticsCapabilityProbeBlock.resolveSidedCapability(this.level, probes.get(index), capability);
+            if (resolved != null) {
+                return resolved;
+            }
+        }
+        return null;
+    }
+
     @Override
     public List<Pair<BlockPos, Integer>> getStatusHighlights() {
         if (this.level == null || this.level.isClientSide()) {

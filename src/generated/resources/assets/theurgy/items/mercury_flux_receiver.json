@@ -1,0 +1,9 @@
+{
+  "model": {
+    "type": "minecraft:special",
+    "base": "theurgy:item/mercury_flux_receiver",
+    "model": {
+      "type": "geckolib:geckolib"
+    }
+  }
+}

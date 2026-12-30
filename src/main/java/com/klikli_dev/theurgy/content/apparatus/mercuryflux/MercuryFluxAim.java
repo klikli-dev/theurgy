@@ -2,9 +2,8 @@
 //
 // SPDX-License-Identifier: MIT
 
-package com.klikli_dev.theurgy.content.apparatus.mercuryfluxrelay;
+package com.klikli_dev.theurgy.content.apparatus.mercuryflux;
 
-import com.klikli_dev.theurgy.content.apparatus.mercuryflux.MercuryFluxTransporterGeometry;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.world.phys.Vec3;
@@ -14,24 +13,22 @@ import org.joml.Vector3f;
 import org.jspecify.annotations.Nullable;
 
 /**
- * Client-free aiming math for the mercury flux relay.
+ * Client-free aiming math shared by the mercury flux emitter and relay.
  * <p>
  * All directions are converted into GeckoLib's unrotated model space (undoing the FACING rotation; the geo JSON
  * mirrors x, so the receiver arc sits on model +x). The head rests along model +y and the receiver rests along model
  * +y; their rotations are computed as quaternions around the model pivot {@code (0, 8, 0)} px so they can be
  * interpolated and converted to GeckoLib's bone snapshot Euler angles (Rz * Ry * Rx).
  */
-public final class MercuryFluxRelayAim {
+public final class MercuryFluxAim {
 
-    public static final double HEAD_TIP_DISTANCE_PX = 7.4;
-    public static final double RECEIVER_LENS_DISTANCE_PX = 7.5;
     public static final double MODEL_PIVOT_Y_PX = MercuryFluxTransporterGeometry.MODEL_PIVOT_PX.y;
 
     private static final Vector3f UP = new Vector3f(0.0F, 1.0F, 0.0F);
     private static final Vector3f POSITIVE_X = new Vector3f(1.0F, 0.0F, 0.0F);
     private static final float EPSILON = 1.0e-6F;
 
-    private MercuryFluxRelayAim() {
+    private MercuryFluxAim() {
     }
 
     /**
@@ -116,20 +113,8 @@ public final class MercuryFluxRelayAim {
         return MercuryFluxTransporterGeometry.toBlockLocal(facing, modelPoint);
     }
 
-    public static Vec3 beamOriginLocal(Direction facing, Quaternionf headOrientation) {
-        return tipLocal(facing, headOrientation, HEAD_TIP_DISTANCE_PX);
-    }
-
-    public static Vec3 receiverLensLocal(Direction facing, Quaternionf receiverOrientation) {
-        return tipLocal(facing, receiverOrientation, RECEIVER_LENS_DISTANCE_PX);
-    }
-
-    public static Vec3 beamOriginWorld(BlockPos pos, Direction facing, Quaternionf headOrientation) {
-        return Vec3.atLowerCornerOf(pos).add(beamOriginLocal(facing, headOrientation));
-    }
-
-    public static Vec3 receiverLensWorld(BlockPos pos, Direction facing, Quaternionf receiverOrientation) {
-        return Vec3.atLowerCornerOf(pos).add(receiverLensLocal(facing, receiverOrientation));
+    public static Vec3 tipWorld(BlockPos pos, Direction facing, Quaternionf modelOrientation, double distancePx) {
+        return Vec3.atLowerCornerOf(pos).add(tipLocal(facing, modelOrientation, distancePx));
     }
 
     /**

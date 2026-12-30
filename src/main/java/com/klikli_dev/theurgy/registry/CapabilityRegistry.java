@@ -449,6 +449,15 @@ public class CapabilityRegistry {
         registerMercuryFluxTransporter(event, BlockEntityRegistry.MERCURY_FLUX_RELAY.get());
 
         event.registerBlockEntity(
+                MERCURY_FLUX_HANDLER,
+                BlockEntityRegistry.MERCURY_FLUX_RECEIVER.get(),
+                (blockEntity, side) -> blockEntity.fluxHandlerForSide(side));
+        event.registerBlockEntity(
+                Capabilities.Energy.BLOCK,
+                BlockEntityRegistry.MERCURY_FLUX_RECEIVER.get(),
+                (blockEntity, side) -> blockEntity.energyStorageForSide(side));
+
+        event.registerBlockEntity(
                 ITEM_HANDLER,
                 BlockEntityRegistry.REFORMATION_RESULT_PEDESTAL.get(),
                 (blockEntity, side) -> blockEntity.outputInventoryTakeOnlyWrapper);

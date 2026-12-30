@@ -30,7 +30,7 @@ public class ConnectionNodeEntry extends EntryProvider {
                 .withItem(Ingredient.of(ItemRegistry.LOGISTICS_CONNECTION_NODE.get()))
                 .withText(this.context().pageText()));
         this.pageText("""
-                The connection node joins wires together without attaching to a block's inventory or tank. Use it to branch a network or connect wires over long distances without placing a connector. Unlike an emitter or relay it never carries a flux beam; it only joins wires.
+                The connection node joins wires together without attaching to a block's inventory or tank. Use it to branch a network or connect wires over long distances without placing a connector. Unlike a transmitter or relay it never carries a flux beam; it only joins wires.
                 """
         );
 

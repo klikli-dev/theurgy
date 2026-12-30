@@ -67,6 +67,9 @@ public class TheurgyBlockLootSubProvider extends BlockLootSubProvider {
         this.dropSelfWithComponents(BlockRegistry.MERCURY_FLUX_RELAY.get(),
                 DataComponentRegistry.MERCURY_FLUX_STORAGE.get()
         );
+        this.dropSelfWithComponents(BlockRegistry.MERCURY_FLUX_RECEIVER.get(),
+                DataComponentRegistry.MERCURY_FLUX_STORAGE.get()
+        );
         this.dropSelfWithComponents(BlockRegistry.MERCURY_CAPACITOR.get(),
                 DataComponentRegistry.MERCURY_FLUX_STORAGE.get()
         );

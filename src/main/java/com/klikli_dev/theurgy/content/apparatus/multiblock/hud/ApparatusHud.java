@@ -9,8 +9,9 @@ import com.klikli_dev.theurgy.content.apparatus.multiblock.ApparatusBlock;
 import com.klikli_dev.theurgy.content.apparatus.multiblock.gearbox.GearboxBlock;
 import com.klikli_dev.theurgy.content.apparatus.multiblock.incubation.SulfurRegulatorBlock;
 import com.klikli_dev.theurgy.content.apparatus.multiblock.pipe.ApparatusPipe;
-import com.klikli_dev.theurgy.content.apparatus.logisticsmercuryfluxconnector.LogisticsMercuryFluxConnectorBlock;
+import com.klikli_dev.theurgy.content.behaviour.logistics.HasWireEndPoint;
 import com.klikli_dev.theurgy.content.apparatus.mercuryflux.MercuryFluxTransporterBlock;
+import com.klikli_dev.theurgy.content.apparatus.mercuryfluxreceiver.MercuryFluxReceiverBlock;
 import com.klikli_dev.theurgy.content.apparatus.multiblock.pulley.PulleyBlock;
 import com.klikli_dev.theurgy.content.render.FluidRenderer;
 import com.klikli_dev.theurgy.network.Networking;
@@ -37,7 +38,8 @@ import java.util.List;
 import java.util.Optional;
 
 /**
- * Crosshair HUD for multiblock apparatus blocks and brass pipes, modeled after Principia Magica's CrosshairHud.
+ * Crosshair HUD for multiblock apparatus blocks, brass pipes and logistics wire endpoints, modeled after Principia
+ * Magica's CrosshairHud.
  */
 public class ApparatusHud implements GuiLayer {
 
@@ -58,7 +60,8 @@ public class ApparatusHud implements GuiLayer {
     public static boolean isApparatusTarget(Block block) {
         return block instanceof ApparatusBlock || block instanceof ApparatusPipe
                 || block instanceof PulleyBlock || block instanceof GearboxBlock
-                || block instanceof MercuryFluxTransporterBlock || block instanceof LogisticsMercuryFluxConnectorBlock;
+                || block instanceof MercuryFluxTransporterBlock || block instanceof MercuryFluxReceiverBlock
+                || block instanceof HasWireEndPoint;
     }
 
     public ApparatusHudSnapshot getSnapshotFor(BlockPos pos) {
@@ -111,13 +114,8 @@ public class ApparatusHud implements GuiLayer {
         }
 
         if (snapshot.standalone()) {
-            //parts that work without a machine: their own status, the group they reach, and their extra line
-            ApparatusHudSnapshot.PartStatus part = snapshot.part();
-            part.status().ifPresent(status -> rows.add(ApparatusInfoRow.colored(status, ApparatusInfoRow.NEUTRAL_COLOR)));
-            snapshot.blocker().ifPresent(blocker ->
-                    rows.add(ApparatusInfoRow.colored(blocker, ApparatusInfoRow.WARNING_COLOR)));
-            part.group().ifPresent(group -> rows.add(ApparatusInfoRow.colored(group, ApparatusInfoRow.NEUTRAL_COLOR)));
-            part.extra().ifPresent(extra -> rows.add(ApparatusInfoRow.colored(extra, ApparatusInfoRow.NEUTRAL_COLOR)));
+            //parts that work without a machine: their own status, the group they reach, and their extra lines
+            snapshot.standaloneRows().forEach(row -> rows.add(ApparatusInfoRow.colored(row.text(), row.color())));
             rows.add(ApparatusInfoRow.colored(Component.translatable("theurgy.apparatus.hud.debug_hint"), ApparatusInfoRow.NEUTRAL_COLOR));
         } else if (!snapshot.hasController()) {
             boolean isRegulator = isRegulator(level, pos);

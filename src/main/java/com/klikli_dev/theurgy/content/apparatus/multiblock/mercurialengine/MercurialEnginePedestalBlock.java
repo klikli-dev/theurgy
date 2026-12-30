@@ -9,10 +9,13 @@ import com.klikli_dev.theurgy.content.apparatus.multiblock.ApparatusDiagnostics;
 import com.klikli_dev.theurgy.content.apparatus.multiblock.ApparatusNetwork;
 import com.klikli_dev.theurgy.content.apparatus.multiblock.pipe.PipeLane;
 import com.klikli_dev.theurgy.content.apparatus.multiblock.pulley.PulleyHost;
+import com.klikli_dev.theurgy.content.apparatus.mercuryfluxreceiver.MercuryFluxReceiverBlock;
+import com.klikli_dev.theurgy.content.apparatus.mercuryfluxreceiver.MercuryFluxReceiverHost;
 import com.klikli_dev.theurgy.registry.BlockEntityRegistry;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.server.level.ServerLevel;
+import net.minecraft.world.level.BlockGetter;
 import net.minecraft.world.level.LevelReader;
 import net.minecraft.world.InteractionResult;
 import net.minecraft.world.entity.player.Player;
@@ -37,7 +40,7 @@ import java.util.Set;
  * mercury flux capability, and carries the pulley sockets of the engine directly above it on its local east and west
  * faces. It needs no brass pipe connection: the engine joins the apparatus network directly above it.
  */
-public class MercurialEnginePedestalBlock extends Block implements EntityBlock, ApparatusBlock, PulleyHost {
+public class MercurialEnginePedestalBlock extends Block implements EntityBlock, ApparatusBlock, PulleyHost, MercuryFluxReceiverHost {
 
     public static final EnumProperty<Direction> FACING = BlockStateProperties.HORIZONTAL_FACING;
 
@@ -59,6 +62,40 @@ public class MercurialEnginePedestalBlock extends Block implements EntityBlock, 
     public boolean allowsPulleyOn(BlockState state, Direction side) {
         return side == PulleyHost.worldFace(state, Direction.EAST)
                 || side == PulleyHost.worldFace(state, Direction.WEST);
+    }
+
+    /**
+     * A side with a flux receiver has no room for a pulley.
+     */
+    @Override
+    public boolean allowsPulleyOn(LevelReader level, BlockPos hostPos, BlockState state, Direction side) {
+        return this.allowsPulleyOn(state, side) && !MercuryFluxReceiverBlock.hasReceiverAttachedOn(level, hostPos, side);
+    }
+
+    @Override
+    public boolean acceptsFluxReceiver(BlockGetter level, BlockPos pos, BlockState state, Direction side) {
+        return side.getAxis().isHorizontal();
+    }
+
+    /**
+     * North and south flux ports are always visible; east and west show the flux port instead of the drive socket
+     * when a receiver sits on that world side.
+     */
+    public boolean showsFluxPort(LevelReader level, BlockPos pos, BlockState state, Direction localFace) {
+        if (localFace == Direction.NORTH || localFace == Direction.SOUTH) {
+            return true;
+        }
+        if (localFace != Direction.EAST && localFace != Direction.WEST) {
+            return false;
+        }
+        return MercuryFluxReceiverBlock.hasReceiverAttachedOn(level, pos, PulleyHost.worldFace(state, localFace));
+    }
+
+    public boolean showsDriveSocket(LevelReader level, BlockPos pos, BlockState state, Direction localFace) {
+        if (localFace != Direction.EAST && localFace != Direction.WEST) {
+            return false;
+        }
+        return !MercuryFluxReceiverBlock.hasReceiverAttachedOn(level, pos, PulleyHost.worldFace(state, localFace));
     }
 
     /**

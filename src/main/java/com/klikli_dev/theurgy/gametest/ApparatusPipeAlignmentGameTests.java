@@ -9,10 +9,16 @@ import com.google.gson.JsonElement;
 import com.google.gson.JsonObject;
 import com.google.gson.JsonParser;
 import com.klikli_dev.theurgy.Theurgy;
+import com.klikli_dev.theurgy.TheurgyConstants;
 import com.klikli_dev.theurgy.content.apparatus.mercuryfluxbattery.MercuryFluxBatteryBlock;
 import com.klikli_dev.theurgy.content.apparatus.multiblock.ApparatusBlock;
 import com.klikli_dev.theurgy.content.apparatus.multiblock.ApparatusControllerBlockEntity;
+import com.klikli_dev.theurgy.content.apparatus.multiblock.hud.ApparatusHud;
 import com.klikli_dev.theurgy.content.apparatus.multiblock.hud.ApparatusHudSnapshot;
+import com.klikli_dev.theurgy.content.apparatus.multiblock.hud.ApparatusInfoRow;
+import com.klikli_dev.theurgy.content.render.inworldhud.InWorldHUDBuilder;
+import com.klikli_dev.theurgy.content.render.inworldhud.InWorldHUDRegistry;
+import com.klikli_dev.theurgy.content.render.inworldhud.InWorldHUDSnapshot;
 import com.klikli_dev.theurgy.content.apparatus.multiblock.pipe.ApparatusPipe;
 import com.klikli_dev.theurgy.content.apparatus.multiblock.pipe.BrassPipeGeometry;
 import com.klikli_dev.theurgy.content.apparatus.multiblock.pipe.PipeLane;
@@ -24,7 +30,9 @@ import net.minecraft.core.Direction;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.gametest.framework.GameTestHelper;
 import net.minecraft.network.chat.Component;
+import net.minecraft.network.chat.contents.TranslatableContents;
 import net.minecraft.resources.Identifier;
+import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.properties.BlockStateProperties;
@@ -401,6 +409,79 @@ public class ApparatusPipeAlignmentGameTests {
             }
         }
 
+        List<Block> wireAndConnectorBlocks = List.of(
+                BlockRegistry.LOGISTICS_CONNECTION_NODE.get(),
+                BlockRegistry.LOGISTICS_ITEM_CONNECTOR.get(),
+                BlockRegistry.LOGISTICS_FLUID_CONNECTOR.get(),
+                BlockRegistry.LOGISTICS_MERCURY_FLUX_CONNECTOR.get(),
+                BlockRegistry.LOGISTICS_CAPABILITY_PROBE.get(),
+                BlockRegistry.LOGISTICS_CAPABILITY_PROXY.get(),
+                BlockRegistry.MERCURY_FLUX_EMITTER.get(),
+                BlockRegistry.MERCURY_FLUX_RELAY.get()
+        );
+        ServerLevel level = helper.getLevel();
+        for (Block block : wireAndConnectorBlocks) {
+            helper.setBlock(relPos, block);
+            BlockPos abs = helper.absolutePos(relPos);
+            String name = modelName(block);
+            String key = block.getDescriptionId();
+            if (!enUs.has(key) || enUs.get(key).getAsString().isBlank()) {
+                failures.add(name + ": missing or blank translation key " + key);
+            }
+            if (!InWorldHUDRegistry.hasProviders(level, abs)) {
+                failures.add(name + ": no applicable Theurgy HUD");
+            }
+            InWorldHUDBuilder builder = new InWorldHUDBuilder();
+            builder.append(InWorldHUDRegistry.gatherClientSnapshot(level, abs));
+            builder.append(InWorldHUDRegistry.gatherServerSnapshot(null, level, abs));
+            InWorldHUDSnapshot hud = builder.build();
+            if (hud.isEmpty() || !hud.title().filter(title -> !title.getString().isBlank()).isPresent()) {
+                failures.add(name + ": missing Theurgy HUD title (" + hud.title() + ")");
+            } else if (!hud.title().get().equals(block.getName())) {
+                failures.add(name + ": Theurgy HUD title does not match the block name (" + hud.title() + ")");
+            }
+            if (!ApparatusHud.isApparatusTarget(block)) {
+                failures.add(name + ": wire endpoint must be an ApparatusHud target");
+                continue;
+            }
+            ApparatusHudSnapshot crosshair = ApparatusHudSnapshot.gather(level, abs);
+            if (crosshair.isEmpty() || !crosshair.title().equals(block.getName())) {
+                failures.add(name + ": crosshair HUD title mismatch (" + crosshair.title() + ")");
+            }
+            List<ApparatusInfoRow> rows = ApparatusHud.buildRows(crosshair, level, abs, true);
+            if (rows.isEmpty() || !rows.getFirst().text().equals(block.getName())) {
+                failures.add(name + ": crosshair HUD rows must start with the block name");
+                continue;
+            }
+            List<String> rowKeys = rows.stream().map(row -> translationKey(row.text())).toList();
+            if (block == BlockRegistry.LOGISTICS_CONNECTION_NODE.get()) {
+                if (!rowKeys.contains(TheurgyConstants.I18n.Message.LOGISTICS_NODE_WIRES)
+                        || !rowKeys.contains(TheurgyConstants.I18n.Message.LOGISTICS_NODE_CONNECTORS)) {
+                    failures.add(name + ": crosshair HUD must show wire and connector counts, got " + rowKeys);
+                }
+            }
+            if (block == BlockRegistry.LOGISTICS_ITEM_CONNECTOR.get()
+                    || block == BlockRegistry.LOGISTICS_FLUID_CONNECTOR.get()) {
+                if (!rowKeys.contains(TheurgyConstants.I18n.Message.CONNECTOR_HUD_DIRECTION)
+                        || !rowKeys.contains(TheurgyConstants.I18n.Message.CONNECTOR_HUD_TARGET)
+                        || !rowKeys.contains(TheurgyConstants.I18n.Message.CONNECTOR_HUD_FILTER)
+                        || !rowKeys.contains("theurgy.apparatus.hud.mercury_flux_colour")) {
+                    failures.add(name + ": crosshair HUD is missing connector rows, got " + rowKeys);
+                }
+                if (rowKeys.stream().noneMatch(rowKey -> rowKey.startsWith(TheurgyConstants.I18n.Message.CONNECTOR_STATUS_PREFIX))) {
+                    failures.add(name + ": crosshair HUD must show the connector status, got " + rowKeys);
+                }
+            }
+            if (block == BlockRegistry.LOGISTICS_MERCURY_FLUX_CONNECTOR.get()
+                    || block == BlockRegistry.MERCURY_FLUX_EMITTER.get()
+                    || block == BlockRegistry.MERCURY_FLUX_RELAY.get()) {
+                if (!rowKeys.contains("theurgy.apparatus.hud.mercury_flux_flow")
+                        || !rowKeys.contains("theurgy.apparatus.hud.mercury_flux")) {
+                    failures.add(name + ": crosshair HUD is missing flux infrastructure rows, got " + rowKeys);
+                }
+            }
+        }
+
         helper.assertTrue(failures.isEmpty(), "Apparatus HUD/translation checks failed:\n" + String.join("\n", failures));
         helper.succeed();
     }
@@ -410,6 +491,12 @@ public class ApparatusPipeAlignmentGameTests {
     private static String modelName(Block block) {
         Identifier id = BuiltInRegistries.BLOCK.getKey(block);
         return NAMESPACE.equals(id.getNamespace()) ? id.getPath() : null;
+    }
+
+    private static String translationKey(Component component) {
+        return component.getContents() instanceof TranslatableContents translatable
+                ? translatable.getKey()
+                : component.getString();
     }
 
     /**
@@ -448,6 +535,10 @@ public class ApparatusPipeAlignmentGameTests {
                 continue;
             }
             String boneName = bone.has("name") ? bone.get("name").getAsString() : "<bone>";
+            //The pedestal flux ports are a separate connector, not brass pipe flanges.
+            if (boneName.startsWith("flux_port_")) {
+                continue;
+            }
             int index = 0;
             for (JsonElement cubeEl : bone.getAsJsonArray("cubes")) {
                 JsonObject cube = cubeEl.getAsJsonObject();

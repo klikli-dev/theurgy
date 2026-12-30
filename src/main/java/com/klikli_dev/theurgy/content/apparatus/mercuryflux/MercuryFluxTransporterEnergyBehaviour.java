@@ -32,9 +32,10 @@ public class MercuryFluxTransporterEnergyBehaviour {
         if (!MercuryFluxTransporterRange.isInRange(this.blockEntity.getBlockPos(), targetPos)) return;
         if (MercuryFluxTransporterLinkCheck.wouldCreateLoop(level, this.blockEntity.getBlockPos(), targetPos)) return;
         if (!level.hasChunkAt(targetPos)) return;
-        if (!this.blockEntity.getSelectionBehaviour().isValid(selectedPoint)) return;
+        var targetState = level.getBlockState(targetPos);
+        if (targetState.isAir() || !MercuryFluxBeamTargets.isValidTarget(targetState)) return;
         if (this.blockEntity.energyStorage.getAmountAsInt() <= 0) return;
-        EnergyHandler target = level.getCapability(Capabilities.Energy.BLOCK, targetPos, level.getBlockState(targetPos), null, null);
+        EnergyHandler target = level.getCapability(Capabilities.Energy.BLOCK, targetPos, targetState, null, null);
         if (target == null) return;
         try (Transaction tx = Transaction.openRoot()) {
             int extracted = this.blockEntity.energyStorage.extract(ENERGY_PER_TRANSFER, tx);
@@ -44,6 +45,9 @@ public class MercuryFluxTransporterEnergyBehaviour {
             int remainder = extracted - inserted;
             if (remainder > 0 && this.blockEntity.energyStorage.insert(remainder, tx) != remainder) return;
             tx.commit();
+            if (inserted > 0 && level.getBlockEntity(targetPos) instanceof MercuryFluxBeamEndpoint endpoint) {
+                endpoint.onEnergyReceivedFrom(this.blockEntity.getBlockPos(), level.getGameTime());
+            }
         }
     }
 }

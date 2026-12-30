@@ -8,6 +8,7 @@ import com.klikli_dev.theurgy.config.ClientConfig;
 import com.klikli_dev.theurgy.content.apparatus.logisticsmercuryfluxconnector.LogisticsMercuryFluxConnectorBlock;
 import com.klikli_dev.theurgy.content.apparatus.mercuryfluxbattery.MercuryFluxBatteryBlock;
 import com.klikli_dev.theurgy.content.apparatus.mercuryflux.MercuryFluxTransporterBlock;
+import com.klikli_dev.theurgy.content.apparatus.mercuryfluxreceiver.MercuryFluxReceiverBlock;
 import com.klikli_dev.theurgy.content.apparatus.multiblock.hud.ApparatusHud;
 import snownee.jade.api.Accessor;
 import snownee.jade.api.BlockAccessor;
@@ -22,7 +23,16 @@ public final class ApparatusJadeCoverage {
 
     public static boolean ownInfoShown() {
         var rendering = ClientConfig.get().rendering;
-        return rendering.enableApparatusCrosshairHUD.get() || rendering.enableApparatusJadeInfo.get();
+        return rendering.enableApparatusCrosshairHUD.get() || rendering.enableApparatusJadeInfo.get()
+                || rendering.enableInWorldHUD.get();
+    }
+
+    /**
+     * Whether Theurgy should duplicate its own HUD rows inside Jade. By default Theurgy keeps its details in its own
+     * HUD and Jade only shows the block name.
+     */
+    public static boolean jadeInfoEnabled() {
+        return ClientConfig.get().rendering.enableApparatusJadeInfo.get();
     }
 
     public static boolean isApparatus(Accessor<?> accessor) {
@@ -44,6 +54,7 @@ public final class ApparatusJadeCoverage {
                 return false;
             }
             if (block.getBlock() instanceof MercuryFluxTransporterBlock
+                    || block.getBlock() instanceof MercuryFluxReceiverBlock
                     || block.getBlock() instanceof LogisticsMercuryFluxConnectorBlock) {
                 // The dedicated infrastructure provider shows buffer, flow, target and reason itself.
                 return true;

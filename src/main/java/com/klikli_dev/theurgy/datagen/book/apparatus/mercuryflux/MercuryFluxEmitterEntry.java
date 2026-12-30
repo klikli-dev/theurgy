@@ -19,6 +19,7 @@ import net.minecraft.world.item.crafting.Ingredient;
 
 public class MercuryFluxEmitterEntry extends EntryProvider {
 
+    //The entry id keeps "mercury_flux_emitter" for world compatibility; only the displayed name changes.
     public static final String ENTRY_ID = "mercury_flux_emitter";
 
     public MercuryFluxEmitterEntry(CategoryProvider parent) {
@@ -32,11 +33,12 @@ public class MercuryFluxEmitterEntry extends EntryProvider {
                 .withText(this.context().pageText()));
         this.pageText(
                 """
-                        The {0} projects a crystal beam that transfers [#]($PURPLE)Mercury Flux[#]() from the block it is attached to, or from the Mercurial Logistics network, into a linked target block.
+                        The {0} projects a crystal beam that transfers [#]($PURPLE)Mercury Flux[#]() from the block it is attached to, or from the Mercurial Logistics network, into a linked {1}.
                         \\
-                        It moves about **40 flux per tick** with a smooth beam. It can also transfer NeoForge Energy / FE on a separate channel, but never converts between the two.
+                        Beams only target flux receivers, relays and transmitters; a machine is fed by placing a receiver on a suitable face and targeting the receiver. It moves about **40 flux per tick** with a smooth beam. It can also transfer NeoForge Energy / FE on a separate channel, but never converts between the two.
                         """,
-                this.itemLink(ItemRegistry.MERCURY_FLUX_EMITTER.get())
+                this.itemLink(ItemRegistry.MERCURY_FLUX_EMITTER.get()),
+                this.entryLink("Mercury Flux Receiver", ApparatusCategory.CATEGORY_ID, MercuryFluxReceiverEntry.ENTRY_ID)
         );
 
         this.page("usage", () -> BookTextPageModel.create()
@@ -45,9 +47,9 @@ public class MercuryFluxEmitterEntry extends EntryProvider {
         this.pageTitle("Usage");
         this.pageText(
                 """
-                        Right-click the target block with the {0} until it is highlighted. Then place the Emitter onto a Mercury Flux source (**Sneak-Right-Click**!), such as a {1}.
+                        Right-click the target (a receiver, relay or transmitter) with the {0} until it is highlighted. Then place the Transmitter onto a Mercury Flux source (**Sneak-Right-Click**!), such as a {1}.
                         \\
-                        The maximum range is **16** blocks and the beam needs an unobstructed line of sight. A blocked beam pauses and resumes when the path is clear again.
+                        Machines are fed through a receiver placed on a suitable face; an old link directly to a machine stays saved but does nothing until you place a receiver there and retarget. The maximum range is **16** blocks and the beam needs an unobstructed line of sight. A blocked beam pauses and resumes when the path is clear again.
                         """,
                 this.itemLink(ItemRegistry.MERCURY_FLUX_EMITTER.get()),
                 this.itemLink(ItemRegistry.MERCURY_CATALYST.get())
@@ -59,9 +61,9 @@ public class MercuryFluxEmitterEntry extends EntryProvider {
         this.pageTitle("Relays and Loops");
         this.pageText(
                 """
-                        An Emitter starts a beam and can target another Emitter or a {0}. The relay passes the received beam on with its own beam, so relays can turn corners and cover long distances.
+                        A Transmitter starts a beam and can target another Transmitter, a {0} or a receiver. The relay passes the received beam on with its own beam, so relays can turn corners and cover long distances.
                         \\
-                        Use the {0} for chains and corners: its head aims at its target and its receiver points at the blocking sender, while the Emitter keeps its fixed crystal look. Both can be mixed freely.
+                        Use the {0} for chains and corners: its head aims at its target and its receiver points at the blocking sender, while the Transmitter keeps its fixed crystal look. Both can be mixed freely.
                         \\
                         Loops are refused: a transporter will not transfer into a chain that leads back to itself, whether it is a direct A <-> B bounce or a longer mixed loop.
                         """,
@@ -71,12 +73,12 @@ public class MercuryFluxEmitterEntry extends EntryProvider {
         this.page("wires", () -> BookTextPageModel.create()
                 .withTitle(this.context().pageTitle())
                 .withText(this.context().pageText()));
-        this.pageTitle("Cabled Emitters");
+        this.pageTitle("Cabled Transmitters");
         this.pageText(
                 """
-                        The Emitter is also a wire endpoint. Connect it to a {0} with Mercurial Wires and it becomes a flux sink on that colour network: a connector can send flux over the wires into the emitter, which then beams it to its target.
+                        The Transmitter is also a wire endpoint. Connect it to a {0} with Mercurial Wires and it becomes a flux sink on that colour network: a connector can send flux over the wires into the transmitter, which then beams it to its target.
                         \\
-                        Click with a dye to set or reset the emitter's wire colour. A redstone signal switches the emitter off. Item and fluid traffic does not pass through an emitter.
+                        Click with a dye to set or reset the wire colour of the transmitter. A redstone signal switches the transmitter off. Item and fluid traffic does not pass through a transmitter.
                         """,
                 this.itemLink(ItemRegistry.LOGISTICS_MERCURY_FLUX_CONNECTOR.get())
         );
@@ -87,9 +89,9 @@ public class MercuryFluxEmitterEntry extends EntryProvider {
         this.pageTitle("Retargeting");
         this.pageText(
                 """
-                        To retarget an already placed emitter, select the new target with the emitter item in hand and then right-click the placed emitter.
+                        To retarget an already placed transmitter, select the new target with the transmitter item in hand and then right-click the placed transmitter.
                         \\
-                        The HUD, Jade and in-world info show the current flux flow, buffer, target and the reason whenever the beam is idle (no target, out of range, blocked or loop).
+                        The HUD, Jade and in-world info show the current flux flow, buffer, target and the reason whenever the beam is idle (no target, out of range, blocked, loop or a machine waiting for a receiver).
                         """
         );
 
@@ -99,7 +101,7 @@ public class MercuryFluxEmitterEntry extends EntryProvider {
         this.pageTitle("Redstone");
         this.pageText(
                 """
-                        By default the emitter is active. An active redstone signal switches it off, stopping its mercury flux beam, its wire sink and its NeoForge Energy / FE channel until the signal is removed.
+                        By default the transmitter is active. An active redstone signal switches it off, stopping its mercury flux beam, its wire sink and its NeoForge Energy / FE channel until the signal is removed.
                         """
         );
 
@@ -109,7 +111,7 @@ public class MercuryFluxEmitterEntry extends EntryProvider {
 
     @Override
     protected String entryName() {
-        return "Mercury Flux Emitter";
+        return "Mercury Flux Transmitter";
     }
 
     @Override

@@ -7,10 +7,10 @@ package com.klikli_dev.theurgy.content.apparatus.mercuryfluxrelay.render;
 import com.geckolib.constant.dataticket.DataTicket;
 import com.geckolib.renderer.base.BoneSnapshots;
 import com.geckolib.renderer.base.RenderPassInfo;
+import com.klikli_dev.theurgy.content.apparatus.mercuryflux.MercuryFluxAim;
+import com.klikli_dev.theurgy.content.apparatus.mercuryflux.MercuryFluxClientAim;
 import com.klikli_dev.theurgy.content.apparatus.mercuryflux.render.MercuryFluxTransporterRenderer;
-import com.klikli_dev.theurgy.content.apparatus.mercuryfluxrelay.MercuryFluxRelayAim;
 import com.klikli_dev.theurgy.content.apparatus.mercuryfluxrelay.MercuryFluxRelayBlockEntity;
-import com.klikli_dev.theurgy.content.apparatus.mercuryfluxrelay.MercuryFluxRelayClientAim;
 import com.klikli_dev.theurgy.content.apparatus.multiblock.render.ApparatusGeoModel;
 import net.minecraft.client.renderer.blockentity.BlockEntityRendererProvider;
 import org.joml.Vector3f;
@@ -43,9 +43,9 @@ public class MercuryFluxRelayRenderer extends MercuryFluxTransporterRenderer<Mer
     @Override
     protected void addTransporterRenderData(MercuryFluxRelayBlockEntity animatable, RenderState renderState,
                                             float partialTick, double nowTicks, double timeSeconds) {
-        var aim = MercuryFluxRelayClientAim.update(animatable, timeSeconds);
-        renderState.addGeckolibData(HEAD_ROTATION, MercuryFluxRelayAim.toGeckoLibEuler(aim.headOrientation()));
-        renderState.addGeckolibData(RECEIVER_ROTATION, MercuryFluxRelayAim.toGeckoLibEuler(aim.receiverOrientation()));
+        var aim = MercuryFluxClientAim.update(animatable, timeSeconds);
+        renderState.addGeckolibData(HEAD_ROTATION, MercuryFluxAim.toGeckoLibEuler(aim.headOrientation()));
+        renderState.addGeckolibData(RECEIVER_ROTATION, MercuryFluxAim.toGeckoLibEuler(aim.receiverOrientation()));
         renderState.addGeckolibData(RECEIVER_VISIBLE, aim.receiverVisible());
     }
 

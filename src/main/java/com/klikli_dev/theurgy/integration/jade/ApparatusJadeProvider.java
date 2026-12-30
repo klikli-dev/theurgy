@@ -5,7 +5,6 @@
 package com.klikli_dev.theurgy.integration.jade;
 
 import com.klikli_dev.theurgy.Theurgy;
-import com.klikli_dev.theurgy.config.ClientConfig;
 import com.klikli_dev.theurgy.content.apparatus.multiblock.hud.ApparatusHud;
 import com.klikli_dev.theurgy.content.apparatus.multiblock.hud.ApparatusHudSnapshot;
 import net.minecraft.resources.Identifier;
@@ -15,7 +14,8 @@ import snownee.jade.api.ITooltip;
 import snownee.jade.api.config.IPluginConfig;
 
 /**
- * Shows apparatus multiblock rows inside Jade when {@code enableApparatusJadeInfo} is enabled.
+ * Shows crosshair HUD rows inside Jade when {@code enableApparatusJadeInfo} is enabled. The snapshot already contains
+ * all apparatus and wire endpoint details, so no dedicated Jade providers are needed.
  */
 public class ApparatusJadeProvider implements IBlockComponentProvider {
 
@@ -29,7 +29,7 @@ public class ApparatusJadeProvider implements IBlockComponentProvider {
 
     @Override
     public void appendTooltip(ITooltip tooltip, BlockAccessor accessor, IPluginConfig config) {
-        if (!ClientConfig.get().rendering.enableApparatusJadeInfo.get()) {
+        if (!ApparatusJadeCoverage.jadeInfoEnabled() || !ApparatusHud.isApparatusTarget(accessor.getBlock())) {
             return;
         }
         ApparatusHudSnapshot snapshot = ApparatusHud.get().getSnapshotFor(accessor.getPosition());

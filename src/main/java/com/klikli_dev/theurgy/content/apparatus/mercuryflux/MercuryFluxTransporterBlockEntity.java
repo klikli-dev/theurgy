@@ -50,7 +50,7 @@ import java.util.UUID;
  * transport ticks, beaming state, GeckoLib animation state and persistence. Wire and colour support live only on
  * the emitter.
  */
-public abstract class MercuryFluxTransporterBlockEntity extends BlockEntity implements GeoBlockEntity {
+public abstract class MercuryFluxTransporterBlockEntity extends BlockEntity implements GeoBlockEntity, MercuryFluxBeamEndpoint {
 
     public static final int CAPACITY = 1000;
     public static final int RANGE = 16;
@@ -96,11 +96,29 @@ public abstract class MercuryFluxTransporterBlockEntity extends BlockEntity impl
     public abstract Vec3 getLineOfSightStartWorld();
 
     /**
-     * Client-side beam origin at render time. Emitters use their fixed crystal tip; relays override this with the
-     * animated, rotated crystal tip.
+     * @return the distance in model pixels from the block-centre aim pivot to the animated head's crystal tip.
+     */
+    public abstract double getHeadTipDistancePx();
+
+    /**
+     * @return the sender block the client receiver should point at, or null when this transporter has no receiver.
+     */
+    public @Nullable BlockPos getClientReceiverTargetPos() {
+        return null;
+    }
+
+    /**
+     * @return the distance in model pixels from the block-centre aim pivot to the receiver lens (relays only).
+     */
+    public double getReceiverTipDistancePx() {
+        return 0.0;
+    }
+
+    /**
+     * Client-side beam origin at render time, at the animated crystal tip.
      */
     public Vec3 getClientBeamOriginWorld(double timeSeconds) {
-        return this.getLineOfSightStartWorld();
+        return MercuryFluxClientAim.beamOriginWorld(this, timeSeconds);
     }
 
     /**
@@ -119,6 +137,12 @@ public abstract class MercuryFluxTransporterBlockEntity extends BlockEntity impl
     public void onLoad() {
         super.onLoad();
         this.selectedPoints.forEach(point -> point.setLevel(this.getLevel()));
+    }
+
+    @Override
+    public void onChunkUnloaded() {
+        super.onChunkUnloaded();
+        MercuryFluxClientAim.forget(this);
     }
 
     public void tickServer() {
@@ -234,15 +258,24 @@ public abstract class MercuryFluxTransporterBlockEntity extends BlockEntity impl
         if (MercuryFluxTransporterLinkCheck.wouldCreateLoop(level, emitterPos, targetPos)) {
             return MercuryFluxTransporterStatus.LOOP;
         }
-        if (!level.hasChunkAt(targetPos) || level.getBlockState(targetPos).isAir()) {
+        if (!level.hasChunkAt(targetPos)) {
             return MercuryFluxTransporterStatus.TARGET_INVALID;
+        }
+        var targetState = level.getBlockState(targetPos);
+        if (targetState.isAir()) {
+            return MercuryFluxTransporterStatus.TARGET_INVALID;
+        }
+        if (!MercuryFluxBeamTargets.isValidTarget(targetState)) {
+            return MercuryFluxBeamTargets.needsReceiver(level, targetPos, targetState)
+                    ? MercuryFluxTransporterStatus.NEEDS_RECEIVER
+                    : MercuryFluxTransporterStatus.TARGET_INVALID;
         }
         var start = this.getLineOfSightStartWorld();
         var end = Vec3.atCenterOf(targetPos);
         if (!MercuryFluxBeamLineOfSight.isClear(level, emitterPos, targetPos, start, end)) {
             return MercuryFluxTransporterStatus.BLOCKED;
         }
-        var target = level.getCapability(CapabilityRegistry.MERCURY_FLUX_HANDLER, targetPos, level.getBlockState(targetPos), null, null);
+        var target = level.getCapability(CapabilityRegistry.MERCURY_FLUX_HANDLER, targetPos, targetState, null, null);
         if (target == null) {
             return MercuryFluxTransporterStatus.TARGET_INVALID;
         }

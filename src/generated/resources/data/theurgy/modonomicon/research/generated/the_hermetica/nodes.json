@@ -455,6 +455,12 @@
     ]
   },
   {
+    "id": "theurgy:generated/the_hermetica/nodes/entry_viewed_once/apparatus_mercury_flux_receiver",
+    "required_facts": [
+      "theurgy:generated/the_hermetica/facts/entry_viewed_once/apparatus_mercury_flux_emitter"
+    ]
+  },
+  {
     "id": "theurgy:generated/the_hermetica/nodes/entry_viewed_once/logistics_lore",
     "required_facts": [
       "theurgy:generated/the_hermetica/facts/entry_viewed_once/logistics_intro"

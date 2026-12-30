@@ -6,7 +6,6 @@ package com.klikli_dev.theurgy.content.render.inworldhud;
 
 import com.klikli_dev.theurgy.Theurgy;
 import com.klikli_dev.theurgy.content.render.inworldhud.provider.*;
-import com.klikli_dev.theurgy.registry.BlockRegistry;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.server.level.ServerLevel;
@@ -15,6 +14,7 @@ import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.state.BlockState;
+import org.jetbrains.annotations.Nullable;
 
 import java.util.ArrayList;
 import java.util.HashMap;
@@ -40,15 +40,7 @@ public class InWorldHUDRegistry {
         registerGenericProvider(new ItemStorageInWorldHUDProvider());
 
         registerBlockProvider(MercuryCatalystInWorldHUDProvider.appliesBlock(), new MercuryCatalystInWorldHUDProvider());
-        var mercuryFluxInfrastructure = new MercuryFluxInfrastructureInWorldHUDProvider();
-        registerBlockProvider(BlockRegistry.MERCURY_FLUX_EMITTER.get(), mercuryFluxInfrastructure);
-        registerBlockProvider(BlockRegistry.MERCURY_FLUX_RELAY.get(), mercuryFluxInfrastructure);
-        registerBlockProvider(BlockRegistry.LOGISTICS_MERCURY_FLUX_CONNECTOR.get(), mercuryFluxInfrastructure);
-
-        var logisticsConnector = new LogisticsConnectorInWorldHUDProvider();
-        registerBlockProvider(BlockRegistry.LOGISTICS_ITEM_CONNECTOR.get(), logisticsConnector);
-        registerBlockProvider(BlockRegistry.LOGISTICS_FLUID_CONNECTOR.get(), logisticsConnector);
-        registerBlockProvider(BlockRegistry.LOGISTICS_CONNECTION_NODE.get(), new LogisticsNodeInWorldHUDProvider());
+        registerGenericProvider(new WireEndpointInWorldHUDProvider());
 
         defaultsRegistered = true;
     }
@@ -78,7 +70,7 @@ public class InWorldHUDRegistry {
         return builder.build();
     }
 
-    public static InWorldHUDSnapshot gatherServerSnapshot(ServerPlayer player, ServerLevel level, BlockPos pos) {
+    public static InWorldHUDSnapshot gatherServerSnapshot(@Nullable ServerPlayer player, ServerLevel level, BlockPos pos) {
         List<InWorldHUDProvider> providers = getApplicableProviders(level, pos);
         if (providers.isEmpty()) {
             return InWorldHUDSnapshot.EMPTY;
@@ -108,7 +100,7 @@ public class InWorldHUDRegistry {
             }
 
             applicableBlockProviders.add(provider);
-            hasActivatingProvider |= provider.activatesHUD();
+            hasActivatingProvider |= provider.activatesHUD(level, pos, state, blockEntity);
         }
 
         List<InWorldHUDProvider> applicableGenericProviders = new ArrayList<>();
@@ -118,7 +110,7 @@ public class InWorldHUDRegistry {
             }
 
             applicableGenericProviders.add(provider);
-            hasActivatingProvider |= provider.activatesHUD();
+            hasActivatingProvider |= provider.activatesHUD(level, pos, state, blockEntity);
         }
 
         if (!hasActivatingProvider) {

@@ -183,6 +183,10 @@ public class ApparatusCategory extends CategoryProvider {
         var mercuryFluxRelayEntry = this.add(new MercuryFluxRelayEntry(this).generate());
         mercuryFluxRelayEntry.addParent(this.parent(mercuryFluxEmitterEntry));
         this.layout().entry(mercuryFluxRelayEntry).rightOf(mercuryFluxEmitterEntry, 2);
+
+        var mercuryFluxReceiverEntry = this.add(new MercuryFluxReceiverEntry(this).generate());
+        mercuryFluxReceiverEntry.addParent(this.parent(mercuryFluxEmitterEntry));
+        this.layout().entry(mercuryFluxReceiverEntry).rightOf(mercuryFluxRelayEntry, 2);
     }
 
     @Override

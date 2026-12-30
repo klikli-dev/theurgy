@@ -142,6 +142,9 @@ public class GameTestRegistry {
     public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> BATTERY_PIPE_FIT =
             TEST_FUNCTIONS.register("mercury_flux_battery_pipe_fit", () -> MercuryFluxBatteryVisualGameTests::pipesMeetTheJar);
 
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> BATTERY_CONNECTION_TYPES =
+            TEST_FUNCTIONS.register("mercury_flux_battery_connection_types", () -> MercuryFluxBatteryGameTests::connectionTypesPerFace);
+
     public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> BATTERY_LIGHT_QUALITY =
             TEST_FUNCTIONS.register("mercury_flux_battery_light_quality", () -> MercuryFluxBatteryVisualGameTests::lightConfigDefaultsAndQualityOptions);
 
@@ -157,6 +160,12 @@ public class GameTestRegistry {
             TEST_FUNCTIONS.register("excitation_coil_parallel", () -> ExcitationCoilGameTests::parallelCoils);
     public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> EC_BANK_FULL =
             TEST_FUNCTIONS.register("excitation_coil_bank_full", () -> ExcitationCoilGameTests::bankFullPauseAndResume);
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> EC_FULL_HYSTERESIS =
+            TEST_FUNCTIONS.register("excitation_coil_full_hysteresis", () -> ExcitationCoilGameTests::fullBankDrainHysteresis);
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> EC_FULL_MULTI_BANK =
+            TEST_FUNCTIONS.register("excitation_coil_full_multi_bank", () -> ExcitationCoilGameTests::fullBankMultiBankNonStarvation);
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> EC_FULL_SAVE_LOAD =
+            TEST_FUNCTIONS.register("excitation_coil_full_save_load", () -> ExcitationCoilGameTests::fullBankPauseSaveLoad);
     public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> EC_TWO_BANKS =
             TEST_FUNCTIONS.register("excitation_coil_two_banks", () -> ExcitationCoilGameTests::twoBanksFillFairly);
     public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> EC_SHARED_BANK =
@@ -1041,6 +1050,12 @@ public class GameTestRegistry {
     public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> MFE_INCLUSIVE_RANGE =
             TEST_FUNCTIONS.register("mercury_flux_emitter_inclusive_range", () -> MercuryFluxEmitterGameTests::inclusiveRangeBoundary);
 
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> MFE_AIMING =
+            TEST_FUNCTIONS.register("mercury_flux_emitter_aiming", () -> MercuryFluxEmitterGameTests::aimingMath);
+
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> MFE_AIM_ANIMATION =
+            TEST_FUNCTIONS.register("mercury_flux_emitter_aim_animation", () -> MercuryFluxEmitterGameTests::aimingAnimation);
+
     // --- Mercury Flux Relay ---
 
     public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> MFR_PLACEMENT =
@@ -1086,6 +1101,62 @@ public class GameTestRegistry {
 
     public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> MFR_RECIPE =
             TEST_FUNCTIONS.register("mercury_flux_relay_recipe", () -> MercuryFluxRelayGameTests::recipeCraftable);
+
+    // --- Mercury Flux Receiver ---
+
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> MFREC_PLACEMENT =
+            TEST_FUNCTIONS.register("mercury_flux_receiver_placement", () -> MercuryFluxReceiverGameTests::placementAndShape);
+
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> MFREC_LINK_RULES =
+            TEST_FUNCTIONS.register("mercury_flux_receiver_link_rules", () -> MercuryFluxReceiverGameTests::linkRulesAndSelection);
+
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> MFREC_BEAM_TO_BATTERY =
+            TEST_FUNCTIONS.register("mercury_flux_receiver_beam_to_battery", () -> MercuryFluxReceiverGameTests::transferFromBeamIntoBattery);
+
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> MFREC_MACHINES =
+            TEST_FUNCTIONS.register("mercury_flux_receiver_machine_types", () -> MercuryFluxReceiverGameTests::transferIntoEachMachineType);
+
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> MFREC_BACK_PRESSURE =
+            TEST_FUNCTIONS.register("mercury_flux_receiver_back_pressure", () -> MercuryFluxReceiverGameTests::fullMachineBackPressureAndConservation);
+
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> MFREC_UNSUITABLE_SIDE =
+            TEST_FUNCTIONS.register("mercury_flux_receiver_unsuitable_side", () -> MercuryFluxReceiverGameTests::unsuitableSide);
+
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> MFREC_SIDE_MODES =
+            TEST_FUNCTIONS.register("mercury_flux_receiver_side_modes", () -> MercuryFluxReceiverGameTests::sideModes);
+
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> MFREC_NO_BACKFLOW =
+            TEST_FUNCTIONS.register("mercury_flux_receiver_no_backflow", () -> MercuryFluxReceiverGameTests::noBackflowFromBattery);
+
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> MFREC_REDSTONE =
+            TEST_FUNCTIONS.register("mercury_flux_receiver_redstone", () -> MercuryFluxReceiverGameTests::redstoneDisablesAndResumes);
+
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> MFREC_ACTIVE_DECAY =
+            TEST_FUNCTIONS.register("mercury_flux_receiver_active_decay", () -> MercuryFluxReceiverGameTests::activeStateDecays);
+
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> MFREC_FE_CHANNEL =
+            TEST_FUNCTIONS.register("mercury_flux_receiver_fe_channel", () -> MercuryFluxReceiverGameTests::feChannel);
+
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> MFREC_SAVE_LOAD =
+            TEST_FUNCTIONS.register("mercury_flux_receiver_save_load", () -> MercuryFluxReceiverGameTests::saveLoadAndComponents);
+
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> MFREC_OLD_LINK =
+            TEST_FUNCTIONS.register("mercury_flux_receiver_old_link_inert", () -> MercuryFluxReceiverGameTests::oldSavedLinkToMachineIsInert);
+
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> MFREC_DROPS =
+            TEST_FUNCTIONS.register("mercury_flux_receiver_drops", () -> MercuryFluxReceiverGameTests::dropsWithComponents);
+
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> MFREC_RECIPE =
+            TEST_FUNCTIONS.register("mercury_flux_receiver_recipe", () -> MercuryFluxReceiverGameTests::recipeCraftableAndCheaper);
+
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> MFREC_BATTERY_PORT =
+            TEST_FUNCTIONS.register("mercury_flux_receiver_battery_port", () -> MercuryFluxReceiverGameTests::batteryPortShown);
+
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> MFREC_PEDESTAL_CONNECTOR =
+            TEST_FUNCTIONS.register("mercury_flux_receiver_pedestal_connector", () -> MercuryFluxReceiverGameTests::pedestalConnectorChoice);
+
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> MFREC_AIMING =
+            TEST_FUNCTIONS.register("mercury_flux_receiver_aiming", () -> MercuryFluxReceiverGameTests::aimingLensAndClamp);
 
     // --- Reformation Pedestals ---
 
@@ -1340,6 +1411,7 @@ public class GameTestRegistry {
         registerMercuryCatalystTests(event);
         registerMercuryCapacitorTests(event);
         registerMercuryFluxBatteryTests(event);
+        registerMeshGeometryTests(event);
         registerExcitationCoilTests(event);
         registerCalcinationOvenTests(event);
         registerPyromanticBrazierTests(event);
@@ -1361,10 +1433,12 @@ public class GameTestRegistry {
         registerSulfuricFluxEmitterTests(event);
         registerMercuryFluxEmitterTests(event);
         registerMercuryFluxRelayTests(event);
+        registerMercuryFluxReceiverTests(event);
         registerReformationPedestalTests(event);
         registerLogisticsTests(event);
         registerMercuryFluxConnectorTests(event);
         registerDivinationRodTests(event);
+        registerBlockBreakPropertiesTests(event);
         gameTestFilter.finish();
     }
 
@@ -1419,6 +1493,7 @@ public class GameTestRegistry {
         registerTest(event, BATTERY_LIGHT_BUDGET, environment, structure, 40, 0);
         registerTest(event, BATTERY_MODEL_PARTS, environment, structure, 40, 0);
         registerTest(event, BATTERY_PIPE_FIT, environment, structure, 40, 0);
+        registerTest(event, BATTERY_CONNECTION_TYPES, environment, structure, 40, 0);
     }
 
     private static void registerLiquefactionCauldronTests(RegisterGameTestsEvent event) {
@@ -2356,6 +2431,8 @@ public class GameTestRegistry {
         registerTest(event, MFE_SAVE_LOAD, environment, structure, 80, 0);
         registerTest(event, MFE_BEAM_GEOMETRY, environment, structure, 40, 0);
         registerTest(event, MFE_INCLUSIVE_RANGE, environment, structure, 140, 0);
+        registerTest(event, MFE_AIMING, environment, structure, 80, 0);
+        registerTest(event, MFE_AIM_ANIMATION, environment, structure, 80, 0);
     }
 
     private static void registerMercuryFluxRelayTests(RegisterGameTestsEvent event) {
@@ -2376,6 +2453,30 @@ public class GameTestRegistry {
         registerTest(event, MFR_AIM_ANIMATION, environment, structure, 80, 0);
         registerTest(event, MFR_DROPS, environment, structure, 80, 0);
         registerTest(event, MFR_RECIPE, environment, structure, 40, 0);
+    }
+
+    private static void registerMercuryFluxReceiverTests(RegisterGameTestsEvent event) {
+        var environment = event.registerEnvironment(Theurgy.loc("mercury_flux_receiver"));
+        var structure = Theurgy.loc("mercury_flux_battery_test");
+
+        registerTest(event, MFREC_PLACEMENT, environment, structure, 40, 0);
+        registerTest(event, MFREC_LINK_RULES, environment, structure, 120, 0);
+        registerTest(event, MFREC_BEAM_TO_BATTERY, environment, structure, 120, 0);
+        registerTest(event, MFREC_MACHINES, environment, structure, 80, 0);
+        registerTest(event, MFREC_BACK_PRESSURE, environment, structure, 120, 0);
+        registerTest(event, MFREC_UNSUITABLE_SIDE, environment, structure, 80, 0);
+        registerTest(event, MFREC_SIDE_MODES, environment, structure, 100, 0);
+        registerTest(event, MFREC_NO_BACKFLOW, environment, structure, 140, 0);
+        registerTest(event, MFREC_REDSTONE, environment, structure, 160, 0);
+        registerTest(event, MFREC_ACTIVE_DECAY, environment, structure, 100, 0);
+        registerTest(event, MFREC_FE_CHANNEL, environment, structure, 180, 0);
+        registerTest(event, MFREC_SAVE_LOAD, environment, structure, 60, 0);
+        registerTest(event, MFREC_OLD_LINK, environment, structure, 160, 0);
+        registerTest(event, MFREC_DROPS, environment, structure, 80, 0);
+        registerTest(event, MFREC_RECIPE, environment, structure, 40, 0);
+        registerTest(event, MFREC_BATTERY_PORT, environment, structure, 60, 0);
+        registerTest(event, MFREC_PEDESTAL_CONNECTOR, environment, structure, 60, 0);
+        registerTest(event, MFREC_AIMING, environment, structure, 40, 0);
     }
 
     private static void registerReformationPedestalTests(RegisterGameTestsEvent event) {
@@ -2869,6 +2970,17 @@ public class GameTestRegistry {
         registerTest(event, FERM_PREVIEW_VALID, environment, structure, 40, 0);
     }
 
+    // --- Poly mesh geometry ---
+
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> MESH_GEOMETRY_CLOSED_OUTWARD =
+            TEST_FUNCTIONS.register("mesh_geometry_closed_outward", () -> PolyMeshGameTests::closedWoundOutwardAndBaked);
+
+    private static void registerMeshGeometryTests(RegisterGameTestsEvent event) {
+        var environment = event.registerEnvironment(Theurgy.loc("mesh_geometry"));
+        var structure = Theurgy.loc("reformation_pedestal_test");
+        registerTest(event, MESH_GEOMETRY_CLOSED_OUTWARD, environment, structure, 20, 0);
+    }
+
     private static void registerExcitationCoilTests(RegisterGameTestsEvent event) {
         var environment = event.registerEnvironment(Theurgy.loc("excitation_coil"));
         var structure = Theurgy.loc("motion_belt_test");
@@ -2878,6 +2990,9 @@ public class GameTestRegistry {
         registerTest(event, EC_GRINDER, environment, structure, 200, 0);
         registerTest(event, EC_PARALLEL, environment, structure, 80, 0);
         registerTest(event, EC_BANK_FULL, environment, structure, 120, 0);
+        registerTest(event, EC_FULL_HYSTERESIS, environment, structure, 120, 0);
+        registerTest(event, EC_FULL_MULTI_BANK, environment, structure, 120, 0);
+        registerTest(event, EC_FULL_SAVE_LOAD, environment, structure, 120, 0);
         registerTest(event, EC_TWO_BANKS, environment, structure, 100, 0);
         registerTest(event, EC_SHARED_BANK, environment, structure, 80, 0);
         registerTest(event, EC_BREAK, environment, structure, 120, 0);
@@ -3009,6 +3124,19 @@ public class GameTestRegistry {
         registerTest(event, DR_CRAFT_T1, environment, structure, 40, 0);
         registerTest(event, DR_CRAFT_ABUNDANT_DIRT_SULFUR, environment, structure, 40, 0);
         registerTest(event, DR_CRAFT_ABUNDANT_COPPER_SULFUR, environment, structure, 40, 0);
+    }
+
+    // --- Block Break Properties ---
+
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> BLOCK_BREAK_PROPERTIES =
+            TEST_FUNCTIONS.register("block_break_properties_functional_blocks",
+                    () -> BlockBreakPropertiesGameTests::functionalBlocksUseSharedBreakProperties);
+
+    private static void registerBlockBreakPropertiesTests(RegisterGameTestsEvent event) {
+        var environment = event.registerEnvironment(Theurgy.loc("block_break_properties"));
+        var structure = Theurgy.loc("reformation_pedestal_test");
+
+        registerTest(event, BLOCK_BREAK_PROPERTIES, environment, structure, 20, 0);
     }
 
     private static void registerTest(

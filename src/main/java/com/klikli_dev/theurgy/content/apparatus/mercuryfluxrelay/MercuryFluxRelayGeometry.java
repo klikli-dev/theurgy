@@ -17,6 +17,9 @@ import java.util.Map;
  */
 public final class MercuryFluxRelayGeometry {
 
+    public static final double HEAD_TIP_DISTANCE_PX = 7.4;
+    public static final double RECEIVER_LENS_DISTANCE_PX = 7.5;
+
     private static final double MODEL_MIN_X = -4.0;
     private static final double MODEL_MIN_Y = 0.0;
     private static final double MODEL_MIN_Z = -4.0;

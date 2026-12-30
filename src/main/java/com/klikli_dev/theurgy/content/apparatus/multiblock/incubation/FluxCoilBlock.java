@@ -8,6 +8,8 @@ import com.klikli_dev.theurgy.content.apparatus.multiblock.ApparatusBlock;
 import com.klikli_dev.theurgy.content.apparatus.multiblock.ApparatusDiagnostics;
 import com.klikli_dev.theurgy.content.apparatus.multiblock.ApparatusNetwork;
 import com.klikli_dev.theurgy.content.apparatus.multiblock.pipe.PipeLane;
+import com.klikli_dev.theurgy.content.apparatus.mercuryfluxreceiver.MercuryFluxReceiverHost;
+import com.klikli_dev.theurgy.content.apparatus.mercuryfluxreceiver.MercuryFluxReceiverHosts;
 import com.klikli_dev.theurgy.content.apparatus.multiblock.reformation.ReformationStillBlock;
 import com.klikli_dev.theurgy.registry.BlockEntityRegistry;
 import net.minecraft.core.BlockPos;
@@ -16,6 +18,7 @@ import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.InteractionResult;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.context.BlockPlaceContext;
+import net.minecraft.world.level.BlockGetter;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.EntityBlock;
@@ -36,7 +39,7 @@ import java.util.Set;
  * Flux coil for the incubation multiblock: placed horizontally beside an incubation pedestal
  * with its front facing the chamber. Supplies mercury flux required for sublimated mercury recipes.
  */
-public class FluxCoilBlock extends Block implements EntityBlock, ApparatusBlock {
+public class FluxCoilBlock extends Block implements EntityBlock, ApparatusBlock, MercuryFluxReceiverHost {
 
     public static final EnumProperty<Direction> FACING = BlockStateProperties.HORIZONTAL_FACING;
     public static final BooleanProperty ACTIVE = BooleanProperty.create("active");
@@ -60,6 +63,11 @@ public class FluxCoilBlock extends Block implements EntityBlock, ApparatusBlock 
         }
         return direction == state.getValue(FACING)
                 && neighbourState.getBlock() instanceof FluxCoilTarget;
+    }
+
+    @Override
+    public boolean acceptsFluxReceiver(BlockGetter level, BlockPos pos, BlockState state, Direction side) {
+        return MercuryFluxReceiverHosts.isFlangedPipeSide(this, state, side);
     }
 
     @Override

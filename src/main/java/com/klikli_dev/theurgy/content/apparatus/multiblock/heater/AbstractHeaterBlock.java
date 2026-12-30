@@ -16,6 +16,8 @@ import com.klikli_dev.theurgy.content.apparatus.multiblock.distillationchamber.D
 import com.klikli_dev.theurgy.content.apparatus.multiblock.exaltation.AludelBlock;
 import com.klikli_dev.theurgy.content.apparatus.multiblock.incubation.IncubationPedestalBlock;
 import com.klikli_dev.theurgy.content.apparatus.multiblock.pipe.PipeLane;
+import com.klikli_dev.theurgy.content.apparatus.mercuryfluxreceiver.MercuryFluxReceiverHost;
+import com.klikli_dev.theurgy.content.apparatus.mercuryfluxreceiver.MercuryFluxReceiverHosts;
 import net.minecraft.client.multiplayer.ClientLevel;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
@@ -24,6 +26,7 @@ import net.minecraft.sounds.SoundEvent;
 import net.minecraft.world.InteractionResult;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.context.BlockPlaceContext;
+import net.minecraft.world.level.BlockGetter;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.EntityBlock;
@@ -44,7 +47,7 @@ import java.util.Set;
 /**
  * Shared base for apparatus heaters that sit below a calcination kiln or boiler and provide heat on demand.
  */
-public abstract class AbstractHeaterBlock extends Block implements EntityBlock, ApparatusBlock {
+public abstract class AbstractHeaterBlock extends Block implements EntityBlock, ApparatusBlock, MercuryFluxReceiverHost {
 
     public static final EnumProperty<Direction> FACING = BlockStateProperties.HORIZONTAL_FACING;
     public static final BooleanProperty LIT = BlockStateProperties.LIT;
@@ -76,6 +79,11 @@ public abstract class AbstractHeaterBlock extends Block implements EntityBlock, 
         return direction.getAxis().isHorizontal()
                 && neighbourState.getBlock() instanceof BellowsBlock
                 && neighbourState.getValue(BellowsBlock.FACING) == direction.getOpposite();
+    }
+
+    @Override
+    public boolean acceptsFluxReceiver(BlockGetter level, BlockPos pos, BlockState state, Direction side) {
+        return MercuryFluxReceiverHosts.isFlangedPipeSide(this, state, side);
     }
 
     @Override

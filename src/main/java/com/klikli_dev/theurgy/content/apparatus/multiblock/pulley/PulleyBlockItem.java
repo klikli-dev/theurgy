@@ -33,7 +33,7 @@ public class PulleyBlockItem extends ApparatusGeoBlockItem {
         Level level = context.getLevel();
         if (level.hasChunkAt(hostPos)) {
             BlockState hostState = level.getBlockState(hostPos);
-            if (hostState.getBlock() instanceof PulleyHost host && !host.allowsPulleyOn(hostState, clickedFace)) {
+            if (hostState.getBlock() instanceof PulleyHost host && !host.allowsPulleyOn(level, hostPos, hostState, clickedFace)) {
                 Player player = context.getPlayer();
                 if (!level.isClientSide() && player != null) {
                     player.sendOverlayMessage(Component.translatable("theurgy.pulley.needs_socket"));

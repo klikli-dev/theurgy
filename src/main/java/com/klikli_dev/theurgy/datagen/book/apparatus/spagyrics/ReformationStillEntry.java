@@ -61,7 +61,7 @@ public class ReformationStillEntry extends EntryProvider {
                         - **Sneak + right-click its front** with an empty hand to clear the target.
                         - **Right-click it with a sulfur** to set that aspect without consuming it.
 
-                        No target sulfur is needed. The selection is shared by all stills and crystallizers in the network and is saved with the machine. Changing it only affects the next job; a running job keeps the target it started with.
+                        The sign on its front shows the choice; no target sulfur is needed. It is shared by all stills and crystallizers in the network and saved with the machine. Changing it only affects the next job; a running job keeps the target it started with.
                         """,
                 this.itemLink(ItemRegistry.CRYSTALLIZER.get()));
 

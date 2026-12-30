@@ -94,6 +94,12 @@ public class ExcitationCoilBlockEntity extends ApparatusControllerBlockEntity im
     @Nullable
     private BlockPos syncedChargeTarget;
 
+    /**
+     * Server-side hysteresis state held by the master coil: true while generation is paused because all battery banks
+     * were full. Stays true until enough free space has recovered (see {@link CatalysationConstants#resumeFreeFlux}).
+     */
+    private boolean pausedFull;
+
     public ExcitationCoilBlockEntity(BlockPos pos, BlockState state) {
         super(BlockEntityRegistry.EXCITATION_COIL.get(), pos, state);
         this.input = new InputSlot();
@@ -131,6 +137,13 @@ public class ExcitationCoilBlockEntity extends ApparatusControllerBlockEntity im
 
     public boolean hasJob() {
         return this.job != null;
+    }
+
+    /**
+     * @return true while generation is paused because all battery banks were full and have not drained enough yet
+     */
+    public boolean isPausedFull() {
+        return this.pausedFull;
     }
 
     public boolean isLoadedVisual() {
@@ -298,9 +311,10 @@ public class ExcitationCoilBlockEntity extends ApparatusControllerBlockEntity im
         }
         int poweredGrinders = this.countPoweredGrinders(grinders);
 
-        //Start new batches on idle coils, but only while the bank(s) have space so a full bank does not consume input.
-        boolean bankHasSpace = banks.stream().anyMatch(bank -> bank.getAmountAsLong() < bank.getCapacityAsLong());
-        if (bankHasSpace) {
+        this.updateFullPauseState(banks);
+
+        //Start new batches on idle coils, but only while not paused for full banks so a full bank does not consume input.
+        if (!this.pausedFull) {
             for (ExcitationCoilBlockEntity coil : coils) {
                 if (coil.job == null && coil.isEnabledByRedstone()) {
                     this.tryStartJob(coil, scan);
@@ -311,11 +325,13 @@ public class ExcitationCoilBlockEntity extends ApparatusControllerBlockEntity im
         //Desired flux of every coil this tick
         int[] desired = new int[coils.size()];
         int totalDesired = 0;
-        for (int i = 0; i < coils.size(); i++) {
-            ExcitationCoilBlockEntity coil = coils.get(i);
-            if (coil.job != null && coil.isEnabledByRedstone()) {
-                desired[i] = coil.desiredFluxThisTick(poweredGrinders);
-                totalDesired += desired[i];
+        if (!this.pausedFull) {
+            for (int i = 0; i < coils.size(); i++) {
+                ExcitationCoilBlockEntity coil = coils.get(i);
+                if (coil.job != null && coil.isEnabledByRedstone()) {
+                    desired[i] = coil.desiredFluxThisTick(poweredGrinders);
+                    totalDesired += desired[i];
+                }
             }
         }
 
@@ -323,6 +339,11 @@ public class ExcitationCoilBlockEntity extends ApparatusControllerBlockEntity im
         if (totalDesired > 0) {
             int rotation = (int) Math.floorMod(this.level.getGameTime(), banks.size());
             accepted = CatalysationBankDistributor.insertFair(banks, totalDesired, rotation);
+        }
+        if (accepted > 0) {
+            //Generation may have just filled the last free space; enter the paused state right away so the next tick
+            //does not start jobs or generate again before the hysteresis threshold is reached.
+            this.updateFullPauseState(banks);
         }
 
         int remainingAccepted = accepted;
@@ -335,8 +356,44 @@ public class ExcitationCoilBlockEntity extends ApparatusControllerBlockEntity im
                 coil.applyEmittedFlux(credit);
             }
             coil.setCoilActive(credit > 0);
-            coil.syncVisualState(this.nearestBatteryPos(scan, coil.getBlockPos()));
+            coil.syncVisualState(this.pausedFull ? null : this.nearestBatteryPos(scan, coil.getBlockPos()));
         }
+        this.setChanged();
+    }
+
+    /**
+     * Re-evaluates the full-bank pause state from the current banks. Pauses only when every bank is full; resumes when
+     * aggregate free space reaches the hysteresis threshold, or when any single bank passes its own threshold so a
+     * small drained bank is not starved beside a large full one.
+     */
+    private void updateFullPauseState(List<MercuryFluxBatteryBank> banks) {
+        long totalCapacity = 0L;
+        long totalFree = 0L;
+        boolean anyBankReady = false;
+        for (MercuryFluxBatteryBank bank : banks) {
+            long capacity = Math.max(0L, bank.getCapacityAsLong());
+            long free = Math.max(0L, capacity - bank.getAmountAsLong());
+            totalCapacity += capacity;
+            totalFree += free;
+            if (capacity > 0L && free >= CatalysationConstants.resumeFreeFlux(capacity)) {
+                anyBankReady = true;
+            }
+        }
+        if (this.pausedFull) {
+            if (totalFree > 0L
+                    && (totalFree >= CatalysationConstants.resumeFreeFlux(totalCapacity) || anyBankReady)) {
+                this.setPausedFull(false);
+            }
+        } else if (totalFree <= 0L) {
+            this.setPausedFull(true);
+        }
+    }
+
+    private void setPausedFull(boolean paused) {
+        if (this.pausedFull == paused) {
+            return;
+        }
+        this.pausedFull = paused;
         this.setChanged();
     }
 
@@ -558,6 +615,7 @@ public class ExcitationCoilBlockEntity extends ApparatusControllerBlockEntity im
         } else {
             output.discard("job");
         }
+        output.putBoolean("pausedFull", this.pausedFull);
     }
 
     @Override
@@ -568,6 +626,7 @@ public class ExcitationCoilBlockEntity extends ApparatusControllerBlockEntity im
                 () -> this.input.set(0, ItemResource.EMPTY, 0)
         );
         this.job = input.read("job", CatalysationJob.CODEC).orElse(null);
+        this.pausedFull = input.getBooleanOr("pausedFull", false);
         this.syncedLoaded = this.computeLoaded();
         this.syncedChargeTarget = null;
     }
@@ -669,12 +728,7 @@ public class ExcitationCoilBlockEntity extends ApparatusControllerBlockEntity im
         if (!anyEnabled) {
             return Optional.of(Component.translatable("theurgy.apparatus.catalysation.blocked.redstone"));
         }
-        List<MercuryFluxBatteryBank> banks = this.distinctBanks(network);
-        long free = 0;
-        for (MercuryFluxBatteryBank bank : banks) {
-            free += Math.max(0L, bank.getCapacityAsLong() - bank.getAmountAsLong());
-        }
-        if (free <= 0) {
+        if (this.pausedFull) {
             return Optional.of(Component.translatable("theurgy.apparatus.catalysation.blocked.bank_full"));
         }
         return Optional.empty();
@@ -694,7 +748,7 @@ public class ExcitationCoilBlockEntity extends ApparatusControllerBlockEntity im
             }
         }
         int rate = 0;
-        if (master.level != null) {
+        if (!master.pausedFull && master.level != null) {
             int poweredGrinders = master.countPoweredGrinders(
                     MotionWork.partsOf(master.level, network, ApparatusRole.GRINDER, GrinderBlockEntity.class));
             for (ExcitationCoilBlockEntity coil : coils) {

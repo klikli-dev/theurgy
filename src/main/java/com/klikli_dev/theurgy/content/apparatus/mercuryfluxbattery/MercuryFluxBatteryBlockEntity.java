@@ -121,6 +121,7 @@ public class MercuryFluxBatteryBlockEntity extends ApparatusPartBlockEntity impl
      */
     private int cachedColumnIndex = -1;
     private int cachedColumnHeight = -1;
+    private int cachedFaceConnectionMask = -1;
 
     /**
      * Client only: the fill as it is shown, which follows the synced fill smoothly. Negative until the first tick.
@@ -665,6 +666,19 @@ public class MercuryFluxBatteryBlockEntity extends ApparatusPartBlockEntity impl
     public void invalidateRenderCache() {
         this.cachedColumnIndex = -1;
         this.cachedColumnHeight = -1;
+    }
+
+    /**
+     * Client-side: returns true if the connection type of any face changed since the last call, so the chunk
+     * has to be re-meshed for the dynamic face model.
+     */
+    public boolean hasClientConnectionsChanged(Level level, BlockPos pos, BlockState state) {
+        int mask = MercuryFluxBatteryConnections.connectionMask(level, pos, state);
+        if (mask == this.cachedFaceConnectionMask) {
+            return false;
+        }
+        this.cachedFaceConnectionMask = mask;
+        return true;
     }
 
     // ---------------------------------------------------------------------

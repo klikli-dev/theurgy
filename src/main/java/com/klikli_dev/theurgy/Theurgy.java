@@ -43,6 +43,7 @@ import com.klikli_dev.theurgy.content.apparatus.multiblock.pulley.PulleyRenderer
 import com.klikli_dev.theurgy.content.apparatus.multiblock.reformation.ReformationStillRenderer;
 import com.klikli_dev.theurgy.content.apparatus.multiblock.render.ApparatusGeoBlockRenderer;
 import com.klikli_dev.theurgy.content.apparatus.multiblock.render.ApparatusGeoModel;
+import com.klikli_dev.theurgy.content.apparatus.multiblock.render.PolyMeshGeoLoader;
 import com.klikli_dev.theurgy.content.apparatus.multiblock.salammoniacaccumulator.SalAmmoniacAccumulatorRenderer;
 import com.klikli_dev.theurgy.content.apparatus.multiblock.salammoniacaccumulator.SalAmmoniacCondenserRenderer;
 import com.klikli_dev.theurgy.content.apparatus.multiblock.tank.TankRenderer;
@@ -58,12 +59,16 @@ import com.klikli_dev.theurgy.content.apparatus.logistics.render.LogisticsConnec
 import com.klikli_dev.theurgy.content.apparatus.logisticsnexus.render.LogisticsNexusRenderer;
 import com.klikli_dev.theurgy.content.apparatus.mercurycapacitor.MercuryCapacitorBlock;
 import com.klikli_dev.theurgy.content.apparatus.mercurycapacitor.render.MercuryCapacitorRenderer;
+import com.klikli_dev.theurgy.content.apparatus.mercuryfluxbattery.render.MercuryFluxBatteryConnectionsModel;
 import com.klikli_dev.theurgy.content.apparatus.mercuryfluxbattery.render.MercuryFluxBatteryRenderer;
 import com.klikli_dev.theurgy.content.apparatus.mercurycatalyst.MercuryCatalystBlock;
 import com.klikli_dev.theurgy.content.apparatus.mercuryflux.MercuryFluxTransporterSelectionBehaviour;
 import com.klikli_dev.theurgy.content.apparatus.mercuryfluxemitter.render.MercuryFluxEmitterRenderer;
-import com.klikli_dev.theurgy.content.apparatus.mercuryfluxrelay.MercuryFluxRelayClientAim;
+import com.klikli_dev.theurgy.content.apparatus.mercuryflux.MercuryFluxClientAim;
 import com.klikli_dev.theurgy.content.apparatus.mercuryfluxrelay.render.MercuryFluxRelayRenderer;
+import com.klikli_dev.theurgy.content.apparatus.mercuryfluxreceiver.MercuryFluxReceiverClientAim;
+import com.klikli_dev.theurgy.content.apparatus.mercuryfluxreceiver.render.MercuryFluxReceiverRenderer;
+import com.klikli_dev.theurgy.content.apparatus.multiblock.mercurialengine.MercurialEnginePedestalRenderer;
 import com.klikli_dev.theurgy.content.apparatus.pyromanticbrazier.PyromanticBrazierBlock;
 import com.klikli_dev.theurgy.content.item.derivative.AlchemicalDerivativeItem;
 import com.klikli_dev.theurgy.content.item.filter.FilterStyles;
@@ -198,11 +203,13 @@ public class Theurgy {
         NeoForge.EVENT_BUS.addListener(PyromanticBrazierBlock::onRightClickBlock);
 
         if (FMLEnvironment.getDist() == Dist.CLIENT) {
+            PolyMeshGeoLoader.register();
             modEventBus.addListener(ParticleRegistry::registerFactories);
             modEventBus.addListener(Client::onClientSetup);
             modEventBus.addListener(Client::onRegisterEntityRendererLayerDefinitions);
             modEventBus.addListener(Client::onRegisterEntityRenderers);
             modEventBus.addListener(TheurgySpecialModelRenderers::onRegisterSpecialModelRenderers);
+            modEventBus.addListener(Client::onRegisterBlockStateModels);
             modEventBus.addListener(Client::onRegisterFluidModels);
             modEventBus.addListener(Client::onRegisterItemColors);
             modEventBus.addListener(Client::onRegisterBlockColors);
@@ -225,7 +232,8 @@ public class Theurgy {
                 BeltClientCache.clear();
                 ExcitationCoilRenderer.clearFadeCache();
                 MercuryFluxEmitterRenderer.clearFadeCache();
-                MercuryFluxRelayClientAim.clear();
+                MercuryFluxClientAim.clear();
+                MercuryFluxReceiverClientAim.clear();
                 LogisticsTransferManager.get().clear();
                 LogisticsConnectorRenderer.clearStateCache();
             });
@@ -272,6 +280,10 @@ public class Theurgy {
 
         public static void registerConfigScreen(ModContainer modContainer) {
             modContainer.registerExtensionPoint(IConfigScreenFactory.class, ConfigurationScreen::new);
+        }
+
+        public static void onRegisterBlockStateModels(RegisterBlockStateModels event) {
+            event.registerModel(Theurgy.loc("battery_connections"), MercuryFluxBatteryConnectionsModel.Unbaked.MAP_CODEC);
         }
 
         public static void onClientTick(ClientTickEvent.Post event) {
@@ -374,11 +386,11 @@ public class Theurgy {
             event.registerBlockEntityRenderer(BlockEntityRegistry.MERCURY_FLUX_BATTERY.get(), MercuryFluxBatteryRenderer::new);
             event.registerBlockEntityRenderer(BlockEntityRegistry.MERCURY_FLUX_EMITTER.get(), MercuryFluxEmitterRenderer::new);
             event.registerBlockEntityRenderer(BlockEntityRegistry.MERCURY_FLUX_RELAY.get(), MercuryFluxRelayRenderer::new);
+            event.registerBlockEntityRenderer(BlockEntityRegistry.MERCURY_FLUX_RECEIVER.get(), MercuryFluxReceiverRenderer::new);
             event.registerBlockEntityRenderer(BlockEntityRegistry.STEAM_ENGINE.get(), ctx -> ApparatusGeoBlockRenderer.simple(ctx, "steam_engine"));
             event.registerBlockEntityRenderer(BlockEntityRegistry.MERCURIAL_ENGINE.get(), ctx -> new ApparatusGeoBlockRenderer<>(
                     ctx, ApparatusGeoModel.single("mercurial_engine"), be -> false, false, true, false));
-            event.registerBlockEntityRenderer(BlockEntityRegistry.MERCURIAL_ENGINE_PEDESTAL.get(), ctx -> new ApparatusGeoBlockRenderer<>(
-                    ctx, ApparatusGeoModel.staticModel("mercurial_engine_pedestal"), be -> false, false, false, false));
+            event.registerBlockEntityRenderer(BlockEntityRegistry.MERCURIAL_ENGINE_PEDESTAL.get(), MercurialEnginePedestalRenderer::new);
             event.registerBlockEntityRenderer(BlockEntityRegistry.BELLOWS.get(), ctx -> ApparatusGeoBlockRenderer.simple(ctx, "bellows"));
             event.registerBlockEntityRenderer(BlockEntityRegistry.GRINDER.get(), ctx -> ApparatusGeoBlockRenderer.simple(ctx, "grinder"));
             event.registerBlockEntityRenderer(BlockEntityRegistry.PUMP.get(), ctx -> ApparatusGeoBlockRenderer.simple(ctx, "pump"));

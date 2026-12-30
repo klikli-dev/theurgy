@@ -67,7 +67,8 @@ public class PulleyBlock extends Block implements EntityBlock {
             return null;
         }
         BlockState hostState = context.getLevel().getBlockState(hostPos);
-        if (!(hostState.getBlock() instanceof PulleyHost host) || !host.allowsPulleyOn(hostState, clickedFace)) {
+        if (!(hostState.getBlock() instanceof PulleyHost host)
+                || !host.allowsPulleyOn(context.getLevel(), hostPos, hostState, clickedFace)) {
             return null;
         }
         return this.defaultBlockState().setValue(FACING, towardsHost);
@@ -84,7 +85,8 @@ public class PulleyBlock extends Block implements EntityBlock {
             return true;
         }
         BlockState hostState = level.getBlockState(hostPos);
-        return hostState.getBlock() instanceof PulleyHost host && host.allowsPulleyOn(hostState, towardsHost.getOpposite());
+        return hostState.getBlock() instanceof PulleyHost host
+                && host.allowsPulleyOn(level, hostPos, hostState, towardsHost.getOpposite());
     }
 
     @Override

@@ -13,6 +13,7 @@ import com.klikli_dev.modonomicon.api.datagen.book.page.BookSpotlightPageModel;
 import com.klikli_dev.modonomicon.api.datagen.book.page.BookTextPageModel;
 import com.klikli_dev.modonomicon.client.gui.book.theme.GuiSprite;
 import com.klikli_dev.theurgy.Theurgy;
+import com.klikli_dev.theurgy.datagen.book.ApparatusCategory;
 import com.klikli_dev.theurgy.registry.ItemRegistry;
 import net.minecraft.world.item.crafting.Ingredient;
 
@@ -42,7 +43,7 @@ public class MercuryFluxBatteryEntry extends EntryProvider {
         this.pageText("""
                         Face-adjacent {0} blocks merge into their own bank of any shape, sharing storage and 500,000 capacity per block (up to 256 blocks).
                         
-                        The legacy single-block capacitor does not bank. Touch a battery and a capacitor and their touching faces stay inert, so they never duplicate flux or pass it back and forth. To move flux between them, route it through an emitter, relay or Mercurial Flux Connector.
+                        The legacy single-block capacitor does not bank. Touch a battery and a capacitor and their touching faces stay inert, so they never duplicate flux or pass it back and forth. To move flux between them, route it through a transmitter, relay or Mercurial Flux Connector.
                         
                         Each block keeps its own share of the stored flux. Breaking a battery drops its share in the item, while the rest stays in the remaining bank.
                         """,
@@ -63,9 +64,10 @@ public class MercuryFluxBatteryEntry extends EntryProvider {
                         
                         By default UP/DOWN are OUTPUT and NORTH/SOUTH/EAST/WEST are INPUT. A redstone signal disables the faces of that block; other unpowered blocks in the same bank keep working.
                         
-                        Brass pipes can connect to a battery, and batteries link directly to each other and to excitation coils. Right-click a battery face with the Mercurial Wand to change the faces.
+                        Brass pipes can connect to a battery, and batteries link directly to each other and to excitation coils. A mercury flux beam feeds a battery through a Mercury Flux Receiver placed on an input face that is not linked to another battery; that face shows the standard pipe port. Right-click a battery face with the Mercurial Wand to change the faces.
                         """,
-                this.itemLink(ItemRegistry.MERCURY_FLUX_BATTERY.get())
+                this.itemLink(ItemRegistry.MERCURY_FLUX_BATTERY.get()),
+                this.entryLink("Mercury Flux Receiver", ApparatusCategory.CATEGORY_ID, MercuryFluxReceiverEntry.ENTRY_ID)
         );
 
         this.page("recipe", () -> BookCraftingRecipePageModel.create()

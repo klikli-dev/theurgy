@@ -7,6 +7,8 @@ package com.klikli_dev.theurgy.content.apparatus.mercuryfluxbattery;
 import com.klikli_dev.theurgy.content.apparatus.multiblock.ApparatusBlock;
 import com.klikli_dev.theurgy.content.apparatus.multiblock.ApparatusDiagnostics;
 import com.klikli_dev.theurgy.content.apparatus.multiblock.ApparatusNetwork;
+import com.klikli_dev.theurgy.content.apparatus.mercurycapacitor.SideMode;
+import com.klikli_dev.theurgy.content.apparatus.mercuryfluxreceiver.MercuryFluxReceiverHost;
 import com.klikli_dev.theurgy.content.apparatus.multiblock.catalysation.ExcitationCoilBlock;
 import com.klikli_dev.theurgy.registry.BlockEntityRegistry;
 import net.minecraft.core.BlockPos;
@@ -58,7 +60,7 @@ import java.util.Map;
  * The legacy single-block {@code mercury_capacitor} is not an apparatus block and never links or exchanges flux with
  * a battery.
  */
-public class MercuryFluxBatteryBlock extends Block implements EntityBlock, ApparatusBlock {
+public class MercuryFluxBatteryBlock extends Block implements EntityBlock, ApparatusBlock, MercuryFluxReceiverHost {
 
     public static final BooleanProperty ENABLED = BlockStateProperties.ENABLED;
     /**
@@ -101,6 +103,21 @@ public class MercuryFluxBatteryBlock extends Block implements EntityBlock, Appar
     }
 
     @Override
+    public boolean acceptsFluxReceiver(BlockGetter level, BlockPos pos, BlockState state, Direction side) {
+        if (state.getValue(PROPERTY_BY_DIRECTION.get(side))) {
+            return false;
+        }
+        if (!(level.getBlockEntity(pos) instanceof MercuryFluxBatteryBlockEntity battery)) {
+            return false;
+        }
+        if (battery.isInternalFace(side) || battery.isCapacitorIsolatedFace(side)) {
+            return false;
+        }
+        SideMode mode = battery.getSideMode(side);
+        return mode == SideMode.INPUT || mode == SideMode.BOTH;
+    }
+
+    @Override
     protected RenderShape getRenderShape(BlockState state) {
         return RenderShape.MODEL;
     }
@@ -131,17 +148,12 @@ public class MercuryFluxBatteryBlock extends Block implements EntityBlock, Appar
     }
 
     /**
-     * The jar is narrower than the block. Pipes reach in to its glass (north, south), its winding (east, west) and the
-     * cap on its lid. The base fills the bottom.
+     * Every connected face gets a pipe flange that reaches the block boundary, so brass pipes and side-touching
+     * excitation coils end flush against it instead of reaching into the jar.
      */
     @Override
     public double getPipeInset(BlockState state, Direction face) {
-        return switch (face) {
-            case NORTH, SOUTH -> 3.15;
-            case EAST, WEST -> 1.0;
-            case UP -> 0.9;
-            case DOWN -> 0.0;
-        };
+        return 0.0;
     }
 
     @Override
@@ -170,6 +182,11 @@ public class MercuryFluxBatteryBlock extends Block implements EntityBlock, Appar
     public void neighborChanged(BlockState state, Level level, BlockPos pos, Block block, @Nullable Orientation orientation, boolean isMoving) {
         super.neighborChanged(state, level, pos, block, orientation, isMoving);
         invalidateRenderCache(level, pos);
+        if (level.isClientSide() && level.getBlockEntity(pos) instanceof MercuryFluxBatteryBlockEntity battery
+                && battery.hasClientConnectionsChanged(level, pos, state)) {
+            // The face parts are chosen by the dynamic model from the neighbours, so the chunk has to be meshed again.
+            level.setBlocksDirty(pos, state, state);
+        }
         this.checkPoweredState(level, pos, state, Block.UPDATE_INVISIBLE);
     }
 

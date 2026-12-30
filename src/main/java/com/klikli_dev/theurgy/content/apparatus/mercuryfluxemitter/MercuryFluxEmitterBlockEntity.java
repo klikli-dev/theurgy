@@ -6,6 +6,7 @@ package com.klikli_dev.theurgy.content.apparatus.mercuryfluxemitter;
 
 import com.klikli_dev.theurgy.content.apparatus.mercuryflux.MercuryFluxTransporterBlock;
 import com.klikli_dev.theurgy.content.apparatus.mercuryflux.MercuryFluxTransporterBlockEntity;
+import com.klikli_dev.theurgy.content.apparatus.mercuryflux.MercuryFluxTransporterGeometry;
 import com.klikli_dev.theurgy.content.behaviour.logistics.HasLeafNodeBehaviour;
 import com.klikli_dev.theurgy.content.behaviour.logistics.LogisticsColourSetter;
 import com.klikli_dev.theurgy.content.capability.MercuryFluxHandler;
@@ -51,7 +52,13 @@ public class MercuryFluxEmitterBlockEntity extends MercuryFluxTransporterBlockEn
 
     @Override
     public Vec3 getLineOfSightStartWorld() {
-        return MercuryFluxEmitterGeometry.beamOriginWorld(this.getLevel(), this.getBlockPos(), this.getBlockState());
+        //Server-side line of sight uses the fixed block pivot, never the animated crystal tip.
+        return MercuryFluxTransporterGeometry.pivotWorld(this.getBlockPos());
+    }
+
+    @Override
+    public double getHeadTipDistancePx() {
+        return MercuryFluxEmitterGeometry.AIMED_TIP_DISTANCE_PX;
     }
 
     // ---------------------------------------------------------------------

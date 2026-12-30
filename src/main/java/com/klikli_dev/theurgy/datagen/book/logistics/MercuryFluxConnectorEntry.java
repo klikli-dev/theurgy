@@ -68,16 +68,16 @@ public class MercuryFluxConnectorEntry extends EntryProvider {
         this.page("emitters", () -> BookTextPageModel.create()
                 .withTitle(this.context().pageTitle())
                 .withText(this.context().pageText()));
-        this.pageTitle("Feeding Emitters");
+        this.pageTitle("Feeding Transmitters");
         this.pageText("""
-                A {0} can also be connected to the wire network as a flux endpoint. It then acts as a sink on its colour: a connector feeds flux over the wires into the emitter, which starts a beam to its target.
+                A {0} can also be connected to the wire network as a flux endpoint. It then acts as a sink on its colour: a connector feeds flux over the wires into the transmitter, which starts a beam to its target.
                 \\
                 \\
-                Only flux uses this connection; item and fluid traffic does not pass through an emitter.
+                Only flux uses this connection; item and fluid traffic does not pass through a transmitter.
                 \\
                 A {1} passes beams on but is beam-only and cannot be connected to wires; connection nodes join wires together.
                 """,
-                this.entryLink("Mercury Flux Emitter", ApparatusCategory.CATEGORY_ID, "mercury_flux_emitter"),
+                this.entryLink("Mercury Flux Transmitter", ApparatusCategory.CATEGORY_ID, "mercury_flux_emitter"),
                 this.entryLink("Mercury Flux Relay", ApparatusCategory.CATEGORY_ID, "mercury_flux_relay"));
 
         this.page("direction", () -> BookTextPageModel.create()

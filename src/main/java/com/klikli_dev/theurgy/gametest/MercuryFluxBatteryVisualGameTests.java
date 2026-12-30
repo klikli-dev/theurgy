@@ -19,6 +19,7 @@ import net.minecraft.gametest.framework.GameTestHelper;
 import net.minecraft.world.level.block.state.BlockState;
 import org.joml.Quaternionf;
 import org.joml.Vector3f;
+import org.jspecify.annotations.Nullable;
 
 import java.io.IOException;
 import java.io.InputStream;
@@ -332,13 +333,40 @@ public final class MercuryFluxBatteryVisualGameTests {
         JsonArray multipart = read("/assets/theurgy/blockstates/mercury_flux_battery.json").getAsJsonArray("multipart");
         String prefix = "theurgy:block/mercury_flux_battery_";
         Set<String> used = new HashSet<>();
+        List<String> connectionFields = List.of(
+                "coil_east", "mount_up", "mount_down", "mount_east", "mount_south",
+                "pipe_up", "pipe_down", "pipe_east", "pipe_south");
+        boolean connectionModelFound = false;
+        for (JsonElement element : multipart) {
+            JsonObject apply = element.getAsJsonObject().getAsJsonObject("apply");
+            if (apply.has("type")) {
+                boolean isConnections = "theurgy:battery_connections".equals(apply.get("type").getAsString());
+                helper.assertTrue(isConnections, "Unexpected custom block state model " + apply.get("type"));
+                connectionModelFound = true;
+                for (String field : connectionFields) {
+                    JsonObject ref = apply.getAsJsonObject(field);
+                    helper.assertTrue(ref != null && ref.has("model"),
+                            "Connection model is missing the " + field + " part");
+                    String model = ref.get("model").getAsString();
+                    helper.assertTrue(model.startsWith(prefix),
+                            "Connection part " + field + " should reference a battery part, got " + model);
+                    used.add(model.substring(prefix.length()) + " 0");
+                }
+            }
+        }
+        helper.assertTrue(connectionModelFound, "Block state must contain the dynamic battery connections model");
+
         for (BlockState state : BlockRegistry.MERCURY_FLUX_BATTERY.get().getStateDefinition().getPossibleStates()) {
             Set<String> expected = new HashSet<>();
             expected.add("body 0");
             expected.add(state.getValue(MercuryFluxBatteryBlock.UP) ? "up 0" : "lid 0");
             expected.add(state.getValue(MercuryFluxBatteryBlock.DOWN) ? "down 0" : "base 0");
-            expected.add(state.getValue(MercuryFluxBatteryBlock.EAST) ? "link_east 0" : "coil_east 0");
-            expected.add(state.getValue(MercuryFluxBatteryBlock.WEST) ? "link_east 180" : "coil_east 180");
+            if (state.getValue(MercuryFluxBatteryBlock.EAST)) {
+                expected.add("link_east 0");
+            }
+            if (state.getValue(MercuryFluxBatteryBlock.WEST)) {
+                expected.add("link_east 180");
+            }
             if (state.getValue(MercuryFluxBatteryBlock.SOUTH)) {
                 expected.add("link_south 0");
             }
@@ -350,13 +378,16 @@ public final class MercuryFluxBatteryVisualGameTests {
             for (JsonElement element : multipart) {
                 JsonObject part = element.getAsJsonObject();
                 JsonObject apply = part.getAsJsonObject("apply");
+                if (apply.has("type") || !matches(state, part.getAsJsonObject("when"))) {
+                    continue;
+                }
                 String model = apply.get("model").getAsString();
-                if (model.startsWith(prefix) && matches(state, part.getAsJsonObject("when"))) {
+                if (model.startsWith(prefix)) {
                     actual.add(model.substring(prefix.length()) + " " + (apply.has("y") ? apply.get("y").getAsInt() : 0));
                 }
             }
             helper.assertTrue(actual.size() == expected.size() && expected.equals(new HashSet<>(actual)),
-                    "Wrong parts for " + state + ": expected " + expected + ", got " + actual);
+                    "Wrong state parts for " + state + ": expected " + expected + ", got " + actual);
             used.addAll(actual);
         }
         for (String part : used) {
@@ -380,69 +411,146 @@ public final class MercuryFluxBatteryVisualGameTests {
     }
 
     /**
-     * A pipe on a free side has to end at the first part of the jar in its way or behind it, or there would be a gap.
+     * Pipe ports follow the shared apparatus flange convention: a 6x6x1 flange flush with the face and a 4x4 neck.
+     * The bottom port sits just outside the block because the jar base fills the first pixel, and leaves a 4.2 px
+     * opening so the 4x4 brass pipe still fits through it.
      */
     public static void pipesMeetTheJar(GameTestHelper helper) {
         BlockState state = BlockRegistry.MERCURY_FLUX_BATTERY.get().defaultBlockState();
-        for (Direction face : List.of(Direction.NORTH, Direction.SOUTH, Direction.EAST, Direction.UP, Direction.DOWN)) {
-            double inset = BlockRegistry.MERCURY_FLUX_BATTERY.get().getPipeInset(state, face);
-            double depth = Double.MAX_VALUE;
-            for (String part : List.of("body", "base", "lid", "coil_east")) {
-                depth = Math.min(depth, firstHit(readPart(part), face));
-            }
-            helper.assertTrue(depth <= inset + 0.06 && inset <= depth + 1.1,
-                    "Pipe at " + face + " reaches " + inset + " px into the block, but the jar starts at " + depth + " px");
+        var block = BlockRegistry.MERCURY_FLUX_BATTERY.get();
+        for (Direction face : Direction.values()) {
+            helper.assertTrue(block.getPipeInset(state, face) == 0.0,
+                    "The port reaches the boundary on " + face + ", so the pipe inset there must be 0");
+            helper.assertTrue(BrassPipeGeometry.insetSegments(face.getOpposite(), block.getPipeInset(state, face)).isEmpty(),
+                    "A pipe at " + face + " must not draw an inset segment into the port");
+        }
 
-            double end = 0.0;
-            for (BrassPipeGeometry.Segment segment : BrassPipeGeometry.insetSegments(face.getOpposite(), inset)) {
-                // The pipe runs towards the battery, so the battery starts where the pipe's block ends.
-                int axis = face.getAxis().ordinal();
-                double near = face.getAxisDirection() == Direction.AxisDirection.POSITIVE ? segment.box()[axis] : 16.0 - segment.box()[axis + 3];
-                end = Math.max(end, -near);
+        record Port(Direction face, String part,
+                    double[] flangeMin, double[] flangeMax,
+                    double @Nullable [] neckMin,
+                    double @Nullable [] neckMax) {
+        }
+        List<Port> ports = List.of(
+                new Port(Direction.EAST, "pipe_east",
+                        new double[]{15, 5, 5}, new double[]{16, 11, 11},
+                        new double[]{14.05, 6, 6}, new double[]{15, 10, 10}),
+                new Port(Direction.SOUTH, "pipe_south",
+                        new double[]{5, 5, 15}, new double[]{11, 11, 16},
+                        new double[]{6, 6, 14.05}, new double[]{10, 10, 15}),
+                new Port(Direction.UP, "pipe_up",
+                        new double[]{5, 15, 5}, new double[]{11, 16, 11},
+                        new double[]{6, 14.05, 6}, new double[]{10, 15, 10}),
+                new Port(Direction.DOWN, "pipe_down",
+                        new double[]{5, -1, 5}, new double[]{11, 0, 11},
+                        null, null));
+        double[] pipeColumnMin = {6, -1, 6};
+        double[] pipeColumnMax = {10, 0, 10};
+
+        for (Port port : ports) {
+            JsonObject model = readPart(port.part());
+            List<double[]> boxes = elementBoxes(model);
+            List<double[]> flangeBoxes = new ArrayList<>();
+            List<double[]> neckBoxes = new ArrayList<>();
+            int normalAxis = port.face().getAxis().ordinal();
+            boolean positive = port.face().getAxisDirection() == Direction.AxisDirection.POSITIVE;
+            double boundary = positive ? 16.0 : 0.0;
+            for (double[] box : boxes) {
+                if (port.neckMin() == null) {
+                    flangeBoxes.add(box);
+                    continue;
+                }
+                double outer = positive ? box[normalAxis + 3] : box[normalAxis];
+                if (Math.abs(outer - boundary) < 1.0E-4) {
+                    flangeBoxes.add(box);
+                } else {
+                    neckBoxes.add(box);
+                }
             }
-            helper.assertTrue(Math.abs(end - inset) < 1.0E-6, "Pipe extension at " + face + " should end at " + inset + " px, ends at " + end);
+            helper.assertTrue(!flangeBoxes.isEmpty(), "The pipe port " + port.part() + " needs a flange on " + port.face());
+            double[] flangeMin = unionMin(flangeBoxes);
+            double[] flangeMax = unionMax(flangeBoxes);
+            assertBox(helper, port.part() + " flange", flangeMin, flangeMax, port.flangeMin(), port.flangeMax());
+
+            if (port.neckMin() != null) {
+                helper.assertTrue(neckBoxes.size() == 1, "The pipe port " + port.part() + " needs one 4x4 neck");
+                double[] neckMin = unionMin(neckBoxes);
+                double[] neckMax = unionMax(neckBoxes);
+                assertBox(helper, port.part() + " neck", neckMin, neckMax, port.neckMin(), port.neckMax());
+            } else {
+                helper.assertTrue(neckBoxes.isEmpty(), "The bottom pipe port has no separate neck: the jar base is behind it");
+                for (double[] box : boxes) {
+                    helper.assertTrue(!boxesOverlap(box, pipeColumnMin, pipeColumnMax),
+                            "The bottom pipe port must leave the 4x4 pipe column open");
+                }
+            }
+
+            for (double[] box : boxes) {
+                if (port.face() != Direction.DOWN) {
+                    double outer = positive ? box[normalAxis + 3] : box[normalAxis];
+                    helper.assertTrue(positive ? outer <= boundary + 1.0E-4 : outer >= boundary - 1.0E-4,
+                            "The pipe port " + port.part() + " must not protrude past " + port.face());
+                }
+            }
         }
         helper.succeed();
     }
 
-    /**
-     * @return how deep below the face a line through the middle of the block meets the first element, in pixels
-     */
-    private static double firstHit(JsonObject model, Direction face) {
-        double nearest = Double.MAX_VALUE;
+    private static List<double[]> elementBoxes(JsonObject model) {
+        List<double[]> boxes = new ArrayList<>();
         for (JsonElement json : model.getAsJsonArray("elements")) {
             JsonObject element = json.getAsJsonObject();
             Vector3f from = vector(element.getAsJsonArray("from"));
             Vector3f to = vector(element.getAsJsonArray("to"));
-            Vector3f origin = new Vector3f(8.0F).add(new Vector3f(face.step()).mul(8.0F));
-            Vector3f direction = new Vector3f(face.step()).negate();
             JsonObject rotation = element.getAsJsonObject("rotation");
-            if (rotation != null) {
-                Quaternionf inverse = rotation(rotation).invert();
-                Vector3f pivot = vector(rotation.getAsJsonArray("origin"));
-                inverse.transform(origin.sub(pivot)).add(pivot);
-                inverse.transform(direction);
+            Quaternionf transform = rotation == null ? new Quaternionf() : rotation(rotation);
+            Vector3f pivot = rotation == null ? new Vector3f() : vector(rotation.getAsJsonArray("origin"));
+            Vector3f min = new Vector3f(Float.MAX_VALUE);
+            Vector3f max = new Vector3f(-Float.MAX_VALUE);
+            for (int i = 0; i < 8; i++) {
+                Vector3f corner = new Vector3f((i & 1) == 0 ? from.x : to.x, (i & 2) == 0 ? from.y : to.y, (i & 4) == 0 ? from.z : to.z);
+                transform.transform(corner.sub(pivot)).add(pivot);
+                min.min(corner);
+                max.max(corner);
             }
-            double enter = 0.0;
-            double leave = 16.0;
+            boxes.add(new double[]{min.x, min.y, min.z, max.x, max.y, max.z});
+        }
+        return boxes;
+    }
+
+    private static double[] unionMin(List<double[]> boxes) {
+        double[] result = {Double.MAX_VALUE, Double.MAX_VALUE, Double.MAX_VALUE};
+        for (double[] box : boxes) {
             for (int axis = 0; axis < 3; axis++) {
-                double low = from.get(axis) - 1.0E-3 - origin.get(axis);
-                double high = to.get(axis) + 1.0E-3 - origin.get(axis);
-                double step = direction.get(axis);
-                if (Math.abs(step) < 1.0E-6) {
-                    if (low > 0.0 || high < 0.0) {
-                        enter = Double.MAX_VALUE;
-                    }
-                    continue;
-                }
-                enter = Math.max(enter, Math.min(low / step, high / step));
-                leave = Math.min(leave, Math.max(low / step, high / step));
-            }
-            if (enter <= leave) {
-                nearest = Math.min(nearest, enter);
+                result[axis] = Math.min(result[axis], box[axis]);
             }
         }
-        return nearest;
+        return result;
+    }
+
+    private static double[] unionMax(List<double[]> boxes) {
+        double[] result = {-Double.MAX_VALUE, -Double.MAX_VALUE, -Double.MAX_VALUE};
+        for (double[] box : boxes) {
+            for (int axis = 0; axis < 3; axis++) {
+                result[axis] = Math.max(result[axis], box[axis + 3]);
+            }
+        }
+        return result;
+    }
+
+    private static void assertBox(GameTestHelper helper, String label, double[] actualMin, double[] actualMax,
+                                  double[] expectedMin, double[] expectedMax) {
+        for (int axis = 0; axis < 3; axis++) {
+            helper.assertTrue(Math.abs(actualMin[axis] - expectedMin[axis]) < 1.0E-3
+                            && Math.abs(actualMax[axis] - expectedMax[axis]) < 1.0E-3,
+                    label + " must be " + expectedMin[axis] + ".." + expectedMax[axis] + " on axis " + axis
+                            + ", got " + actualMin[axis] + ".." + actualMax[axis]);
+        }
+    }
+
+    private static boolean boxesOverlap(double[] box, double[] min, double[] max) {
+        return box[0] < max[0] - 1.0E-4 && box[3] > min[0] + 1.0E-4
+                && box[1] < max[1] - 1.0E-4 && box[4] > min[1] + 1.0E-4
+                && box[2] < max[2] - 1.0E-4 && box[5] > min[2] + 1.0E-4;
     }
 
     private static Quaternionf rotation(JsonObject json) {

@@ -32,22 +32,23 @@ public class MercuryFluxRelayEntry extends EntryProvider {
                 .withText(this.context().pageText()));
         this.pageText(
                 """
-                        The {0} passes a mercury flux beam on like an emitter, but its crystal head turns to look at its target and a receiver lens swings out toward the emitter or relay currently feeding it.
+                        The {0} passes a mercury flux beam on like a transmitter, but its crystal head turns to look at its target and a receiver lens swings out toward the transmitter or relay currently feeding it.
                         \\
-                        The emitter starts a beam; the relay passes it on. It transfers about **40 flux per tick** within **16** blocks, needs line of sight and keeps its separate NeoForge Energy / FE channel. A relay is beam-only: it is not a wire endpoint and has no colour.
+                        The transmitter starts a beam; the relay passes it on. Beams only target receivers, relays and transmitters, so a machine needs a {1}. It transfers about **40 flux per tick** within **16** blocks, needs line of sight and keeps its separate NeoForge Energy / FE channel. A relay is beam-only: it is not a wire endpoint and has no colour.
                         """,
-                this.itemLink(ItemRegistry.MERCURY_FLUX_RELAY.get())
+                this.itemLink(ItemRegistry.MERCURY_FLUX_RELAY.get()),
+                this.entryLink("Mercury Flux Receiver", ApparatusCategory.CATEGORY_ID, MercuryFluxReceiverEntry.ENTRY_ID)
         );
 
         this.page("when", () -> BookTextPageModel.create()
                 .withTitle(this.context().pageTitle())
                 .withText(this.context().pageText()));
-        this.pageTitle("Emitter or Relay?");
+        this.pageTitle("Transmitter or Relay?");
         this.pageText(
                 """
-                        Use an {0} at a mercury source or wherever you want the fixed, upright crystal look; the emitter starts the beam and is also the only one that can join the wire network. Its target is still shown in the HUD and beam.
+                        Use a {0} at a mercury source or wherever you want the fixed, upright crystal look; the transmitter starts the beam and is also the only one that can join the wire network. Its target is still shown in the HUD and beam.
                         \\
-                        Use a {1} to pass the beam on for chains, corners and long routes: the head visibly points at its target even when idle or switched off, and the receiver shows which sender feeds it. Emitters and relays can target each other in any mix.
+                        Use a {1} to pass the beam on for chains, corners and long routes: the head visibly points at its target even when idle or switched off, and the receiver shows which sender feeds it. Transmitters and relays can target each other in any mix.
                         """,
                 this.itemLink(ItemRegistry.MERCURY_FLUX_EMITTER.get()),
                 this.itemLink(ItemRegistry.MERCURY_FLUX_RELAY.get())
@@ -59,7 +60,7 @@ public class MercuryFluxRelayEntry extends EntryProvider {
         this.pageTitle("Receiving");
         this.pageText(
                 """
-                        Several emitters or relays may feed the same relay. The receiver keeps pointing at the current sender while it remains active, then switches to another active sender.
+                        Several transmitters or relays may feed the same relay. The receiver keeps pointing at the current sender while it remains active, then switches to another active sender.
                         \\
                         It expires when the sender stops transferring, is retargeted away, is removed or its chunk unloads. The receiver is hidden when nothing feeds the relay.
                         """
@@ -71,9 +72,9 @@ public class MercuryFluxRelayEntry extends EntryProvider {
         this.pageTitle("Usage");
         this.pageText(
                 """
-                        Link and retarget it like an emitter: right-click the target block with the relay in hand, then place the relay; to retarget a placed relay, select the new target and right-click the relay.
+                        Link and retarget it like a transmitter: right-click the target (receiver, relay or transmitter) with the relay in hand, then place the relay; to retarget a placed relay, select the new target and right-click the relay.
                         \\
-                        Loops are refused for mixed emitter and relay chains, and an active redstone signal switches the relay off.
+                        Loops are refused for mixed transmitter and relay chains, and an active redstone signal switches the relay off.
                         """
         );
 

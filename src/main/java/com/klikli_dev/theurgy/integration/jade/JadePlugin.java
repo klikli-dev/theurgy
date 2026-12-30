@@ -5,7 +5,6 @@
 package com.klikli_dev.theurgy.integration.jade;
 
 import com.klikli_dev.theurgy.content.apparatus.multiblock.bellows.BellowsBlock;
-import com.klikli_dev.theurgy.content.apparatus.multiblock.gearbox.GearboxBlock;
 import com.klikli_dev.theurgy.content.apparatus.multiblock.pulley.PulleyBlock;
 import com.klikli_dev.theurgy.content.apparatus.multiblock.boiler.BoilerBlock;
 import com.klikli_dev.theurgy.content.apparatus.multiblock.calcinationkiln.CalcinationKilnBlock;
@@ -32,12 +31,14 @@ import com.klikli_dev.theurgy.content.apparatus.multiblock.heater.HeaterBlock;
 import com.klikli_dev.theurgy.content.apparatus.multiblock.heater.MercurialHeaterBlock;
 import com.klikli_dev.theurgy.content.apparatus.multiblock.mercurialengine.MercurialEngineBlock;
 import com.klikli_dev.theurgy.content.apparatus.multiblock.mercurialengine.MercurialEnginePedestalBlock;
+import com.klikli_dev.theurgy.content.apparatus.logisticscapabilityprobe.LogisticsCapabilityProbeBlock;
+import com.klikli_dev.theurgy.content.apparatus.logisticscapabilityproxy.LogisticsCapabilityProxyBlock;
 import com.klikli_dev.theurgy.content.apparatus.logisticsconnectionnode.LogisticsConnectionNodeBlock;
 import com.klikli_dev.theurgy.content.apparatus.logisticsfluidconnector.LogisticsFluidConnectorBlock;
 import com.klikli_dev.theurgy.content.apparatus.logisticsitemconnector.LogisticsItemConnectorBlock;
-import com.klikli_dev.theurgy.content.apparatus.logisticsmercuryfluxconnector.LogisticsMercuryFluxConnectorBlock;
 import com.klikli_dev.theurgy.content.apparatus.mercuryfluxemitter.MercuryFluxEmitterBlock;
 import com.klikli_dev.theurgy.content.apparatus.mercuryfluxrelay.MercuryFluxRelayBlock;
+import com.klikli_dev.theurgy.content.apparatus.mercuryfluxreceiver.MercuryFluxReceiverBlock;
 import com.klikli_dev.theurgy.content.apparatus.multiblock.pelican.PelicanSiphonBlock;
 import com.klikli_dev.theurgy.content.apparatus.multiblock.pelican.PelicanVesselBlock;
 import com.klikli_dev.theurgy.content.apparatus.multiblock.pipe.BrassPipeBlock;
@@ -93,19 +94,22 @@ public class JadePlugin implements IWailaPlugin {
             MercuryVesselBlock.class,
             SulfurRegulatorBlock.class,
             CoagulationMoldBlock.class,
-            FluxCoilBlock.class
+            FluxCoilBlock.class,
+            //wire endpoints and flux infrastructure are crosshair HUD targets now
+            LogisticsConnectionNodeBlock.class,
+            LogisticsItemConnectorBlock.class,
+            LogisticsFluidConnectorBlock.class,
+            LogisticsCapabilityProbeBlock.class,
+            LogisticsCapabilityProxyBlock.class,
+            MercuryFluxEmitterBlock.class,
+            MercuryFluxRelayBlock.class,
+            MercuryFluxReceiverBlock.class
     );
 
     @Override
     public void register(IWailaCommonRegistration registration) {
         registration.registerBlockDataProvider(MercuryFluxEnergyProvider.BLOCK, Block.class);
         registration.registerEnergyStorage(MercuryFluxEnergyProvider.Extension.INSTANCE, BlockEntity.class);
-        registration.registerBlockDataProvider(MercuryFluxInfrastructureJadeProvider.INSTANCE, MercuryFluxEmitterBlock.class);
-        registration.registerBlockDataProvider(MercuryFluxInfrastructureJadeProvider.INSTANCE, MercuryFluxRelayBlock.class);
-        registration.registerBlockDataProvider(MercuryFluxInfrastructureJadeProvider.INSTANCE, LogisticsMercuryFluxConnectorBlock.class);
-        registration.registerBlockDataProvider(LogisticsConnectorJadeProvider.INSTANCE, LogisticsItemConnectorBlock.class);
-        registration.registerBlockDataProvider(LogisticsConnectorJadeProvider.INSTANCE, LogisticsFluidConnectorBlock.class);
-        registration.registerBlockDataProvider(LogisticsConnectorJadeProvider.INSTANCE, LogisticsConnectionNodeBlock.class);
         for (Class<? extends Block> blockClass : APPARATUS_BLOCKS) {
             registration.registerFluidStorage(HiddenApparatusFluidStorage.INSTANCE, blockClass);
             registration.registerItemStorage(HiddenApparatusItemStorage.INSTANCE, blockClass);
@@ -115,17 +119,8 @@ public class JadePlugin implements IWailaPlugin {
     @Override
     public void registerClient(IWailaClientRegistration registration) {
         MercuryFluxEnergyClientProvider.register(registration);
-        registration.registerBlockComponent(MercuryFluxInfrastructureJadeProvider.INSTANCE, MercuryFluxEmitterBlock.class);
-        registration.registerBlockComponent(MercuryFluxInfrastructureJadeProvider.INSTANCE, MercuryFluxRelayBlock.class);
-        registration.registerBlockComponent(MercuryFluxInfrastructureJadeProvider.INSTANCE, LogisticsMercuryFluxConnectorBlock.class);
-        registration.registerBlockComponent(LogisticsConnectorJadeProvider.INSTANCE, LogisticsItemConnectorBlock.class);
-        registration.registerBlockComponent(LogisticsConnectorJadeProvider.INSTANCE, LogisticsFluidConnectorBlock.class);
-        registration.registerBlockComponent(LogisticsConnectorJadeProvider.INSTANCE, LogisticsConnectionNodeBlock.class);
-        for (Class<? extends Block> blockClass : APPARATUS_BLOCKS) {
-            registration.registerBlockComponent(ApparatusJadeProvider.INSTANCE, blockClass);
-        }
-        //a gearbox has no fluid or item storage, but its relay status is shown like a pulley's
-        registration.registerBlockComponent(ApparatusJadeProvider.INSTANCE, GearboxBlock.class);
+        //ApparatusJadeProvider checks ApparatusHud.isApparatusTarget, covering apparatus and wire endpoints in one rule
+        registration.registerBlockComponent(ApparatusJadeProvider.INSTANCE, Block.class);
         registration.registerFluidStorageClient(HiddenApparatusFluidStorage.INSTANCE);
         registration.registerItemStorageClient(HiddenApparatusItemStorage.INSTANCE);
     }

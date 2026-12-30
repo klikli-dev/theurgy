@@ -4,6 +4,7 @@
 
 package com.klikli_dev.theurgy.content.apparatus.mercuryfluxrelay;
 
+import com.klikli_dev.theurgy.content.apparatus.mercuryflux.MercuryFluxClientAim;
 import com.klikli_dev.theurgy.content.apparatus.mercuryflux.MercuryFluxTransporterBlock;
 import com.klikli_dev.theurgy.content.apparatus.mercuryflux.MercuryFluxTransporterBlockEntity;
 import com.klikli_dev.theurgy.content.apparatus.mercuryflux.MercuryFluxTransporterGeometry;
@@ -65,8 +66,18 @@ public class MercuryFluxRelayBlockEntity extends MercuryFluxTransporterBlockEnti
     }
 
     @Override
-    public Vec3 getClientBeamOriginWorld(double timeSeconds) {
-        return MercuryFluxRelayClientAim.beamOriginWorld(this, timeSeconds);
+    public double getHeadTipDistancePx() {
+        return MercuryFluxRelayGeometry.HEAD_TIP_DISTANCE_PX;
+    }
+
+    @Override
+    public @Nullable BlockPos getClientReceiverTargetPos() {
+        return this.receivingSender;
+    }
+
+    @Override
+    public double getReceiverTipDistancePx() {
+        return MercuryFluxRelayGeometry.RECEIVER_LENS_DISTANCE_PX;
     }
 
     @Override
@@ -74,7 +85,7 @@ public class MercuryFluxRelayBlockEntity extends MercuryFluxTransporterBlockEnti
         if (this.receivingSender == null) {
             return null;
         }
-        return MercuryFluxRelayClientAim.receiverLensWorld(this, timeSeconds);
+        return MercuryFluxClientAim.receiverLensWorld(this, timeSeconds);
     }
 
     @Override
@@ -113,12 +124,6 @@ public class MercuryFluxRelayBlockEntity extends MercuryFluxTransporterBlockEnti
         if (level != null && !level.isClientSide()) {
             this.updateReceiving(level.getGameTime());
         }
-    }
-
-    @Override
-    public void onChunkUnloaded() {
-        super.onChunkUnloaded();
-        MercuryFluxRelayClientAim.forget(this);
     }
 
     @Override

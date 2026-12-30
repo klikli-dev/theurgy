@@ -68,6 +68,11 @@ public class MercuryFluxTransporterFluxBehaviour {
         if (targetState.isAir()) {
             return TransferResult.idle(MercuryFluxTransporterStatus.TARGET_INVALID);
         }
+        if (!MercuryFluxBeamTargets.isValidTarget(targetState)) {
+            return TransferResult.idle(MercuryFluxBeamTargets.needsReceiver(level, targetPos, targetState)
+                    ? MercuryFluxTransporterStatus.NEEDS_RECEIVER
+                    : MercuryFluxTransporterStatus.TARGET_INVALID);
+        }
 
         Vec3 start = this.blockEntity.getLineOfSightStartWorld();
         Vec3 end = Vec3.atCenterOf(targetPos);
@@ -97,8 +102,8 @@ public class MercuryFluxTransporterFluxBehaviour {
                 return TransferResult.idle(MercuryFluxTransporterStatus.TARGET_FULL);
             }
             tx.commit();
-            if (inserted > 0 && level.getBlockEntity(targetPos) instanceof MercuryFluxTransporterBlockEntity targetTransporter) {
-                targetTransporter.onFluxReceivedFrom(sourcePos, gameTime);
+            if (inserted > 0 && level.getBlockEntity(targetPos) instanceof MercuryFluxBeamEndpoint endpoint) {
+                endpoint.onFluxReceivedFrom(sourcePos, gameTime);
             }
             return new TransferResult(MercuryFluxTransporterStatus.ACTIVE, inserted);
         }

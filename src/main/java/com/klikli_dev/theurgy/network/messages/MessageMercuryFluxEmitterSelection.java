@@ -6,13 +6,14 @@ package com.klikli_dev.theurgy.network.messages;
 
 import com.klikli_dev.theurgy.Theurgy;
 import com.klikli_dev.theurgy.TheurgyConstants;
+import com.klikli_dev.theurgy.content.apparatus.mercuryflux.MercuryFluxBeamTargets;
 import com.klikli_dev.theurgy.content.apparatus.mercuryflux.MercuryFluxTransporterBlock;
 import com.klikli_dev.theurgy.content.apparatus.mercuryflux.MercuryFluxTransporterBlockEntity;
 import com.klikli_dev.theurgy.content.apparatus.mercuryflux.MercuryFluxTransporterBlockItem;
 import com.klikli_dev.theurgy.content.apparatus.mercuryflux.MercuryFluxTransporterRange;
 import com.klikli_dev.theurgy.content.apparatus.mercuryflux.MercuryFluxTransporterSelectedPoint;
+import com.klikli_dev.theurgy.content.apparatus.mercuryflux.MercuryFluxTransporterStatus;
 import com.klikli_dev.theurgy.network.Message;
-import com.klikli_dev.theurgy.registry.CapabilityRegistry;
 import net.minecraft.core.BlockPos;
 import net.minecraft.network.RegistryFriendlyByteBuf;
 import net.minecraft.network.chat.Component;
@@ -25,7 +26,6 @@ import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.Vec3;
-import net.neoforged.neoforge.capabilities.Capabilities;
 import org.jetbrains.annotations.NotNull;
 
 import java.util.ArrayList;
@@ -73,6 +73,7 @@ public class MessageMercuryFluxEmitterSelection implements Message {
             return;
 
         List<MercuryFluxTransporterSelectedPoint> validPoints = new ArrayList<>();
+        boolean needsReceiverHint = false;
         for (MercuryFluxTransporterSelectedPoint point : this.selectedPoints) {
             BlockPos targetPos = point.getBlockPos();
             if (targetPos.equals(this.blockPos)
@@ -84,8 +85,8 @@ public class MessageMercuryFluxEmitterSelection implements Message {
             if (targetState.isAir()) {
                 continue;
             }
-            if (level.getCapability(CapabilityRegistry.MERCURY_FLUX_HANDLER, targetPos, targetState, null, null) == null
-                    && level.getCapability(Capabilities.Energy.BLOCK, targetPos, targetState, null, null) == null) {
+            if (!MercuryFluxBeamTargets.isValidTarget(targetState)) {
+                needsReceiverHint |= MercuryFluxBeamTargets.needsReceiver(level, targetPos, targetState);
                 continue;
             }
             point.setLevel(level);
@@ -95,10 +96,14 @@ public class MessageMercuryFluxEmitterSelection implements Message {
 
         transporter.setSelectedPoints(validPoints);
         if (transporter.getSelectedPoints().isEmpty()) {
-            String key = transporter.getBlockState().getBlock() instanceof MercuryFluxTransporterBlock block
-                    ? block.selectionSummaryNoSelectionKey()
-                    : TheurgyConstants.I18n.Behaviour.SELECTION_SUMMARY_MERCURY_FLUX_EMITTER_NO_SELECTION;
-            player.sendOverlayMessage(Component.translatable(key));
+            if (needsReceiverHint) {
+                player.sendOverlayMessage(MercuryFluxTransporterStatus.NEEDS_RECEIVER.displayName());
+            } else {
+                String key = transporter.getBlockState().getBlock() instanceof MercuryFluxTransporterBlock block
+                        ? block.selectionSummaryNoSelectionKey()
+                        : TheurgyConstants.I18n.Behaviour.SELECTION_SUMMARY_MERCURY_FLUX_EMITTER_NO_SELECTION;
+                player.sendOverlayMessage(Component.translatable(key));
+            }
         } else {
             var status = transporter.validateConfiguration();
             if (!status.isActive()) {

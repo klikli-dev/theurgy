@@ -20,6 +20,15 @@ import com.klikli_dev.theurgy.content.behaviour.logistics.LogisticsConnectorStat
 import com.klikli_dev.theurgy.content.behaviour.logistics.LogisticsNetworkStats;
 import com.klikli_dev.theurgy.content.behaviour.logistics.LogisticsSideConfigurable;
 import com.klikli_dev.theurgy.content.item.wire.WireItem;
+import com.klikli_dev.theurgy.content.apparatus.multiblock.hud.ApparatusHud;
+import com.klikli_dev.theurgy.content.apparatus.multiblock.hud.ApparatusHudSnapshot;
+import com.klikli_dev.theurgy.content.apparatus.multiblock.hud.ApparatusInfoRow;
+import com.klikli_dev.theurgy.content.render.inworldhud.InWorldHUDBuilder;
+import com.klikli_dev.theurgy.content.render.inworldhud.InWorldHUDRegistry;
+import com.klikli_dev.theurgy.content.render.inworldhud.InWorldHUDSnapshot;
+import com.klikli_dev.theurgy.TheurgyConstants;
+import io.netty.buffer.Unpooled;
+import net.minecraft.network.RegistryFriendlyByteBuf;
 import com.klikli_dev.theurgy.logistics.Logistics;
 import com.klikli_dev.theurgy.logistics.LogisticsColours;
 import com.klikli_dev.theurgy.logistics.LogisticsResourceType;
@@ -41,8 +50,10 @@ import net.minecraft.core.registries.Registries;
 import net.minecraft.gametest.framework.GameTestHelper;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.nbt.NbtOps;
+import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.resources.Identifier;
+import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.InteractionResult;
@@ -478,6 +489,52 @@ public class LogisticsSimplifyGameTests {
                 helper.assertTrue(stats.connectors() == 3, "Network should count 3 connectors, got " + stats.connectors());
                 var isolated = LogisticsNetworkStats.forNode(helper.getLevel(), new BlockPos(0, 0, 0));
                 helper.assertTrue(isolated.wires() == 0 && isolated.connectors() == 0, "Unknown node should report zero counts");
+
+                ServerLevel level = helper.getLevel();
+                BlockPos absNodeA = helper.absolutePos(nodeA);
+                var nodeBlock = BlockRegistry.LOGISTICS_CONNECTION_NODE.get();
+                var blockName = level.getBlockState(absNodeA).getBlock().getName();
+                helper.assertTrue(level.getBlockEntity(absNodeA) == null, "Connection node has no block entity");
+                helper.assertTrue(ApparatusHud.isApparatusTarget(nodeBlock),
+                        "Connection node must be a crosshair ApparatusHud target");
+                ApparatusHudSnapshot snapshot = ApparatusHudSnapshot.gather(level, absNodeA);
+                helper.assertTrue(!snapshot.isEmpty() && snapshot.title().getString().equals(blockName.getString()),
+                        "Connection node crosshair HUD must use the block name as title, got " + snapshot.title());
+                helper.assertTrue(snapshot.standalone(), "Connection node crosshair snapshot must be standalone");
+                List<ApparatusInfoRow> rows = ApparatusHud.buildRows(snapshot, level, absNodeA, true);
+                helper.assertTrue(!rows.isEmpty() && rows.getFirst().text().getString().equals(blockName.getString()),
+                        "Connection node crosshair row list must start with the block name");
+                String expectedWires = Component.translatable(
+                        TheurgyConstants.I18n.Message.LOGISTICS_NODE_WIRES, stats.wires()).getString();
+                String expectedConnectors = Component.translatable(
+                        TheurgyConstants.I18n.Message.LOGISTICS_NODE_CONNECTORS, stats.connectors()).getString();
+                helper.assertTrue(rows.stream().anyMatch(row -> row.text().getString().equals(expectedWires)),
+                        "Connection node crosshair HUD must show the wire count, got " + rows);
+                helper.assertTrue(rows.stream().anyMatch(row -> row.text().getString().equals(expectedConnectors)),
+                        "Connection node crosshair HUD must show the connector count, got " + rows);
+
+                //Network codec round trip without a block entity.
+                var raw = Unpooled.buffer();
+                var buf = new RegistryFriendlyByteBuf(raw, level.registryAccess());
+                ApparatusHudSnapshot.STREAM_CODEC.encode(buf, snapshot);
+                ApparatusHudSnapshot decoded = ApparatusHudSnapshot.STREAM_CODEC.decode(buf);
+                helper.assertTrue(decoded.equals(snapshot),
+                        "Connection node crosshair snapshot must survive the network codec, got " + decoded);
+                raw.release();
+
+                //Fallback top-centre HUD still works when the crosshair HUD is disabled.
+                helper.assertTrue(InWorldHUDRegistry.hasProviders(level, absNodeA),
+                        "Connection node must have an applicable fallback Theurgy HUD");
+                InWorldHUDBuilder hudBuilder = new InWorldHUDBuilder();
+                hudBuilder.append(InWorldHUDRegistry.gatherClientSnapshot(level, absNodeA));
+                hudBuilder.append(InWorldHUDRegistry.gatherServerSnapshot(null, level, absNodeA));
+                InWorldHUDSnapshot hud = hudBuilder.build();
+                helper.assertTrue(hud.title().map(title -> title.getString().equals(blockName.getString())).orElse(false),
+                        "Connection node fallback HUD must use the block name as title, got " + hud.title());
+                helper.assertTrue(hud.lines().stream().anyMatch(line -> line.getString().equals(expectedWires)),
+                        "Connection node fallback HUD must show the wire count, got " + hud.lines());
+                helper.assertTrue(hud.lines().stream().anyMatch(line -> line.getString().equals(expectedConnectors)),
+                        "Connection node fallback HUD must show the connector count, got " + hud.lines());
                 helper.succeed();
             });
         });

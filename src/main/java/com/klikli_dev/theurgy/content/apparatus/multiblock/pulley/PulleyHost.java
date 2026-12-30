@@ -30,6 +30,20 @@ public interface PulleyHost {
     boolean allowsPulleyOn(BlockState state, Direction side);
 
     /**
+     * Placement and survival check with world context, so hosts can consider neighbouring blocks (e.g. a flux receiver
+     * occupying a socket).
+     *
+     * @param level     the level, to check neighbour blocks
+     * @param hostPos   position of the attached block
+     * @param state     the host's block state
+     * @param side      the direction from the host to the pulley
+     * @return true if a pulley may be attached to this side of the host right now
+     */
+    default boolean allowsPulleyOn(LevelReader level, BlockPos hostPos, BlockState state, Direction side) {
+        return this.allowsPulleyOn(state, side);
+    }
+
+    /**
      * The motion machine a pulley on this block serves: an engine or a consumer whose motion the belt drives. Defaults to
      * the host itself. Override when the pulley is attached to a different block than the machine it serves.
      *

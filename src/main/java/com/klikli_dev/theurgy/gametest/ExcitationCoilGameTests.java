@@ -341,36 +341,275 @@ public final class ExcitationCoilGameTests {
         helper.succeed();
     }
 
-    // 5. Bank full pauses without loss and resumes; full bank does not consume waiting input.
+    // 5. Bank full enters paused: full, consumes nothing while below the resume threshold, resumes at the threshold,
+    // and pauses mid-job without loss when filled again.
     public static void bankFullPauseAndResume(GameTestHelper helper) {
         buildMinimal(helper);
         int capacity = MercuryFluxBatteryBlockEntity.CAPACITY;
         helper.assertTrue(insertBank(helper, CAP_POS, capacity) == capacity, "Test setup must fill the bank");
-        setInput(helper, COIL_POS, ItemRegistry.MERCURY_SHARD.get(), 1);
+        setInput(helper, COIL_POS, ItemRegistry.MERCURY_SHARD.get(), 2);
         tickCoils(helper, 5, COIL_POS);
         ExcitationCoilBlockEntity coil = master(helper, COIL_POS);
-        helper.assertTrue(ItemUtil.getStack(coil.input, 0).getCount() == 1 && !coil.hasJob(),
+        int threshold = (int) CatalysationConstants.resumeFreeFlux(capacity);
+        helper.assertTrue(threshold == 25_000, "Single battery resume threshold must be 5% = 25,000, got " + threshold);
+        helper.assertTrue(coil.isPausedFull(), "A full bank must enter the paused: full state");
+        helper.assertTrue(ItemUtil.getStack(coil.input, 0).getCount() == 2 && !coil.hasJob(),
                 "A full bank must leave waiting input in the input slot and not start a job");
         helper.assertTrue(bankFlux(helper, CAP_POS) == capacity, "Full bank must stay at capacity");
+        helper.assertTrue(!helper.getBlockState(COIL_POS).getValue(ExcitationCoilBlock.ACTIVE),
+                "Paused full coil must not be active");
+        helper.assertTrue(blockerKey(coil.computeBlocker(coil.getLastScan()))
+                        .equals("theurgy.apparatus.catalysation.blocked.bank_full"),
+                "Paused full state must report the bank_full blocker");
+        Component hudStatus = coil.hudStatus(coil.getLastScan());
+        helper.assertTrue(translationKey(hudStatus).equals("theurgy.apparatus.catalysation.hud.status")
+                        && hudStatus.getContents() instanceof TranslatableContents contents
+                        && contents.getArgs().length > 0
+                        && contents.getArgs()[0] instanceof Integer rate && rate == 0,
+                "HUD status must read the paused state and show 0 flux/t, got " + hudStatus);
 
-        // Free 300 space: the job starts and fills it, then pauses with remaining progress preserved.
-        helper.assertTrue(extractBank(helper, CAP_POS, 300) == 300, "Setup extract must succeed");
+        // Freeing less than the resume threshold keeps generation paused and consumes no input.
+        helper.assertTrue(extractBank(helper, CAP_POS, threshold / 2) == threshold / 2, "Setup extract must succeed");
         tickCoils(helper, 10, COIL_POS);
-        helper.assertTrue(coil.hasJob() && coil.getJob().emittedFlux == 300,
-                "Job must progress by the 300 free flux and then pause, emitted="
+        helper.assertTrue(coil.isPausedFull() && !coil.hasJob()
+                        && ItemUtil.getStack(coil.input, 0).getCount() == 2,
+                "Free space below the resume threshold must keep generation paused and input untouched");
+        helper.assertTrue(bankFlux(helper, CAP_POS) == capacity - threshold / 2,
+                "Paused machine must not add flux to the bank");
+
+        // Free the rest up to the threshold: the job starts and only emits one tick's worth.
+        helper.assertTrue(extractBank(helper, CAP_POS, threshold - threshold / 2) == threshold - threshold / 2,
+                "Second extract must succeed");
+        tickCoils(helper, 1, COIL_POS);
+        helper.assertTrue(!coil.isPausedFull(), "Free space reaching the resume threshold must resume generation");
+        helper.assertTrue(coil.hasJob() && coil.getJob().emittedFlux == 40,
+                "Resumed coil must start and emit one tick, emitted="
                         + (coil.getJob() == null ? -1 : coil.getJob().emittedFlux));
-        helper.assertTrue(coil.getJob().remainingFlux() == 500, "Remaining job flux must be preserved");
-        helper.assertTrue(bankFlux(helper, CAP_POS) == capacity, "Bank must be full again");
-        tickCoils(helper, 10, COIL_POS);
-        helper.assertTrue(coil.getJob() != null && coil.getJob().emittedFlux == 300,
-                "Paused job must not change while the bank stays full");
+        helper.assertTrue(helper.getBlockState(COIL_POS).getValue(ExcitationCoilBlock.ACTIVE),
+                "Resumed coil must be active");
 
-        // Free the rest: progress resumes and finishes exactly, conserving all generated flux.
-        helper.assertTrue(extractBank(helper, CAP_POS, 500) == 500, "Second extract must succeed");
-        tickCoils(helper, 20, COIL_POS);
-        helper.assertTrue(!coil.hasJob(), "Job must finish once the bank has space again");
-        helper.assertTrue(bankFlux(helper, CAP_POS) == capacity, "Bank must be full after completion");
+        // Filling the bank again pauses the in-flight job without losing its progress.
+        int missing = (int) (capacity - bankFlux(helper, CAP_POS));
+        helper.assertTrue(insertBank(helper, CAP_POS, missing) == missing, "Refill must succeed");
+        tickCoils(helper, 10, COIL_POS);
+        helper.assertTrue(coil.isPausedFull(), "A full bank must pause generation again");
+        helper.assertTrue(coil.hasJob() && coil.getJob().emittedFlux == 40 && coil.getJob().remainingFlux() == 760,
+                "Paused job must preserve its exact progress");
+        helper.assertTrue(!helper.getBlockState(COIL_POS).getValue(ExcitationCoilBlock.ACTIVE),
+                "Paused job must deactivate the coil");
+
+        // Free the threshold again: progress resumes and finishes both shards, conserving all generated flux.
+        helper.assertTrue(extractBank(helper, CAP_POS, threshold) == threshold, "Third extract must succeed");
+        tickCoils(helper, 39, COIL_POS);
+        helper.assertTrue(!coil.isPausedFull() && !coil.hasJob(), "Job must resume at the threshold and finish");
         helper.assertTrue(ItemUtil.getStack(coil.input, 0).isEmpty(), "Consumed input must be empty");
+        helper.assertTrue(bankFlux(helper, CAP_POS) == capacity - threshold + 1560,
+                "Exact conservation after resume failed, bank=" + bankFlux(helper, CAP_POS));
+        helper.succeed();
+    }
+
+    // 5b. Continuous 40/t drain toggles the full-bank pause state once and resumes exactly past the threshold;
+    // a 400/t drain exceeding generation resumes once and keeps running.
+    public static void fullBankDrainHysteresis(GameTestHelper helper) {
+        buildMinimal(helper);
+        int capacity = MercuryFluxBatteryBlockEntity.CAPACITY;
+        int threshold = (int) CatalysationConstants.resumeFreeFlux(capacity);
+        helper.assertTrue(insertBank(helper, CAP_POS, capacity) == capacity, "Test setup must fill the bank");
+        setInput(helper, COIL_POS, ItemRegistry.MERCURY_SHARD.get(), 64);
+        tickCoils(helper, 5, COIL_POS);
+        ExcitationCoilBlockEntity coil = master(helper, COIL_POS);
+        helper.assertTrue(coil.isPausedFull(), "Full bank must start paused");
+
+        int drainPerTick = 40;
+        int expectedResumeTick = threshold / drainPerTick;
+        int transitions = 0;
+        int activeTransitions = 0;
+        int resumeTick = -1;
+        boolean previousPaused = coil.isPausedFull();
+        boolean previousActive = helper.getBlockState(COIL_POS).getValue(ExcitationCoilBlock.ACTIVE);
+        int ticks = expectedResumeTick + 75;
+        for (int tick = 1; tick <= ticks; tick++) {
+            helper.assertTrue(extractBank(helper, CAP_POS, drainPerTick) == drainPerTick,
+                    "Continuous drain must succeed at tick " + tick);
+            tickCoilsOnce(helper, COIL_POS);
+            boolean paused = coil.isPausedFull();
+            boolean active = helper.getBlockState(COIL_POS).getValue(ExcitationCoilBlock.ACTIVE);
+            if (paused != previousPaused) {
+                transitions++;
+            }
+            if (active != previousActive) {
+                activeTransitions++;
+            }
+            if (!paused && resumeTick < 0) {
+                resumeTick = tick;
+            }
+            previousPaused = paused;
+            previousActive = active;
+        }
+        helper.assertTrue(transitions == 1 && activeTransitions == 1,
+                "Continuous 40/t drain must toggle paused and ACTIVE once, got paused=" + transitions
+                        + ", active=" + activeTransitions);
+        helper.assertTrue(resumeTick >= expectedResumeTick && resumeTick <= expectedResumeTick + 1,
+                "Resume must happen at the threshold tick " + expectedResumeTick + ", got " + resumeTick);
+        helper.assertTrue(!coil.isPausedFull() && coil.hasJob() && coil.getJob().emittedFlux > 0,
+                "Drained bank past threshold must resume generation");
+        helper.assertTrue(helper.getBlockState(COIL_POS).getValue(ExcitationCoilBlock.ACTIVE),
+                "Resumed coil must be active");
+        helper.assertTrue(blockerKey(coil.computeBlocker(coil.getLastScan())).isEmpty(),
+                "No bank_full blocker after resume");
+
+        // High drain exceeding generation: resumes once past the threshold, then keeps running.
+        BlockPos highCoilPos = new BlockPos(6, 1, 6);
+        BlockPos highCapPos = new BlockPos(7, 1, 6);
+        helper.setBlock(highCoilPos, BlockRegistry.EXCITATION_COIL.get().defaultBlockState()
+                .setValue(ExcitationCoilBlock.FACING, Direction.NORTH));
+        helper.setBlock(highCapPos, BlockRegistry.MERCURY_FLUX_BATTERY.get());
+        rescan(helper, highCoilPos);
+        helper.assertTrue(insertBank(helper, highCapPos, capacity) == capacity, "Second rig must be full");
+        setInput(helper, highCoilPos, ItemRegistry.MERCURY_SHARD.get(), 64);
+        tickCoils(helper, 5, highCoilPos);
+        ExcitationCoilBlockEntity highCoil = master(helper, highCoilPos);
+        helper.assertTrue(highCoil.isPausedFull(), "Second rig must start paused");
+        int highTransitions = 0;
+        boolean highPreviousPaused = highCoil.isPausedFull();
+        int highResumeTick = -1;
+        for (int tick = 1; tick <= 300; tick++) {
+            helper.assertTrue(extractBank(helper, highCapPos, 400) == 400,
+                    "High drain must succeed at tick " + tick);
+            tickCoilsOnce(helper, highCoilPos);
+            boolean paused = highCoil.isPausedFull();
+            if (paused != highPreviousPaused) {
+                highTransitions++;
+            }
+            if (!paused && highResumeTick < 0) {
+                highResumeTick = tick;
+            }
+            highPreviousPaused = paused;
+        }
+        helper.assertTrue(highTransitions == 1 && highResumeTick > 0
+                        && highResumeTick <= threshold / 400 + 1,
+                "400/t drain must resume at the threshold and then keep running, transitions=" + highTransitions
+                        + ", resumeTick=" + highResumeTick);
+        helper.assertTrue(!highCoil.isPausedFull() && highCoil.hasJob(),
+                "Drain exceeding generation must keep the machine running");
+        helper.succeed();
+    }
+
+    // 5c. Several banks pause only when all are full and a small drained bank resumes on its own threshold
+    // even while a larger bank stays full (aggregate threshold not yet reached).
+    public static void fullBankMultiBankNonStarvation(GameTestHelper helper) {
+        BlockPos coilPos = new BlockPos(1, 1, 1);
+        BlockPos smallCap = new BlockPos(2, 1, 1);
+        BlockPos pipe = new BlockPos(2, 1, 2);
+        BlockPos bigCap0 = new BlockPos(2, 1, 3);
+        BlockPos bigCap1 = new BlockPos(3, 1, 3);
+        BlockPos bigCap2 = new BlockPos(4, 1, 3);
+        helper.setBlock(coilPos, BlockRegistry.EXCITATION_COIL.get());
+        helper.setBlock(smallCap, BlockRegistry.MERCURY_FLUX_BATTERY.get());
+        helper.setBlock(pipe, BlockRegistry.BRASS_PIPE.get());
+        helper.setBlock(bigCap0, BlockRegistry.MERCURY_FLUX_BATTERY.get());
+        helper.setBlock(bigCap1, BlockRegistry.MERCURY_FLUX_BATTERY.get());
+        helper.setBlock(bigCap2, BlockRegistry.MERCURY_FLUX_BATTERY.get());
+        rescan(helper, coilPos);
+        ExcitationCoilBlockEntity coil = coil(helper, coilPos);
+        helper.assertTrue(coil.evaluate(coil.getLastScan()).valid(),
+                "Separate small and large banks must form a valid machine");
+        MercuryFluxBatteryBank smallBank = MercuryFluxBatteryBank.find(helper.getLevel(), helper.absolutePos(smallCap));
+        MercuryFluxBatteryBank bigBank = MercuryFluxBatteryBank.find(helper.getLevel(), helper.absolutePos(bigCap0));
+        helper.assertTrue(smallBank != null && smallBank.getBlockCount() == 1,
+                "Small bank must contain one battery");
+        helper.assertTrue(bigBank != null && bigBank.getBlockCount() == 3,
+                "Large bank must contain three batteries");
+
+        MercuryFluxBatteryFill.fill(helper, smallCap);
+        MercuryFluxBatteryFill.fill(helper, bigCap0);
+        setInput(helper, coilPos, ItemRegistry.MERCURY_SHARD.get(), 64);
+        tickCoils(helper, 5, coilPos);
+        helper.assertTrue(coil.isPausedFull(), "All banks full must pause generation");
+
+        long smallThreshold = CatalysationConstants.resumeFreeFlux(smallBank.getCapacityAsLong());
+        long bigThreshold = CatalysationConstants.resumeFreeFlux(bigBank.getCapacityAsLong());
+        long aggregateThreshold = CatalysationConstants.resumeFreeFlux(
+                smallBank.getCapacityAsLong() + bigBank.getCapacityAsLong());
+        helper.assertTrue(smallThreshold == 25_000 && bigThreshold == 75_000 && aggregateThreshold == 100_000,
+                "Multi-bank thresholds must scale with each bank and aggregate capacity");
+
+        // Drain both banks below their own thresholds and below the aggregate threshold: must stay paused.
+        helper.assertTrue(extractBank(helper, smallCap, 10_000) == 10_000, "Small bank extract must succeed");
+        helper.assertTrue(extractBank(helper, bigCap0, 20_000) == 20_000, "Large bank extract must succeed");
+        tickCoils(helper, 5, coilPos);
+        helper.assertTrue(coil.isPausedFull() && !coil.hasJob(),
+                "Free space below every threshold must keep generation paused");
+        helper.assertTrue(bankFlux(helper, smallCap) == MercuryFluxBatteryBlockEntity.CAPACITY - 10_000
+                        && bankFlux(helper, bigCap0) == bigBank.getCapacityAsLong() - 20_000,
+                "Paused multi-bank machine must not generate flux");
+
+        // Drain only the small bank past its own threshold while the big bank is still full:
+        // aggregate threshold is not reached, but the small bank must not starve.
+        helper.assertTrue(extractBank(helper, smallCap, (int) (smallThreshold - 10_000))
+                        == smallThreshold - 10_000, "Small bank threshold extract must succeed");
+        long aggregateFreeBefore = (smallBank.getCapacityAsLong() - smallBank.getAmountAsLong())
+                + (bigBank.getCapacityAsLong() - bigBank.getAmountAsLong());
+        helper.assertTrue(aggregateFreeBefore < aggregateThreshold,
+                "Aggregate free space must still be below the aggregate threshold");
+        tickCoils(helper, 1, coilPos);
+        helper.assertTrue(!coil.isPausedFull(), "Small bank passing its own threshold must resume generation");
+        helper.assertTrue(coil.hasJob() && helper.getBlockState(coilPos).getValue(ExcitationCoilBlock.ACTIVE),
+                "Resumed multi-bank machine must start and activate the coil");
+        helper.succeed();
+    }
+
+    // 5d. Save/load preserves the paused: full state and stays paused below the threshold without flicker.
+    public static void fullBankPauseSaveLoad(GameTestHelper helper) {
+        buildMinimal(helper);
+        int capacity = MercuryFluxBatteryBlockEntity.CAPACITY;
+        int threshold = (int) CatalysationConstants.resumeFreeFlux(capacity);
+        helper.assertTrue(insertBank(helper, CAP_POS, capacity) == capacity, "Test setup must fill the bank");
+        setInput(helper, COIL_POS, ItemRegistry.MERCURY_SHARD.get(), 2);
+        tickCoils(helper, 5, COIL_POS);
+        ExcitationCoilBlockEntity coil = master(helper, COIL_POS);
+        helper.assertTrue(coil.isPausedFull(), "Full bank must start paused");
+        helper.assertTrue(extractBank(helper, CAP_POS, threshold / 2) == threshold / 2,
+                "Setup extract must succeed");
+        tickCoils(helper, 1, COIL_POS);
+        helper.assertTrue(coil.isPausedFull(), "Still below threshold must remain paused before save");
+
+        var registries = helper.getLevel().registryAccess();
+        CompoundTag saved = coil.saveWithoutMetadata(registries);
+        var detached = new ExcitationCoilBlockEntity(coil.getBlockPos(), coil.getBlockState());
+        detached.setLevel(helper.getLevel());
+        detached.loadAdditional(TagValueInput.create(ProblemReporter.DISCARDING, registries, saved));
+        helper.assertTrue(detached.isPausedFull(), "Save/load must preserve the paused: full state");
+        helper.assertTrue(ItemUtil.getStack(detached.input, 0).getCount() == 2,
+                "Save/load must preserve waiting input");
+
+        // Simulate a reload of the live coil: below the threshold it must stay paused, consume nothing and stay
+        // inactive (no full -> running -> full flicker after load).
+        coil.loadAdditional(TagValueInput.create(ProblemReporter.DISCARDING, registries, saved));
+        long bankBefore = bankFlux(helper, CAP_POS);
+        tickCoils(helper, 10, COIL_POS);
+        helper.assertTrue(coil.isPausedFull() && !coil.hasJob(),
+                "Reloaded paused state must stay paused below the threshold");
+        helper.assertTrue(ItemUtil.getStack(coil.input, 0).getCount() == 2,
+                "Reloaded paused machine must not consume input");
+        helper.assertTrue(bankFlux(helper, CAP_POS) == bankBefore,
+                "Reloaded paused machine must not generate flux");
+        helper.assertTrue(!helper.getBlockState(COIL_POS).getValue(ExcitationCoilBlock.ACTIVE),
+                "Reloaded paused machine must stay inactive");
+
+        // Draining to the threshold after reload resumes deterministically.
+        helper.assertTrue(extractBank(helper, CAP_POS, threshold - threshold / 2) == threshold - threshold / 2,
+                "Resume extract must succeed");
+        tickCoils(helper, 1, COIL_POS);
+        helper.assertTrue(!coil.isPausedFull() && coil.hasJob()
+                        && helper.getBlockState(COIL_POS).getValue(ExcitationCoilBlock.ACTIVE),
+                "Reloaded paused machine must resume once the threshold is reached");
+
+        // Old data without the pause field loads safely as not paused.
+        var legacy = new ExcitationCoilBlockEntity(coil.getBlockPos(), coil.getBlockState());
+        legacy.setLevel(helper.getLevel());
+        legacy.loadAdditional(TagValueInput.create(ProblemReporter.DISCARDING, registries, new CompoundTag()));
+        helper.assertTrue(!legacy.isPausedFull(), "Empty old data must load as not paused");
         helper.succeed();
     }
 
@@ -813,6 +1052,7 @@ public final class ExcitationCoilGameTests {
         BlockPos emitterSupport = new BlockPos(8, 1, 8);
         BlockPos emitterPos = new BlockPos(8, 2, 8);
         BlockPos pedestalPos = new BlockPos(12, 1, 8);
+        BlockPos receiverPos = new BlockPos(11, 1, 8);
 
         helper.setBlock(coilPos, BlockRegistry.EXCITATION_COIL.get());
         helper.setBlock(capPos, BlockRegistry.MERCURY_FLUX_BATTERY.get());
@@ -821,12 +1061,14 @@ public final class ExcitationCoilGameTests {
         helper.setBlock(emitterSupport, Blocks.STONE);
         helper.setBlock(emitterPos, BlockRegistry.MERCURY_FLUX_EMITTER.get());
         helper.setBlock(pedestalPos, BlockRegistry.MERCURIAL_ENGINE_PEDESTAL.get());
+        helper.setBlock(receiverPos, BlockRegistry.MERCURY_FLUX_RECEIVER.get()
+                .defaultBlockState().setValue(BlockStateProperties.FACING, Direction.WEST));
         rescan(helper, coilPos);
         setInput(helper, coilPos, ItemRegistry.MERCURY_SHARD.get(), 1);
 
         helper.runAfterDelay(1, () -> {
             var emitter = helper.getBlockEntity(emitterPos, MercuryFluxEmitterBlockEntity.class);
-            emitter.setSelectedPoints(List.of(new MercuryFluxTransporterSelectedPoint(helper.absolutePos(pedestalPos))));
+            emitter.setSelectedPoints(List.of(new MercuryFluxTransporterSelectedPoint(helper.absolutePos(receiverPos))));
             connectWithWire(helper, connectorPos, emitterPos);
             var connector = helper.getBlockEntity(connectorPos, LogisticsMercuryFluxConnectorBlockEntity.class);
             helper.assertTrue(connector.leafNode().cachedSinkTargets().contains(helper.absolutePos(emitterPos)),
@@ -836,7 +1078,7 @@ public final class ExcitationCoilGameTests {
         helper.succeedWhen(() -> {
             var pedestal = helper.getBlockEntity(pedestalPos, MercurialEnginePedestalBlockEntity.class);
             helper.assertTrue(pedestal.mercuryFlux.getAmountAsInt() > 0,
-                    "Engine pedestal must receive flux via bank -> connector -> wire -> emitter");
+                    "Engine pedestal must receive flux via bank -> connector -> wire -> emitter -> receiver");
             var cap = helper.getBlockEntity(capPos, MercuryFluxBatteryBlockEntity.class);
             helper.assertTrue(cap.getBankStoredFlux() >= 0, "Bank must remain readable");
         });

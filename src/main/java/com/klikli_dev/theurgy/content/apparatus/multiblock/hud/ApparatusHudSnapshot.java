@@ -4,9 +4,22 @@
 
 package com.klikli_dev.theurgy.content.apparatus.multiblock.hud;
 
+import com.klikli_dev.theurgy.TheurgyConstants;
+import com.klikli_dev.theurgy.content.apparatus.logistics.LogisticsConnectorKind;
+import com.klikli_dev.theurgy.content.apparatus.logisticscapabilityproxy.LogisticsCapabilityProxyBlockEntity;
+import com.klikli_dev.theurgy.content.apparatus.logisticsconnectionnode.LogisticsConnectionNodeBlock;
+import com.klikli_dev.theurgy.content.apparatus.logisticsfluidconnector.LogisticsFluidConnectorBlockEntity;
+import com.klikli_dev.theurgy.content.apparatus.logisticsitemconnector.LogisticsItemConnectorBlockEntity;
 import com.klikli_dev.theurgy.content.apparatus.logisticsmercuryfluxconnector.LogisticsMercuryFluxConnectorBlockEntity;
 import com.klikli_dev.theurgy.content.apparatus.mercuryfluxbattery.MercuryFluxBatteryBlockEntity;
+import com.klikli_dev.theurgy.content.apparatus.mercuryfluxrelay.MercuryFluxRelayBlockEntity;
+import com.klikli_dev.theurgy.content.apparatus.mercuryfluxreceiver.MercuryFluxReceiverBlockEntity;
+import com.klikli_dev.theurgy.content.behaviour.logistics.HasWireEndPoint;
 import com.klikli_dev.theurgy.content.behaviour.logistics.LogisticsColourSetter;
+import com.klikli_dev.theurgy.content.behaviour.logistics.LogisticsConnectorDirection;
+import com.klikli_dev.theurgy.content.behaviour.logistics.LogisticsConnectorSideCycler;
+import com.klikli_dev.theurgy.content.behaviour.logistics.LogisticsConnectorStatus;
+import com.klikli_dev.theurgy.content.behaviour.logistics.LogisticsNetworkStats;
 import com.klikli_dev.theurgy.logistics.LogisticsColours;
 import com.klikli_dev.theurgy.content.apparatus.mercuryflux.MercuryFluxTransporterBlockEntity;
 import com.klikli_dev.theurgy.content.apparatus.multiblock.ApparatusBlock;
@@ -43,17 +56,20 @@ import com.klikli_dev.theurgy.registry.CapabilityRegistry;
 import com.klikli_dev.theurgy.registry.FluidRegistry;
 import net.minecraft.ChatFormatting;
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.Direction;
 import net.minecraft.network.RegistryFriendlyByteBuf;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.ComponentSerialization;
 import net.minecraft.network.codec.ByteBufCodecs;
 import net.minecraft.network.codec.StreamCodec;
+import net.minecraft.world.item.DyeColor;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.LevelReader;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.material.Fluids;
+import net.neoforged.neoforge.capabilities.BlockCapability;
 import net.neoforged.neoforge.common.Tags;
 import net.neoforged.neoforge.fluids.FluidStack;
 import net.neoforged.neoforge.transfer.item.ItemUtil;
@@ -108,23 +124,56 @@ public record ApparatusHudSnapshot(
     );
 
     /**
-     * The status lines of a standalone part: its power status or cause, the group it reaches, and an extra line (the pulleys
-     * of a gearbox). Each line is empty if it does not apply.
+     * The status lines of a standalone part: its power status or cause, the group it reaches, an extra line (the pulleys
+     * of a gearbox), and any further detail rows (for logistics connectors). Each line is empty if it does not apply.
      *
      * @param status the power status, if the part is powered
      * @param group  the supply and demand of the group the part reaches, if an engine reaches it
      * @param extra  an extra line, if any
+     * @param rows   further detail rows, in display order
      */
-    public record PartStatus(Optional<Component> status, Optional<Component> group, Optional<Component> extra) {
+    public record PartStatus(Optional<Component> status, Optional<Component> group, Optional<Component> extra,
+                             List<Row> rows) {
 
         public static final PartStatus NONE = new PartStatus(Optional.empty(), Optional.empty(), Optional.empty());
+
+        public PartStatus(Optional<Component> status, Optional<Component> group, Optional<Component> extra) {
+            this(status, group, extra, List.of());
+        }
+
+        public PartStatus {
+            rows = List.copyOf(rows);
+        }
+
+        public record Row(Component text, int color) {
+            public static final StreamCodec<RegistryFriendlyByteBuf, Row> STREAM_CODEC = StreamCodec.composite(
+                    ComponentSerialization.STREAM_CODEC, Row::text,
+                    ByteBufCodecs.INT, Row::color,
+                    Row::new
+            );
+        }
 
         public static final StreamCodec<RegistryFriendlyByteBuf, PartStatus> STREAM_CODEC = StreamCodec.composite(
                 ByteBufCodecs.optional(ComponentSerialization.STREAM_CODEC), PartStatus::status,
                 ByteBufCodecs.optional(ComponentSerialization.STREAM_CODEC), PartStatus::group,
                 ByteBufCodecs.optional(ComponentSerialization.STREAM_CODEC), PartStatus::extra,
+                Row.STREAM_CODEC.apply(ByteBufCodecs.list()), PartStatus::rows,
                 PartStatus::new
         );
+    }
+
+    /**
+     * The display rows of a standalone part in the order they are shown, including the part's extra detail rows.
+     */
+    public List<PartStatus.Row> standaloneRows() {
+        List<PartStatus.Row> rows = new ArrayList<>();
+        PartStatus part = this.part();
+        part.status().ifPresent(status -> rows.add(new PartStatus.Row(status, ApparatusInfoRow.NEUTRAL_COLOR)));
+        this.blocker().ifPresent(blocker -> rows.add(new PartStatus.Row(blocker, ApparatusInfoRow.WARNING_COLOR)));
+        part.group().ifPresent(group -> rows.add(new PartStatus.Row(group, ApparatusInfoRow.NEUTRAL_COLOR)));
+        part.extra().ifPresent(extra -> rows.add(new PartStatus.Row(extra, ApparatusInfoRow.NEUTRAL_COLOR)));
+        rows.addAll(part.rows());
+        return rows;
     }
 
     public boolean isEmpty() {
@@ -136,9 +185,31 @@ public record ApparatusHudSnapshot(
             return endpointSnapshot(level, lookedAt);
         }
 
+        BlockState lookedAtState = level.getBlockState(lookedAt);
         BlockEntity lookedAtEntity = level.getBlockEntity(lookedAt);
-        if (lookedAtEntity instanceof MercuryFluxTransporterBlockEntity || lookedAtEntity instanceof LogisticsMercuryFluxConnectorBlockEntity) {
+        if (lookedAtEntity instanceof MercuryFluxTransporterBlockEntity
+                || lookedAtEntity instanceof MercuryFluxReceiverBlockEntity
+                || lookedAtEntity instanceof LogisticsMercuryFluxConnectorBlockEntity) {
             return mercuryFluxInfrastructureSnapshot(level, lookedAt, lookedAtEntity);
+        }
+        if (lookedAtState.getBlock() instanceof LogisticsConnectionNodeBlock) {
+            return connectionNodeSnapshot(level, lookedAt);
+        }
+        if (lookedAtEntity instanceof LogisticsItemConnectorBlockEntity itemConnector) {
+            return connectorSnapshot(level, lookedAt, LogisticsConnectorKind.ITEM,
+                    itemConnector.currentTargetSide(), itemConnector.defaultTargetSide(), itemConnector.targetPos(),
+                    itemConnector.colour(), itemConnector.filter().filter().item(),
+                    LogisticsConnectorStatus.evaluate(itemConnector));
+        }
+        if (lookedAtEntity instanceof LogisticsFluidConnectorBlockEntity fluidConnector) {
+            return connectorSnapshot(level, lookedAt, LogisticsConnectorKind.FLUID,
+                    fluidConnector.currentTargetSide(), fluidConnector.defaultTargetSide(), fluidConnector.targetPos(),
+                    fluidConnector.colour(), fluidConnector.filter().filter().item(),
+                    LogisticsConnectorStatus.evaluate(fluidConnector));
+        }
+        if (lookedAtState.getBlock() instanceof HasWireEndPoint) {
+            // Capability probe/proxy and any future wire endpoint without a dedicated snapshot.
+            return wireEndpointSnapshot(level, lookedAt);
         }
 
         BlockPos pos = ApparatusNetwork.resolveNodePos(level, lookedAt);
@@ -228,6 +299,7 @@ public record ApparatusHudSnapshot(
         Optional<Component> status;
         Optional<Component> group;
         Optional<Component> extra;
+        List<PartStatus.Row> rows = new ArrayList<>();
         if (be instanceof MercuryFluxTransporterBlockEntity emitter) {
             status = Optional.of(Component.translatable("theurgy.apparatus.hud.mercury_flux_flow", emitter.getFlowRatePerTick()));
             if (!emitter.getStatus().isActive()) {
@@ -244,24 +316,113 @@ public record ApparatusHudSnapshot(
                     ? Optional.of(Component.translatable("theurgy.apparatus.hud.mercury_flux_colour",
                     LogisticsColours.displayName(colourSetter.colour())))
                     : Optional.empty();
+            if (emitter instanceof MercuryFluxRelayBlockEntity relay && relay.getReceivingSenderPos() != null) {
+                BlockPos sender = relay.getReceivingSenderPos();
+                rows.add(new PartStatus.Row(Component.translatable("theurgy.apparatus.hud.mercury_flux_relay.receiving",
+                        targetName(level, sender), sender.getX(), sender.getY(), sender.getZ()), ApparatusInfoRow.NEUTRAL_COLOR));
+            }
+        } else if (be instanceof MercuryFluxReceiverBlockEntity receiver) {
+            status = Optional.of(Component.translatable("theurgy.apparatus.hud.mercury_flux_flow", receiver.getFlowRatePerTick()));
+            if (!receiver.getStatus().isActive()) {
+                blocker = Optional.of(receiver.getStatus().displayName());
+            }
+            if (receiver.isConnected()) {
+                BlockPos machine = receiver.attachedPos();
+                group = Optional.of(Component.translatable("theurgy.apparatus.hud.mercury_flux_receiver.connected",
+                        targetName(level, machine), machine.getX(), machine.getY(), machine.getZ()));
+            } else {
+                group = Optional.of(Component.translatable("theurgy.apparatus.hud.mercury_flux_receiver.not_connected"));
+            }
+            extra = Optional.empty();
+            if (receiver.getReceivingSenderPos() != null) {
+                BlockPos sender = receiver.getReceivingSenderPos();
+                rows.add(new PartStatus.Row(Component.translatable("theurgy.apparatus.hud.mercury_flux_receiver.receiving",
+                        targetName(level, sender), sender.getX(), sender.getY(), sender.getZ()), ApparatusInfoRow.NEUTRAL_COLOR));
+            }
         } else {
             LogisticsMercuryFluxConnectorBlockEntity connector = (LogisticsMercuryFluxConnectorBlockEntity) be;
             status = Optional.of(Component.translatable("theurgy.apparatus.hud.mercury_flux_flow", connector.getFlowRatePerTick()));
-            if (!connector.isEnabled()) {
-                blocker = Optional.of(Component.translatable("theurgy.apparatus.mercury_flux_connector.status.disabled"));
-            } else if (connector.leafNode().buffer().getAmountAsInt() <= 0) {
-                blocker = Optional.of(Component.translatable("theurgy.apparatus.mercury_flux_connector.status.no_flux"));
-            } else if (connector.getCachedSinkCount() <= 0) {
-                blocker = Optional.of(Component.translatable("theurgy.apparatus.mercury_flux_connector.status.no_targets"));
-            } else if (connector.getFlowRatePerTick() <= 0) {
-                blocker = Optional.of(Component.translatable("theurgy.apparatus.mercury_flux_connector.status.targets_full"));
+            String idleReason = connectorIdleReasonKey(connector);
+            if (idleReason != null) {
+                blocker = Optional.of(Component.translatable(idleReason));
             }
             group = Optional.of(Component.translatable("theurgy.apparatus.hud.mercury_flux_connector.targets", connector.getCachedSinkCount()));
             extra = Optional.of(Component.translatable("theurgy.apparatus.hud.mercury_flux_colour",
                     LogisticsColours.displayName(connector.colour())));
         }
         return new ApparatusHudSnapshot(blockName, false, true, false, -1.0F, blocker, contents,
-                new PartStatus(status, group, extra));
+                new PartStatus(status, group, extra, rows));
+    }
+
+    public static @Nullable String connectorIdleReasonKey(LogisticsMercuryFluxConnectorBlockEntity connector) {
+        if (connector.leafNode().legacyDisabled()) {
+            return "theurgy.apparatus.mercury_flux_connector.status.legacy_disabled";
+        }
+        if (!connector.isEnabled()) {
+            return "theurgy.apparatus.mercury_flux_connector.status.disabled";
+        }
+        if (connector.leafNode().buffer().getAmountAsInt() <= 0) {
+            return "theurgy.apparatus.mercury_flux_connector.status.no_flux";
+        }
+        if (connector.getCachedSinkCount() <= 0) {
+            return "theurgy.apparatus.mercury_flux_connector.status.no_targets";
+        }
+        if (connector.getFlowRatePerTick() <= 0) {
+            return "theurgy.apparatus.mercury_flux_connector.status.targets_full";
+        }
+        return null;
+    }
+
+    private static ApparatusHudSnapshot connectionNodeSnapshot(LevelReader level, BlockPos pos) {
+        Component blockName = level.getBlockState(pos).getBlock().getName();
+        LogisticsNetworkStats stats = level instanceof Level concrete ? LogisticsNetworkStats.forNode(concrete, pos)
+                : LogisticsNetworkStats.EMPTY;
+        PartStatus part = new PartStatus(
+                Optional.of(Component.translatable(TheurgyConstants.I18n.Message.LOGISTICS_NODE_WIRES, stats.wires())),
+                Optional.of(Component.translatable(TheurgyConstants.I18n.Message.LOGISTICS_NODE_CONNECTORS, stats.connectors())),
+                Optional.empty()
+        );
+        return new ApparatusHudSnapshot(blockName, false, true, false, -1.0F, Optional.empty(),
+                BlockContents.EMPTY, part);
+    }
+
+    private static ApparatusHudSnapshot connectorSnapshot(LevelReader level, BlockPos pos, LogisticsConnectorKind kind,
+                                                          Direction currentSide, Direction defaultSide, BlockPos targetPos,
+                                                          @Nullable DyeColor colour, ItemStack filter,
+                                                          LogisticsConnectorStatus.ConnectorState status) {
+        Component blockName = level.getBlockState(pos).getBlock().getName();
+        BlockContents contents = gatherBlockContents(level, pos);
+        List<PartStatus.Row> rows = new ArrayList<>();
+        var direction = level.getBlockState(pos).getValue(LogisticsConnectorDirection.PROPERTY);
+        rows.add(new PartStatus.Row(Component.translatable(TheurgyConstants.I18n.Message.CONNECTOR_HUD_DIRECTION,
+                direction == LogisticsConnectorDirection.TAKES_OUT
+                        ? Component.translatable(TheurgyConstants.I18n.Message.CONNECTOR_HUD_TAKES_OUT)
+                        : Component.translatable(TheurgyConstants.I18n.Message.CONNECTOR_HUD_PUTS_IN)),
+                ApparatusInfoRow.NEUTRAL_COLOR));
+        rows.add(new PartStatus.Row(Component.translatable(TheurgyConstants.I18n.Message.CONNECTOR_HUD_TARGET,
+                targetName(level, targetPos), targetPos.getX(), targetPos.getY(), targetPos.getZ()),
+                ApparatusInfoRow.NEUTRAL_COLOR));
+        if (currentSide != defaultSide) {
+            rows.add(new PartStatus.Row(Component.translatable(TheurgyConstants.I18n.Message.CONNECTOR_HUD_SIDE,
+                    LogisticsConnectorSideCycler.sideName(currentSide)), ApparatusInfoRow.NEUTRAL_COLOR));
+        }
+        rows.add(new PartStatus.Row(Component.translatable(TheurgyConstants.I18n.Message.CONNECTOR_HUD_FILTER,
+                filter.isEmpty()
+                        ? Component.translatable(TheurgyConstants.I18n.Message.CONNECTOR_HUD_FILTER_NONE)
+                        : filter.getHoverName()), ApparatusInfoRow.NEUTRAL_COLOR));
+        rows.add(new PartStatus.Row(status.stateLine(kind),
+                status.transferring() ? ApparatusInfoRow.VALID_COLOR : ApparatusInfoRow.WARNING_COLOR));
+        rows.add(new PartStatus.Row(Component.translatable("theurgy.apparatus.hud.mercury_flux_colour",
+                LogisticsColours.displayName(colour)), ApparatusInfoRow.HINT_COLOR));
+        return new ApparatusHudSnapshot(blockName, false, true, false, -1.0F, Optional.empty(), contents,
+                new PartStatus(Optional.empty(), Optional.empty(), Optional.empty(), rows));
+    }
+
+    private static ApparatusHudSnapshot wireEndpointSnapshot(LevelReader level, BlockPos pos) {
+        Component blockName = level.getBlockState(pos).getBlock().getName();
+        BlockContents contents = gatherBlockContents(level, pos);
+        return new ApparatusHudSnapshot(blockName, false, true, false, -1.0F, Optional.empty(),
+                contents, PartStatus.NONE);
     }
 
     private static Component targetName(LevelReader level, BlockPos pos) {
@@ -495,7 +656,7 @@ public record ApparatusHudSnapshot(
         } else if (be instanceof PrincipleStorageBlockEntity<?> principleStorage) {
             addMergedItem(items, principleStorage.getStoredStack());
         } else {
-            var itemHandler = level.getCapability(CapabilityRegistry.ITEM_HANDLER, pos, state, be, null);
+            var itemHandler = getBlockCapabilityForHud(level, pos, state, be, CapabilityRegistry.ITEM_HANDLER);
             if (itemHandler != null) {
                 for (int i = 0; i < itemHandler.size(); i++) {
                     addMergedItem(items, ItemUtil.getStack(itemHandler, i));
@@ -524,7 +685,7 @@ public record ApparatusHudSnapshot(
                 ));
             }
         } else {
-            var fluidHandler = level.getCapability(CapabilityRegistry.FLUID_HANDLER, pos, state, be, null);
+            var fluidHandler = getBlockCapabilityForHud(level, pos, state, be, CapabilityRegistry.FLUID_HANDLER);
             if (fluidHandler != null) {
                 int tanks = FluidStorageHelper.getTanks(fluidHandler);
                 for (int i = 0; i < tanks; i++) {
@@ -544,7 +705,7 @@ public record ApparatusHudSnapshot(
         }
 
         Optional<FluxEntry> mercuryFlux = Optional.empty();
-        var fluxHandler = level.getCapability(CapabilityRegistry.MERCURY_FLUX_HANDLER, pos, state, be, null);
+        var fluxHandler = getBlockCapabilityForHud(level, pos, state, be, CapabilityRegistry.MERCURY_FLUX_HANDLER);
         if (fluxHandler != null && fluxHandler.getCapacityAsInt() > 0) {
             int blocks = be instanceof MercuryFluxBatteryBlockEntity battery
                     ? battery.getBankBlockCount()
@@ -553,6 +714,15 @@ public record ApparatusHudSnapshot(
         }
 
         return new BlockContents(items, fluids, mercuryFlux);
+    }
+
+    private static <T> @Nullable T getBlockCapabilityForHud(Level level, BlockPos pos, BlockState state,
+                                                            @Nullable BlockEntity be,
+                                                            BlockCapability<T, @Nullable Direction> capability) {
+        if (be instanceof LogisticsCapabilityProxyBlockEntity proxy) {
+            return proxy.peekProbeCapability(capability);
+        }
+        return level.getCapability(capability, pos, state, be, null);
     }
 
     private static void addMergedItem(List<ItemStack> items, ItemStack stack) {

@@ -5,6 +5,7 @@
 package com.klikli_dev.theurgy.datagen.tag;
 
 import com.klikli_dev.theurgy.Theurgy;
+import com.klikli_dev.theurgy.content.apparatus.logistics.legacy.LegacyLogisticsRegistry;
 import com.klikli_dev.theurgy.registry.BlockRegistry;
 import com.klikli_dev.theurgy.registry.BlockTagRegistry;
 import net.minecraft.core.HolderLookup;
@@ -86,11 +87,14 @@ public class TheurgyBlockTagsProvider extends BlockTagsProvider {
                 .add(BlockRegistry.INCUBATOR_SULFUR_VESSEL.get())
                 .add(BlockRegistry.LOGISTICS_NEXUS.get())
                 .add(BlockRegistry.MERCURY_CATALYST.get())
+                .add(BlockRegistry.MERCURY_CAPACITOR.get())
                 .add(BlockRegistry.EXCITATION_COIL.get())
                 .add(BlockRegistry.MERCURY_FLUX_BATTERY.get())
                 .add(BlockRegistry.CALORIC_FLUX_EMITTER.get())
                 .add(BlockRegistry.SULFURIC_FLUX_EMITTER.get())
+                .add(BlockRegistry.MERCURY_FLUX_EMITTER.get())
                 .add(BlockRegistry.MERCURY_FLUX_RELAY.get())
+                .add(BlockRegistry.MERCURY_FLUX_RECEIVER.get())
                 .add(BlockRegistry.REFORMATION_SOURCE_PEDESTAL.get())
                 .add(BlockRegistry.REFORMATION_TARGET_PEDESTAL.get())
                 .add(BlockRegistry.REFORMATION_RESULT_PEDESTAL.get())
@@ -102,7 +106,12 @@ public class TheurgyBlockTagsProvider extends BlockTagsProvider {
                 .add(BlockRegistry.LOGISTICS_FLUID_CONNECTOR.get())
                 .add(BlockRegistry.LOGISTICS_CAPABILITY_PROBE.get())
                 .add(BlockRegistry.LOGISTICS_CAPABILITY_PROXY.get())
-                .add(BlockRegistry.LOGISTICS_MERCURY_FLUX_CONNECTOR.get());
+                .add(BlockRegistry.LOGISTICS_MERCURY_FLUX_CONNECTOR.get())
+                //legacy logistics blocks
+                .add(LegacyLogisticsRegistry.LEGACY_LOGISTICS_ITEM_INSERTER.get())
+                .add(LegacyLogisticsRegistry.LEGACY_LOGISTICS_ITEM_EXTRACTOR.get())
+                .add(LegacyLogisticsRegistry.LEGACY_LOGISTICS_FLUID_INSERTER.get())
+                .add(LegacyLogisticsRegistry.LEGACY_LOGISTICS_FLUID_EXTRACTOR.get());
         this.tag(BlockTags.NEEDS_STONE_TOOL).addTag(BlockTagRegistry.SAL_AMMONIAC_ORES);
 
         this.tag(BlockTagRegistry.ZINC_ORES)
@@ -169,46 +178,6 @@ public class TheurgyBlockTagsProvider extends BlockTagsProvider {
                 .addTag(BlockTagRegistry.ZINC_ORES)
                 .add(BlockRegistry.ZINC_BLOCK.get())
                 .add(BlockRegistry.RAW_ZINC_BLOCK.get())
-                .add(BlockRegistry.BRASS_BLOCK.get())
-                .add(BlockRegistry.BRASS_PIPE.get())
-                .add(BlockRegistry.HEATER.get())
-                .add(BlockRegistry.MERCURIAL_HEATER.get())
-                .add(BlockRegistry.CALCINATION_KILN.get())
-                .add(BlockRegistry.CRYSTALLIZER.get())
-                .add(BlockRegistry.TANK.get())
-                .add(BlockRegistry.COLLECTOR.get())
-                .add(BlockRegistry.STEAM_ENGINE.get())
-                .add(BlockRegistry.MERCURIAL_ENGINE.get())
-                .add(BlockRegistry.MERCURIAL_ENGINE_PEDESTAL.get())
-                .add(BlockRegistry.BOILER.get())
-                .add(BlockRegistry.BELLOWS.get())
-                .add(BlockRegistry.GRINDER.get())
-                .add(BlockRegistry.PULLEY.get())
-                .add(BlockRegistry.GEARBOX.get())
-                .add(BlockRegistry.PUMP.get())
-                .add(BlockRegistry.DISTILLATION_CHAMBER.get())
-                .add(BlockRegistry.MACERATION_VESSEL.get())
-                .add(BlockRegistry.PELICAN_VESSEL.get())
-                .add(BlockRegistry.PELICAN_SIPHON.get())
-                .add(BlockRegistry.SAL_AMMONIAC_ACCUMULATOR.get())
-                .add(BlockRegistry.SAL_AMMONIAC_CONDENSER.get())
-                .add(BlockRegistry.INCUBATION_PEDESTAL.get())
-                .add(BlockRegistry.INCUBATION_CHAMBER.get())
-                .add(BlockRegistry.DIGESTION_VESSEL.get())
-                .add(BlockRegistry.FERMENTER.get())
-                .add(BlockRegistry.ALUDEL.get())
-                .add(BlockRegistry.REFORMATION_STILL.get())
-                .add(BlockRegistry.SALT_VESSEL.get())
-                .add(BlockRegistry.MERCURY_VESSEL.get())
-                .add(BlockRegistry.SULFUR_VESSEL.get())
-                .add(BlockRegistry.SULFUR_REGULATOR.get())
-                .add(BlockRegistry.COAGULATION_MOLD.get())
-                .add(BlockRegistry.FLUX_COIL.get())
-                .add(BlockRegistry.CENTRIFUGE_MOTOR.get())
-                .add(BlockRegistry.CENTRIFUGE_CHAMBER.get())
-                .add(BlockRegistry.CENTRIFUGE_CAP.get())
-                .add(BlockRegistry.EXCITATION_COIL.get())
-                .add(BlockRegistry.MERCURY_FLUX_BATTERY.get())
-                .add(BlockRegistry.MERCURY_FLUX_RELAY.get());
+                .add(BlockRegistry.BRASS_BLOCK.get());
     }
 }

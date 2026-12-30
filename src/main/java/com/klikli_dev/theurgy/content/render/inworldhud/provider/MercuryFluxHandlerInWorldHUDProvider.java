@@ -8,6 +8,7 @@ import com.klikli_dev.theurgy.TheurgyConstants;
 import com.klikli_dev.theurgy.content.apparatus.logisticsmercuryfluxconnector.LogisticsMercuryFluxConnectorBlockEntity;
 import com.klikli_dev.theurgy.content.apparatus.mercuryfluxbattery.MercuryFluxBatteryBlockEntity;
 import com.klikli_dev.theurgy.content.apparatus.mercuryflux.MercuryFluxTransporterBlockEntity;
+import com.klikli_dev.theurgy.content.apparatus.mercuryfluxreceiver.MercuryFluxReceiverBlockEntity;
 import com.klikli_dev.theurgy.content.render.inworldhud.InWorldHUDBuilder;
 import com.klikli_dev.theurgy.content.render.inworldhud.InWorldHUDProvider;
 import com.klikli_dev.theurgy.registry.CapabilityRegistry;
@@ -31,6 +32,7 @@ public class MercuryFluxHandlerInWorldHUDProvider implements InWorldHUDProvider 
     @Override
     public boolean applies(Level level, BlockPos pos, BlockState state, @Nullable BlockEntity blockEntity) {
         if (blockEntity instanceof MercuryFluxTransporterBlockEntity
+                || blockEntity instanceof MercuryFluxReceiverBlockEntity
                 || blockEntity instanceof LogisticsMercuryFluxConnectorBlockEntity) {
             return false;
         }

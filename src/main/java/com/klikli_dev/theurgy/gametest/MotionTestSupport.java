@@ -213,7 +213,7 @@ public final class MotionTestSupport {
             return mounts;
         }
         for (Direction side : Direction.values()) {
-            if (!pulleyHost.allowsPulleyOn(hostState, side)) {
+            if (!pulleyHost.allowsPulleyOn(helper.getLevel(), host, hostState, side)) {
                 continue;
             }
             BlockPos candidate = host.relative(side);

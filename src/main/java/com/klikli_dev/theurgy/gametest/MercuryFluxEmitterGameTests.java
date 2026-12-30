@@ -5,11 +5,16 @@
 package com.klikli_dev.theurgy.gametest;
 
 import com.klikli_dev.theurgy.content.apparatus.logisticsmercuryfluxconnector.LogisticsMercuryFluxConnectorBlockEntity;
+import com.klikli_dev.theurgy.content.apparatus.mercurycapacitor.SideMode;
 import com.klikli_dev.theurgy.content.apparatus.mercuryfluxbattery.MercuryFluxBatteryBlockEntity;
+import com.klikli_dev.theurgy.content.apparatus.mercuryfluxreceiver.MercuryFluxReceiverBlockEntity;
 import com.klikli_dev.theurgy.content.apparatus.mercurycatalyst.MercuryCatalystBlockEntity;
 import com.klikli_dev.theurgy.content.apparatus.mercuryfluxemitter.MercuryFluxBeamGeometry;
+import com.klikli_dev.theurgy.content.apparatus.mercuryfluxemitter.MercuryFluxBeamLineOfSight;
 import com.klikli_dev.theurgy.content.apparatus.mercuryfluxemitter.MercuryFluxEmitterBlockEntity;
 import com.klikli_dev.theurgy.content.apparatus.mercuryfluxemitter.MercuryFluxEmitterGeometry;
+import com.klikli_dev.theurgy.content.apparatus.mercuryflux.MercuryFluxAim;
+import com.klikli_dev.theurgy.content.apparatus.mercuryflux.MercuryFluxClientAim;
 import com.klikli_dev.theurgy.content.apparatus.mercuryflux.MercuryFluxTransporterRange;
 import com.klikli_dev.theurgy.content.apparatus.mercuryflux.MercuryFluxTransporterSelectedPoint;
 import com.klikli_dev.theurgy.content.apparatus.mercuryflux.MercuryFluxTransporterStatus;
@@ -27,6 +32,7 @@ import net.minecraft.world.item.DyeColor;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.GameType;
 import net.minecraft.world.level.block.Blocks;
+import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.properties.BlockStateProperties;
 import net.minecraft.world.level.storage.TagValueInput;
 import net.minecraft.world.level.storage.TagValueOutput;
@@ -36,7 +42,10 @@ import net.minecraft.world.phys.Vec3;
 import net.minecraft.world.phys.shapes.VoxelShape;
 import net.neoforged.neoforge.transfer.item.ItemResource;
 import net.neoforged.neoforge.transfer.transaction.Transaction;
+import org.joml.Quaternionf;
+import org.joml.Vector3f;
 
+import java.util.ArrayList;
 import java.util.List;
 
 public class MercuryFluxEmitterGameTests {
@@ -71,16 +80,19 @@ public class MercuryFluxEmitterGameTests {
     // --- Target Selection (Linking) ---
 
     public static void linkTarget(GameTestHelper helper) {
-        // Setup: Catalyst generates flux, Emitter on top, Battery a few blocks away
+        // Setup: Catalyst generates flux, Emitter on top, Receiver feeding a Battery a few blocks away
+        BlockPos receiverPos = new BlockPos(4, 1, 2);
         helper.setBlock(CATALYST_POS, BlockRegistry.MERCURY_CATALYST.get());
         helper.setBlock(EMITTER_POS, BlockRegistry.MERCURY_FLUX_EMITTER.get()
                 .defaultBlockState().setValue(BlockStateProperties.FACING, Direction.UP));
         helper.setBlock(BATTERY_POS, BlockRegistry.MERCURY_FLUX_BATTERY.get());
+        helper.setBlock(receiverPos, BlockRegistry.MERCURY_FLUX_RECEIVER.get()
+                .defaultBlockState().setValue(BlockStateProperties.FACING, Direction.WEST));
 
         helper.runAtTickTime(1, () -> {
             var emitter = helper.getBlockEntity(EMITTER_POS, MercuryFluxEmitterBlockEntity.class);
             emitter.setSelectedPoints(
-                    List.of(new MercuryFluxTransporterSelectedPoint(helper.absolutePos(BATTERY_POS)))
+                    List.of(new MercuryFluxTransporterSelectedPoint(helper.absolutePos(receiverPos)))
             );
         });
 
@@ -93,15 +105,18 @@ public class MercuryFluxEmitterGameTests {
     // --- Flux Transfer Test ---
 
     public static void transferFluxFromCatalystToBattery(GameTestHelper helper) {
+        BlockPos receiverPos = new BlockPos(4, 1, 2);
         helper.setBlock(CATALYST_POS, BlockRegistry.MERCURY_CATALYST.get());
         helper.setBlock(EMITTER_POS, BlockRegistry.MERCURY_FLUX_EMITTER.get()
                 .defaultBlockState().setValue(BlockStateProperties.FACING, Direction.UP));
         helper.setBlock(BATTERY_POS, BlockRegistry.MERCURY_FLUX_BATTERY.get());
+        helper.setBlock(receiverPos, BlockRegistry.MERCURY_FLUX_RECEIVER.get()
+                .defaultBlockState().setValue(BlockStateProperties.FACING, Direction.WEST));
 
         helper.runAtTickTime(1, () -> {
             var emitter = helper.getBlockEntity(EMITTER_POS, MercuryFluxEmitterBlockEntity.class);
             emitter.setSelectedPoints(
-                    List.of(new MercuryFluxTransporterSelectedPoint(helper.absolutePos(BATTERY_POS)))
+                    List.of(new MercuryFluxTransporterSelectedPoint(helper.absolutePos(receiverPos)))
             );
         });
 
@@ -124,22 +139,28 @@ public class MercuryFluxEmitterGameTests {
     public static void rateAndConservation(GameTestHelper helper) {
         BlockPos emitterPos = new BlockPos(2, 2, 4);
         BlockPos batteryPos = new BlockPos(10, 1, 4);
+        BlockPos receiverPos = new BlockPos(9, 1, 4);
         helper.setBlock(emitterPos, BlockRegistry.MERCURY_FLUX_EMITTER.get());
         helper.setBlock(batteryPos, BlockRegistry.MERCURY_FLUX_BATTERY.get());
+        helper.setBlock(receiverPos, BlockRegistry.MERCURY_FLUX_RECEIVER.get()
+                .defaultBlockState().setValue(BlockStateProperties.FACING, Direction.WEST));
         helper.runAfterDelay(1, () -> {
             var emitter = helper.getBlockEntity(emitterPos, MercuryFluxEmitterBlockEntity.class);
-            emitter.setSelectedPoints(List.of(new MercuryFluxTransporterSelectedPoint(helper.absolutePos(batteryPos))));
+            emitter.setSelectedPoints(List.of(new MercuryFluxTransporterSelectedPoint(helper.absolutePos(receiverPos))));
             emitter.mercuryFluxHandler.set(1000);
             long start = helper.getLevel().getGameTime();
             helper.runAfterDelay(20, () -> {
                 var battery = helper.getBlockEntity(batteryPos, MercuryFluxBatteryBlockEntity.class);
+                var receiver = helper.getBlockEntity(receiverPos, MercuryFluxReceiverBlockEntity.class);
                 long elapsed = Math.max(1, helper.getLevel().getGameTime() - start);
                 int moved = battery.getBankStoredFlux() > Integer.MAX_VALUE ? Integer.MAX_VALUE : (int) battery.getBankStoredFlux();
                 helper.assertTrue(moved > 0, "Emitter must move flux, moved=" + moved);
                 double rate = moved / (double) elapsed;
                 helper.assertTrue(rate >= 32.0 && rate <= 48.0, "Emitter rate should be about 40 flux/t, got " + rate);
                 int remaining = emitter.mercuryFluxHandler.getAmountAsInt();
-                helper.assertTrue(moved + remaining == 1000, "No flux may be lost or created: " + moved + " + " + remaining);
+                int buffered = receiver.fluxHandler.getAmountAsInt();
+                helper.assertTrue(moved + buffered + remaining == 1000,
+                        "No flux may be lost or created: " + moved + " + " + buffered + " + " + remaining);
                 helper.assertTrue(emitter.getFlowRatePerTick() == 40, "Active flow display should be 40 flux/t, got " + emitter.getFlowRatePerTick());
                 helper.assertTrue(emitter.getStatus() == MercuryFluxTransporterStatus.ACTIVE, "Emitter should be active, got " + emitter.getStatus());
                 helper.succeed();
@@ -150,13 +171,16 @@ public class MercuryFluxEmitterGameTests {
     public static void lineOfSightBlockedAndResumes(GameTestHelper helper) {
         BlockPos emitterPos = new BlockPos(2, 2, 8);
         BlockPos batteryPos = new BlockPos(10, 1, 8);
+        BlockPos receiverPos = new BlockPos(9, 1, 8);
         BlockPos blockerPos = new BlockPos(5, 2, 8);
         helper.setBlock(emitterPos, BlockRegistry.MERCURY_FLUX_EMITTER.get());
         helper.setBlock(batteryPos, BlockRegistry.MERCURY_FLUX_BATTERY.get());
+        helper.setBlock(receiverPos, BlockRegistry.MERCURY_FLUX_RECEIVER.get()
+                .defaultBlockState().setValue(BlockStateProperties.FACING, Direction.WEST));
         helper.setBlock(blockerPos, Blocks.STONE);
         helper.runAfterDelay(1, () -> {
             var emitter = helper.getBlockEntity(emitterPos, MercuryFluxEmitterBlockEntity.class);
-            emitter.setSelectedPoints(List.of(new MercuryFluxTransporterSelectedPoint(helper.absolutePos(batteryPos))));
+            emitter.setSelectedPoints(List.of(new MercuryFluxTransporterSelectedPoint(helper.absolutePos(receiverPos))));
             emitter.mercuryFluxHandler.set(1000);
             helper.runAfterDelay(20, () -> {
                 var battery = helper.getBlockEntity(batteryPos, MercuryFluxBatteryBlockEntity.class);
@@ -175,14 +199,17 @@ public class MercuryFluxEmitterGameTests {
     public static void redstoneDisablesAndResumes(GameTestHelper helper) {
         BlockPos emitterPos = new BlockPos(2, 2, 4);
         BlockPos batteryPos = new BlockPos(8, 1, 4);
+        BlockPos receiverPos = new BlockPos(7, 1, 4);
         BlockPos redstonePos = new BlockPos(1, 2, 4);
         helper.setBlock(new BlockPos(2, 1, 4), Blocks.STONE);
         helper.setBlock(emitterPos, BlockRegistry.MERCURY_FLUX_EMITTER.get());
         helper.setBlock(batteryPos, BlockRegistry.MERCURY_FLUX_BATTERY.get());
+        helper.setBlock(receiverPos, BlockRegistry.MERCURY_FLUX_RECEIVER.get()
+                .defaultBlockState().setValue(BlockStateProperties.FACING, Direction.WEST));
         helper.setBlock(redstonePos, Blocks.REDSTONE_BLOCK);
         helper.runAfterDelay(1, () -> {
             var emitter = helper.getBlockEntity(emitterPos, MercuryFluxEmitterBlockEntity.class);
-            emitter.setSelectedPoints(List.of(new MercuryFluxTransporterSelectedPoint(helper.absolutePos(batteryPos))));
+            emitter.setSelectedPoints(List.of(new MercuryFluxTransporterSelectedPoint(helper.absolutePos(receiverPos))));
             emitter.mercuryFluxHandler.set(1000);
             helper.runAfterDelay(10, () -> {
                 var battery = helper.getBlockEntity(batteryPos, MercuryFluxBatteryBlockEntity.class);
@@ -200,22 +227,27 @@ public class MercuryFluxEmitterGameTests {
         BlockPos emitterA = new BlockPos(2, 2, 2);
         BlockPos emitterB = new BlockPos(10, 2, 10);
         BlockPos batteryPos = new BlockPos(14, 1, 12);
+        BlockPos receiverPos = new BlockPos(13, 1, 12);
         helper.setBlock(emitterA, BlockRegistry.MERCURY_FLUX_EMITTER.get());
         helper.setBlock(emitterB, BlockRegistry.MERCURY_FLUX_EMITTER.get());
         helper.setBlock(batteryPos, BlockRegistry.MERCURY_FLUX_BATTERY.get());
+        helper.setBlock(receiverPos, BlockRegistry.MERCURY_FLUX_RECEIVER.get()
+                .defaultBlockState().setValue(BlockStateProperties.FACING, Direction.WEST));
         helper.runAfterDelay(1, () -> {
             var a = helper.getBlockEntity(emitterA, MercuryFluxEmitterBlockEntity.class);
             var b = helper.getBlockEntity(emitterB, MercuryFluxEmitterBlockEntity.class);
             a.setSelectedPoints(List.of(new MercuryFluxTransporterSelectedPoint(helper.absolutePos(emitterB))));
-            b.setSelectedPoints(List.of(new MercuryFluxTransporterSelectedPoint(helper.absolutePos(batteryPos))));
+            b.setSelectedPoints(List.of(new MercuryFluxTransporterSelectedPoint(helper.absolutePos(receiverPos))));
             a.mercuryFluxHandler.set(1000);
         });
 
         helper.succeedWhen(() -> {
             var a = helper.getBlockEntity(emitterA, MercuryFluxEmitterBlockEntity.class);
             var b = helper.getBlockEntity(emitterB, MercuryFluxEmitterBlockEntity.class);
+            var receiver = helper.getBlockEntity(receiverPos, MercuryFluxReceiverBlockEntity.class);
             var battery = helper.getBlockEntity(batteryPos, MercuryFluxBatteryBlockEntity.class);
-            long total = battery.getBankStoredFlux() + a.mercuryFluxHandler.getAmountAsInt() + b.mercuryFluxHandler.getAmountAsInt();
+            long total = battery.getBankStoredFlux() + receiver.fluxHandler.getAmountAsInt()
+                    + a.mercuryFluxHandler.getAmountAsInt() + b.mercuryFluxHandler.getAmountAsInt();
             helper.assertTrue(battery.getBankStoredFlux() > 0, "Flux should relay through emitter B to the battery");
             helper.assertTrue(total == 1000, "Relay must conserve flux, total=" + total);
         });
@@ -265,15 +297,18 @@ public class MercuryFluxEmitterGameTests {
         BlockPos emitterPos = new BlockPos(8, 2, 4);
         BlockPos bankA = new BlockPos(13, 2, 4);
         BlockPos bankB = new BlockPos(14, 2, 4);
+        BlockPos receiverPos = new BlockPos(12, 2, 4);
         helper.setBlock(connectorPos, BlockRegistry.LOGISTICS_MERCURY_FLUX_CONNECTOR.get()
                 .defaultBlockState().setValue(BlockStateProperties.FACING, Direction.EAST));
         helper.setBlock(emitterPos, BlockRegistry.MERCURY_FLUX_EMITTER.get());
         helper.setBlock(bankA, BlockRegistry.MERCURY_FLUX_BATTERY.get());
         helper.setBlock(bankB, BlockRegistry.MERCURY_FLUX_BATTERY.get());
+        helper.setBlock(receiverPos, BlockRegistry.MERCURY_FLUX_RECEIVER.get()
+                .defaultBlockState().setValue(BlockStateProperties.FACING, Direction.WEST));
         helper.runAfterDelay(1, () -> {
             connectWithWire(helper, connectorPos, emitterPos);
             var emitter = helper.getBlockEntity(emitterPos, MercuryFluxEmitterBlockEntity.class);
-            emitter.setSelectedPoints(List.of(new MercuryFluxTransporterSelectedPoint(helper.absolutePos(bankA))));
+            emitter.setSelectedPoints(List.of(new MercuryFluxTransporterSelectedPoint(helper.absolutePos(receiverPos))));
             var connector = helper.getBlockEntity(connectorPos, LogisticsMercuryFluxConnectorBlockEntity.class);
             helper.assertTrue(connector.leafNode().cachedSinkTargets().contains(helper.absolutePos(emitterPos)),
                     "Emitter must be a cached wire sink at its colour");
@@ -291,15 +326,18 @@ public class MercuryFluxEmitterGameTests {
         BlockPos connectorPos = new BlockPos(2, 2, 4);
         BlockPos emitterPos = new BlockPos(8, 2, 4);
         BlockPos batteryPos = new BlockPos(13, 1, 4);
+        BlockPos receiverPos = new BlockPos(12, 1, 4);
         helper.setBlock(connectorPos, BlockRegistry.LOGISTICS_MERCURY_FLUX_CONNECTOR.get()
                 .defaultBlockState().setValue(BlockStateProperties.FACING, Direction.EAST));
         helper.setBlock(emitterPos, BlockRegistry.MERCURY_FLUX_EMITTER.get());
         helper.setBlock(batteryPos, BlockRegistry.MERCURY_FLUX_BATTERY.get());
+        helper.setBlock(receiverPos, BlockRegistry.MERCURY_FLUX_RECEIVER.get()
+                .defaultBlockState().setValue(BlockStateProperties.FACING, Direction.WEST));
         helper.runAfterDelay(1, () -> {
             connectWithWire(helper, connectorPos, emitterPos);
             var connector = helper.getBlockEntity(connectorPos, LogisticsMercuryFluxConnectorBlockEntity.class);
             var emitter = helper.getBlockEntity(emitterPos, MercuryFluxEmitterBlockEntity.class);
-            emitter.setSelectedPoints(List.of(new MercuryFluxTransporterSelectedPoint(helper.absolutePos(batteryPos))));
+            emitter.setSelectedPoints(List.of(new MercuryFluxTransporterSelectedPoint(helper.absolutePos(receiverPos))));
             connector.colour(DyeColor.RED);
             emitter.colour(DyeColor.BLUE);
             insertFlux(connector.leafNode().buffer(), 1000);
@@ -464,31 +502,44 @@ public class MercuryFluxEmitterGameTests {
                 "A diagonal target beyond 16 blocks must be out of range");
 
         BlockPos emitterPos = new BlockPos(1, 1, 2);
-        BlockPos batteryPos = new BlockPos(17, 1, 2);
+        BlockPos receiverPos = new BlockPos(17, 1, 2);
+        BlockPos batteryPos = new BlockPos(17, 2, 2);
         BlockPos outOfRangeEmitterPos = new BlockPos(0, 1, 4);
-        BlockPos outOfRangeBatteryPos = new BlockPos(17, 1, 4);
+        BlockPos outOfRangeReceiverPos = new BlockPos(17, 1, 4);
+        BlockPos outOfRangeBatteryPos = new BlockPos(17, 2, 4);
         BlockPos feSourcePos = new BlockPos(1, 1, 6);
         BlockPos feTargetPos = new BlockPos(17, 1, 6);
         BlockPos relayPos = new BlockPos(1, 1, 8);
-        BlockPos relayBatteryPos = new BlockPos(17, 1, 8);
+        BlockPos relayReceiverPos = new BlockPos(17, 1, 8);
+        BlockPos relayBatteryPos = new BlockPos(17, 2, 8);
 
         helper.setBlock(emitterPos, BlockRegistry.MERCURY_FLUX_EMITTER.get());
+        helper.setBlock(receiverPos, BlockRegistry.MERCURY_FLUX_RECEIVER.get()
+                .defaultBlockState().setValue(BlockStateProperties.FACING, Direction.DOWN));
         helper.setBlock(batteryPos, BlockRegistry.MERCURY_FLUX_BATTERY.get());
         helper.setBlock(outOfRangeEmitterPos, BlockRegistry.MERCURY_FLUX_EMITTER.get());
+        helper.setBlock(outOfRangeReceiverPos, BlockRegistry.MERCURY_FLUX_RECEIVER.get()
+                .defaultBlockState().setValue(BlockStateProperties.FACING, Direction.DOWN));
         helper.setBlock(outOfRangeBatteryPos, BlockRegistry.MERCURY_FLUX_BATTERY.get());
         helper.setBlock(feSourcePos, BlockRegistry.MERCURY_FLUX_EMITTER.get());
         helper.setBlock(feTargetPos, BlockRegistry.MERCURY_FLUX_EMITTER.get());
         helper.setBlock(relayPos, BlockRegistry.MERCURY_FLUX_RELAY.get());
+        helper.setBlock(relayReceiverPos, BlockRegistry.MERCURY_FLUX_RECEIVER.get()
+                .defaultBlockState().setValue(BlockStateProperties.FACING, Direction.DOWN));
         helper.setBlock(relayBatteryPos, BlockRegistry.MERCURY_FLUX_BATTERY.get());
 
         helper.runAfterDelay(1, () -> {
+            helper.getBlockEntity(batteryPos, MercuryFluxBatteryBlockEntity.class).setSideMode(Direction.DOWN, SideMode.INPUT);
+            helper.getBlockEntity(outOfRangeBatteryPos, MercuryFluxBatteryBlockEntity.class).setSideMode(Direction.DOWN, SideMode.INPUT);
+            helper.getBlockEntity(relayBatteryPos, MercuryFluxBatteryBlockEntity.class).setSideMode(Direction.DOWN, SideMode.INPUT);
+
             var emitter = helper.getBlockEntity(emitterPos, MercuryFluxEmitterBlockEntity.class);
-            emitter.setSelectedPoints(List.of(new MercuryFluxTransporterSelectedPoint(helper.absolutePos(batteryPos))));
+            emitter.setSelectedPoints(List.of(new MercuryFluxTransporterSelectedPoint(helper.absolutePos(receiverPos))));
             helper.assertTrue(emitter.getSelectedPoints().size() == 1, "Emitter must keep a target at exactly 16 blocks");
             emitter.mercuryFluxHandler.set(1000);
 
             var outOfRange = helper.getBlockEntity(outOfRangeEmitterPos, MercuryFluxEmitterBlockEntity.class);
-            outOfRange.setSelectedPoints(List.of(new MercuryFluxTransporterSelectedPoint(helper.absolutePos(outOfRangeBatteryPos))));
+            outOfRange.setSelectedPoints(List.of(new MercuryFluxTransporterSelectedPoint(helper.absolutePos(outOfRangeReceiverPos))));
             helper.assertTrue(outOfRange.getSelectedPoints().isEmpty(), "Emitter must drop a target at 17 blocks");
 
             var feSource = helper.getBlockEntity(feSourcePos, MercuryFluxEmitterBlockEntity.class);
@@ -497,7 +548,7 @@ public class MercuryFluxEmitterGameTests {
             feSource.energyStorage.set(1000);
 
             var relay = helper.getBlockEntity(relayPos, MercuryFluxRelayBlockEntity.class);
-            relay.setSelectedPoints(List.of(new MercuryFluxTransporterSelectedPoint(helper.absolutePos(relayBatteryPos))));
+            relay.setSelectedPoints(List.of(new MercuryFluxTransporterSelectedPoint(helper.absolutePos(relayReceiverPos))));
             helper.assertTrue(relay.getSelectedPoints().size() == 1, "Relay must keep a target at exactly 16 blocks");
             relay.mercuryFluxHandler.set(1000);
 
@@ -509,9 +560,11 @@ public class MercuryFluxEmitterGameTests {
             });
 
             helper.runAfterDelay(30, () -> {
+                var receiver = helper.getBlockEntity(receiverPos, MercuryFluxReceiverBlockEntity.class);
                 var battery = helper.getBlockEntity(batteryPos, MercuryFluxBatteryBlockEntity.class);
                 helper.assertTrue(battery.getBankStoredFlux() > 0, "Emitter must transfer flux at exactly 16 blocks");
-                helper.assertTrue(battery.getBankStoredFlux() + emitter.mercuryFluxHandler.getAmountAsInt() == 1000,
+                helper.assertTrue(battery.getBankStoredFlux() + receiver.fluxHandler.getAmountAsInt()
+                                + emitter.mercuryFluxHandler.getAmountAsInt() == 1000,
                         "Emitter at 16 blocks must conserve flux");
 
                 var outOfRangeBattery = helper.getBlockEntity(outOfRangeBatteryPos, MercuryFluxBatteryBlockEntity.class);
@@ -522,16 +575,188 @@ public class MercuryFluxEmitterGameTests {
                 helper.assertTrue(feSource.energyStorage.getAmountAsInt() + feTarget.energyStorage.getAmountAsInt() == 1000,
                         "FE channel at 16 blocks must conserve energy");
 
+                var relayReceiver = helper.getBlockEntity(relayReceiverPos, MercuryFluxReceiverBlockEntity.class);
                 var relayBattery = helper.getBlockEntity(relayBatteryPos, MercuryFluxBatteryBlockEntity.class);
                 helper.assertTrue(relayBattery.getBankStoredFlux() > 0, "Relay must transfer flux at exactly 16 blocks");
-                helper.assertTrue(relayBattery.getBankStoredFlux() + relay.mercuryFluxHandler.getAmountAsInt() == 1000,
+                helper.assertTrue(relayBattery.getBankStoredFlux() + relayReceiver.fluxHandler.getAmountAsInt()
+                                + relay.mercuryFluxHandler.getAmountAsInt() == 1000,
                         "Relay at 16 blocks must conserve flux");
                 helper.succeed();
             });
         });
     }
 
+    // --- Aiming ---
+
+    public static void aimingMath(GameTestHelper helper) {
+        List<Vec3> directions = aimingDirections();
+        Vec3 blockCentre = new Vec3(0.5, 0.5, 0.5);
+        double tipDistance = MercuryFluxEmitterGeometry.AIMED_TIP_DISTANCE_PX;
+
+        for (Direction facing : Direction.values()) {
+            //Without a target the head rests along FACING at the authored crystal tip.
+            Quaternionf rest = new Quaternionf();
+            Vec3 restTip = MercuryFluxAim.tipLocal(facing, rest, tipDistance);
+            Vec3 restOrigin = MercuryFluxEmitterGeometry.beamOriginLocal(facing);
+            helper.assertTrue(restTip.distanceTo(restOrigin) < 1.0e-4,
+                    "Rest beam origin must stay at the crystal tip for facing " + facing
+                            + ": expected " + restOrigin + " got " + restTip);
+            Vec3 restDirection = restTip.subtract(blockCentre).normalize();
+            Vec3 facingDirection = new Vec3(facing.getStepX(), facing.getStepY(), facing.getStepZ());
+            helper.assertTrue(restDirection.dot(facingDirection) > 0.9999,
+                    "No-target head must rest along FACING " + facing + ", got direction " + restDirection);
+
+            for (Vec3 targetDirection : directions) {
+                Vec3 normalized = targetDirection.normalize();
+                Quaternionf head = MercuryFluxAim.headOrientation(facing, targetDirection);
+                Vec3 tip = MercuryFluxAim.tipLocal(facing, head, tipDistance);
+                Vec3 expectedTip = blockCentre.add(normalized.scale(tipDistance / 16.0));
+                helper.assertTrue(tip.distanceTo(expectedTip) < 1.0e-4,
+                        "Emitter crystal tip must point at target for facing " + facing + " direction " + targetDirection
+                                + ": expected " + expectedTip + " got " + tip);
+                Vec3 aimedDirection = tip.subtract(blockCentre).normalize();
+                helper.assertTrue(aimedDirection.dot(normalized) > 0.9999,
+                        "Emitter aimed tip direction must match target for facing " + facing + " direction " + targetDirection);
+
+                Vector3f euler = MercuryFluxAim.toGeckoLibEuler(head);
+                Quaternionf rebuilt = MercuryFluxAim.fromGeckoLibEuler(euler.x, euler.y, euler.z);
+                Vec3 rebuiltTip = MercuryFluxAim.tipLocal(facing, rebuilt, tipDistance);
+                helper.assertTrue(rebuiltTip.distanceTo(expectedTip) < 1.0e-3,
+                        "GeckoLib Euler decomposition must preserve emitter aim for facing " + facing
+                                + " direction " + targetDirection);
+            }
+        }
+
+        //Server side line of sight uses the fixed block-centre pivot, not the animated crystal tip.
+        BlockPos emitterPos = new BlockPos(2, 2, 2);
+        BlockState upState = BlockRegistry.MERCURY_FLUX_EMITTER.get().defaultBlockState()
+                .setValue(BlockStateProperties.FACING, Direction.UP);
+        var detached = new MercuryFluxEmitterBlockEntity(helper.absolutePos(emitterPos), upState);
+        helper.assertTrue(detached.getLineOfSightStartWorld().distanceTo(Vec3.atCenterOf(helper.absolutePos(emitterPos))) < 1.0e-6,
+                "Emitter line of sight must start at the fixed block pivot");
+        helper.assertTrue(detached.getHeadTipDistancePx() == tipDistance,
+                "Emitter head tip distance must match the aimed crystal tip");
+
+        //A support block under the emitter must not block a beam that leaves through another face.
+        emitterPos = new BlockPos(2, 2, 8);
+        BlockPos supportPos = new BlockPos(2, 1, 8);
+        BlockPos targetPos = new BlockPos(10, 1, 8);
+        helper.setBlock(supportPos, Blocks.STONE);
+        helper.setBlock(emitterPos, BlockRegistry.MERCURY_FLUX_EMITTER.get().defaultBlockState()
+                .setValue(BlockStateProperties.FACING, Direction.UP));
+        helper.setBlock(targetPos, BlockRegistry.MERCURY_FLUX_BATTERY.get());
+        var emitter = helper.getBlockEntity(emitterPos, MercuryFluxEmitterBlockEntity.class);
+        var level = helper.getLevel();
+        BlockPos emitterAbs = helper.absolutePos(emitterPos);
+        BlockPos targetAbs = helper.absolutePos(targetPos);
+        helper.assertTrue(MercuryFluxBeamLineOfSight.isClear(level, emitterAbs, targetAbs,
+                        emitter.getLineOfSightStartWorld(), Vec3.atCenterOf(targetAbs)),
+                "Emitter's own block and the block it is mounted on must not obstruct the beam");
+        helper.succeed();
+    }
+
+    public static void aimingAnimation(GameTestHelper helper) {
+        BlockPos posA = new BlockPos(4, 2, 4);
+        BlockPos target1 = new BlockPos(10, 2, 4);
+        BlockPos target2 = new BlockPos(4, 2, 10);
+        BlockState state = BlockRegistry.MERCURY_FLUX_EMITTER.get().defaultBlockState()
+                .setValue(BlockStateProperties.FACING, Direction.UP);
+        double tipDistance = MercuryFluxEmitterGeometry.AIMED_TIP_DISTANCE_PX;
+
+        //No target: the first update snaps to rest along FACING.
+        var resting = new MercuryFluxEmitterBlockEntity(helper.absolutePos(posA), state);
+        resting.setLevel(helper.getLevel());
+        MercuryFluxClientAim.forget(resting);
+        var restState = MercuryFluxClientAim.update(resting, 0.0);
+        helper.assertTrue(quaternionAngle(restState.headOrientation(), new Quaternionf()) < 1.0e-4F,
+                "Emitter without target must rest along FACING");
+        Vec3 restTip = MercuryFluxClientAim.beamOriginWorld(resting, 0.0);
+        Vec3 expectedRestTip = Vec3.atLowerCornerOf(helper.absolutePos(posA))
+                .add(MercuryFluxEmitterGeometry.beamOriginLocal(Direction.UP));
+        helper.assertTrue(restTip.distanceTo(expectedRestTip) < 1.0e-4,
+                "Resting emitter beam must leave from the authored crystal tip");
+        helper.runAfterDelay(1, () -> {
+            var emitterA = new MercuryFluxEmitterBlockEntity(helper.absolutePos(posA), state);
+            emitterA.setLevel(helper.getLevel());
+            emitterA.setSelectedPointsClient(List.of(new MercuryFluxTransporterSelectedPoint(helper.absolutePos(target1))));
+            var emitterB = new MercuryFluxEmitterBlockEntity(helper.absolutePos(posA), state);
+            emitterB.setLevel(helper.getLevel());
+            emitterB.setSelectedPointsClient(List.of(new MercuryFluxTransporterSelectedPoint(helper.absolutePos(target1))));
+
+            //First update after loading snaps straight to the target.
+            MercuryFluxClientAim.forget(emitterA);
+            MercuryFluxClientAim.forget(emitterB);
+            var snapped = MercuryFluxClientAim.update(emitterA, 0.0);
+            MercuryFluxClientAim.update(emitterB, 0.0);
+            Vec3 pivot = Vec3.atCenterOf(helper.absolutePos(posA));
+            Vec3 target1Direction = Vec3.atCenterOf(helper.absolutePos(target1)).subtract(pivot);
+            Quaternionf expectedHead = MercuryFluxAim.headOrientation(Direction.UP, target1Direction);
+            helper.assertTrue(quaternionAngle(snapped.headOrientation(), expectedHead) < 1.0e-4F,
+                    "First update after loading must snap emitter head to target");
+            Vec3 aimedTip = MercuryFluxClientAim.beamOriginWorld(emitterA, 0.0);
+            Vec3 expectedAimedTip = pivot.add(target1Direction.normalize().scale(tipDistance / 16.0));
+            helper.assertTrue(aimedTip.distanceTo(expectedAimedTip) < 1.0e-3,
+                    "Aimed beam must leave from the turned crystal tip");
+            helper.assertTrue(aimedTip.subtract(pivot).normalize().dot(target1Direction.normalize()) > 0.9999,
+                    "Aimed crystal tip must point at the target");
+
+            //Time-based turning: two half steps and one full step reach the same orientation.
+            for (var emitter : List.of(emitterA, emitterB)) {
+                emitter.setSelectedPointsClient(List.of(new MercuryFluxTransporterSelectedPoint(helper.absolutePos(target2))));
+            }
+            Quaternionf oneStep = MercuryFluxClientAim.update(emitterA, 0.1).headOrientation();
+            MercuryFluxClientAim.update(emitterB, 0.05);
+            Quaternionf twoSteps = MercuryFluxClientAim.update(emitterB, 0.1).headOrientation();
+            helper.assertTrue(quaternionAngle(oneStep, twoSteps) < 0.05F,
+                    "Frame-rate split must produce a close orientation, one=" + oneStep + " two=" + twoSteps);
+            Vec3 target2Direction = Vec3.atCenterOf(helper.absolutePos(target2)).subtract(pivot);
+            Quaternionf desired = MercuryFluxAim.headOrientation(Direction.UP, target2Direction);
+            helper.assertTrue(quaternionAngle(oneStep, desired) > 1.0e-3F,
+                    "Emitter head should turn smoothly, not snap on target change");
+
+            //Removing the target turns the head back to rest along FACING.
+            emitterA.setSelectedPointsClient(List.of());
+            double time = 0.1;
+            for (int i = 0; i < 40; i++) {
+                time += 0.5;
+                MercuryFluxClientAim.update(emitterA, time);
+            }
+            Quaternionf restAgain = MercuryFluxClientAim.headOrientation(emitterA, time);
+            helper.assertTrue(quaternionAngle(restAgain, new Quaternionf()) < 1.0e-2F,
+                    "Emitter without target must settle back along FACING, got " + restAgain);
+            MercuryFluxClientAim.clear();
+            helper.succeed();
+        });
+    }
+
     // --- Helpers ---
+
+    private static List<Vec3> aimingDirections() {
+        List<Vec3> directions = new ArrayList<>();
+        directions.add(new Vec3(0, 1, 0));
+        directions.add(new Vec3(0, -1, 0));
+        directions.add(new Vec3(1, 0, 0));
+        directions.add(new Vec3(-1, 0, 0));
+        directions.add(new Vec3(0, 0, 1));
+        directions.add(new Vec3(0, 0, -1));
+        for (int elevation = -60; elevation <= 60; elevation += 30) {
+            double cosElevation = Math.cos(Math.toRadians(elevation));
+            double sinElevation = Math.sin(Math.toRadians(elevation));
+            for (int azimuth = 0; azimuth < 360; azimuth += 45) {
+                double radians = Math.toRadians(azimuth);
+                directions.add(new Vec3(cosElevation * Math.cos(radians), sinElevation, cosElevation * Math.sin(radians)));
+            }
+        }
+        directions.add(new Vec3(1, 0.001, 0));
+        directions.add(new Vec3(0.3, 0.3, 0.3));
+        return directions;
+    }
+
+    private static float quaternionAngle(Quaternionf first, Quaternionf second) {
+        float dot = Math.abs(first.x * second.x + first.y * second.y + first.z * second.z + first.w * second.w);
+        dot = Math.max(-1.0F, Math.min(1.0F, dot));
+        return 2.0F * (float) Math.acos(dot);
+    }
 
     private static void assertInsideBlock(GameTestHelper helper, Vec3 point, String label) {
         helper.assertTrue(point.x >= -0.01 && point.x <= 1.01 && point.y >= -0.01 && point.y <= 1.01

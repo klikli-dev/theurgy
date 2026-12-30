@@ -177,7 +177,8 @@ public final class BeltRules {
         }
         Direction normal = normal(endpoint, host);
         BlockState hostState = level.getBlockState(host);
-        return normal != null && hostState.getBlock() instanceof PulleyHost pulleyHost && pulleyHost.allowsPulleyOn(hostState, normal)
+        return normal != null && hostState.getBlock() instanceof PulleyHost pulleyHost
+                && pulleyHost.allowsPulleyOn(level, host, hostState, normal)
                 ? MAX_BELTS_PULLEY
                 : 0;
     }

@@ -8,7 +8,6 @@ import com.klikli_dev.theurgy.TheurgyConstants;
 import com.klikli_dev.theurgy.content.behaviour.selection.SelectionBehaviour;
 import com.klikli_dev.theurgy.network.Networking;
 import com.klikli_dev.theurgy.network.messages.MessageMercuryFluxEmitterSelection;
-import com.klikli_dev.theurgy.registry.CapabilityRegistry;
 import net.minecraft.ChatFormatting;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
@@ -18,7 +17,6 @@ import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.state.BlockState;
-import net.neoforged.neoforge.capabilities.Capabilities;
 
 import java.util.ArrayList;
 
@@ -37,6 +35,17 @@ public class MercuryFluxTransporterSelectionBehaviour extends SelectionBehaviour
     public boolean onRightClickBlock(Level level, Player player, InteractionHand hand, BlockPos pos, Direction direction) {
         if (player.isShiftKeyDown()) {
             return false;
+        }
+        //The event fires on both sides; the server cancellation is what stops the transporter item from being
+        //placed on the machine, while the client side shows the feedback immediately.
+        if (this.isSelectionItem(player.getItemInHand(hand))) {
+            var state = level.getBlockState(pos);
+            if (!MercuryFluxBeamTargets.isValidTarget(state) && MercuryFluxBeamTargets.needsReceiver(level, pos, state)) {
+                if (!level.isClientSide() || this.currentItem != null) {
+                    player.sendOverlayMessage(MercuryFluxTransporterStatus.NEEDS_RECEIVER.displayName());
+                }
+                return true;
+            }
         }
         //Natural retarget gesture: select the new target first, then right-click the placed transporter to apply it.
         if (level.isClientSide() && this.currentItem != null && !this.selectedPoints.isEmpty()
@@ -90,7 +99,7 @@ public class MercuryFluxTransporterSelectionBehaviour extends SelectionBehaviour
     @Override
     public boolean canCreate(Level level, BlockPos pos, BlockState state) {
         if (!level.isLoaded(pos)) return false;
-        return level.getCapability(CapabilityRegistry.MERCURY_FLUX_HANDLER, pos, state, null, null) != null || level.getCapability(Capabilities.Energy.BLOCK, pos, state, null, null) != null;
+        return MercuryFluxBeamTargets.isValidTarget(state);
     }
 
     @Override

@@ -10,7 +10,6 @@ import com.klikli_dev.theurgy.registry.ItemRegistry;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.world.level.block.Block;
-import net.minecraft.world.level.block.state.BlockBehaviour;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.entity.BlockEntityType;
 import net.minecraft.world.level.block.state.BlockState;
@@ -40,8 +39,7 @@ public final class LegacyLogisticsRegistry {
     public static final DeferredBlock<LegacyLogisticsConnectorBlock> LEGACY_LOGISTICS_ITEM_INSERTER =
             BLOCKS.registerBlock("logistics_item_inserter",
                     p -> new LegacyLogisticsConnectorBlock(p, LegacyConnectorKind.ITEM_PUTS_IN),
-                    () -> BlockBehaviour.Properties.of()
-                            .strength(0.1f)
+                    () -> BlockRegistry.functionalBlockProperties()
                             .noOcclusion()
                             .forceSolidOff());
 
@@ -50,8 +48,7 @@ public final class LegacyLogisticsRegistry {
     public static final DeferredBlock<LegacyLogisticsConnectorBlock> LEGACY_LOGISTICS_ITEM_EXTRACTOR =
             BLOCKS.registerBlock("logistics_item_extractor",
                     p -> new LegacyLogisticsConnectorBlock(p, LegacyConnectorKind.ITEM_TAKES_OUT),
-                    () -> BlockBehaviour.Properties.of()
-                            .strength(0.1f)
+                    () -> BlockRegistry.functionalBlockProperties()
                             .noOcclusion()
                             .forceSolidOff());
 
@@ -60,8 +57,7 @@ public final class LegacyLogisticsRegistry {
     public static final DeferredBlock<LegacyLogisticsFluidConnectorBlock> LEGACY_LOGISTICS_FLUID_INSERTER =
             BLOCKS.registerBlock("logistics_fluid_inserter",
                     p -> new LegacyLogisticsFluidConnectorBlock(p, LegacyConnectorKind.FLUID_PUTS_IN),
-                    () -> BlockBehaviour.Properties.of()
-                            .strength(0.1f)
+                    () -> BlockRegistry.functionalBlockProperties()
                             .noOcclusion()
                             .forceSolidOff());
 
@@ -70,8 +66,7 @@ public final class LegacyLogisticsRegistry {
     public static final DeferredBlock<LegacyLogisticsFluidConnectorBlock> LEGACY_LOGISTICS_FLUID_EXTRACTOR =
             BLOCKS.registerBlock("logistics_fluid_extractor",
                     p -> new LegacyLogisticsFluidConnectorBlock(p, LegacyConnectorKind.FLUID_TAKES_OUT),
-                    () -> BlockBehaviour.Properties.of()
-                            .strength(0.1f)
+                    () -> BlockRegistry.functionalBlockProperties()
                             .noOcclusion()
                             .forceSolidOff());
 

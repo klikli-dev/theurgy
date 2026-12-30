@@ -81,7 +81,7 @@ public class ApparatusCategory extends CategoryProvider {
         mercuryCatalystEntry.addParent(this.parent(mercuryFluxEntry));
         this.layout().entry(mercuryCatalystEntry).leftOf(mercuryFluxEntry, 2);
 
-        var mercuryFluxEmitterEntry = this.add(new MercuryFluxEmitterEntry(this).generate());
+        var mercuryFluxEmitterEntry = this.add(new MercuryFluxTransmitterEntry(this).generate());
         mercuryFluxEmitterEntry.addParent(this.parent(mercuryCatalystEntry));
         this.layout().entry(mercuryFluxEmitterEntry).above(mercuryCatalystEntry, 2);
 
@@ -187,6 +187,11 @@ public class ApparatusCategory extends CategoryProvider {
         var mercuryFluxReceiverEntry = this.add(new MercuryFluxReceiverEntry(this).generate());
         mercuryFluxReceiverEntry.addParent(this.parent(mercuryFluxEmitterEntry));
         this.layout().entry(mercuryFluxReceiverEntry).rightOf(mercuryFluxRelayEntry, 2);
+
+        //Deprecated legacy emitter appended last to preserve existing sort numbers.
+        var legacyMercuryFluxEmitterEntry = this.add(new MercuryFluxEmitterEntry(this).generate());
+        legacyMercuryFluxEmitterEntry.addParent(this.parent(mercuryCatalystEntry));
+        this.layout().entry(legacyMercuryFluxEmitterEntry).rightOf(mercuryFluxReceiverEntry, 2);
     }
 
     @Override

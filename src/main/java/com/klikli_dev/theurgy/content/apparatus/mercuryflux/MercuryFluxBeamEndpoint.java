@@ -11,7 +11,7 @@ import org.jetbrains.annotations.Nullable;
 
 /**
  * Common view of a block entity that can be the target or source of a mercury flux beam. Used by aiming, beam visuals
- * and incoming-transfer notifications so receivers share the emitter and relay aiming and beam endpoint code.
+ * and incoming-transfer notifications so receivers share the transmitter and relay aiming and beam endpoint code.
  */
 public interface MercuryFluxBeamEndpoint {
 

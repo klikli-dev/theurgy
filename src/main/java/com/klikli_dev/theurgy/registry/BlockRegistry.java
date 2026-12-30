@@ -25,6 +25,7 @@ import com.klikli_dev.theurgy.content.apparatus.logisticsnexus.LogisticsNexusBlo
 import com.klikli_dev.theurgy.content.apparatus.mercurycapacitor.MercuryCapacitorBlock;
 import com.klikli_dev.theurgy.content.apparatus.mercuryfluxbattery.MercuryFluxBatteryBlock;
 import com.klikli_dev.theurgy.content.apparatus.mercurycatalyst.MercuryCatalystBlock;
+import com.klikli_dev.theurgy.content.apparatus.mercuryfluxtransmitter.MercuryFluxTransmitterBlock;
 import com.klikli_dev.theurgy.content.apparatus.mercuryfluxemitter.MercuryFluxEmitterBlock;
 import com.klikli_dev.theurgy.content.apparatus.mercuryfluxrelay.MercuryFluxRelayBlock;
 import com.klikli_dev.theurgy.content.apparatus.mercuryfluxreceiver.MercuryFluxReceiverBlock;
@@ -185,13 +186,12 @@ public class BlockRegistry {
                     .noOcclusion()
                     .sound(SoundType.METAL));
 
-    //Displayed as "Mercury Flux Transmitter"; the id keeps the old "emitter" name for world compatibility.
-    public static final DeferredBlock<MercuryFluxEmitterBlock> MERCURY_FLUX_EMITTER =
-            BLOCKS.registerBlock("mercury_flux_emitter", MercuryFluxEmitterBlock::new, () -> functionalBlockProperties()
+    public static final DeferredBlock<MercuryFluxTransmitterBlock> MERCURY_FLUX_TRANSMITTER =
+            BLOCKS.registerBlock("mercury_flux_transmitter", MercuryFluxTransmitterBlock::new, () -> functionalBlockProperties()
                     .mapColor(MapColor.METAL)
                     .noOcclusion()
                     .sound(SoundType.METAL)
-                    .lightLevel(state -> state.getValue(MercuryFluxEmitterBlock.ENABLED) ? 7 : 0));
+                    .lightLevel(state -> state.getValue(MercuryFluxTransmitterBlock.ENABLED) ? 7 : 0));
 
     public static final DeferredBlock<MercuryFluxRelayBlock> MERCURY_FLUX_RELAY =
             BLOCKS.registerBlock("mercury_flux_relay", MercuryFluxRelayBlock::new, () -> functionalBlockProperties()
@@ -206,6 +206,19 @@ public class BlockRegistry {
                     .noOcclusion()
                     .sound(SoundType.METAL)
                     .lightLevel(state -> state.getValue(MercuryFluxReceiverBlock.ENABLED) ? 7 : 0));
+
+    /**
+     * Legacy mercury flux emitter kept so existing worlds keep loading and working.
+     *
+     * @deprecated Use {@link MercuryFluxTransmitterBlock} with a Mercury Flux Receiver instead. Will be removed in a
+     * future version.
+     */
+    @Deprecated(forRemoval = true)
+    public static final DeferredBlock<MercuryFluxEmitterBlock> MERCURY_FLUX_EMITTER =
+            BLOCKS.registerBlock("mercury_flux_emitter", MercuryFluxEmitterBlock::new, () -> functionalBlockProperties()
+                    .mapColor(MapColor.METAL)
+                    .noOcclusion()
+                    .sound(SoundType.METAL));
 
     public static final DeferredBlock<ReformationSourcePedestalBlock> REFORMATION_SOURCE_PEDESTAL =
             BLOCKS.registerBlock("reformation_source_pedestal", ReformationSourcePedestalBlock::new, () -> functionalBlockProperties()

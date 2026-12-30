@@ -12,7 +12,7 @@ import net.minecraft.world.phys.Vec3;
 
 /**
  * Client-side endpoints of a mercury flux beam. The beam leaves the real, rotated crystal tip of a relay, or the
- * fixed crystal tip of an emitter, and ends at the receiver lens of a relay or flux receiver target.
+ * fixed crystal tip of a transmitter, and ends at the receiver lens of a relay or flux receiver target.
  */
 public final class MercuryFluxTransporterBeamVisuals {
 

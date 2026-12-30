@@ -15,6 +15,7 @@ import net.neoforged.neoforge.network.event.RegisterPayloadHandlersEvent;
 
 public class Networking {
 
+    @SuppressWarnings({"deprecation", "removal"})
     public static void register(final RegisterPayloadHandlersEvent event) {
         var registrar = event.registrar(Theurgy.MODID);
 
@@ -22,6 +23,7 @@ public class Networking {
         registrar.playToServer(MessageSetDivinationResult.TYPE, MessageSetDivinationResult.STREAM_CODEC, MessageHandler::handle);
         registrar.playToServer(MessageCaloricFluxEmitterSelection.TYPE, MessageCaloricFluxEmitterSelection.STREAM_CODEC, MessageHandler::handle);
         registrar.playToServer(MessageSulfuricFluxEmitterSelection.TYPE, MessageSulfuricFluxEmitterSelection.STREAM_CODEC, MessageHandler::handle);
+        registrar.playToServer(MessageMercuryFluxTransmitterSelection.TYPE, MessageMercuryFluxTransmitterSelection.STREAM_CODEC, MessageHandler::handle);
         registrar.playToServer(MessageMercuryFluxEmitterSelection.TYPE, MessageMercuryFluxEmitterSelection.STREAM_CODEC, MessageHandler::handle);
 
         registrar.playToServer(MessageRequestInWorldHUD.TYPE, MessageRequestInWorldHUD.STREAM_CODEC, MessageHandler::handle);
@@ -31,12 +33,14 @@ public class Networking {
         //to client
         registrar.playToClient(MessageRequestCaloricFluxEmitterSelection.TYPE, MessageRequestCaloricFluxEmitterSelection.STREAM_CODEC, MessageHandler::handle);
         registrar.playToClient(MessageRequestSulfuricFluxEmitterSelection.TYPE, MessageRequestSulfuricFluxEmitterSelection.STREAM_CODEC, MessageHandler::handle);
+        registrar.playToClient(MessageRequestMercuryFluxTransmitterSelection.TYPE, MessageRequestMercuryFluxTransmitterSelection.STREAM_CODEC, MessageHandler::handle);
         registrar.playToClient(MessageRequestMercuryFluxEmitterSelection.TYPE, MessageRequestMercuryFluxEmitterSelection.STREAM_CODEC, MessageHandler::handle);
 
         registrar.playToClient(MessageShowCaloricFlux.TYPE, MessageShowCaloricFlux.STREAM_CODEC, MessageHandler::handle);
         registrar.playToClient(MessageShowSulfuricFluxEmitterStatus.TYPE, MessageShowSulfuricFluxEmitterStatus.STREAM_CODEC, MessageHandler::handle);
         registrar.playToClient(MessageShowCaloricFluxEmitterStatus.TYPE, MessageShowCaloricFluxEmitterStatus.STREAM_CODEC, MessageHandler::handle);
         registrar.playToClient(MessageShowLogisticsNodeStatus.TYPE, MessageShowLogisticsNodeStatus.STREAM_CODEC, MessageHandler::handle);
+        registrar.playToClient(MessageShowMercuryFlux.TYPE, MessageShowMercuryFlux.STREAM_CODEC, MessageHandler::handle);
         registrar.playToClient(MessageAddWires.TYPE, MessageAddWires.STREAM_CODEC, MessageHandler::handle);
         registrar.playToClient(MessageRemoveWires.TYPE, MessageRemoveWires.STREAM_CODEC, MessageHandler::handle);
         registrar.playToClient(MessageSyncWirePulses.TYPE, MessageSyncWirePulses.STREAM_CODEC, MessageHandler::handle);

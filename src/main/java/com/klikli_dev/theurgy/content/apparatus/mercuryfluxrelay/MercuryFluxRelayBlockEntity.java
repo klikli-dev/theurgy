@@ -29,7 +29,7 @@ import java.util.Map;
 import java.util.Objects;
 
 /**
- * Mercury flux relay: transports flux like an emitter and additionally remembers which emitter or relay is currently
+ * Mercury flux relay: transports flux like a transmitter and additionally remembers which transmitter or relay is currently
  * feeding it. The feeding source is kept while it remains active, then switches to another active sender; it expires
  * when the sender stops, is unlinked, removed or unloaded.
  */

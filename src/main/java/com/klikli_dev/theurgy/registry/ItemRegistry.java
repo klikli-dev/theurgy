@@ -19,6 +19,7 @@ import com.klikli_dev.theurgy.content.apparatus.logisticsnexus.LogisticsNexusBlo
 import com.klikli_dev.theurgy.content.apparatus.mercurycapacitor.MercuryCapacitorBlockItem;
 import com.klikli_dev.theurgy.content.apparatus.mercuryfluxbattery.MercuryFluxBatteryBlockItem;
 import com.klikli_dev.theurgy.content.apparatus.mercurycatalyst.MercuryCatalystBlockItem;
+import com.klikli_dev.theurgy.content.apparatus.mercuryfluxtransmitter.MercuryFluxTransmitterBlockItem;
 import com.klikli_dev.theurgy.content.apparatus.mercuryfluxemitter.MercuryFluxEmitterBlockItem;
 import com.klikli_dev.theurgy.content.apparatus.mercuryfluxrelay.MercuryFluxRelayBlockItem;
 import com.klikli_dev.theurgy.content.apparatus.mercuryfluxreceiver.MercuryFluxReceiverBlockItem;
@@ -365,14 +366,24 @@ public class ItemRegistry {
     public static final DeferredItem<SulfuricFluxEmitterBlockItem> SULFURIC_FLUX_EMITTER =
             ITEMS.registerItem("sulfuric_flux_emitter", p -> new SulfuricFluxEmitterBlockItem(BlockRegistry.SULFURIC_FLUX_EMITTER.get(), p.useBlockDescriptionPrefix()));
 
-    public static final DeferredItem<MercuryFluxEmitterBlockItem> MERCURY_FLUX_EMITTER =
-            ITEMS.registerItem("mercury_flux_emitter", p -> new MercuryFluxEmitterBlockItem(BlockRegistry.MERCURY_FLUX_EMITTER.get(), p.useBlockDescriptionPrefix()));
+    public static final DeferredItem<MercuryFluxTransmitterBlockItem> MERCURY_FLUX_TRANSMITTER =
+            ITEMS.registerItem("mercury_flux_transmitter", p -> new MercuryFluxTransmitterBlockItem(BlockRegistry.MERCURY_FLUX_TRANSMITTER.get(), p.useBlockDescriptionPrefix()));
 
     public static final DeferredItem<MercuryFluxRelayBlockItem> MERCURY_FLUX_RELAY =
             ITEMS.registerItem("mercury_flux_relay", p -> new MercuryFluxRelayBlockItem(BlockRegistry.MERCURY_FLUX_RELAY.get(), p.useBlockDescriptionPrefix()));
 
     public static final DeferredItem<MercuryFluxReceiverBlockItem> MERCURY_FLUX_RECEIVER =
             ITEMS.registerItem("mercury_flux_receiver", p -> new MercuryFluxReceiverBlockItem(BlockRegistry.MERCURY_FLUX_RECEIVER.get(), p.useBlockDescriptionPrefix()));
+
+    /**
+     * Legacy mercury flux emitter item kept for existing worlds and the creative tab.
+     *
+     * @deprecated Use {@link MercuryFluxTransmitterBlockItem} with a Mercury Flux Receiver instead. Will be removed in
+     * a future version.
+     */
+    @Deprecated(forRemoval = true)
+    public static final DeferredItem<MercuryFluxEmitterBlockItem> MERCURY_FLUX_EMITTER =
+            ITEMS.registerItem("mercury_flux_emitter", p -> new MercuryFluxEmitterBlockItem(BlockRegistry.MERCURY_FLUX_EMITTER.get(), p.useBlockDescriptionPrefix()));
 
     public static final DeferredItem<BlockItem> REFORMATION_SOURCE_PEDESTAL =
             ITEMS.registerItem("reformation_source_pedestal", p -> new BlockItem(BlockRegistry.REFORMATION_SOURCE_PEDESTAL.get(), p.useBlockDescriptionPrefix()));

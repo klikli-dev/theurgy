@@ -16,6 +16,7 @@ import net.neoforged.neoforge.registries.DeferredRegister;
 
 import java.util.List;
 
+@SuppressWarnings({"deprecation", "removal"})
 public class CreativeModeTabRegistry {
     public static final DeferredRegister<CreativeModeTab> CREATIVE_MODE_TABS = DeferredRegister.create(Registries.CREATIVE_MODE_TAB, Theurgy.MODID);
 
@@ -139,7 +140,7 @@ public class CreativeModeTabRegistry {
                 output.accept(ItemRegistry.CALORIC_FLUX_EMITTER.get());
 
                 output.accept(ItemRegistry.SULFURIC_FLUX_EMITTER.get());
-                output.accept(ItemRegistry.MERCURY_FLUX_EMITTER.get());
+                output.accept(ItemRegistry.MERCURY_FLUX_TRANSMITTER.get());
                 output.accept(ItemRegistry.MERCURY_FLUX_RELAY.get());
                 output.accept(ItemRegistry.MERCURY_FLUX_RECEIVER.get());
                 output.accept(ItemRegistry.REFORMATION_SOURCE_PEDESTAL.get());
@@ -158,6 +159,8 @@ public class CreativeModeTabRegistry {
                 output.accept(ItemRegistry.LOGISTICS_MERCURY_FLUX_CONNECTOR.get());
 
                 output.accept(ItemRegistry.THE_HERMETICA.get());
+                //Deprecated legacy emitter kept at the end of the creative tab for existing worlds.
+                output.accept(ItemRegistry.MERCURY_FLUX_EMITTER.get());
             }).build());
 
 }

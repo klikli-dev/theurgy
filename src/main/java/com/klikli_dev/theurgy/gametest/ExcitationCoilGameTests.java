@@ -8,7 +8,7 @@ import com.klikli_dev.theurgy.content.apparatus.logisticsmercuryfluxconnector.Lo
 import com.klikli_dev.theurgy.content.apparatus.mercuryfluxbattery.MercuryFluxBatteryBank;
 import com.klikli_dev.theurgy.content.apparatus.mercuryfluxbattery.MercuryFluxBatteryBlock;
 import com.klikli_dev.theurgy.content.apparatus.mercuryfluxbattery.MercuryFluxBatteryBlockEntity;
-import com.klikli_dev.theurgy.content.apparatus.mercuryfluxemitter.MercuryFluxEmitterBlockEntity;
+import com.klikli_dev.theurgy.content.apparatus.mercuryfluxtransmitter.MercuryFluxTransmitterBlockEntity;
 import com.klikli_dev.theurgy.content.apparatus.mercuryflux.MercuryFluxTransporterSelectedPoint;
 import com.klikli_dev.theurgy.content.apparatus.multiblock.ApparatusControllerBlockEntity;
 import com.klikli_dev.theurgy.content.apparatus.multiblock.ApparatusDiagnostics;
@@ -1059,7 +1059,7 @@ public final class ExcitationCoilGameTests {
         helper.setBlock(connectorPos, BlockRegistry.LOGISTICS_MERCURY_FLUX_CONNECTOR.get()
                 .defaultBlockState().setValue(BlockStateProperties.FACING, Direction.UP));
         helper.setBlock(emitterSupport, Blocks.STONE);
-        helper.setBlock(emitterPos, BlockRegistry.MERCURY_FLUX_EMITTER.get());
+        helper.setBlock(emitterPos, BlockRegistry.MERCURY_FLUX_TRANSMITTER.get());
         helper.setBlock(pedestalPos, BlockRegistry.MERCURIAL_ENGINE_PEDESTAL.get());
         helper.setBlock(receiverPos, BlockRegistry.MERCURY_FLUX_RECEIVER.get()
                 .defaultBlockState().setValue(BlockStateProperties.FACING, Direction.WEST));
@@ -1067,7 +1067,7 @@ public final class ExcitationCoilGameTests {
         setInput(helper, coilPos, ItemRegistry.MERCURY_SHARD.get(), 1);
 
         helper.runAfterDelay(1, () -> {
-            var emitter = helper.getBlockEntity(emitterPos, MercuryFluxEmitterBlockEntity.class);
+            var emitter = helper.getBlockEntity(emitterPos, MercuryFluxTransmitterBlockEntity.class);
             emitter.setSelectedPoints(List.of(new MercuryFluxTransporterSelectedPoint(helper.absolutePos(receiverPos))));
             connectWithWire(helper, connectorPos, emitterPos);
             var connector = helper.getBlockEntity(connectorPos, LogisticsMercuryFluxConnectorBlockEntity.class);

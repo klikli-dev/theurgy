@@ -171,6 +171,9 @@ public class TheurgyConstants {
             public static final String SELECTION_SUMMARY_SULFURIC_FLUX_EMITTER_NO_SOURCES = PREFIX + "selection.summary.sulfuric_flux_emitter.no_sources";
             public static final String SELECTION_SUMMARY_SULFURIC_FLUX_EMITTER_NO_RESULT = PREFIX + "selection.summary.sulfuric_flux_emitter.no_result";
 
+            public static final String SELECTION_MODE_MERCURY_FLUX_TRANSMITTER = PREFIX + "selection.mode.mercury_flux_transmitter";
+            public static final String SELECTION_SUMMARY_MERCURY_FLUX_TRANSMITTER = PREFIX + "selection.summary.mercury_flux_transmitter";
+            public static final String SELECTION_SUMMARY_MERCURY_FLUX_TRANSMITTER_NO_SELECTION = PREFIX + "selection.summary.mercury_flux_transmitter.no_selection";
             public static final String SELECTION_MODE_MERCURY_FLUX_EMITTER = PREFIX + "selection.mode.mercury_flux_emitter";
             public static final String SELECTION_SUMMARY_MERCURY_FLUX_EMITTER = PREFIX + "selection.summary.mercury_flux_emitter";
             public static final String SELECTION_SUMMARY_MERCURY_FLUX_EMITTER_NO_SELECTION = PREFIX + "selection.summary.mercury_flux_emitter.no_selection";

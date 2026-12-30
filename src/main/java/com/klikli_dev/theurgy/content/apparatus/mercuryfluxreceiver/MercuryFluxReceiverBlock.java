@@ -88,7 +88,7 @@ public class MercuryFluxReceiverBlock extends DirectionalBlock implements Entity
         if (supportState.isFaceSturdy(level, pos, facing)) {
             return true;
         }
-        //Machines such as flux connectors or directional emitters have small outlines but still accept a receiver on
+        //Machines such as flux connectors or directional transmitters have small outlines but still accept a receiver on
         //any face whose flux capability accepts flux, including on an unsuitable side.
         return level instanceof Level concreteLevel
                 && concreteLevel.getCapability(CapabilityRegistry.MERCURY_FLUX_HANDLER, supportPos, supportState, null, facing) != null;

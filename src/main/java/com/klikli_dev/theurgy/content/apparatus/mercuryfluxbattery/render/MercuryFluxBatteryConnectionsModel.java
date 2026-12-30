@@ -34,15 +34,14 @@ import java.util.Map;
 /**
  * Dynamic face model of the mercury flux battery. The baked multipart still draws the state-driven parts (body, lid or
  * link, base or link, battery links); this model draws the parts that depend on the neighbours: the windings on free
- * east and west faces, the sockets on mounted emitters/relays/flux connectors and on excitation coils above or below,
- * and the pipe ports for brass pipes and side-touching excitation coils.
+ * east and west faces, and the pipe ports for brass pipes, receivers, mounted transmitters/relays/flux connectors and
+ * excitation coils (except directly below the battery).
  * <p>
  * Kept out of the block state so the number of states does not explode; the block re-meshes its chunk when a neighbour
  * changes (see {@code MercuryFluxBatteryBlock#neighborChanged}).
  */
 public class MercuryFluxBatteryConnectionsModel implements DynamicBlockStateModel {
 
-    private final Map<Direction, BlockStateModel> mounts;
     private final Map<Direction, BlockStateModel> pipes;
     private final BlockStateModel coilEast;
     private final BlockStateModel coilWest;
@@ -50,17 +49,13 @@ public class MercuryFluxBatteryConnectionsModel implements DynamicBlockStateMode
     @BakedQuad.MaterialFlags
     private final int materialFlags;
 
-    private MercuryFluxBatteryConnectionsModel(Map<Direction, BlockStateModel> mounts, Map<Direction, BlockStateModel> pipes,
+    private MercuryFluxBatteryConnectionsModel(Map<Direction, BlockStateModel> pipes,
                                                BlockStateModel coilEast, BlockStateModel coilWest) {
-        this.mounts = mounts;
         this.pipes = pipes;
         this.coilEast = coilEast;
         this.coilWest = coilWest;
         this.particleMaterial = coilEast.particleMaterial();
         int flags = coilEast.materialFlags() | coilWest.materialFlags();
-        for (BlockStateModel model : mounts.values()) {
-            flags |= model.materialFlags();
-        }
         for (BlockStateModel model : pipes.values()) {
             flags |= model.materialFlags();
         }
@@ -72,7 +67,6 @@ public class MercuryFluxBatteryConnectionsModel implements DynamicBlockStateMode
         ConnectionType type = MercuryFluxBatteryConnections.connectionType(level, pos, state, face);
         return switch (type) {
             case BATTERY -> null;
-            case MOUNT -> this.mounts.get(face);
             case PIPE -> this.pipes.get(face);
             case NONE -> face == Direction.EAST ? this.coilEast : face == Direction.WEST ? this.coilWest : null;
         };
@@ -139,15 +133,10 @@ public class MercuryFluxBatteryConnectionsModel implements DynamicBlockStateMode
     }
 
     public record Unbaked(Variant coilEast,
-                          Variant mountUp, Variant mountDown, Variant mountEast, Variant mountSouth,
                           Variant pipeUp, Variant pipeDown, Variant pipeEast, Variant pipeSouth) implements CustomUnbakedBlockStateModel {
 
         public static final MapCodec<Unbaked> MAP_CODEC = RecordCodecBuilder.mapCodec(instance -> instance.group(
                 Variant.CODEC.fieldOf("coil_east").forGetter(Unbaked::coilEast),
-                Variant.CODEC.fieldOf("mount_up").forGetter(Unbaked::mountUp),
-                Variant.CODEC.fieldOf("mount_down").forGetter(Unbaked::mountDown),
-                Variant.CODEC.fieldOf("mount_east").forGetter(Unbaked::mountEast),
-                Variant.CODEC.fieldOf("mount_south").forGetter(Unbaked::mountSouth),
                 Variant.CODEC.fieldOf("pipe_up").forGetter(Unbaked::pipeUp),
                 Variant.CODEC.fieldOf("pipe_down").forGetter(Unbaked::pipeDown),
                 Variant.CODEC.fieldOf("pipe_east").forGetter(Unbaked::pipeEast),
@@ -156,14 +145,6 @@ public class MercuryFluxBatteryConnectionsModel implements DynamicBlockStateMode
 
         @Override
         public BlockStateModel bake(ModelBaker baker) {
-            Map<Direction, BlockStateModel> mounts = new EnumMap<>(Direction.class);
-            mounts.put(Direction.UP, bakePart(baker, this.mountUp));
-            mounts.put(Direction.DOWN, bakePart(baker, this.mountDown));
-            mounts.put(Direction.EAST, bakePart(baker, this.mountEast));
-            mounts.put(Direction.WEST, bakeRotatedPart(baker, this.mountEast));
-            mounts.put(Direction.SOUTH, bakePart(baker, this.mountSouth));
-            mounts.put(Direction.NORTH, bakeRotatedPart(baker, this.mountSouth));
-
             Map<Direction, BlockStateModel> pipes = new EnumMap<>(Direction.class);
             pipes.put(Direction.UP, bakePart(baker, this.pipeUp));
             pipes.put(Direction.DOWN, bakePart(baker, this.pipeDown));
@@ -174,16 +155,12 @@ public class MercuryFluxBatteryConnectionsModel implements DynamicBlockStateMode
 
             BlockStateModel eastCoil = bakePart(baker, this.coilEast);
             BlockStateModel westCoil = bakeRotatedPart(baker, this.coilEast);
-            return new MercuryFluxBatteryConnectionsModel(mounts, pipes, eastCoil, westCoil);
+            return new MercuryFluxBatteryConnectionsModel(pipes, eastCoil, westCoil);
         }
 
         @Override
         public void resolveDependencies(ResolvableModel.Resolver resolver) {
             this.coilEast.resolveDependencies(resolver);
-            this.mountUp.resolveDependencies(resolver);
-            this.mountDown.resolveDependencies(resolver);
-            this.mountEast.resolveDependencies(resolver);
-            this.mountSouth.resolveDependencies(resolver);
             this.pipeUp.resolveDependencies(resolver);
             this.pipeDown.resolveDependencies(resolver);
             this.pipeEast.resolveDependencies(resolver);

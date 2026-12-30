@@ -8,7 +8,7 @@ import com.geckolib.constant.dataticket.DataTicket;
 import com.geckolib.renderer.base.BoneSnapshots;
 import com.geckolib.renderer.base.RenderPassInfo;
 import com.klikli_dev.theurgy.Theurgy;
-import com.klikli_dev.theurgy.content.apparatus.mercuryfluxemitter.MercuryFluxBeamGeometry;
+import com.klikli_dev.theurgy.content.apparatus.mercuryflux.MercuryFluxBeamGeometry;
 import com.klikli_dev.theurgy.content.apparatus.multiblock.render.ApparatusGeoBlockRenderer;
 import com.klikli_dev.theurgy.content.apparatus.multiblock.render.ApparatusGeoModel;
 import com.mojang.blaze3d.vertex.PoseStack;

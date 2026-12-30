@@ -63,7 +63,7 @@ import com.klikli_dev.theurgy.content.apparatus.mercuryfluxbattery.render.Mercur
 import com.klikli_dev.theurgy.content.apparatus.mercuryfluxbattery.render.MercuryFluxBatteryRenderer;
 import com.klikli_dev.theurgy.content.apparatus.mercurycatalyst.MercuryCatalystBlock;
 import com.klikli_dev.theurgy.content.apparatus.mercuryflux.MercuryFluxTransporterSelectionBehaviour;
-import com.klikli_dev.theurgy.content.apparatus.mercuryfluxemitter.render.MercuryFluxEmitterRenderer;
+import com.klikli_dev.theurgy.content.apparatus.mercuryfluxtransmitter.render.MercuryFluxTransmitterRenderer;
 import com.klikli_dev.theurgy.content.apparatus.mercuryflux.MercuryFluxClientAim;
 import com.klikli_dev.theurgy.content.apparatus.mercuryfluxrelay.render.MercuryFluxRelayRenderer;
 import com.klikli_dev.theurgy.content.apparatus.mercuryfluxreceiver.MercuryFluxReceiverClientAim;
@@ -231,7 +231,7 @@ public class Theurgy {
             NeoForge.EVENT_BUS.addListener((ClientPlayerNetworkEvent.LoggingOut event) -> {
                 BeltClientCache.clear();
                 ExcitationCoilRenderer.clearFadeCache();
-                MercuryFluxEmitterRenderer.clearFadeCache();
+                MercuryFluxTransmitterRenderer.clearFadeCache();
                 MercuryFluxClientAim.clear();
                 MercuryFluxReceiverClientAim.clear();
                 LogisticsTransferManager.get().clear();
@@ -257,6 +257,7 @@ public class Theurgy {
         LOGGER.info("Dedicated server setup complete.");
     }
 
+    @SuppressWarnings({"deprecation", "removal"})
     public static class Client {
         public static void onClientSetup(FMLClientSetupEvent event) {
             event.enqueueWork(FilterStyles::register);
@@ -297,6 +298,7 @@ public class Theurgy {
             Outliner.get().tick();
             BlockRegistry.CALORIC_FLUX_EMITTER.get().selectionBehaviour().tick(player);
             BlockRegistry.SULFURIC_FLUX_EMITTER.get().selectionBehaviour().tick(player);
+            BlockRegistry.MERCURY_FLUX_EMITTER.get().selectionBehaviour().tick(player);
             MercuryFluxTransporterSelectionBehaviour.get().tick(player);
 
 
@@ -384,7 +386,7 @@ public class Theurgy {
             event.registerBlockEntityRenderer(BlockEntityRegistry.DIGESTION_VAT.get(), DigestionVatRenderer::new);
             event.registerBlockEntityRenderer(BlockEntityRegistry.MERCURY_CAPACITOR.get(), MercuryCapacitorRenderer::new);
             event.registerBlockEntityRenderer(BlockEntityRegistry.MERCURY_FLUX_BATTERY.get(), MercuryFluxBatteryRenderer::new);
-            event.registerBlockEntityRenderer(BlockEntityRegistry.MERCURY_FLUX_EMITTER.get(), MercuryFluxEmitterRenderer::new);
+            event.registerBlockEntityRenderer(BlockEntityRegistry.MERCURY_FLUX_TRANSMITTER.get(), MercuryFluxTransmitterRenderer::new);
             event.registerBlockEntityRenderer(BlockEntityRegistry.MERCURY_FLUX_RELAY.get(), MercuryFluxRelayRenderer::new);
             event.registerBlockEntityRenderer(BlockEntityRegistry.MERCURY_FLUX_RECEIVER.get(), MercuryFluxReceiverRenderer::new);
             event.registerBlockEntityRenderer(BlockEntityRegistry.STEAM_ENGINE.get(), ctx -> ApparatusGeoBlockRenderer.simple(ctx, "steam_engine"));
@@ -507,6 +509,12 @@ public class Theurgy {
                 return;
             }
 
+            if (BlockRegistry.MERCURY_FLUX_EMITTER.get().selectionBehaviour().onRightClickBlock(event.getLevel(), event.getEntity(), event.getHand(), event.getPos(), event.getFace())) {
+                event.setCanceled(true);
+                event.setCancellationResult(InteractionResult.SUCCESS);
+                return;
+            }
+
             if (MercuryFluxTransporterSelectionBehaviour.get().onRightClickBlock(event.getLevel(), event.getEntity(), event.getHand(), event.getPos(), event.getFace())) {
                 event.setCanceled(true);
                 event.setCancellationResult(InteractionResult.SUCCESS);
@@ -521,6 +529,11 @@ public class Theurgy {
             }
 
             if (BlockRegistry.SULFURIC_FLUX_EMITTER.get().selectionBehaviour().onLeftClickBlock(event.getLevel(), event.getEntity(), event.getHand(), event.getPos(), event.getFace())) {
+                event.setCanceled(true);
+                return;
+            }
+
+            if (BlockRegistry.MERCURY_FLUX_EMITTER.get().selectionBehaviour().onLeftClickBlock(event.getLevel(), event.getEntity(), event.getHand(), event.getPos(), event.getFace())) {
                 event.setCanceled(true);
                 return;
             }

@@ -1,7 +1,7 @@
 {
   "format_version": "1.8.0",
   "animations": {
-    "animation.mercury_flux_emitter.off": {
+    "animation.mercury_flux_transmitter.off": {
       "loop": true,
       "animation_length": 1,
       "bones": {
@@ -32,7 +32,7 @@
         }
       }
     },
-    "animation.mercury_flux_emitter.start": {
+    "animation.mercury_flux_transmitter.start": {
       "loop": "hold_on_last_frame",
       "animation_length": 1,
       "bones": {
@@ -183,7 +183,7 @@
         }
       }
     },
-    "animation.mercury_flux_emitter.on": {
+    "animation.mercury_flux_transmitter.on": {
       "loop": true,
       "animation_length": 4,
       "bones": {
@@ -304,7 +304,7 @@
         }
       }
     },
-    "animation.mercury_flux_emitter.stop": {
+    "animation.mercury_flux_transmitter.stop": {
       "loop": "hold_on_last_frame",
       "animation_length": 1,
       "bones": {

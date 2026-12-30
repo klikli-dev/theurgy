@@ -50,7 +50,7 @@ public class MercuryFluxRelayEntry extends EntryProvider {
                         \\
                         Use a {1} to pass the beam on for chains, corners and long routes: the head visibly points at its target even when idle or switched off, and the receiver shows which sender feeds it. Transmitters and relays can target each other in any mix.
                         """,
-                this.itemLink(ItemRegistry.MERCURY_FLUX_EMITTER.get()),
+                this.itemLink(ItemRegistry.MERCURY_FLUX_TRANSMITTER.get()),
                 this.itemLink(ItemRegistry.MERCURY_FLUX_RELAY.get())
         );
 

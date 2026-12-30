@@ -39,7 +39,7 @@ public class MercuryFluxTransporterSelectedPoint extends SelectedPoint<MercuryFl
 
     @Override
     public Component getModeMessage() {
-        return Component.translatable(TheurgyConstants.I18n.Behaviour.SELECTION_MODE_MERCURY_FLUX_EMITTER);
+        return Component.translatable(TheurgyConstants.I18n.Behaviour.SELECTION_MODE_MERCURY_FLUX_TRANSMITTER);
     }
 
     @Override

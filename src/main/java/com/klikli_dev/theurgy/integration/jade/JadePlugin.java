@@ -36,7 +36,7 @@ import com.klikli_dev.theurgy.content.apparatus.logisticscapabilityproxy.Logisti
 import com.klikli_dev.theurgy.content.apparatus.logisticsconnectionnode.LogisticsConnectionNodeBlock;
 import com.klikli_dev.theurgy.content.apparatus.logisticsfluidconnector.LogisticsFluidConnectorBlock;
 import com.klikli_dev.theurgy.content.apparatus.logisticsitemconnector.LogisticsItemConnectorBlock;
-import com.klikli_dev.theurgy.content.apparatus.mercuryfluxemitter.MercuryFluxEmitterBlock;
+import com.klikli_dev.theurgy.content.apparatus.mercuryfluxtransmitter.MercuryFluxTransmitterBlock;
 import com.klikli_dev.theurgy.content.apparatus.mercuryfluxrelay.MercuryFluxRelayBlock;
 import com.klikli_dev.theurgy.content.apparatus.mercuryfluxreceiver.MercuryFluxReceiverBlock;
 import com.klikli_dev.theurgy.content.apparatus.multiblock.pelican.PelicanSiphonBlock;
@@ -101,7 +101,7 @@ public class JadePlugin implements IWailaPlugin {
             LogisticsFluidConnectorBlock.class,
             LogisticsCapabilityProbeBlock.class,
             LogisticsCapabilityProxyBlock.class,
-            MercuryFluxEmitterBlock.class,
+            MercuryFluxTransmitterBlock.class,
             MercuryFluxRelayBlock.class,
             MercuryFluxReceiverBlock.class
     );

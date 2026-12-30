@@ -49,7 +49,7 @@ public class LogisticsMercuryFluxConnectorBlock extends LogisticsItemConnectorBl
     /**
      * The mercury flux connector model is 7 px wide and reaches through its floating terminal at y = 15 px.
      */
-    public static final DirectionalBlockShape MERCURY_FLUX_SHAPE = new DirectionalBlockShape(7, 7, 15.0F);
+    public static final DirectionalBlockShape MERCURY_FLUX_SHAPE = new DirectionalBlockShape(6, 6, 10.1F);
 
     public LogisticsMercuryFluxConnectorBlock(Properties properties) {
         super(properties);

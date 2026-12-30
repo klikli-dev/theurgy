@@ -134,7 +134,7 @@ public class MercuryFluxBatteryBlock extends Block implements EntityBlock, Appar
 
     /**
      * The jar is narrower than a full block, but its base and cap still support attachments on every face, so
-     * emitters and relays can stand on a battery and connectors can attach to its side.
+     * transmitters, relays and connectors can attach to a battery face.
      */
     @Override
     protected VoxelShape getBlockSupportShape(BlockState state, BlockGetter level, BlockPos pos) {

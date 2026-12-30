@@ -307,9 +307,9 @@ public record ApparatusHudSnapshot(
             }
             BlockPos target = emitter.getBeamTargetPos();
             if (target == null) {
-                group = Optional.of(Component.translatable("theurgy.apparatus.hud.mercury_flux_emitter.no_target"));
+                group = Optional.of(Component.translatable("theurgy.apparatus.hud.mercury_flux_transmitter.no_target"));
             } else {
-                group = Optional.of(Component.translatable("theurgy.apparatus.hud.mercury_flux_emitter.target",
+                group = Optional.of(Component.translatable("theurgy.apparatus.hud.mercury_flux_transmitter.target",
                         targetName(level, target), target.getX(), target.getY(), target.getZ()));
             }
             extra = emitter instanceof LogisticsColourSetter colourSetter

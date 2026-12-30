@@ -97,7 +97,8 @@ public class TheurgyBlockModelSubProvider {
         this.registerMercuryFluxBattery(blockModels, itemModels);
         this.registerCaloricFluxEmitter(blockModels, itemModels);
         this.registerSulfuricFluxEmitter(blockModels, itemModels);
-        this.registerMercuryFluxEmitter(blockModels, itemModels);
+        this.registerMercuryFluxTransmitter(blockModels, itemModels);
+        this.registerLegacyMercuryFluxEmitter(blockModels, itemModels);
         this.registerMercuryFluxRelay(blockModels, itemModels);
         this.registerMercuryFluxReceiver(blockModels, itemModels);
         this.registerSimpleTemplateBlock(blockModels, itemModels, BlockRegistry.REFORMATION_SOURCE_PEDESTAL.get(), "block/reformation_source_pedestal_template", Map.of(
@@ -370,10 +371,6 @@ public class TheurgyBlockModelSubProvider {
 
         MercuryFluxBatteryConnectionsModel.Unbaked connections = new MercuryFluxBatteryConnectionsModel.Unbaked(
                 new Variant(this.batteryPart("coil_east")),
-                new Variant(this.batteryPart("mount_up")),
-                new Variant(this.batteryPart("mount_down")),
-                new Variant(this.batteryPart("mount_east")),
-                new Variant(this.batteryPart("mount_south")),
                 new Variant(this.batteryPart("pipe_up")),
                 new Variant(this.batteryPart("pipe_down")),
                 new Variant(this.batteryPart("pipe_east")),
@@ -393,8 +390,8 @@ public class TheurgyBlockModelSubProvider {
                 .with(BlockModelGenerators.condition().term(MercuryFluxBatteryBlock.WEST, true), BlockModelGenerators.variant(this.variant(linkEast, 0, 180, false)))
                 .with(BlockModelGenerators.condition().term(MercuryFluxBatteryBlock.SOUTH, true), BlockModelGenerators.variant(new Variant(linkSouth)))
                 .with(BlockModelGenerators.condition().term(MercuryFluxBatteryBlock.NORTH, true), BlockModelGenerators.variant(this.variant(linkSouth, 0, 180, false)))
-                // The windings, mount sockets (flux apparatus and coils above/below) and pipe ports (brass pipes and
-                // side-touching coils) are chosen per face from the neighbours by this dynamic model.
+                // The windings and pipe ports (brass pipes, receivers, mounted transmitters/relays/flux connectors and
+                // excitation coils except below the battery) are chosen per face from the neighbours by this dynamic model.
                 .with(MultiVariant.of(new CustomBlockStateModelBuilder.Simple(connections))));
 
         JsonObject display = this.mercuryFluxBatteryDisplay();
@@ -451,8 +448,13 @@ public class TheurgyBlockModelSubProvider {
         this.registerEmitter(blockModels, itemModels, BlockRegistry.SULFURIC_FLUX_EMITTER.get(), "block/sulfuric_flux_emitter_template", Theurgy.loc("block/sulfuric_flux_emitter"));
     }
 
-    private void registerMercuryFluxEmitter(BlockModelGenerators blockModels, ItemModelGenerators itemModels) {
-        this.registerMercuryFluxTransporter(blockModels, itemModels, BlockRegistry.MERCURY_FLUX_EMITTER.get(), "mercury_flux_emitter", 2.06f);
+    private void registerMercuryFluxTransmitter(BlockModelGenerators blockModels, ItemModelGenerators itemModels) {
+        this.registerMercuryFluxTransporter(blockModels, itemModels, BlockRegistry.MERCURY_FLUX_TRANSMITTER.get(), "mercury_flux_transmitter", 2.06f);
+    }
+
+    @SuppressWarnings({"deprecation", "removal"})
+    private void registerLegacyMercuryFluxEmitter(BlockModelGenerators blockModels, ItemModelGenerators itemModels) {
+        this.registerEmitter(blockModels, itemModels, BlockRegistry.MERCURY_FLUX_EMITTER.get(), "block/mercury_flux_emitter_template", Theurgy.loc("block/mercury_flux_emitter"));
     }
 
     private void registerMercuryFluxRelay(BlockModelGenerators blockModels, ItemModelGenerators itemModels) {

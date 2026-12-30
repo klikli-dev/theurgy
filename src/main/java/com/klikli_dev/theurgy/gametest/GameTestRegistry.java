@@ -18,6 +18,7 @@ import net.neoforged.neoforge.registries.DeferredRegister;
 
 import java.util.function.Consumer;
 
+@SuppressWarnings({"deprecation", "removal"})
 public class GameTestRegistry {
 
     public static final DeferredRegister<Consumer<GameTestHelper>> TEST_FUNCTIONS =
@@ -1003,58 +1004,90 @@ public class GameTestRegistry {
     public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> SFE_INSUFFICIENT_MERCURY_FLUX =
             TEST_FUNCTIONS.register("sulfuric_flux_emitter_insufficient_mercury_flux", () -> SulfuricFluxEmitterGameTests::insufficientMercuryFluxDoesNotConsumeInputsOrProduceOutput);
 
-    // --- Mercury Flux Emitter ---
+    // --- Mercury Flux Transmitter ---
 
     public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> MFE_PLACEMENT =
-            TEST_FUNCTIONS.register("mercury_flux_emitter_placement", () -> MercuryFluxEmitterGameTests::placementWithFacing);
+            TEST_FUNCTIONS.register("mercury_flux_transmitter_placement", () -> MercuryFluxTransmitterGameTests::placementWithFacing);
 
     public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> MFE_ENERGY =
-            TEST_FUNCTIONS.register("mercury_flux_emitter_energy", () -> MercuryFluxEmitterGameTests::hasEnergyStorage);
+            TEST_FUNCTIONS.register("mercury_flux_transmitter_energy", () -> MercuryFluxTransmitterGameTests::hasEnergyStorage);
 
     public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> MFE_LINKING =
-            TEST_FUNCTIONS.register("mercury_flux_emitter_linking", () -> MercuryFluxEmitterGameTests::linkTarget);
+            TEST_FUNCTIONS.register("mercury_flux_transmitter_linking", () -> MercuryFluxTransmitterGameTests::linkTarget);
 
     public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> MFE_FLUX_TRANSFER =
-            TEST_FUNCTIONS.register("mercury_flux_emitter_flux_transfer", () -> MercuryFluxEmitterGameTests::transferFluxFromCatalystToBattery);
+            TEST_FUNCTIONS.register("mercury_flux_transmitter_flux_transfer", () -> MercuryFluxTransmitterGameTests::transferFluxFromCatalystToBattery);
 
     public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> MFE_RATE_CONSERVATION =
-            TEST_FUNCTIONS.register("mercury_flux_emitter_rate_conservation", () -> MercuryFluxEmitterGameTests::rateAndConservation);
+            TEST_FUNCTIONS.register("mercury_flux_transmitter_rate_conservation", () -> MercuryFluxTransmitterGameTests::rateAndConservation);
 
     public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> MFE_LINE_OF_SIGHT =
-            TEST_FUNCTIONS.register("mercury_flux_emitter_line_of_sight", () -> MercuryFluxEmitterGameTests::lineOfSightBlockedAndResumes);
+            TEST_FUNCTIONS.register("mercury_flux_transmitter_line_of_sight", () -> MercuryFluxTransmitterGameTests::lineOfSightBlockedAndResumes);
 
     public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> MFE_REDSTONE =
-            TEST_FUNCTIONS.register("mercury_flux_emitter_redstone", () -> MercuryFluxEmitterGameTests::redstoneDisablesAndResumes);
+            TEST_FUNCTIONS.register("mercury_flux_transmitter_redstone", () -> MercuryFluxTransmitterGameTests::redstoneDisablesAndResumes);
 
     public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> MFE_RELAY =
-            TEST_FUNCTIONS.register("mercury_flux_emitter_relay", () -> MercuryFluxEmitterGameTests::relayThroughEmitters);
+            TEST_FUNCTIONS.register("mercury_flux_transmitter_relay", () -> MercuryFluxTransmitterGameTests::relayThroughEmitters);
 
     public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> MFE_LOOP_PREVENTION =
-            TEST_FUNCTIONS.register("mercury_flux_emitter_loop_prevention", () -> MercuryFluxEmitterGameTests::loopPrevention);
+            TEST_FUNCTIONS.register("mercury_flux_transmitter_loop_prevention", () -> MercuryFluxTransmitterGameTests::loopPrevention);
 
     public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> MFE_WIRE_TO_BANK =
-            TEST_FUNCTIONS.register("mercury_flux_emitter_wire_to_battery_bank", () -> MercuryFluxEmitterGameTests::wireToEmitterToBatteryBank);
+            TEST_FUNCTIONS.register("mercury_flux_transmitter_wire_to_battery_bank", () -> MercuryFluxTransmitterGameTests::wireToEmitterToBatteryBank);
 
     public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> MFE_COLOUR_SEPARATION =
-            TEST_FUNCTIONS.register("mercury_flux_emitter_colour_separation", () -> MercuryFluxEmitterGameTests::colourSeparation);
+            TEST_FUNCTIONS.register("mercury_flux_transmitter_colour_separation", () -> MercuryFluxTransmitterGameTests::colourSeparation);
 
     public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> MFE_FE_CHANNEL =
-            TEST_FUNCTIONS.register("mercury_flux_emitter_fe_channel", () -> MercuryFluxEmitterGameTests::feChannelStillWorks);
+            TEST_FUNCTIONS.register("mercury_flux_transmitter_fe_channel", () -> MercuryFluxTransmitterGameTests::feChannelStillWorks);
 
     public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> MFE_SAVE_LOAD =
-            TEST_FUNCTIONS.register("mercury_flux_emitter_save_load", () -> MercuryFluxEmitterGameTests::saveLoadAndOldData);
+            TEST_FUNCTIONS.register("mercury_flux_transmitter_save_load", () -> MercuryFluxTransmitterGameTests::saveLoad);
 
     public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> MFE_BEAM_GEOMETRY =
-            TEST_FUNCTIONS.register("mercury_flux_emitter_beam_geometry", () -> MercuryFluxEmitterGameTests::beamGeometry);
+            TEST_FUNCTIONS.register("mercury_flux_transmitter_beam_geometry", () -> MercuryFluxTransmitterGameTests::beamGeometry);
 
     public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> MFE_INCLUSIVE_RANGE =
-            TEST_FUNCTIONS.register("mercury_flux_emitter_inclusive_range", () -> MercuryFluxEmitterGameTests::inclusiveRangeBoundary);
+            TEST_FUNCTIONS.register("mercury_flux_transmitter_inclusive_range", () -> MercuryFluxTransmitterGameTests::inclusiveRangeBoundary);
 
     public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> MFE_AIMING =
-            TEST_FUNCTIONS.register("mercury_flux_emitter_aiming", () -> MercuryFluxEmitterGameTests::aimingMath);
+            TEST_FUNCTIONS.register("mercury_flux_transmitter_aiming", () -> MercuryFluxTransmitterGameTests::aimingMath);
 
     public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> MFE_AIM_ANIMATION =
-            TEST_FUNCTIONS.register("mercury_flux_emitter_aim_animation", () -> MercuryFluxEmitterGameTests::aimingAnimation);
+            TEST_FUNCTIONS.register("mercury_flux_transmitter_aim_animation", () -> MercuryFluxTransmitterGameTests::aimingAnimation);
+
+    // --- Legacy Mercury Flux Emitter ---
+
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> LMFE_PLACEMENT =
+            TEST_FUNCTIONS.register("mercury_flux_emitter_placement", () -> MercuryFluxEmitterGameTests::placementWithFacing);
+
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> LMFE_ENERGY =
+            TEST_FUNCTIONS.register("mercury_flux_emitter_energy", () -> MercuryFluxEmitterGameTests::hasEnergyStorage);
+
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> LMFE_LINKING =
+            TEST_FUNCTIONS.register("mercury_flux_emitter_linking", () -> MercuryFluxEmitterGameTests::linkTarget);
+
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> LMFE_FLUX_TRANSFER =
+            TEST_FUNCTIONS.register("mercury_flux_emitter_flux_transfer", () -> MercuryFluxEmitterGameTests::transferFluxFromCatalystToCapacitor);
+
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> LMFE_DIRECT_TRANSFER =
+            TEST_FUNCTIONS.register("mercury_flux_emitter_direct_transfer", () -> MercuryFluxEmitterGameTests::directFluxAndFeTransfer);
+
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> LMFE_REDSTONE =
+            TEST_FUNCTIONS.register("mercury_flux_emitter_redstone", () -> MercuryFluxEmitterGameTests::redstoneDisabledState);
+
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> LMFE_SAVE_LOAD =
+            TEST_FUNCTIONS.register("mercury_flux_emitter_save_load", () -> MercuryFluxEmitterGameTests::loadReleasedSavedData);
+
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> LMFE_NOT_BEAM_TARGET =
+            TEST_FUNCTIONS.register("mercury_flux_emitter_not_beam_target", () -> MercuryFluxEmitterGameTests::notBeamTarget);
+
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> LMFE_DROPS =
+            TEST_FUNCTIONS.register("mercury_flux_emitter_drops", () -> MercuryFluxEmitterGameTests::dropsWithComponents);
+
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> LMFE_NO_RECIPE =
+            TEST_FUNCTIONS.register("mercury_flux_emitter_no_recipe", () -> MercuryFluxEmitterGameTests::noRecipe);
 
     // --- Mercury Flux Relay ---
 
@@ -1431,6 +1464,7 @@ public class GameTestRegistry {
         registerMotionBeltTests(event);
         registerCaloricFluxEmitterTests(event);
         registerSulfuricFluxEmitterTests(event);
+        registerMercuryFluxTransmitterTests(event);
         registerMercuryFluxEmitterTests(event);
         registerMercuryFluxRelayTests(event);
         registerMercuryFluxReceiverTests(event);
@@ -2412,8 +2446,8 @@ public class GameTestRegistry {
         registerTest(event, SFE_INSUFFICIENT_MERCURY_FLUX, environment, structure, 200, 0);
     }
 
-    private static void registerMercuryFluxEmitterTests(RegisterGameTestsEvent event) {
-        var environment = event.registerEnvironment(Theurgy.loc("mercury_flux_emitter"));
+    private static void registerMercuryFluxTransmitterTests(RegisterGameTestsEvent event) {
+        var environment = event.registerEnvironment(Theurgy.loc("mercury_flux_transmitter"));
         var structure = Theurgy.loc("mercury_flux_battery_test");
 
         registerTest(event, MFE_PLACEMENT, environment, structure, 40, 0);
@@ -2433,6 +2467,22 @@ public class GameTestRegistry {
         registerTest(event, MFE_INCLUSIVE_RANGE, environment, structure, 140, 0);
         registerTest(event, MFE_AIMING, environment, structure, 80, 0);
         registerTest(event, MFE_AIM_ANIMATION, environment, structure, 80, 0);
+    }
+
+    private static void registerMercuryFluxEmitterTests(RegisterGameTestsEvent event) {
+        var environment = event.registerEnvironment(Theurgy.loc("mercury_flux_emitter"));
+        var structure = Theurgy.loc("mercury_flux_battery_test");
+
+        registerTest(event, LMFE_PLACEMENT, environment, structure, 40, 0);
+        registerTest(event, LMFE_ENERGY, environment, structure, 40, 0);
+        registerTest(event, LMFE_LINKING, environment, structure, 40, 0);
+        registerTest(event, LMFE_FLUX_TRANSFER, environment, structure, 200, 0);
+        registerTest(event, LMFE_DIRECT_TRANSFER, environment, structure, 160, 0);
+        registerTest(event, LMFE_REDSTONE, environment, structure, 160, 0);
+        registerTest(event, LMFE_SAVE_LOAD, environment, structure, 200, 0);
+        registerTest(event, LMFE_NOT_BEAM_TARGET, environment, structure, 40, 0);
+        registerTest(event, LMFE_DROPS, environment, structure, 80, 0);
+        registerTest(event, LMFE_NO_RECIPE, environment, structure, 40, 0);
     }
 
     private static void registerMercuryFluxRelayTests(RegisterGameTestsEvent event) {

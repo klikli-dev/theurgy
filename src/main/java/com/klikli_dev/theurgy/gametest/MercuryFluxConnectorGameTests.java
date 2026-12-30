@@ -9,7 +9,7 @@ import com.klikli_dev.theurgy.content.apparatus.logisticsmercuryfluxconnector.Lo
 import com.klikli_dev.theurgy.content.apparatus.mercuryfluxbattery.MercuryFluxBatteryBlockEntity;
 import com.klikli_dev.theurgy.content.apparatus.multiblock.hud.ApparatusHudSnapshot;
 import com.klikli_dev.theurgy.content.apparatus.mercurycatalyst.MercuryCatalystBlockEntity;
-import com.klikli_dev.theurgy.content.apparatus.mercuryfluxemitter.MercuryFluxEmitterBlockEntity;
+import com.klikli_dev.theurgy.content.apparatus.mercuryfluxtransmitter.MercuryFluxTransmitterBlockEntity;
 import com.klikli_dev.theurgy.content.capability.MercuryFluxHandler;
 import com.klikli_dev.theurgy.logistics.Logistics;
 import com.klikli_dev.theurgy.logistics.LogisticsColours;
@@ -438,7 +438,7 @@ public class MercuryFluxConnectorGameTests {
         helper.setBlock(connectorPos, BlockRegistry.LOGISTICS_MERCURY_FLUX_CONNECTOR.get()
                 .defaultBlockState().setValue(BlockStateProperties.FACING, Direction.EAST));
         helper.setBlock(emitterSupport, Blocks.STONE);
-        helper.setBlock(emitterPos, BlockRegistry.MERCURY_FLUX_EMITTER.get().defaultBlockState());
+        helper.setBlock(emitterPos, BlockRegistry.MERCURY_FLUX_TRANSMITTER.get().defaultBlockState());
 
         helper.runAfterDelay(1, () -> {
             var player = helper.makeMockPlayer(GameType.SURVIVAL);
@@ -451,7 +451,7 @@ public class MercuryFluxConnectorGameTests {
             helper.assertTrue(player.getMainHandItem().getCount() == 2, "Dye must not be consumed on flux connector");
 
             helper.useBlock(emitterPos, player, centeredHitResult(helper, emitterPos));
-            var emitter = helper.getBlockEntity(emitterPos, MercuryFluxEmitterBlockEntity.class);
+            var emitter = helper.getBlockEntity(emitterPos, MercuryFluxTransmitterBlockEntity.class);
             helper.assertTrue(emitter.colour() == DyeColor.LIME, "Emitter wire colour should be lime");
             helper.assertTrue(player.getMainHandItem().getCount() == 2, "Dye must not be consumed on emitter");
 
@@ -459,7 +459,7 @@ public class MercuryFluxConnectorGameTests {
             helper.assertTrue(helper.getBlockEntity(connectorPos, LogisticsMercuryFluxConnectorBlockEntity.class).colour() == null,
                     "Clicking again with the same dye should reset the flux connector colour");
             helper.useBlock(emitterPos, player, centeredHitResult(helper, emitterPos));
-            helper.assertTrue(helper.getBlockEntity(emitterPos, MercuryFluxEmitterBlockEntity.class).colour() == null,
+            helper.assertTrue(helper.getBlockEntity(emitterPos, MercuryFluxTransmitterBlockEntity.class).colour() == null,
                     "Clicking again with the same dye should reset the emitter wire colour");
             helper.succeed();
         });

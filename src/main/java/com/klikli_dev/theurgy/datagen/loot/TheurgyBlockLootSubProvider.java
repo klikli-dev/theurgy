@@ -26,6 +26,7 @@ import net.minecraft.world.level.storage.loot.providers.number.ConstantValue;
 import java.util.Set;
 import java.util.function.BiConsumer;
 
+@SuppressWarnings({"deprecation", "removal"})
 public class TheurgyBlockLootSubProvider extends BlockLootSubProvider {
     public TheurgyBlockLootSubProvider(HolderLookup.Provider pRegistries) {
         super(Set.of(), FeatureFlags.REGISTRY.allFlags(), pRegistries);
@@ -59,6 +60,9 @@ public class TheurgyBlockLootSubProvider extends BlockLootSubProvider {
         );
 
         this.dropSelfWithComponents(BlockRegistry.SULFURIC_FLUX_EMITTER.get(),
+                DataComponentRegistry.MERCURY_FLUX_STORAGE.get()
+        );
+        this.dropSelfWithComponents(BlockRegistry.MERCURY_FLUX_TRANSMITTER.get(),
                 DataComponentRegistry.MERCURY_FLUX_STORAGE.get()
         );
         this.dropSelfWithComponents(BlockRegistry.MERCURY_FLUX_EMITTER.get(),

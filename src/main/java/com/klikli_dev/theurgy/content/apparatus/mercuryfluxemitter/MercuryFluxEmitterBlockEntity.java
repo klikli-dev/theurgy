@@ -4,185 +4,175 @@
 
 package com.klikli_dev.theurgy.content.apparatus.mercuryfluxemitter;
 
-import com.klikli_dev.theurgy.content.apparatus.mercuryflux.MercuryFluxTransporterBlock;
-import com.klikli_dev.theurgy.content.apparatus.mercuryflux.MercuryFluxTransporterBlockEntity;
-import com.klikli_dev.theurgy.content.apparatus.mercuryflux.MercuryFluxTransporterGeometry;
-import com.klikli_dev.theurgy.content.behaviour.logistics.HasLeafNodeBehaviour;
-import com.klikli_dev.theurgy.content.behaviour.logistics.LogisticsColourSetter;
-import com.klikli_dev.theurgy.content.capability.MercuryFluxHandler;
-import com.klikli_dev.theurgy.logistics.Wires;
+import com.klikli_dev.theurgy.content.apparatus.mercuryfluxtransmitter.MercuryFluxTransmitterBlockEntity;
+import com.klikli_dev.theurgy.content.behaviour.selection.SelectionBehaviour;
+import com.klikli_dev.theurgy.content.capability.SimpleMercuryFluxHandler;
+import com.klikli_dev.theurgy.content.capability.SimpleTheurgyEnergyHandler;
 import com.klikli_dev.theurgy.registry.BlockEntityRegistry;
 import com.klikli_dev.theurgy.registry.BlockRegistry;
-import com.klikli_dev.theurgy.registry.ItemRegistry;
-import com.mojang.datafixers.util.Pair;
+import com.klikli_dev.theurgy.registry.DataComponentRegistry;
+import com.klikli_dev.theurgy.util.NetworkTagHelper;
 import net.minecraft.core.BlockPos;
-import net.minecraft.core.Direction;
-import net.minecraft.world.item.DyeColor;
-import net.minecraft.world.item.ItemStack;
-import net.minecraft.world.level.block.Block;
+import net.minecraft.core.HolderLookup;
+import net.minecraft.core.component.DataComponentGetter;
+import net.minecraft.core.component.DataComponentMap;
+import net.minecraft.nbt.CompoundTag;
+import net.minecraft.network.Connection;
+import net.minecraft.network.protocol.Packet;
+import net.minecraft.network.protocol.game.ClientGamePacketListener;
+import net.minecraft.network.protocol.game.ClientboundBlockEntityDataPacket;
+import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.storage.ValueInput;
 import net.minecraft.world.level.storage.ValueOutput;
-import net.minecraft.world.phys.Vec3;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 
 import java.util.ArrayList;
 import java.util.List;
 
-public class MercuryFluxEmitterBlockEntity extends MercuryFluxTransporterBlockEntity
-        implements HasLeafNodeBehaviour<MercuryFluxHandler, @Nullable Direction>, LogisticsColourSetter {
-
-    protected final MercuryFluxEmitterLeafNodeBehaviour leafNodeBehaviour;
+/**
+ * Legacy mercury flux emitter kept so existing worlds keep loading and working.
+ *
+ * @deprecated Use {@link MercuryFluxTransmitterBlockEntity} with a Mercury Flux Receiver instead. Will be removed in a future version.
+ */
+@SuppressWarnings({"deprecation", "removal"})
+@Deprecated(forRemoval = true)
+public class MercuryFluxEmitterBlockEntity extends BlockEntity {
+    public static final int CAPACITY = 1000, FLUX_PER_TRANSFER = 10, TICK_INTERVAL = 20;
+    public MercuryFluxEmitterMercuryFluxHandler mercuryFluxHandler;
+    public MercuryFluxEmitterEnergyStorage energyStorage;
+    protected MercuryFluxEmitterMercuryFluxBehaviour mercuryFluxEmissionBehaviour;
+    protected MercuryFluxEmitterEnergyBehaviour energyEmissionBehaviour;
+    protected List<MercuryFluxEmitterSelectedPoint> selectedPoints;
 
     public MercuryFluxEmitterBlockEntity(BlockPos pPos, BlockState pBlockState) {
-        super(BlockEntityRegistry.MERCURY_FLUX_EMITTER.get(), pPos, pBlockState, "mercury_flux_emitter");
-        this.leafNodeBehaviour = new MercuryFluxEmitterLeafNodeBehaviour(this);
+        super(BlockEntityRegistry.MERCURY_FLUX_EMITTER.get(), pPos, pBlockState);
+        this.mercuryFluxHandler = new MercuryFluxEmitterMercuryFluxHandler(CAPACITY);
+        this.energyStorage = new MercuryFluxEmitterEnergyStorage(CAPACITY);
+        this.mercuryFluxEmissionBehaviour = new MercuryFluxEmitterMercuryFluxBehaviour(this);
+        this.energyEmissionBehaviour = new MercuryFluxEmitterEnergyBehaviour(this);
+        this.selectedPoints = new ArrayList<>();
     }
 
-    @Override
-    protected MercuryFluxTransporterBlock transporterBlock() {
-        return BlockRegistry.MERCURY_FLUX_EMITTER.get();
+    public SelectionBehaviour<MercuryFluxEmitterSelectedPoint> getSelectionBehaviour() {
+        return BlockRegistry.MERCURY_FLUX_EMITTER.get().selectionBehaviour();
     }
-
-    @Override
-    protected String animationName() {
-        return "mercury_flux_emitter";
-    }
-
-    @Override
-    public Vec3 getLineOfSightStartWorld() {
-        //Server-side line of sight uses the fixed block pivot, never the animated crystal tip.
-        return MercuryFluxTransporterGeometry.pivotWorld(this.getBlockPos());
-    }
-
-    @Override
-    public double getHeadTipDistancePx() {
-        return MercuryFluxEmitterGeometry.AIMED_TIP_DISTANCE_PX;
-    }
-
-    // ---------------------------------------------------------------------
-    // Wire endpoint, leaf node and wand colour support
-    // ---------------------------------------------------------------------
 
     @Override
     public void onLoad() {
         super.onLoad();
-        if (this.level != null && !this.level.isClientSide()) {
-            this.leafNodeBehaviour.updateRedstonePowered(this.level.hasNeighborSignal(this.getBlockPos()));
-            if (this.leafNodeBehaviour.clearLegacyDisabledIfPowered()) {
-                this.setChanged();
-            }
-            this.leafNodeBehaviour.onLoad();
-        }
+        this.selectedPoints.forEach(point -> point.setLevel(this.getLevel()));
     }
 
-    @Override
-    public void onChunkUnloaded() {
-        super.onChunkUnloaded();
-        if (this.level != null && !this.level.isClientSide()) {
-            this.leafNodeBehaviour.onChunkUnload();
-        }
+    public void tickServer() {
+        this.mercuryFluxEmissionBehaviour.tickServer();
+        this.energyEmissionBehaviour.tickServer();
     }
-
-    @Override
-    public MercuryFluxEmitterLeafNodeBehaviour leafNode() {
-        return this.leafNodeBehaviour;
-    }
-
-    @Override
-    public List<Pair<BlockPos, Integer>> getStatusHighlights() {
-        if (this.level == null || this.level.isClientSide()) {
-            return List.of();
-        }
-        List<Pair<BlockPos, Integer>> result = new ArrayList<>();
-        for (var point : this.selectedPoints) {
-            result.add(Pair.of(point.getBlockPos(), 0x00FFFF));
-        }
-        return result;
-    }
-
-    public boolean isWireEnabled() {
-        return this.leafNodeBehaviour.enabled();
-    }
-
-    /**
-     * @return true if the wire side may accept flux from connectors right now.
-     */
-    public boolean isWireSideActive() {
-        return this.leafNodeBehaviour.enabled() && this.isEnabledByRedstone()
-                && this.level != null && !this.isRemoved();
-    }
-
-    public void neighborChangedRedstone() {
-        var level = this.getLevel();
-        if (level == null || level.isClientSide()) {
-            return;
-        }
-        boolean changed = this.leafNodeBehaviour.updateRedstonePowered(level.hasNeighborSignal(this.getBlockPos()));
-        changed |= this.leafNodeBehaviour.clearLegacyDisabledIfPowered();
-        this.leafNodeBehaviour.refreshEnabledState();
-        if (changed) {
-            this.setChanged();
-            this.sendBlockUpdated();
-        }
-    }
-
-    @Override
-    public @Nullable DyeColor colour() {
-        return this.leafNodeBehaviour.colour();
-    }
-
-    @Override
-    public void colour(@Nullable DyeColor colour) {
-        if (this.getLevel() != null && !this.getLevel().isClientSide()) {
-            this.leafNodeBehaviour.colour(colour);
-        } else {
-            this.leafNodeBehaviour.restoreColour(colour);
-        }
-        this.setChanged();
-        this.sendBlockUpdated();
-    }
-
-    @Override
-    public void preRemoveSideEffects(BlockPos pPos, BlockState pState) {
-        super.preRemoveSideEffects(pPos, pState);
-        var level = this.level;
-        if (level != null && !level.isClientSide()) {
-            var removedWires = Wires.get(level).removeWiresFor(pPos);
-            if (removedWires > 0) {
-                Block.popResource(level, pPos, new ItemStack(ItemRegistry.COPPER_WIRE.get(), removedWires));
-            }
-            this.leafNodeBehaviour.onDestroyed();
-        }
-    }
-
-    // ---------------------------------------------------------------------
-    // Persistence and networking
-    // ---------------------------------------------------------------------
 
     @Override
     protected void saveAdditional(@NotNull ValueOutput output) {
         super.saveAdditional(output);
-        this.leafNodeBehaviour.saveAdditional(output);
+        ValueOutput mercuryFluxOutput = output.child("mercuryFluxHandler");
+        this.mercuryFluxHandler.serialize(mercuryFluxOutput);
+        if (mercuryFluxOutput.isEmpty()) {
+            output.discard("mercuryFluxHandler");
+        }
+        ValueOutput energyOutput = output.child("energyStorage");
+        this.energyStorage.serialize(energyOutput);
+        if (energyOutput.isEmpty()) {
+            output.discard("energyStorage");
+        }
+        output.store("selectedPoints", MercuryFluxEmitterSelectedPoint.LIST_CODEC, this.selectedPoints);
     }
 
     @Override
     public void loadAdditional(@NotNull ValueInput input) {
         super.loadAdditional(input);
-        //Older saves have no leaf node fields; defaults keep them working (uncoloured, enabled, no targets).
-        this.leafNodeBehaviour.loadAdditional(input);
+        input.child("mercuryFluxHandler").ifPresent(this.mercuryFluxHandler::deserialize);
+        input.child("energyStorage").ifPresent(this.energyStorage::deserialize);
+        this.selectedPoints = input.read("selectedPoints", MercuryFluxEmitterSelectedPoint.LIST_CODEC).orElseGet(ArrayList::new);
     }
 
     @Override
+    public CompoundTag getUpdateTag(HolderLookup.Provider pRegistries) {
+        return NetworkTagHelper.write(pRegistries, this::writeNetwork);
+    }
+
+    @Override
+    public void handleUpdateTag(ValueInput input) {
+        this.readNetwork(input);
+    }
+
+    @Nullable
+    @Override
+    public Packet<ClientGamePacketListener> getUpdatePacket() {
+        return ClientboundBlockEntityDataPacket.create(this);
+    }
+
+    @Override
+    public void onDataPacket(Connection connection, ValueInput input) {
+        this.readNetwork(input);
+    }
+
     public void readNetwork(ValueInput input) {
-        super.readNetwork(input);
-        this.leafNodeBehaviour.readNetwork(input);
+        this.selectedPoints = input.read("selectedPoints", MercuryFluxEmitterSelectedPoint.LIST_CODEC).orElseGet(ArrayList::new);
+        this.selectedPoints.forEach(point -> point.setLevel(this.getLevel()));
+    }
+
+    public void writeNetwork(ValueOutput output) {
+        output.store("selectedPoints", MercuryFluxEmitterSelectedPoint.LIST_CODEC, this.selectedPoints);
     }
 
     @Override
-    public void writeNetwork(ValueOutput output) {
-        super.writeNetwork(output);
-        this.leafNodeBehaviour.writeNetwork(output);
+    protected void applyImplicitComponents(DataComponentGetter pComponentInput) {
+        super.applyImplicitComponents(pComponentInput);
+        if (pComponentInput.get(DataComponentRegistry.MERCURY_FLUX_STORAGE.get()) != null) {
+            this.mercuryFluxHandler.set(pComponentInput.get(DataComponentRegistry.MERCURY_FLUX_STORAGE.get()));
+        }
+    }
+
+    @Override
+    protected void collectImplicitComponents(DataComponentMap.@NotNull Builder pComponents) {
+        super.collectImplicitComponents(pComponents);
+        pComponents.set(DataComponentRegistry.MERCURY_FLUX_STORAGE, this.mercuryFluxHandler.getAmountAsInt());
+    }
+
+    public void setSelectedPointsClient(List<MercuryFluxEmitterSelectedPoint> selectedPoints) {
+        this.selectedPoints = new ArrayList<>(selectedPoints);
+        this.selectedPoints.forEach(point -> point.setLevel(this.getLevel()));
+    }
+
+    public List<MercuryFluxEmitterSelectedPoint> getSelectedPoints() {
+        return this.selectedPoints;
+    }
+
+    public void setSelectedPoints(List<MercuryFluxEmitterSelectedPoint> selectedPoints) {
+        this.selectedPoints = new ArrayList<>(selectedPoints);
+        this.selectedPoints.forEach(point -> point.setLevel(this.getLevel()));
+        this.selectedPoints.removeIf(p -> !p.getBlockPos().closerThan(this.getBlockPos(), this.getSelectionBehaviour().getBlockRange()));
+        this.setChanged();
+    }
+
+    public class MercuryFluxEmitterMercuryFluxHandler extends SimpleMercuryFluxHandler {
+        public MercuryFluxEmitterMercuryFluxHandler(int capacity) {
+            super(capacity);
+        }
+
+        @Override
+        protected void onEnergyChanged(int previousAmount) {
+            MercuryFluxEmitterBlockEntity.this.setChanged();
+        }
+    }
+
+    public class MercuryFluxEmitterEnergyStorage extends SimpleTheurgyEnergyHandler {
+        public MercuryFluxEmitterEnergyStorage(int capacity) {
+            super(capacity);
+        }
+
+        @Override
+        protected void onEnergyChanged(int previousAmount) {
+            MercuryFluxEmitterBlockEntity.this.setChanged();
+        }
     }
 }

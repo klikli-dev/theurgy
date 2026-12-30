@@ -34,7 +34,7 @@ import java.util.Set;
  * Unlike item/fluid inserters and extractors, there is no inserter/extractor split.
  * The connector has its own internal buffer that source blocks (e.g., Mercury Catalyst) push
  * flux into. On tick, the connector forwards buffer contents to understood network sinks
- * (blocks attached to other connectors, or cabled emitters) of the same colour.
+ * (blocks attached to other connectors, or cabled transmitters) of the same colour.
  * <p>
  * The target list is cached and invalidated through the {@link LogisticsNetwork} change version, so the forwarding
  * pass does not rescan the whole graph every time it runs.
@@ -134,7 +134,7 @@ public class LogisticsMercuryFluxConnectorBehaviour extends InserterNodeBehaviou
 
     /**
      * Called every server tick to forward flux from this connector's buffer
-     * to other connectors' or emitters' sinks in the logistics network.
+     * to other connectors' or transmitters' sinks in the logistics network.
      */
     public void tickServer() {
         if (!this.enabled()) {

@@ -31,7 +31,7 @@ import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 
 /**
- * Shared block of the mercury flux emitter and relay: placement on a sturdy face, all six facings, outline and
+ * Shared block of the mercury flux transmitter and relay: placement on a sturdy face, all six facings, outline and
  * client/server ticking.
  */
 public abstract class MercuryFluxTransporterBlock extends DirectionalBlock implements EntityBlock, MercuryFluxBeamTarget {

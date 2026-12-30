@@ -18,6 +18,7 @@ import com.klikli_dev.theurgy.content.apparatus.multiblock.heater.HeaterBlockEnt
 import com.klikli_dev.theurgy.content.apparatus.multiblock.pump.PumpBlockEntity;
 import com.klikli_dev.theurgy.content.apparatus.multiblock.tank.TankBlockEntity;
 import com.klikli_dev.theurgy.content.apparatus.mercuryflux.MercuryFluxTransporterBlockEntity;
+import com.klikli_dev.theurgy.content.apparatus.mercuryfluxemitter.MercuryFluxEmitterBlockEntity;
 import com.klikli_dev.theurgy.content.capability.HeatProvider;
 import com.klikli_dev.theurgy.content.capability.HeatReceiver;
 import com.klikli_dev.theurgy.content.capability.MercuryFluxHandler;
@@ -85,6 +86,7 @@ public class CapabilityRegistry {
         registerMercuryCatalyst(event);
         registerMercuryCapacitor(event);
         registerMercuryFluxBattery(event);
+        registerLegacyMercuryFluxEmitter(event);
         registerPyromanticBrazier(event);
         registerReformationArray(event);
     }
@@ -445,7 +447,7 @@ public class CapabilityRegistry {
                 BlockEntityRegistry.SULFURIC_FLUX_EMITTER.get(),
                 (blockEntity, side) -> blockEntity.mercuryFluxHandler);
 
-        registerMercuryFluxTransporter(event, BlockEntityRegistry.MERCURY_FLUX_EMITTER.get());
+        registerMercuryFluxTransporter(event, BlockEntityRegistry.MERCURY_FLUX_TRANSMITTER.get());
         registerMercuryFluxTransporter(event, BlockEntityRegistry.MERCURY_FLUX_RELAY.get());
 
         event.registerBlockEntity(
@@ -471,6 +473,36 @@ public class CapabilityRegistry {
                 ITEM_HANDLER,
                 BlockEntityRegistry.REFORMATION_SOURCE_PEDESTAL.get(),
                 (blockEntity, side) -> blockEntity.inputInventory);
+    }
+
+    @SuppressWarnings({"deprecation", "removal"})
+    private static void registerLegacyMercuryFluxEmitter(RegisterCapabilitiesEvent event) {
+        event.registerBlockEntity(
+                MERCURY_FLUX_HANDLER,
+                BlockEntityRegistry.MERCURY_FLUX_EMITTER.get(),
+                (blockEntity, side) -> {
+                    MercuryFluxEmitterBlockEntity emitter = blockEntity;
+                    // Only expose capability on the side the emitter is attached to (opposite to FACING).
+                    var facing = emitter.getBlockState().getValue(BlockStateProperties.FACING);
+                    var attachedSide = facing.getOpposite();
+                    if (side == null || side == attachedSide) {
+                        return emitter.mercuryFluxHandler;
+                    }
+                    return null;
+                });
+
+        event.registerBlockEntity(
+                Capabilities.Energy.BLOCK,
+                BlockEntityRegistry.MERCURY_FLUX_EMITTER.get(),
+                (blockEntity, side) -> {
+                    MercuryFluxEmitterBlockEntity emitter = blockEntity;
+                    var facing = emitter.getBlockState().getValue(BlockStateProperties.FACING);
+                    var attachedSide = facing.getOpposite();
+                    if (side == null || side == attachedSide) {
+                        return emitter.energyStorage;
+                    }
+                    return null;
+                });
     }
 
     private static <T extends MercuryFluxTransporterBlockEntity> void registerMercuryFluxTransporter(

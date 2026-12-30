@@ -12,7 +12,7 @@ import com.klikli_dev.theurgy.content.apparatus.mercuryfluxbattery.MercuryFluxBa
 import com.klikli_dev.theurgy.content.apparatus.mercuryfluxbattery.MercuryFluxBatteryBlockEntity;
 import com.klikli_dev.theurgy.content.apparatus.mercuryfluxbattery.MercuryFluxBatteryConnections;
 import com.klikli_dev.theurgy.content.apparatus.mercuryfluxbattery.MercuryFluxBatteryConnections.ConnectionType;
-import com.klikli_dev.theurgy.content.apparatus.mercuryfluxemitter.MercuryFluxEmitterBlockEntity;
+import com.klikli_dev.theurgy.content.apparatus.mercuryfluxtransmitter.MercuryFluxTransmitterBlockEntity;
 import com.klikli_dev.theurgy.content.apparatus.multiblock.ApparatusControllerBlockEntity;
 import com.klikli_dev.theurgy.content.apparatus.multiblock.ApparatusRole;
 import com.klikli_dev.theurgy.content.apparatus.multiblock.catalysation.ExcitationCoilBlock;
@@ -63,6 +63,7 @@ import java.util.List;
  * Game tests for the Mercury Flux Battery: bank storage behaviour, separation from the legacy capacitor, generator
  * output, side modes, redstone, drops, save/load, renderer client data and recipe.
  */
+@SuppressWarnings({"deprecation", "removal"})
 public final class MercuryFluxBatteryGameTests {
 
     private static final BlockPos BATTERY_POS = new BlockPos(2, 1, 2);
@@ -723,14 +724,14 @@ public final class MercuryFluxBatteryGameTests {
         BlockPos batteryPos = new BlockPos(5, 1, 2);
         BlockPos receiverPos = new BlockPos(4, 1, 2);
         helper.setBlock(capacitorPos, BlockRegistry.MERCURY_CAPACITOR.get());
-        helper.setBlock(emitterPos, BlockRegistry.MERCURY_FLUX_EMITTER.get());
+        helper.setBlock(emitterPos, BlockRegistry.MERCURY_FLUX_TRANSMITTER.get());
         helper.setBlock(batteryPos, BlockRegistry.MERCURY_FLUX_BATTERY.get());
         helper.setBlock(receiverPos, BlockRegistry.MERCURY_FLUX_RECEIVER.get()
                 .defaultBlockState().setValue(BlockStateProperties.FACING, Direction.WEST));
         helper.runAfterDelay(1, () -> {
             var capacitor = helper.getBlockEntity(capacitorPos, MercuryCapacitorBlockEntity.class);
             capacitor.mercuryFluxHandler.set(1000);
-            var emitter = helper.getBlockEntity(emitterPos, MercuryFluxEmitterBlockEntity.class);
+            var emitter = helper.getBlockEntity(emitterPos, MercuryFluxTransmitterBlockEntity.class);
             emitter.setSelectedPoints(List.of(new MercuryFluxTransporterSelectedPoint(helper.absolutePos(receiverPos))));
         });
         helper.succeedWhen(() -> {
@@ -787,9 +788,11 @@ public final class MercuryFluxBatteryGameTests {
     }
 
     /**
-     * The model picks the socket, pipe port or winding per face from the neighbours; this checks the shared
-     * connection type function for every face, including mount orientation, excitation coils using the pipe port on
-     * horizontal faces and the mount socket above/below, pipe connections, link priority and removal.
+     * The model picks the pipe port or winding per face from the neighbours; this checks the shared connection type
+     * function for every face: mounted transmitters, relays and flux connectors use the pipe port on all faces in the
+     * mounted orientation, legacy/caloric/sulfuric emitters leave the face free, excitation coils use the pipe port
+     * everywhere except directly below the battery, brass pipes connect only when their arm connects, and battery
+     * links win over everything.
      */
     public static void connectionTypesPerFace(GameTestHelper helper) {
         BlockPos batteryPos = BATTERY_POS;
@@ -805,57 +808,70 @@ public final class MercuryFluxBatteryGameTests {
             assertConnectionType(helper, level, absolute, batteryState, face, ConnectionType.NONE);
         }
 
-        // Emitters and relays only mount when their facing points away from the battery face.
-        for (var mount : List.of(BlockRegistry.MERCURY_FLUX_EMITTER.get(), BlockRegistry.MERCURY_FLUX_RELAY.get())) {
+        // Mounted transmitters, relays and flux connectors use the standard pipe port on every battery face.
+        for (var portApparatus : List.of(
+                BlockRegistry.MERCURY_FLUX_TRANSMITTER.get(),
+                BlockRegistry.MERCURY_FLUX_RELAY.get(),
+                BlockRegistry.LOGISTICS_MERCURY_FLUX_CONNECTOR.get())) {
             for (Direction face : Direction.values()) {
                 BlockPos neighbour = batteryPos.relative(face);
-                helper.setBlock(neighbour, mount.defaultBlockState().setValue(DirectionalBlock.FACING, face));
+                BlockState mounted = portApparatus.defaultBlockState().setValue(DirectionalBlock.FACING, face);
+                helper.setBlock(neighbour, mounted);
                 batteryState = helper.getBlockState(batteryPos);
-                assertConnectionType(helper, level, absolute, batteryState, face, ConnectionType.MOUNT);
+                assertConnectionType(helper, level, absolute, batteryState, face, ConnectionType.PIPE);
                 for (Direction other : Direction.values()) {
                     if (other != face) {
                         helper.assertTrue(MercuryFluxBatteryConnections.connectionType(level, absolute, batteryState, other) == ConnectionType.NONE,
-                                "Only the " + face + " face should show the mount, but " + other + " does too");
+                                "Only the " + face + " face should show the pipe port for " + portApparatus.getName().getString()
+                                        + ", but " + other + " does too");
                     }
                 }
+                // The port only appears when the apparatus is actually mounted, i.e. faces away from the battery.
+                BlockState wrongFacing = portApparatus.defaultBlockState()
+                        .setValue(DirectionalBlock.FACING, face.getOpposite());
+                helper.assertTrue(MercuryFluxBatteryConnections.connectionType(batteryState, face, wrongFacing) == ConnectionType.NONE,
+                        "A " + portApparatus.getName().getString() + " not mounted on the " + face
+                                + " face must leave it free");
                 helper.setBlock(neighbour, Blocks.AIR);
                 batteryState = helper.getBlockState(batteryPos);
                 assertConnectionType(helper, level, absolute, batteryState, face, ConnectionType.NONE);
             }
         }
 
-        // An emitter hanging from a block above the battery is merely adjacent, not mounted on the battery.
+        // The deprecated emitter, caloric emitter and sulfuric emitter bring their own base: the battery face stays free.
+        for (var freeBlock : List.of(
+                BlockRegistry.MERCURY_FLUX_EMITTER.get(),
+                BlockRegistry.CALORIC_FLUX_EMITTER.get(),
+                BlockRegistry.SULFURIC_FLUX_EMITTER.get())) {
+            for (Direction face : Direction.values()) {
+                BlockPos neighbour = batteryPos.relative(face);
+                helper.setBlock(neighbour, freeBlock.defaultBlockState().setValue(DirectionalBlock.FACING, face));
+                batteryState = helper.getBlockState(batteryPos);
+                assertConnectionType(helper, level, absolute, batteryState, face, ConnectionType.NONE);
+                helper.setBlock(neighbour, Blocks.AIR);
+                batteryState = helper.getBlockState(batteryPos);
+            }
+        }
+
+        // A transmitter hanging from a block above the battery is merely adjacent, not mounted on the battery.
         BlockPos topNeighbour = batteryPos.relative(Direction.UP);
         BlockPos topSupport = topNeighbour.relative(Direction.UP);
         helper.setBlock(topSupport, Blocks.STONE);
-        BlockState emitterOnTop = BlockRegistry.MERCURY_FLUX_EMITTER.get().defaultBlockState().setValue(DirectionalBlock.FACING, Direction.DOWN);
-        helper.setBlock(topNeighbour, emitterOnTop);
+        BlockState transmitterOnTop = BlockRegistry.MERCURY_FLUX_TRANSMITTER.get().defaultBlockState()
+                .setValue(DirectionalBlock.FACING, Direction.DOWN);
+        helper.setBlock(topNeighbour, transmitterOnTop);
         batteryState = helper.getBlockState(batteryPos);
         assertConnectionType(helper, level, absolute, batteryState, Direction.UP, ConnectionType.NONE);
-        helper.assertTrue(MercuryFluxBatteryConnections.connectionType(batteryState, Direction.UP, emitterOnTop) == ConnectionType.NONE,
-                "Directional lookup must not treat an emitter mounted elsewhere as a mount on the battery");
+        helper.assertTrue(MercuryFluxBatteryConnections.connectionType(batteryState, Direction.UP, transmitterOnTop) == ConnectionType.NONE,
+                "Directional lookup must not treat a transmitter mounted elsewhere as a pipe port on the battery");
         helper.setBlock(topNeighbour, Blocks.AIR);
         helper.setBlock(topSupport, Blocks.AIR);
 
-        // Other flux apparatus that mount on a battery face.
-        for (var mount : List.of(
-                BlockRegistry.LOGISTICS_MERCURY_FLUX_CONNECTOR.get(),
-                BlockRegistry.CALORIC_FLUX_EMITTER.get(),
-                BlockRegistry.SULFURIC_FLUX_EMITTER.get())) {
-            Direction face = Direction.NORTH;
-            BlockPos neighbour = batteryPos.relative(face);
-            helper.setBlock(neighbour, mount.defaultBlockState().setValue(DirectionalBlock.FACING, face));
-            batteryState = helper.getBlockState(batteryPos);
-            assertConnectionType(helper, level, absolute, batteryState, face, ConnectionType.MOUNT);
-            helper.setBlock(neighbour, Blocks.AIR);
-            assertConnectionType(helper, level, absolute, helper.getBlockState(batteryPos), face, ConnectionType.NONE);
-        }
-
-        // The excitation coil couples directly from any face, regardless of which way it faces and whether that coil
-        // face has a flange of its own. Side faces use the battery pipe port; top and bottom use the mount socket.
+        // The excitation coil couples directly from any face except directly below the battery, where the pipe_down
+        // ring would stick out around the crystal tip; that face stays plain base.
         for (Direction coilFace : Direction.values()) {
             BlockPos coilNeighbour = batteryPos.relative(coilFace);
-            ConnectionType expected = coilFace.getAxis().isVertical() ? ConnectionType.MOUNT : ConnectionType.PIPE;
+            ConnectionType expected = coilFace == Direction.DOWN ? ConnectionType.NONE : ConnectionType.PIPE;
             for (Direction facing : Direction.Plane.HORIZONTAL) {
                 helper.setBlock(coilNeighbour, BlockRegistry.EXCITATION_COIL.get().defaultBlockState()
                         .setValue(ExcitationCoilBlock.FACING, facing));
@@ -904,17 +920,17 @@ public final class MercuryFluxBatteryGameTests {
             assertConnectionType(helper, level, absolute, helper.getBlockState(batteryPos), face, ConnectionType.NONE);
         }
 
-        // A battery link always wins over mount or pipe changes on the same face.
+        // A battery link always wins over a port on the same face.
         Direction linkFace = Direction.EAST;
         BlockPos linkedNeighbour = batteryPos.relative(linkFace);
         helper.setBlock(linkedNeighbour, BlockRegistry.MERCURY_FLUX_BATTERY.get());
         batteryState = helper.getBlockState(batteryPos);
         assertConnectionType(helper, level, absolute, batteryState, linkFace, ConnectionType.BATTERY);
-        BlockState emitterState = BlockRegistry.MERCURY_FLUX_EMITTER.get().defaultBlockState()
+        BlockState transmitterState = BlockRegistry.MERCURY_FLUX_TRANSMITTER.get().defaultBlockState()
                 .setValue(DirectionalBlock.FACING, linkFace);
         BlockState linkedState = batteryState.setValue(MercuryFluxBatteryBlock.PROPERTY_BY_DIRECTION.get(linkFace), true);
-        helper.assertTrue(MercuryFluxBatteryConnections.connectionType(linkedState, linkFace, emitterState) == ConnectionType.BATTERY,
-                "A linked battery face must stay a battery link even if an emitter state is passed");
+        helper.assertTrue(MercuryFluxBatteryConnections.connectionType(linkedState, linkFace, transmitterState) == ConnectionType.BATTERY,
+                "A linked battery face must stay a battery link even if a transmitter state is passed");
         BlockState unlinkedState = batteryState.setValue(MercuryFluxBatteryBlock.PROPERTY_BY_DIRECTION.get(linkFace), false);
         helper.assertTrue(MercuryFluxBatteryConnections.connectionType(unlinkedState, linkFace, BlockRegistry.MERCURY_FLUX_BATTERY.get().defaultBlockState()) == ConnectionType.BATTERY,
                 "A neighbour battery must always show the battery link");

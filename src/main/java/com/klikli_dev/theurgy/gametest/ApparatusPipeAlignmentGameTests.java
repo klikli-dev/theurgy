@@ -416,7 +416,7 @@ public class ApparatusPipeAlignmentGameTests {
                 BlockRegistry.LOGISTICS_MERCURY_FLUX_CONNECTOR.get(),
                 BlockRegistry.LOGISTICS_CAPABILITY_PROBE.get(),
                 BlockRegistry.LOGISTICS_CAPABILITY_PROXY.get(),
-                BlockRegistry.MERCURY_FLUX_EMITTER.get(),
+                BlockRegistry.MERCURY_FLUX_TRANSMITTER.get(),
                 BlockRegistry.MERCURY_FLUX_RELAY.get()
         );
         ServerLevel level = helper.getLevel();
@@ -473,7 +473,7 @@ public class ApparatusPipeAlignmentGameTests {
                 }
             }
             if (block == BlockRegistry.LOGISTICS_MERCURY_FLUX_CONNECTOR.get()
-                    || block == BlockRegistry.MERCURY_FLUX_EMITTER.get()
+                    || block == BlockRegistry.MERCURY_FLUX_TRANSMITTER.get()
                     || block == BlockRegistry.MERCURY_FLUX_RELAY.get()) {
                 if (!rowKeys.contains("theurgy.apparatus.hud.mercury_flux_flow")
                         || !rowKeys.contains("theurgy.apparatus.hud.mercury_flux")) {

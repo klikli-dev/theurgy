@@ -2,7 +2,7 @@
 //
 // SPDX-License-Identifier: MIT
 
-package com.klikli_dev.theurgy.content.apparatus.mercuryfluxemitter;
+package com.klikli_dev.theurgy.content.apparatus.mercuryfluxtransmitter;
 
 import com.klikli_dev.theurgy.content.behaviour.logistics.InserterNodeBehaviour;
 import com.klikli_dev.theurgy.content.behaviour.logistics.MercuryFluxNetworkNode;
@@ -16,17 +16,17 @@ import org.jetbrains.annotations.Nullable;
 import java.util.List;
 
 /**
- * The logistics leaf node of a cabled mercury flux emitter. It has no attached capability target exposed to
- * the wire network; instead it is a flux sink: connectors of the same colour forward flux into the emitter's internal
- * buffer, and the emitter beams that flux to its own target. Relays are beam-only and have no leaf node.
+ * The logistics leaf node of a cabled mercury flux transmitter. It has no attached capability target exposed to
+ * the wire network; instead it is a flux sink: connectors of the same colour forward flux into the transmitter's internal
+ * buffer, and the transmitter beams that flux to its own target. Relays are beam-only and have no leaf node.
  */
-public class MercuryFluxEmitterLeafNodeBehaviour extends InserterNodeBehaviour<MercuryFluxHandler, @Nullable Direction>
+public class MercuryFluxTransmitterLeafNodeBehaviour extends InserterNodeBehaviour<MercuryFluxHandler, @Nullable Direction>
         implements MercuryFluxNetworkNode {
 
-    private final MercuryFluxEmitterBlockEntity emitter;
+    private final MercuryFluxTransmitterBlockEntity emitter;
     private final MercuryFluxHandler wireSink = new WireSinkHandler();
 
-    public MercuryFluxEmitterLeafNodeBehaviour(MercuryFluxEmitterBlockEntity emitter) {
+    public MercuryFluxTransmitterLeafNodeBehaviour(MercuryFluxTransmitterBlockEntity emitter) {
         super(emitter, CapabilityRegistry.MERCURY_FLUX_HANDLER);
         this.emitter = emitter;
     }
@@ -59,26 +59,26 @@ public class MercuryFluxEmitterLeafNodeBehaviour extends InserterNodeBehaviour<M
     }
 
     /**
-     * Flux sink exposed to connectors on the wire network. It inserts into the emitter buffer and refuses
+     * Flux sink exposed to connectors on the wire network. It inserts into the transmitter buffer and refuses
      * extraction, so the wire network can only feed it, never drain it. It refuses inserts while it is disabled.
      */
     private class WireSinkHandler implements MercuryFluxHandler {
         @Override
         public long getAmountAsLong() {
-            return MercuryFluxEmitterLeafNodeBehaviour.this.emitter.mercuryFluxHandler.getAmountAsLong();
+            return MercuryFluxTransmitterLeafNodeBehaviour.this.emitter.mercuryFluxHandler.getAmountAsLong();
         }
 
         @Override
         public long getCapacityAsLong() {
-            return MercuryFluxEmitterLeafNodeBehaviour.this.emitter.mercuryFluxHandler.getCapacityAsLong();
+            return MercuryFluxTransmitterLeafNodeBehaviour.this.emitter.mercuryFluxHandler.getCapacityAsLong();
         }
 
         @Override
         public int insert(int amount, TransactionContext transaction) {
-            if (!MercuryFluxEmitterLeafNodeBehaviour.this.emitter.isWireSideActive()) {
+            if (!MercuryFluxTransmitterLeafNodeBehaviour.this.emitter.isWireSideActive()) {
                 return 0;
             }
-            return MercuryFluxEmitterLeafNodeBehaviour.this.emitter.mercuryFluxHandler.insert(amount, transaction);
+            return MercuryFluxTransmitterLeafNodeBehaviour.this.emitter.mercuryFluxHandler.insert(amount, transaction);
         }
 
         @Override

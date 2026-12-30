@@ -51,7 +51,7 @@ import java.util.Objects;
 /**
  * Block entity of the mercury flux receiver. It accepts flux and FE from beams into a small buffer and pushes it into
  * the machine it is attached to, using the capability with the face context of the attached machine. It never accepts
- * flux from the attached machine (batteries push out of output faces) and disables itself on redstone like an emitter.
+ * flux from the attached machine (batteries push out of output faces) and disables itself on redstone like a transmitter.
  */
 public class MercuryFluxReceiverBlockEntity extends BlockEntity implements GeoBlockEntity, MercuryFluxBeamEndpoint {
 

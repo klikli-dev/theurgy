@@ -58,8 +58,8 @@ public class LogisticsFluidConnectorBlock extends DirectionalBlock implements En
     public static final BooleanProperty ACTIVE = LogisticsItemConnectorBlock.ACTIVE;
     public static final BooleanProperty WATERLOGGED = BlockStateProperties.WATERLOGGED;
 
-    public static final DirectionalBlockShape SHAPE = new DirectionalBlockShape(7, 7, 15.0F);
-    public static final DirectionalBlockShape TAKES_OUT_SHAPE = new DirectionalBlockShape(7, 7, 11.6F);
+    public static final DirectionalBlockShape SHAPE = new DirectionalBlockShape(6, 6, 9.8F);
+    public static final DirectionalBlockShape TAKES_OUT_SHAPE = new DirectionalBlockShape(6, 6, 10.2F);
     public static final DirectionalBlockShape FILTER_SHAPE = new DirectionalBlockShape(11, 11, 1.2F);
 
     public LogisticsFluidConnectorBlock(Properties properties) {

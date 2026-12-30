@@ -61,6 +61,7 @@ import com.klikli_dev.theurgy.content.apparatus.logisticsnexus.LogisticsNexusBlo
 import com.klikli_dev.theurgy.content.apparatus.mercurycapacitor.MercuryCapacitorBlockEntity;
 import com.klikli_dev.theurgy.content.apparatus.mercuryfluxbattery.MercuryFluxBatteryBlockEntity;
 import com.klikli_dev.theurgy.content.apparatus.mercurycatalyst.MercuryCatalystBlockEntity;
+import com.klikli_dev.theurgy.content.apparatus.mercuryfluxtransmitter.MercuryFluxTransmitterBlockEntity;
 import com.klikli_dev.theurgy.content.apparatus.mercuryfluxemitter.MercuryFluxEmitterBlockEntity;
 import com.klikli_dev.theurgy.content.apparatus.mercuryfluxrelay.MercuryFluxRelayBlockEntity;
 import com.klikli_dev.theurgy.content.apparatus.mercuryfluxreceiver.MercuryFluxReceiverBlockEntity;
@@ -147,9 +148,9 @@ public class BlockEntityRegistry {
             BLOCKS.register("sulfuric_flux_emitter", () ->
                     new BlockEntityType<>(SulfuricFluxEmitterBlockEntity::new, Set.of(BlockRegistry.SULFURIC_FLUX_EMITTER.get())));
 
-    public static final Supplier<BlockEntityType<MercuryFluxEmitterBlockEntity>> MERCURY_FLUX_EMITTER =
-            BLOCKS.register("mercury_flux_emitter", () ->
-                    new BlockEntityType<>(MercuryFluxEmitterBlockEntity::new, Set.of(BlockRegistry.MERCURY_FLUX_EMITTER.get())));
+    public static final Supplier<BlockEntityType<MercuryFluxTransmitterBlockEntity>> MERCURY_FLUX_TRANSMITTER =
+            BLOCKS.register("mercury_flux_transmitter", () ->
+                    new BlockEntityType<>(MercuryFluxTransmitterBlockEntity::new, Set.of(BlockRegistry.MERCURY_FLUX_TRANSMITTER.get())));
 
     public static final Supplier<BlockEntityType<MercuryFluxRelayBlockEntity>> MERCURY_FLUX_RELAY =
             BLOCKS.register("mercury_flux_relay", () ->
@@ -158,6 +159,17 @@ public class BlockEntityRegistry {
     public static final Supplier<BlockEntityType<MercuryFluxReceiverBlockEntity>> MERCURY_FLUX_RECEIVER =
             BLOCKS.register("mercury_flux_receiver", () ->
                     new BlockEntityType<>(MercuryFluxReceiverBlockEntity::new, Set.of(BlockRegistry.MERCURY_FLUX_RECEIVER.get())));
+
+    /**
+     * Legacy mercury flux emitter block entity kept so existing worlds keep their stored flux and links.
+     *
+     * @deprecated Use {@link MercuryFluxTransmitterBlockEntity} with a Mercury Flux Receiver instead. Will be removed
+     * in a future version.
+     */
+    @Deprecated(forRemoval = true)
+    public static final Supplier<BlockEntityType<MercuryFluxEmitterBlockEntity>> MERCURY_FLUX_EMITTER =
+            BLOCKS.register("mercury_flux_emitter", () ->
+                    new BlockEntityType<>(MercuryFluxEmitterBlockEntity::new, Set.of(BlockRegistry.MERCURY_FLUX_EMITTER.get())));
 
     public static final Supplier<BlockEntityType<FermentationVatBlockEntity>> FERMENTATION_VAT =
             BLOCKS.register("fermentation_vat", () ->

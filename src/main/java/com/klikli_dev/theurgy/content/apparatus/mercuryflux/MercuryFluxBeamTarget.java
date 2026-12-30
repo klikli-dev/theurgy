@@ -5,7 +5,7 @@
 package com.klikli_dev.theurgy.content.apparatus.mercuryflux;
 
 /**
- * Marker for blocks a mercury flux beam may target: emitters, relays and receivers. Machines are fed through a
+ * Marker for blocks a mercury flux beam may target: transmitters, relays and receivers. Machines are fed through a
  * receiver attached to a suitable face, never directly by a beam.
  */
 public interface MercuryFluxBeamTarget {

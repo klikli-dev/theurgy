@@ -2,7 +2,7 @@
 //
 // SPDX-License-Identifier: MIT
 
-package com.klikli_dev.theurgy.content.apparatus.mercuryfluxemitter;
+package com.klikli_dev.theurgy.content.apparatus.mercuryflux;
 
 import net.minecraft.util.Mth;
 import net.minecraft.world.phys.Vec3;
@@ -358,7 +358,7 @@ public final class MercuryFluxBeamGeometry {
         addBillboard(out, target, right, trueUp, size * 0.7, tint(CYAN, Math.round(160 * intensity), 1.0F), forward);
         addBillboard(out, target, right, trueUp, size * 0.38, tint(WHITE_CYAN, Math.round(210 * intensity), 1.0F), forward);
 
-        // Small halo at the crystal tip so the beam visibly starts at the emitter.
+        // Small halo at the crystal tip so the beam visibly starts at the transmitter.
         Vec3 sourceForward = cameraPos.subtract(source);
         if (sourceForward.lengthSqr() > 1.0e-8) {
             sourceForward = sourceForward.normalize();

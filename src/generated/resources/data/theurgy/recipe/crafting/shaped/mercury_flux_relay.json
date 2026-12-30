@@ -2,7 +2,7 @@
   "type": "minecraft:crafting_shaped",
   "category": "misc",
   "key": {
-    "E": "theurgy:mercury_flux_emitter",
+    "E": "theurgy:mercury_flux_transmitter",
     "b": "#c:ingots/brass"
   },
   "pattern": [

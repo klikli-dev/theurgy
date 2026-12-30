@@ -64,7 +64,7 @@ public class MercuryFluxBatteryEntry extends EntryProvider {
                         
                         By default UP/DOWN are OUTPUT and NORTH/SOUTH/EAST/WEST are INPUT. A redstone signal disables the faces of that block; other unpowered blocks in the same bank keep working.
                         
-                        Brass pipes can connect to a battery, and batteries link directly to each other and to excitation coils. A mercury flux beam feeds a battery through a Mercury Flux Receiver placed on an input face that is not linked to another battery; that face shows the standard pipe port. Right-click a battery face with the Mercurial Wand to change the faces.
+                        Brass pipes, Mercury Flux Receivers, mounted transmitters, relays and Mercurial Flux Connectors, and excitation coils beside or above the battery show the standard pipe port on that face. An excitation coil directly below a battery shows the plain base instead. The legacy Mercury Flux Emitter and the Caloric and Sulfuric Flux Emitters have their own base and get no special battery face. Right-click a battery face with the Mercurial Wand to change the faces.
                         """,
                 this.itemLink(ItemRegistry.MERCURY_FLUX_BATTERY.get()),
                 this.entryLink("Mercury Flux Receiver", ApparatusCategory.CATEGORY_ID, MercuryFluxReceiverEntry.ENTRY_ID)

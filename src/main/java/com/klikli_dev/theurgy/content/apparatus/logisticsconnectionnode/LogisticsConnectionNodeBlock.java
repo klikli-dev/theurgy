@@ -45,7 +45,7 @@ import java.util.List;
 public class LogisticsConnectionNodeBlock extends DirectionalBlock implements HasWireEndPoint {
     public static final MapCodec<LogisticsConnectionNodeBlock> CODEC = simpleCodec(LogisticsConnectionNodeBlock::new);
 
-    public static final DirectionalBlockShape SHAPE = new DirectionalBlockShape(7, 7, 9.92F);
+    public static final DirectionalBlockShape SHAPE = new DirectionalBlockShape(6, 6, 9.9F);
 
 
     public LogisticsConnectionNodeBlock(Properties properties) {

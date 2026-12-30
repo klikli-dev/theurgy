@@ -2,7 +2,7 @@
 //
 // SPDX-License-Identifier: MIT
 
-package com.klikli_dev.theurgy.content.apparatus.mercuryfluxemitter;
+package com.klikli_dev.theurgy.content.apparatus.mercuryfluxtransmitter;
 
 import com.klikli_dev.theurgy.content.apparatus.mercuryflux.MercuryFluxTransporterGeometry;
 import net.minecraft.core.BlockPos;
@@ -17,24 +17,24 @@ import java.util.EnumMap;
 import java.util.Map;
 
 /**
- * Client-free geometry of the mercury flux emitter: model facing rotation, beam origin, wire attachment and block
+ * Client-free geometry of the mercury flux transmitter: model facing rotation, beam origin, wire attachment and block
  * outline. The model is authored standing on the floor and emitting upwards; the rotation maps the model up axis to
- * the block's facing and always turns about the block centre, so the emitter stays in its block for all six facings.
+ * the block's facing and always turns about the block centre, so the transmitter stays in its block for all six facings.
  * <p>
  * Coordinates of the geo model put the origin at the bottom centre of the block, with y up. A model point
  * {@code (mx, my, mz)} in pixels therefore lands at {@code (0.5 + mx/16, my/16, 0.5 + mz/16)} in block-local space
  * before rotation.
  */
-public final class MercuryFluxEmitterGeometry {
+public final class MercuryFluxTransmitterGeometry {
 
     /**
      * Beam origin in model pixels: the crystal tip, just above the crystal bone.
      */
     public static final Vec3 BEAM_ORIGIN_MODEL_PX = new Vec3(0.0, 11.7, 0.0);
     /**
-     * Top of the wire terminal knob in model pixels, where wires end on the emitter.
+     * Top of the wire terminal knob in model pixels, where wires end on the transmitter.
      */
-    public static final Vec3 WIRE_TERMINAL_MODEL_PX = MercuryFluxTransporterGeometry.WIRE_TERMINAL_MODEL_PX;
+    public static final Vec3 WIRE_TERMINAL_MODEL_PX = new Vec3(0.0, 4.35, -3.25);
     /**
      * Rotation pivot in model pixels: the block centre.
      */
@@ -44,12 +44,12 @@ public final class MercuryFluxEmitterGeometry {
      */
     public static final double AIMED_TIP_DISTANCE_PX = BEAM_ORIGIN_MODEL_PX.y - MODEL_PIVOT_PX.y;
 
-    private static final double MODEL_MIN_X = -4.75;
+    private static final double MODEL_MIN_X = -3.98;
     private static final double MODEL_MIN_Y = 0.0;
-    private static final double MODEL_MIN_Z = -4.0;
-    private static final double MODEL_MAX_X = 4.75;
-    private static final double MODEL_MAX_Y = 11.6;
-    private static final double MODEL_MAX_Z = 4.95;
+    private static final double MODEL_MIN_Z = -3.75;
+    private static final double MODEL_MAX_X = 3.98;
+    private static final double MODEL_MAX_Y = 11.524;
+    private static final double MODEL_MAX_Z = 3.1;
 
     private static final Map<Direction, VoxelShape> SHAPES = new EnumMap<>(Direction.class);
 
@@ -60,7 +60,7 @@ public final class MercuryFluxEmitterGeometry {
         }
     }
 
-    private MercuryFluxEmitterGeometry() {
+    private MercuryFluxTransmitterGeometry() {
     }
 
     /**
@@ -86,7 +86,7 @@ public final class MercuryFluxEmitterGeometry {
     }
 
     public static Vec3 wireTerminalLocal(Direction facing) {
-        return MercuryFluxTransporterGeometry.wireTerminalLocal(facing);
+        return toBlockLocal(facing, WIRE_TERMINAL_MODEL_PX);
     }
 
     public static Vec3 beamOriginWorld(Level level, BlockPos pos, BlockState state) {
@@ -94,7 +94,7 @@ public final class MercuryFluxEmitterGeometry {
     }
 
     public static Vec3 wireTerminalWorld(BlockPos pos, BlockState state) {
-        return MercuryFluxTransporterGeometry.wireTerminalWorld(pos, state);
+        return Vec3.atLowerCornerOf(pos).add(wireTerminalLocal(facingOf(state)));
     }
 
     public static Direction facingOf(BlockState state) {

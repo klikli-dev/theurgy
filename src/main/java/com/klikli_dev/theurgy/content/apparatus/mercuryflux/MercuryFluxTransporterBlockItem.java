@@ -8,7 +8,7 @@ import com.geckolib.model.GeoModel;
 import com.klikli_dev.theurgy.TheurgyConstants;
 import com.klikli_dev.theurgy.content.apparatus.multiblock.render.ApparatusGeoBlockItem;
 import com.klikli_dev.theurgy.network.Networking;
-import com.klikli_dev.theurgy.network.messages.MessageRequestMercuryFluxEmitterSelection;
+import com.klikli_dev.theurgy.network.messages.MessageRequestMercuryFluxTransmitterSelection;
 import com.klikli_dev.theurgy.registry.DataComponentRegistry;
 import net.minecraft.ChatFormatting;
 import net.minecraft.core.BlockPos;
@@ -30,7 +30,7 @@ import java.util.function.Consumer;
 import java.util.function.Supplier;
 
 /**
- * Shared GeckoLib block item for mercury flux emitter and relay: target selection gesture, placement selection
+ * Shared GeckoLib block item for mercury flux transmitter and relay: target selection gesture, placement selection
  * hand-off and buffer tooltip.
  */
 public abstract class MercuryFluxTransporterBlockItem extends ApparatusGeoBlockItem {
@@ -62,7 +62,7 @@ public abstract class MercuryFluxTransporterBlockItem extends ApparatusGeoBlockI
                 transporter.markSelectionPending(player);
             }
             if (player instanceof ServerPlayer serverPlayer) {
-                Networking.sendTo(serverPlayer, new MessageRequestMercuryFluxEmitterSelection(pos));
+                Networking.sendTo(serverPlayer, new MessageRequestMercuryFluxTransmitterSelection(pos));
             }
         }
         return result;

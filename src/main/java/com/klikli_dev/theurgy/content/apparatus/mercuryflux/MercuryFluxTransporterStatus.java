@@ -10,7 +10,7 @@ import net.minecraft.network.chat.Component;
 import java.util.Locale;
 
 /**
- * Runtime status of a mercury flux emitter or relay, used by the HUD, Jade, diagnostics and the selection feedback.
+ * Runtime status of a mercury flux transmitter or relay, used by the HUD, Jade, diagnostics and the selection feedback.
  */
 public enum MercuryFluxTransporterStatus {
     ACTIVE,
@@ -25,7 +25,7 @@ public enum MercuryFluxTransporterStatus {
     TARGET_INVALID;
 
     public String translationKey() {
-        return "theurgy.apparatus.mercury_flux_emitter.status." + this.name().toLowerCase(Locale.ROOT);
+        return "theurgy.apparatus.mercury_flux_transmitter.status." + this.name().toLowerCase(Locale.ROOT);
     }
 
     public Component displayName() {

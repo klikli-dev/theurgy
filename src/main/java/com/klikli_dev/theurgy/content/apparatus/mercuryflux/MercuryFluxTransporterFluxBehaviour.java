@@ -4,7 +4,7 @@
 
 package com.klikli_dev.theurgy.content.apparatus.mercuryflux;
 
-import com.klikli_dev.theurgy.content.apparatus.mercuryfluxemitter.MercuryFluxBeamLineOfSight;
+import com.klikli_dev.theurgy.content.apparatus.mercuryflux.MercuryFluxBeamLineOfSight;
 import com.klikli_dev.theurgy.registry.CapabilityRegistry;
 import net.minecraft.core.BlockPos;
 import net.minecraft.world.level.Level;

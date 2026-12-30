@@ -31,6 +31,7 @@ import net.neoforged.neoforge.registries.DeferredHolder;
 import java.text.MessageFormat;
 import java.util.function.Supplier;
 
+@SuppressWarnings({"deprecation", "removal"})
 public class ENUSProvider extends AbstractModonomiconLanguageProvider implements TooltipLanguageProvider {
     public ENUSProvider(PackOutput packOutput, LanguageProviderCache langCache) {
         super(packOutput, Theurgy.MODID, "en_us", langCache);
@@ -144,9 +145,12 @@ public class ENUSProvider extends AbstractModonomiconLanguageProvider implements
         this.add(TheurgyConstants.I18n.Behaviour.SELECTION_SUMMARY_SULFURIC_FLUX_EMITTER_NO_SOURCES, "Sulfuric Flux Emitter has no linked source pedestals.");
         this.add(TheurgyConstants.I18n.Behaviour.SELECTION_SUMMARY_SULFURIC_FLUX_EMITTER_NO_RESULT, "Sulfuric Flux Emitter has no linked result pedestal.");
 
+        this.add(TheurgyConstants.I18n.Behaviour.SELECTION_MODE_MERCURY_FLUX_TRANSMITTER, "Transfer mercury flux to: ");
+        this.add(TheurgyConstants.I18n.Behaviour.SELECTION_SUMMARY_MERCURY_FLUX_TRANSMITTER, "Mercury Flux Transmitter targets %1$s.");
+        this.add(TheurgyConstants.I18n.Behaviour.SELECTION_SUMMARY_MERCURY_FLUX_TRANSMITTER_NO_SELECTION, "Mercury Flux Transmitter has no target.");
         this.add(TheurgyConstants.I18n.Behaviour.SELECTION_MODE_MERCURY_FLUX_EMITTER, "Transfer mercury flux to: ");
-        this.add(TheurgyConstants.I18n.Behaviour.SELECTION_SUMMARY_MERCURY_FLUX_EMITTER, "Mercury Flux Transmitter targets %1$s.");
-        this.add(TheurgyConstants.I18n.Behaviour.SELECTION_SUMMARY_MERCURY_FLUX_EMITTER_NO_SELECTION, "Mercury Flux Transmitter has no target.");
+        this.add(TheurgyConstants.I18n.Behaviour.SELECTION_SUMMARY_MERCURY_FLUX_EMITTER, "Mercury Flux Emitter targets %1$s.");
+        this.add(TheurgyConstants.I18n.Behaviour.SELECTION_SUMMARY_MERCURY_FLUX_EMITTER_NO_SELECTION, "Mercury Flux Emitter has no target.");
         this.add(TheurgyConstants.I18n.Behaviour.SELECTION_SUMMARY_MERCURY_FLUX_RELAY, "Mercury Flux Relay targets %1$s.");
         this.add(TheurgyConstants.I18n.Behaviour.SELECTION_SUMMARY_MERCURY_FLUX_RELAY_NO_SELECTION, "Mercury Flux Relay has no target.");
         this.add(TheurgyConstants.I18n.Behaviour.INTERACTION_FERMENTATION_VAT_NO_RECIPE, "Cannot close vat, the items in it do not form a valid fermentation recipe.");
@@ -409,23 +413,23 @@ public class ENUSProvider extends AbstractModonomiconLanguageProvider implements
         this.add(TheurgyConstants.I18n.Message.LOGISTICS_CONNECTOR_TAKES_OUT, "Connector now takes out");
         this.add(TheurgyConstants.I18n.Message.LOGISTICS_COLOUR_SET, "Colour set to %s");
         this.add(TheurgyConstants.I18n.Message.LOGISTICS_COLOUR_RESET, "Colour reset (uncoloured)");
-        this.add("theurgy.apparatus.hud.mercury_flux_emitter.no_target", "Target: none");
-        this.add("theurgy.apparatus.hud.mercury_flux_emitter.target", "Target: %s (%s, %s, %s)");
+        this.add("theurgy.apparatus.hud.mercury_flux_transmitter.no_target", "Target: none");
+        this.add("theurgy.apparatus.hud.mercury_flux_transmitter.target", "Target: %s (%s, %s, %s)");
         this.add("theurgy.apparatus.hud.mercury_flux_relay.receiving", "Receiving from: %s (%s, %s, %s)");
         this.add("theurgy.apparatus.hud.mercury_flux_receiver.connected", "Feeding: %s (%s, %s, %s)");
         this.add("theurgy.apparatus.hud.mercury_flux_receiver.not_connected", "Not connected to a machine");
         this.add("theurgy.apparatus.hud.mercury_flux_receiver.receiving", "Receiving from: %s (%s, %s, %s)");
         this.add("theurgy.apparatus.hud.mercury_flux_connector.targets", "Targets: %s");
-        this.add("theurgy.apparatus.mercury_flux_emitter.status.active", "Transferring mercury flux");
-        this.add("theurgy.apparatus.mercury_flux_emitter.status.disabled", "Switched off by redstone");
-        this.add("theurgy.apparatus.mercury_flux_emitter.status.no_target", "No target selected");
-        this.add("theurgy.apparatus.mercury_flux_emitter.status.out_of_range", "Target is out of range (maximum 16 blocks)");
-        this.add("theurgy.apparatus.mercury_flux_emitter.status.blocked", "Line of sight to the target is blocked");
-        this.add("theurgy.apparatus.mercury_flux_emitter.status.loop", "Target would create a relay loop");
-        this.add("theurgy.apparatus.mercury_flux_emitter.status.no_flux", "No mercury flux in the buffer");
-        this.add("theurgy.apparatus.mercury_flux_emitter.status.target_full", "Target cannot accept mercury flux right now");
-        this.add("theurgy.apparatus.mercury_flux_emitter.status.needs_receiver", "Place a Mercury Flux Receiver on the target block");
-        this.add("theurgy.apparatus.mercury_flux_emitter.status.target_invalid", "Target cannot receive mercury flux");
+        this.add("theurgy.apparatus.mercury_flux_transmitter.status.active", "Transferring mercury flux");
+        this.add("theurgy.apparatus.mercury_flux_transmitter.status.disabled", "Switched off by redstone");
+        this.add("theurgy.apparatus.mercury_flux_transmitter.status.no_target", "No target selected");
+        this.add("theurgy.apparatus.mercury_flux_transmitter.status.out_of_range", "Target is out of range (maximum 16 blocks)");
+        this.add("theurgy.apparatus.mercury_flux_transmitter.status.blocked", "Line of sight to the target is blocked");
+        this.add("theurgy.apparatus.mercury_flux_transmitter.status.loop", "Target would create a relay loop");
+        this.add("theurgy.apparatus.mercury_flux_transmitter.status.no_flux", "No mercury flux in the buffer");
+        this.add("theurgy.apparatus.mercury_flux_transmitter.status.target_full", "Target cannot accept mercury flux right now");
+        this.add("theurgy.apparatus.mercury_flux_transmitter.status.needs_receiver", "Place a Mercury Flux Receiver on the target block");
+        this.add("theurgy.apparatus.mercury_flux_transmitter.status.target_invalid", "Target cannot receive mercury flux");
         this.add("theurgy.apparatus.mercury_flux_receiver.status.active", "Transferring mercury flux");
         this.add("theurgy.apparatus.mercury_flux_receiver.status.disabled", "Switched off by redstone");
         this.add("theurgy.apparatus.mercury_flux_receiver.status.no_machine", "Not attached to a machine");
@@ -791,7 +795,7 @@ public class ENUSProvider extends AbstractModonomiconLanguageProvider implements
         this.addTooltip(BlockRegistry.MERCURY_FLUX_BATTERY.get()::asItem,
                 "A tall mercury flux storage tank that stores 500,000 mercury flux per block.",
                 "Face-adjacent batteries merge into one bank of any shape (up to 256 blocks), sharing storage and capacity. Faces touching the legacy Mercury Capacitor are inert; route flux through a transmitter, relay or connector.",
-                "Outer faces can be input, output, both or none; a redstone signal disables that block's own faces. A Mercury Flux Receiver on an input face shows a pipe port and feeds the bank.");
+                "Outer faces can be input, output, both or none; a redstone signal disables that block's own faces. A Mercury Flux Receiver, a mounted transmitter, relay or flux connector, a brass pipe, or an excitation coil beside or above the battery show the standard pipe port on that face.");
 
         this.addBlock(BlockRegistry.CALORIC_FLUX_EMITTER, "Caloric Flux Emitter");
         this.addTooltip(BlockRegistry.CALORIC_FLUX_EMITTER.get()::asItem,
@@ -816,9 +820,8 @@ public class ENUSProvider extends AbstractModonomiconLanguageProvider implements
                         this.green("Right-Click"))
         );
 
-        //The registry id and translation keys keep "mercury_flux_emitter" for world compatibility.
-        this.addBlock(BlockRegistry.MERCURY_FLUX_EMITTER, "Mercury Flux Transmitter");
-        this.addTooltip(BlockRegistry.MERCURY_FLUX_EMITTER.get()::asItem,
+        this.addBlock(BlockRegistry.MERCURY_FLUX_TRANSMITTER, "Mercury Flux Transmitter");
+        this.addTooltip(BlockRegistry.MERCURY_FLUX_TRANSMITTER.get()::asItem,
                 "Starts a crystal beam that transfers 40 mercury flux per tick to a target within 16 blocks.",
                 "Beams only target Mercury Flux Receivers, relays and transmitters; place a receiver on a machine to feed it. Needs line of sight; a redstone signal switches it off. Only the transmitter is a wire flux sink.",
                 this.f("""
@@ -828,6 +831,20 @@ public class ENUSProvider extends AbstractModonomiconLanguageProvider implements
                                 """,
                         this.green("Right-Click"))
         );
+
+        this.addBlock(BlockRegistry.MERCURY_FLUX_EMITTER, "Mercury Flux Emitter");
+        this.addTooltip(BlockRegistry.MERCURY_FLUX_EMITTER.get()::asItem,
+                "Transfers Mercury Flux from the attached block to a target block.",
+                "Used to move Mercury Flux between blocks.",
+                this.f("""
+                                {0} on a target block to link it to the emitter.
+                                Then place the emitter on a Mercury Flux source block.
+                                View The Hermetica for more information.
+                                """,
+                        this.green("Right-Click"))
+        );
+        this.add(BlockRegistry.MERCURY_FLUX_EMITTER.get().getDescriptionId() + ".tooltip.deprecated",
+                "Deprecated and will be removed in a future version. Use the Mercury Flux Transmitter with a Flux Receiver instead.");
 
         this.addBlock(BlockRegistry.MERCURY_FLUX_RELAY, "Mercury Flux Relay");
         this.addTooltip(BlockRegistry.MERCURY_FLUX_RELAY.get()::asItem,

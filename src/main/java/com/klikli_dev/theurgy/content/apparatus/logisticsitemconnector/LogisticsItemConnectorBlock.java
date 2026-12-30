@@ -52,8 +52,8 @@ public class LogisticsItemConnectorBlock extends DirectionalBlock implements Ent
     public static final BooleanProperty HAS_FILTER = BooleanProperty.create("has_filter");
     public static final BooleanProperty ACTIVE = BooleanProperty.create("active");
 
-    public static final DirectionalBlockShape SHAPE = new DirectionalBlockShape(7, 7, 15.0F);
-    public static final DirectionalBlockShape TAKES_OUT_SHAPE = new DirectionalBlockShape(7, 7, 11.6F);
+    public static final DirectionalBlockShape SHAPE = new DirectionalBlockShape(6.504F, 6.504F, 10.1F);
+    public static final DirectionalBlockShape TAKES_OUT_SHAPE = new DirectionalBlockShape(6.854F, 6.854F, 9.75F);
     public static final DirectionalBlockShape FILTER_SHAPE = new DirectionalBlockShape(11, 11, 1.2F);
 
     public LogisticsItemConnectorBlock(Properties properties) {

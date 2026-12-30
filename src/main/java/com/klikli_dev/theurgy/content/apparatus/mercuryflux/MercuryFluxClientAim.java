@@ -13,7 +13,7 @@ import java.util.Map;
 import java.util.WeakHashMap;
 
 /**
- * Client-side time-based aim animation shared by mercury flux emitters and relays. Orientations are interpolated as
+ * Client-side time-based aim animation shared by mercury flux transmitters and relays. Orientations are interpolated as
  * quaternions so the receiver's roll can pass through the axis flip without twisting, the step is based on elapsed time
  * so it is independent of the frame rate, and the first update after loading snaps to the desired pose.
  */

@@ -7,7 +7,7 @@ package com.klikli_dev.theurgy.content.apparatus.mercuryflux;
 import net.minecraft.core.BlockPos;
 
 /**
- * Shared inclusive range check for flux emitters and relays. A target at exactly
+ * Shared inclusive range check for flux transmitters and relays. A target at exactly
  * {@link MercuryFluxTransporterBlockEntity#RANGE} blocks is still in range.
  */
 public final class MercuryFluxTransporterRange {

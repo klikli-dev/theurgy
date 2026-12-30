@@ -11,7 +11,7 @@ import com.klikli_dev.modonomicon.api.datagen.book.BookIconModel;
 import com.klikli_dev.modonomicon.api.datagen.book.page.BookTextPageModel;
 import com.klikli_dev.modonomicon.client.gui.book.theme.GuiSprite;
 import com.klikli_dev.theurgy.datagen.book.ApparatusCategory;
-import com.klikli_dev.theurgy.datagen.book.apparatus.mercuryflux.MercuryFluxEmitterEntry;
+import com.klikli_dev.theurgy.datagen.book.apparatus.mercuryflux.MercuryFluxTransmitterEntry;
 import com.klikli_dev.theurgy.datagen.book.apparatus.mercuryflux.MercuryFluxRelayEntry;
 import net.minecraft.world.item.Items;
 
@@ -43,7 +43,7 @@ public class RedstoneEntry extends EntryProvider {
         this.pageText("""
                 A redstone signal also switches off a {0} or {1}, stopping its beam until the signal is removed. On the transmitter it also switches off its wire sink.
                 """,
-                this.entryLink("Mercury Flux Transmitter", ApparatusCategory.CATEGORY_ID, MercuryFluxEmitterEntry.ENTRY_ID),
+                this.entryLink("Mercury Flux Transmitter", ApparatusCategory.CATEGORY_ID, MercuryFluxTransmitterEntry.ENTRY_ID),
                 this.entryLink("Mercury Flux Relay", ApparatusCategory.CATEGORY_ID, MercuryFluxRelayEntry.ENTRY_ID)
         );
 
@@ -52,7 +52,7 @@ public class RedstoneEntry extends EntryProvider {
                 .withText(this.context().pageText()));
         this.pageTitle("Old Worlds");
         this.pageText("""
-                Connectors and transmitters that were switched off before the update stay off until they receive a redstone signal. Pulse one with redstone to switch it back on. Relays are beam-only now, so a relay that was switched off before the update works again without a pulse.
+                Connectors that were switched off before the update stay off until they receive a redstone signal. Pulse one with redstone to switch it back on.
                 """
         );
     }

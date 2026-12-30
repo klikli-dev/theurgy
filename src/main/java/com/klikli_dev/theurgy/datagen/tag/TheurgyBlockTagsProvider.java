@@ -17,6 +17,7 @@ import net.neoforged.neoforge.common.data.BlockTagsProvider;
 
 import java.util.concurrent.CompletableFuture;
 
+@SuppressWarnings({"deprecation", "removal"})
 public class TheurgyBlockTagsProvider extends BlockTagsProvider {
     public TheurgyBlockTagsProvider(PackOutput output, CompletableFuture<HolderLookup.Provider> lookupProvider) {
         super(output, lookupProvider, Theurgy.MODID);
@@ -92,9 +93,10 @@ public class TheurgyBlockTagsProvider extends BlockTagsProvider {
                 .add(BlockRegistry.MERCURY_FLUX_BATTERY.get())
                 .add(BlockRegistry.CALORIC_FLUX_EMITTER.get())
                 .add(BlockRegistry.SULFURIC_FLUX_EMITTER.get())
-                .add(BlockRegistry.MERCURY_FLUX_EMITTER.get())
+                .add(BlockRegistry.MERCURY_FLUX_TRANSMITTER.get())
                 .add(BlockRegistry.MERCURY_FLUX_RELAY.get())
                 .add(BlockRegistry.MERCURY_FLUX_RECEIVER.get())
+                .add(BlockRegistry.MERCURY_FLUX_EMITTER.get())
                 .add(BlockRegistry.REFORMATION_SOURCE_PEDESTAL.get())
                 .add(BlockRegistry.REFORMATION_TARGET_PEDESTAL.get())
                 .add(BlockRegistry.REFORMATION_RESULT_PEDESTAL.get())

@@ -10,7 +10,7 @@ import com.geckolib.animatable.manager.AnimatableManager;
 import com.geckolib.animation.AnimationController;
 import com.geckolib.util.GeckoLibUtil;
 import com.klikli_dev.theurgy.content.apparatus.mercuryflux.render.MercuryFluxTransporterClientParticles;
-import com.klikli_dev.theurgy.content.apparatus.mercuryfluxemitter.MercuryFluxBeamLineOfSight;
+import com.klikli_dev.theurgy.content.apparatus.mercuryflux.MercuryFluxBeamLineOfSight;
 import com.klikli_dev.theurgy.content.apparatus.multiblock.render.ApparatusAnimationHelper;
 import com.klikli_dev.theurgy.content.behaviour.selection.SelectionBehaviour;
 import com.klikli_dev.theurgy.content.capability.MercuryFluxHandler;
@@ -46,9 +46,9 @@ import java.util.List;
 import java.util.UUID;
 
 /**
- * Shared block entity of the mercury flux emitter and relay: flux and FE buffers, target selection, redstone,
+ * Shared block entity of the mercury flux transmitter and relay: flux and FE buffers, target selection, redstone,
  * transport ticks, beaming state, GeckoLib animation state and persistence. Wire and colour support live only on
- * the emitter.
+ * the transmitter.
  */
 public abstract class MercuryFluxTransporterBlockEntity extends BlockEntity implements GeoBlockEntity, MercuryFluxBeamEndpoint {
 
@@ -155,7 +155,7 @@ public abstract class MercuryFluxTransporterBlockEntity extends BlockEntity impl
     }
 
     /**
-     * Called by a feeding emitter or relay after a successful transfer into this transporter.
+     * Called by a feeding transmitter or relay after a successful transfer into this transporter.
      */
     public void onFluxReceivedFrom(BlockPos senderPos, long gameTime) {
     }
@@ -325,8 +325,6 @@ public abstract class MercuryFluxTransporterBlockEntity extends BlockEntity impl
         input.child("energyStorage").ifPresent(this.energyStorage::deserialize);
         this.selectedPoints = input.read("selectedPoints", MercuryFluxTransporterSelectedPoint.LIST_CODEC).orElseGet(ArrayList::new);
         this.syncedBeaming = input.getBooleanOr("beaming", false);
-        //Older saves may contain extra leaf node fields (colour, targets, enabled, frequency); only the emitter reads
-        //its wire state, relays ignore them so a relay is never left stuck in an old wire state.
         this.pendingSelectionPlayer = null;
         this.clearTransfer();
     }

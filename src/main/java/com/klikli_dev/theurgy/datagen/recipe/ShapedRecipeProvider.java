@@ -685,7 +685,7 @@ public class ShapedRecipeProvider extends JsonRecipeProvider {
         );
 
         this.makeRecipe(new ShapedRecipeBuilder(
-                ItemRegistry.MERCURY_FLUX_EMITTER.get(), 1)
+                ItemRegistry.MERCURY_FLUX_TRANSMITTER.get(), 1)
                 .pattern(" m ")
                 .pattern("gmg")
                 .pattern("sss")
@@ -700,7 +700,7 @@ public class ShapedRecipeProvider extends JsonRecipeProvider {
                 .pattern("bEb")
                 .pattern(" b ")
                 .define('b', ItemTagRegistry.INGOTS_BRASS)
-                .define('E', ItemRegistry.MERCURY_FLUX_EMITTER.get())
+                .define('E', ItemRegistry.MERCURY_FLUX_TRANSMITTER.get())
         );
 
         //Cheaper than the emitter: same style, one fewer alchemical mercury.

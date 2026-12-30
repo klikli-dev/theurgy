@@ -65,7 +65,7 @@ public class MercuryFluxConnectorEntry extends EntryProvider {
                 While flux flows, small glowing pulses travel along the wires on the actual path to the sink.
                 """);
 
-        this.page("emitters", () -> BookTextPageModel.create()
+        this.page("transmitters", () -> BookTextPageModel.create()
                 .withTitle(this.context().pageTitle())
                 .withText(this.context().pageText()));
         this.pageTitle("Feeding Transmitters");
@@ -77,7 +77,7 @@ public class MercuryFluxConnectorEntry extends EntryProvider {
                 \\
                 A {1} passes beams on but is beam-only and cannot be connected to wires; connection nodes join wires together.
                 """,
-                this.entryLink("Mercury Flux Transmitter", ApparatusCategory.CATEGORY_ID, "mercury_flux_emitter"),
+                this.entryLink("Mercury Flux Transmitter", ApparatusCategory.CATEGORY_ID, "mercury_flux_transmitter"),
                 this.entryLink("Mercury Flux Relay", ApparatusCategory.CATEGORY_ID, "mercury_flux_relay"));
 
         this.page("direction", () -> BookTextPageModel.create()

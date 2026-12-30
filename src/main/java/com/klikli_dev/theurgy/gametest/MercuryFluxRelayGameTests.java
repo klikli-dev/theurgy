@@ -10,7 +10,7 @@ import com.klikli_dev.theurgy.content.apparatus.mercuryflux.MercuryFluxClientAim
 import com.klikli_dev.theurgy.content.apparatus.mercuryflux.MercuryFluxTransporterGeometry;
 import com.klikli_dev.theurgy.content.apparatus.mercuryflux.MercuryFluxTransporterSelectedPoint;
 import com.klikli_dev.theurgy.content.apparatus.mercuryflux.MercuryFluxTransporterStatus;
-import com.klikli_dev.theurgy.content.apparatus.mercuryfluxemitter.MercuryFluxEmitterBlockEntity;
+import com.klikli_dev.theurgy.content.apparatus.mercuryfluxtransmitter.MercuryFluxTransmitterBlockEntity;
 import com.klikli_dev.theurgy.content.apparatus.mercuryfluxrelay.MercuryFluxRelayBlockEntity;
 import com.klikli_dev.theurgy.content.apparatus.mercuryfluxrelay.MercuryFluxRelayGeometry;
 import com.klikli_dev.theurgy.content.apparatus.mercuryfluxreceiver.MercuryFluxReceiverBlockEntity;
@@ -71,7 +71,7 @@ public class MercuryFluxRelayGameTests {
         helper.assertBlockProperty(RELAY_POS, BlockStateProperties.FACING, Direction.UP);
         var relay = helper.getBlockEntity(RELAY_POS, MercuryFluxRelayBlockEntity.class);
         helper.assertTrue(relay != null, "Relay block entity should exist");
-        helper.assertTrue(BlockRegistry.MERCURY_FLUX_EMITTER.get() instanceof HasWireEndPoint,
+        helper.assertTrue(BlockRegistry.MERCURY_FLUX_TRANSMITTER.get() instanceof HasWireEndPoint,
                 "Emitter must remain a wire endpoint");
         helper.assertTrue(!(BlockRegistry.MERCURY_FLUX_RELAY.get() instanceof HasWireEndPoint),
                 "Relay must not be a wire endpoint");
@@ -94,8 +94,6 @@ public class MercuryFluxRelayGameTests {
             Vec3 centre = MercuryFluxTransporterGeometry.toBlockLocal(facing, new Vec3(0, 8, 0));
             helper.assertTrue(containsWithTolerance(shape, base), "Relay shape must cover the base for " + facing);
             helper.assertTrue(containsWithTolerance(shape, centre), "Relay shape must cover the centre for " + facing);
-            Vec3 terminal = MercuryFluxTransporterGeometry.wireTerminalLocal(facing);
-            assertInsideBlock(helper, terminal, "wire terminal " + facing);
             Vec3 tip = MercuryFluxAim.tipLocal(facing, new Quaternionf(), MercuryFluxRelayGeometry.HEAD_TIP_DISTANCE_PX);
             Vec3 lens = MercuryFluxAim.tipLocal(facing, new Quaternionf(), MercuryFluxRelayGeometry.RECEIVER_LENS_DISTANCE_PX);
             assertInsideBlock(helper, tip, "rest beam tip " + facing);
@@ -147,7 +145,7 @@ public class MercuryFluxRelayGameTests {
         BlockPos bankA = new BlockPos(13, 1, 12);
         BlockPos bankB = new BlockPos(14, 1, 12);
         BlockPos receiverPos = new BlockPos(12, 1, 12);
-        helper.setBlock(emitterPos, BlockRegistry.MERCURY_FLUX_EMITTER.get());
+        helper.setBlock(emitterPos, BlockRegistry.MERCURY_FLUX_TRANSMITTER.get());
         helper.setBlock(relay1Pos, BlockRegistry.MERCURY_FLUX_RELAY.get());
         helper.setBlock(relay2Pos, BlockRegistry.MERCURY_FLUX_RELAY.get());
         helper.setBlock(bankA, BlockRegistry.MERCURY_FLUX_BATTERY.get());
@@ -155,7 +153,7 @@ public class MercuryFluxRelayGameTests {
         helper.setBlock(receiverPos, BlockRegistry.MERCURY_FLUX_RECEIVER.get()
                 .defaultBlockState().setValue(BlockStateProperties.FACING, Direction.WEST));
         helper.runAfterDelay(1, () -> {
-            var emitter = helper.getBlockEntity(emitterPos, MercuryFluxEmitterBlockEntity.class);
+            var emitter = helper.getBlockEntity(emitterPos, MercuryFluxTransmitterBlockEntity.class);
             var relay1 = helper.getBlockEntity(relay1Pos, MercuryFluxRelayBlockEntity.class);
             var relay2 = helper.getBlockEntity(relay2Pos, MercuryFluxRelayBlockEntity.class);
             emitter.setSelectedPoints(List.of(new MercuryFluxTransporterSelectedPoint(helper.absolutePos(relay1Pos))));
@@ -165,7 +163,7 @@ public class MercuryFluxRelayGameTests {
         });
 
         helper.succeedWhen(() -> {
-            var emitter = helper.getBlockEntity(emitterPos, MercuryFluxEmitterBlockEntity.class);
+            var emitter = helper.getBlockEntity(emitterPos, MercuryFluxTransmitterBlockEntity.class);
             var relay1 = helper.getBlockEntity(relay1Pos, MercuryFluxRelayBlockEntity.class);
             var relay2 = helper.getBlockEntity(relay2Pos, MercuryFluxRelayBlockEntity.class);
             var receiver = helper.getBlockEntity(receiverPos, MercuryFluxReceiverBlockEntity.class);
@@ -191,11 +189,11 @@ public class MercuryFluxRelayGameTests {
         BlockPos emitterPos = new BlockPos(2, 2, 2);
         BlockPos relayA = new BlockPos(10, 2, 6);
         BlockPos relayB = new BlockPos(6, 2, 12);
-        helper.setBlock(emitterPos, BlockRegistry.MERCURY_FLUX_EMITTER.get());
+        helper.setBlock(emitterPos, BlockRegistry.MERCURY_FLUX_TRANSMITTER.get());
         helper.setBlock(relayA, BlockRegistry.MERCURY_FLUX_RELAY.get());
         helper.setBlock(relayB, BlockRegistry.MERCURY_FLUX_RELAY.get());
         helper.runAfterDelay(1, () -> {
-            var emitter = helper.getBlockEntity(emitterPos, MercuryFluxEmitterBlockEntity.class);
+            var emitter = helper.getBlockEntity(emitterPos, MercuryFluxTransmitterBlockEntity.class);
             var a = helper.getBlockEntity(relayA, MercuryFluxRelayBlockEntity.class);
             var b = helper.getBlockEntity(relayB, MercuryFluxRelayBlockEntity.class);
             emitter.setSelectedPoints(List.of(new MercuryFluxTransporterSelectedPoint(helper.absolutePos(relayA))));
@@ -238,15 +236,15 @@ public class MercuryFluxRelayGameTests {
         BlockPos receiverPos = new BlockPos(12, 1, 6);
         BlockPos redstoneA = new BlockPos(1, 2, 6);
         BlockPos redstoneB = new BlockPos(7, 2, 12);
-        helper.setBlock(senderA, BlockRegistry.MERCURY_FLUX_EMITTER.get());
-        helper.setBlock(senderB, BlockRegistry.MERCURY_FLUX_EMITTER.get());
+        helper.setBlock(senderA, BlockRegistry.MERCURY_FLUX_TRANSMITTER.get());
+        helper.setBlock(senderB, BlockRegistry.MERCURY_FLUX_TRANSMITTER.get());
         helper.setBlock(relayPos, BlockRegistry.MERCURY_FLUX_RELAY.get());
         helper.setBlock(batteryPos, BlockRegistry.MERCURY_FLUX_BATTERY.get());
         helper.setBlock(receiverPos, BlockRegistry.MERCURY_FLUX_RECEIVER.get()
                 .defaultBlockState().setValue(BlockStateProperties.FACING, Direction.WEST));
         helper.runAfterDelay(1, () -> {
-            var a = helper.getBlockEntity(senderA, MercuryFluxEmitterBlockEntity.class);
-            var b = helper.getBlockEntity(senderB, MercuryFluxEmitterBlockEntity.class);
+            var a = helper.getBlockEntity(senderA, MercuryFluxTransmitterBlockEntity.class);
+            var b = helper.getBlockEntity(senderB, MercuryFluxTransmitterBlockEntity.class);
             var relay = helper.getBlockEntity(relayPos, MercuryFluxRelayBlockEntity.class);
             a.setSelectedPoints(List.of(new MercuryFluxTransporterSelectedPoint(helper.absolutePos(relayPos))));
             b.setSelectedPoints(List.of(new MercuryFluxTransporterSelectedPoint(helper.absolutePos(relayPos))));
@@ -464,13 +462,13 @@ public class MercuryFluxRelayGameTests {
         BlockPos relayPos = new BlockPos(8, 2, 4);
         BlockPos targetPos = new BlockPos(13, 1, 4);
         BlockPos receiverPos = new BlockPos(12, 1, 4);
-        helper.setBlock(senderPos, BlockRegistry.MERCURY_FLUX_EMITTER.get());
+        helper.setBlock(senderPos, BlockRegistry.MERCURY_FLUX_TRANSMITTER.get());
         helper.setBlock(relayPos, BlockRegistry.MERCURY_FLUX_RELAY.get());
         helper.setBlock(targetPos, BlockRegistry.MERCURY_FLUX_BATTERY.get());
         helper.setBlock(receiverPos, BlockRegistry.MERCURY_FLUX_RECEIVER.get()
                 .defaultBlockState().setValue(BlockStateProperties.FACING, Direction.WEST));
         helper.runAfterDelay(1, () -> {
-            var sender = helper.getBlockEntity(senderPos, MercuryFluxEmitterBlockEntity.class);
+            var sender = helper.getBlockEntity(senderPos, MercuryFluxTransmitterBlockEntity.class);
             var relay = helper.getBlockEntity(relayPos, MercuryFluxRelayBlockEntity.class);
             sender.setSelectedPoints(List.of(new MercuryFluxTransporterSelectedPoint(helper.absolutePos(relayPos))));
             relay.setSelectedPoints(List.of(new MercuryFluxTransporterSelectedPoint(helper.absolutePos(receiverPos))));
@@ -650,7 +648,7 @@ public class MercuryFluxRelayGameTests {
         ingredients.add(new ItemStack(ItemRegistry.BRASS_INGOT.get()));
         ingredients.add(ItemStack.EMPTY);
         ingredients.add(new ItemStack(ItemRegistry.BRASS_INGOT.get()));
-        ingredients.add(new ItemStack(ItemRegistry.MERCURY_FLUX_EMITTER.get()));
+        ingredients.add(new ItemStack(ItemRegistry.MERCURY_FLUX_TRANSMITTER.get()));
         ingredients.add(new ItemStack(ItemRegistry.BRASS_INGOT.get()));
         ingredients.add(ItemStack.EMPTY);
         ingredients.add(new ItemStack(ItemRegistry.BRASS_INGOT.get()));

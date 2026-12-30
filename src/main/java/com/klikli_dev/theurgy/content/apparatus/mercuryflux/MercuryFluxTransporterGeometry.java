@@ -27,10 +27,6 @@ import java.util.Map;
 public final class MercuryFluxTransporterGeometry {
 
     /**
-     * Top of the wire terminal knob in model pixels, where wires end on the emitter.
-     */
-    public static final Vec3 WIRE_TERMINAL_MODEL_PX = new Vec3(0.0, 2.9, -3.45);
-    /**
      * Rotation pivot in model pixels: the block centre (y = 8 px), which corresponds to {@code (0, 0.5, 0)} after
      * GeckoLib moved the model origin to the bottom centre.
      */
@@ -86,14 +82,6 @@ public final class MercuryFluxTransporterGeometry {
 
     public static Vec3 toBlockLocal(Direction facing, double modelX, double modelY, double modelZ) {
         return toBlockLocal(facing, new Vec3(modelX, modelY, modelZ));
-    }
-
-    public static Vec3 wireTerminalLocal(Direction facing) {
-        return toBlockLocal(facing, WIRE_TERMINAL_MODEL_PX);
-    }
-
-    public static Vec3 wireTerminalWorld(BlockPos pos, BlockState state) {
-        return Vec3.atLowerCornerOf(pos).add(wireTerminalLocal(facingOf(state)));
     }
 
     public static Direction facingOf(BlockState state) {

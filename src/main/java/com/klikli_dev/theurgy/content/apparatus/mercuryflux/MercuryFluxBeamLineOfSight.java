@@ -2,7 +2,7 @@
 //
 // SPDX-License-Identifier: MIT
 
-package com.klikli_dev.theurgy.content.apparatus.mercuryfluxemitter;
+package com.klikli_dev.theurgy.content.apparatus.mercuryflux;
 
 import net.minecraft.core.BlockPos;
 import net.minecraft.world.level.Level;

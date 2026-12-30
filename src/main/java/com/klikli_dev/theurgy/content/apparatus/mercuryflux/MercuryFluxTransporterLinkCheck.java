@@ -11,7 +11,7 @@ import java.util.HashSet;
 import java.util.Set;
 
 /**
- * Loop detection for emitter and relay chains. An emitter or relay may target another emitter or relay, forming a
+ * Loop detection for transmitter and relay chains. A transmitter or relay may target another transmitter or relay, forming a
  * functional graph; a target is rejected when following the chain of targets would lead back to the source, which
  * covers both two-block ping-pong and longer loops. Chunks are never loaded.
  */

@@ -26,7 +26,7 @@
   "name": "book.theurgy.the_hermetica.apparatus.mercury_flux_relay.name",
   "parents": [
     {
-      "entry": "theurgy:apparatus/mercury_flux_emitter"
+      "entry": "theurgy:apparatus/mercury_flux_transmitter"
     }
   ],
   "sort_number": 34,

@@ -82,18 +82,6 @@
         "coil_east": {
           "model": "theurgy:block/mercury_flux_battery_coil_east"
         },
-        "mount_down": {
-          "model": "theurgy:block/mercury_flux_battery_mount_down"
-        },
-        "mount_east": {
-          "model": "theurgy:block/mercury_flux_battery_mount_east"
-        },
-        "mount_south": {
-          "model": "theurgy:block/mercury_flux_battery_mount_south"
-        },
-        "mount_up": {
-          "model": "theurgy:block/mercury_flux_battery_mount_up"
-        },
         "pipe_down": {
           "model": "theurgy:block/mercury_flux_battery_pipe_down"
         },

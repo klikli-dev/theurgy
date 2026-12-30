@@ -7,7 +7,7 @@ package com.klikli_dev.theurgy.content.apparatus.mercuryflux;
 import com.klikli_dev.theurgy.TheurgyConstants;
 import com.klikli_dev.theurgy.content.behaviour.selection.SelectionBehaviour;
 import com.klikli_dev.theurgy.network.Networking;
-import com.klikli_dev.theurgy.network.messages.MessageMercuryFluxEmitterSelection;
+import com.klikli_dev.theurgy.network.messages.MessageMercuryFluxTransmitterSelection;
 import net.minecraft.ChatFormatting;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
@@ -21,7 +21,7 @@ import net.minecraft.world.level.block.state.BlockState;
 import java.util.ArrayList;
 
 /**
- * Shared client-side target selection for emitter and relay items and blocks. Both share one instance so a target
+ * Shared client-side target selection for transmitter and relay items and blocks. Both share one instance so a target
  * selected while holding either item can be placed as either transporter.
  */
 public class MercuryFluxTransporterSelectionBehaviour extends SelectionBehaviour<MercuryFluxTransporterSelectedPoint> {
@@ -52,7 +52,7 @@ public class MercuryFluxTransporterSelectionBehaviour extends SelectionBehaviour
                 && level.getBlockState(pos).getBlock() instanceof MercuryFluxTransporterBlock transporter) {
             var points = new ArrayList<>(this.selectedPoints);
             var target = points.getFirst();
-            Networking.sendToServer(new MessageMercuryFluxEmitterSelection(pos, points));
+            Networking.sendToServer(new MessageMercuryFluxTransmitterSelection(pos, points));
             var targetState = level.getBlockState(target.getBlockPos());
             player.sendOverlayMessage(Component.translatable(transporter.selectionSummaryKey(),
                     targetState.getBlock().getName()).withStyle(ChatFormatting.WHITE));
@@ -68,7 +68,7 @@ public class MercuryFluxTransporterSelectionBehaviour extends SelectionBehaviour
         var block = state.getBlock();
         String noSelectionKey = block instanceof MercuryFluxTransporterBlock transporter
                 ? transporter.selectionSummaryNoSelectionKey()
-                : TheurgyConstants.I18n.Behaviour.SELECTION_SUMMARY_MERCURY_FLUX_EMITTER_NO_SELECTION;
+                : TheurgyConstants.I18n.Behaviour.SELECTION_SUMMARY_MERCURY_FLUX_TRANSMITTER_NO_SELECTION;
         if (this.selectedPoints.isEmpty()) {
             player.sendOverlayMessage(Component.translatable(noSelectionKey).withStyle(ChatFormatting.RED));
         } else {
@@ -76,14 +76,14 @@ public class MercuryFluxTransporterSelectionBehaviour extends SelectionBehaviour
             var targetState = target.getBlockState();
             String summaryKey = block instanceof MercuryFluxTransporterBlock transporter
                     ? transporter.selectionSummaryKey()
-                    : TheurgyConstants.I18n.Behaviour.SELECTION_SUMMARY_MERCURY_FLUX_EMITTER;
+                    : TheurgyConstants.I18n.Behaviour.SELECTION_SUMMARY_MERCURY_FLUX_TRANSMITTER;
             player.sendOverlayMessage(Component.translatable(summaryKey, targetState.getBlock().getName()).withStyle(ChatFormatting.WHITE));
         }
     }
 
     @Override
     protected void sendPlacementPacket(BlockPos pos) {
-        Networking.sendToServer(new MessageMercuryFluxEmitterSelection(pos, this.selectedPoints));
+        Networking.sendToServer(new MessageMercuryFluxTransmitterSelection(pos, this.selectedPoints));
     }
 
     @Override

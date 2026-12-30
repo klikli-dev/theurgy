@@ -4,13 +4,12 @@
 
 package com.klikli_dev.theurgy.content.apparatus.mercuryfluxbattery;
 
-import com.klikli_dev.theurgy.content.apparatus.caloricfluxemitter.CaloricFluxEmitterBlock;
 import com.klikli_dev.theurgy.content.apparatus.logisticsmercuryfluxconnector.LogisticsMercuryFluxConnectorBlock;
-import com.klikli_dev.theurgy.content.apparatus.mercuryflux.MercuryFluxTransporterBlock;
 import com.klikli_dev.theurgy.content.apparatus.mercuryfluxreceiver.MercuryFluxReceiverBlock;
+import com.klikli_dev.theurgy.content.apparatus.mercuryfluxrelay.MercuryFluxRelayBlock;
+import com.klikli_dev.theurgy.content.apparatus.mercuryfluxtransmitter.MercuryFluxTransmitterBlock;
 import com.klikli_dev.theurgy.content.apparatus.multiblock.catalysation.ExcitationCoilBlock;
 import com.klikli_dev.theurgy.content.apparatus.multiblock.pipe.ApparatusPipe;
-import com.klikli_dev.theurgy.content.apparatus.reformationarray.SulfuricFluxEmitterBlock;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.world.level.BlockGetter;
@@ -22,17 +21,15 @@ import net.minecraft.world.level.block.state.BlockState;
  * Derives how a face of a mercury flux battery is connected to its neighbour. The connection type is not stored in the
  * block state (which already has one bit per face for battery links); the baked model and tests compute it on demand.
  * <p>
- * Priority from highest to lowest: a linked battery face, a flux apparatus mounted on the face, a brass pipe or a
- * side-touching excitation coil connected to the face, nothing. An excitation coil uses the pipe port on horizontal
- * battery faces so it meets the coil's side flanges, and the mount socket directly above or below the battery so it
- * does not clip the coil or its crystal.
+ * Priority from highest to lowest: a linked battery face, a brass pipe, an excitation coil or flux port apparatus
+ * connected to the face, nothing. Excitation coils use the pipe port on every face except directly below the battery,
+ * where the coil's crystal tip reaches into the jar base and the plain base is shown instead.
  */
 public final class MercuryFluxBatteryConnections {
 
     public enum ConnectionType {
         NONE,
         BATTERY,
-        MOUNT,
         PIPE
     }
 
@@ -63,13 +60,13 @@ public final class MercuryFluxBatteryConnections {
             return ConnectionType.BATTERY;
         }
         if (neighbourState.getBlock() instanceof ExcitationCoilBlock) {
-            return face.getAxis().isVertical() ? ConnectionType.MOUNT : ConnectionType.PIPE;
+            return face == Direction.DOWN ? ConnectionType.NONE : ConnectionType.PIPE;
         }
         if (MercuryFluxReceiverBlock.isAttachedTo(neighbourState, face)) {
             return ConnectionType.PIPE;
         }
-        if (isMount(neighbourState, face)) {
-            return ConnectionType.MOUNT;
+        if (isPortMounted(neighbourState, face)) {
+            return ConnectionType.PIPE;
         }
         if (isConnectedPipe(neighbourState, face)) {
             return ConnectionType.PIPE;
@@ -89,15 +86,14 @@ public final class MercuryFluxBatteryConnections {
     }
 
     /**
-     * A flux apparatus block mounted on the battery face. Directional apparatus count only when their mounting surface
-     * faces the battery, i.e. when their {@code FACING} points away from the battery face.
+     * A flux port apparatus mounted on the battery face: transmitters, relays and flux connectors count only when their
+     * mounting surface faces away from the battery, i.e. when {@code FACING} equals the battery face.
      */
-    public static boolean isMount(BlockState neighbourState, Direction face) {
+    private static boolean isPortMounted(BlockState neighbourState, Direction face) {
         Block block = neighbourState.getBlock();
-        if (block instanceof MercuryFluxTransporterBlock
-                || block instanceof LogisticsMercuryFluxConnectorBlock
-                || block instanceof CaloricFluxEmitterBlock
-                || block instanceof SulfuricFluxEmitterBlock) {
+        if (block instanceof MercuryFluxTransmitterBlock
+                || block instanceof MercuryFluxRelayBlock
+                || block instanceof LogisticsMercuryFluxConnectorBlock) {
             return neighbourState.hasProperty(DirectionalBlock.FACING)
                     && neighbourState.getValue(DirectionalBlock.FACING) == face;
         }

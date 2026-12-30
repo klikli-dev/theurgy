@@ -10,7 +10,7 @@ import com.klikli_dev.theurgy.Theurgy;
 import com.klikli_dev.theurgy.content.apparatus.mercuryflux.MercuryFluxTransporterBlock;
 import com.klikli_dev.theurgy.content.apparatus.mercuryflux.MercuryFluxTransporterBlockEntity;
 import com.klikli_dev.theurgy.content.apparatus.mercuryflux.MercuryFluxTransporterGeometry;
-import com.klikli_dev.theurgy.content.apparatus.mercuryfluxemitter.MercuryFluxBeamGeometry;
+import com.klikli_dev.theurgy.content.apparatus.mercuryflux.MercuryFluxBeamGeometry;
 import com.klikli_dev.theurgy.content.apparatus.multiblock.render.ApparatusGeoBlockRenderer;
 import com.klikli_dev.theurgy.content.apparatus.multiblock.render.ApparatusGeoModel;
 import com.mojang.blaze3d.vertex.PoseStack;
@@ -40,7 +40,7 @@ import java.util.WeakHashMap;
 import java.util.function.Predicate;
 
 /**
- * Shared renderer for mercury flux emitter and relay: GeckoLib model with active texture/glowmask and off/start/on/stop
+ * Shared renderer for mercury flux transmitter and relay: GeckoLib model with active texture/glowmask and off/start/on/stop
  * animation, plus the extruded mercury flux beam while flux really flows. Geometry generation is in the client-free
  * {@link MercuryFluxBeamGeometry}; this class only converts its quads to vertices and fades the beam smoothly.
  */

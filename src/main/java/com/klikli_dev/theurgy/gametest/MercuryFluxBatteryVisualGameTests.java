@@ -334,8 +334,7 @@ public final class MercuryFluxBatteryVisualGameTests {
         String prefix = "theurgy:block/mercury_flux_battery_";
         Set<String> used = new HashSet<>();
         List<String> connectionFields = List.of(
-                "coil_east", "mount_up", "mount_down", "mount_east", "mount_south",
-                "pipe_up", "pipe_down", "pipe_east", "pipe_south");
+                "coil_east", "pipe_up", "pipe_down", "pipe_east", "pipe_south");
         boolean connectionModelFound = false;
         for (JsonElement element : multipart) {
             JsonObject apply = element.getAsJsonObject().getAsJsonObject("apply");
@@ -412,8 +411,8 @@ public final class MercuryFluxBatteryVisualGameTests {
 
     /**
      * Pipe ports follow the shared apparatus flange convention: a 6x6x1 flange flush with the face and a 4x4 neck.
-     * The bottom port sits just outside the block because the jar base fills the first pixel, and leaves a 4.2 px
-     * opening so the 4x4 brass pipe still fits through it.
+     * The bottom port is a flush 6x6x1 flange inside the bottom pixel, with no separate neck; the jar base plates are
+     * raised 1 px to make room for it.
      */
     public static void pipesMeetTheJar(GameTestHelper helper) {
         BlockState state = BlockRegistry.MERCURY_FLUX_BATTERY.get().defaultBlockState();
@@ -441,10 +440,8 @@ public final class MercuryFluxBatteryVisualGameTests {
                         new double[]{5, 15, 5}, new double[]{11, 16, 11},
                         new double[]{6, 14.05, 6}, new double[]{10, 15, 10}),
                 new Port(Direction.DOWN, "pipe_down",
-                        new double[]{5, -1, 5}, new double[]{11, 0, 11},
+                        new double[]{5, 0, 5}, new double[]{11, 1, 11},
                         null, null));
-        double[] pipeColumnMin = {6, -1, 6};
-        double[] pipeColumnMax = {10, 0, 10};
 
         for (Port port : ports) {
             JsonObject model = readPart(port.part());
@@ -478,18 +475,12 @@ public final class MercuryFluxBatteryVisualGameTests {
                 assertBox(helper, port.part() + " neck", neckMin, neckMax, port.neckMin(), port.neckMax());
             } else {
                 helper.assertTrue(neckBoxes.isEmpty(), "The bottom pipe port has no separate neck: the jar base is behind it");
-                for (double[] box : boxes) {
-                    helper.assertTrue(!boxesOverlap(box, pipeColumnMin, pipeColumnMax),
-                            "The bottom pipe port must leave the 4x4 pipe column open");
-                }
             }
 
             for (double[] box : boxes) {
-                if (port.face() != Direction.DOWN) {
-                    double outer = positive ? box[normalAxis + 3] : box[normalAxis];
-                    helper.assertTrue(positive ? outer <= boundary + 1.0E-4 : outer >= boundary - 1.0E-4,
-                            "The pipe port " + port.part() + " must not protrude past " + port.face());
-                }
+                double outer = positive ? box[normalAxis + 3] : box[normalAxis];
+                helper.assertTrue(positive ? outer <= boundary + 1.0E-4 : outer >= boundary - 1.0E-4,
+                        "The pipe port " + port.part() + " must not protrude past " + port.face());
             }
         }
         helper.succeed();
@@ -545,12 +536,6 @@ public final class MercuryFluxBatteryVisualGameTests {
                     label + " must be " + expectedMin[axis] + ".." + expectedMax[axis] + " on axis " + axis
                             + ", got " + actualMin[axis] + ".." + actualMax[axis]);
         }
-    }
-
-    private static boolean boxesOverlap(double[] box, double[] min, double[] max) {
-        return box[0] < max[0] - 1.0E-4 && box[3] > min[0] + 1.0E-4
-                && box[1] < max[1] - 1.0E-4 && box[4] > min[1] + 1.0E-4
-                && box[2] < max[2] - 1.0E-4 && box[5] > min[2] + 1.0E-4;
     }
 
     private static Quaternionf rotation(JsonObject json) {

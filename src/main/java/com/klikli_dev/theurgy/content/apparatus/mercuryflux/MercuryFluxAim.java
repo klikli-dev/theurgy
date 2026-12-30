@@ -13,7 +13,7 @@ import org.joml.Vector3f;
 import org.jspecify.annotations.Nullable;
 
 /**
- * Client-free aiming math shared by the mercury flux emitter and relay.
+ * Client-free aiming math shared by the mercury flux transmitter and relay.
  * <p>
  * All directions are converted into GeckoLib's unrotated model space (undoing the FACING rotation; the geo JSON
  * mirrors x, so the receiver arc sits on model +x). The head rests along model +y and the receiver rests along model

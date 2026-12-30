@@ -17,7 +17,7 @@ import org.joml.Vector3f;
 
 /**
  * Renders the GeckoLib relay model with its head aiming at the target and its receiver swinging out to the feeding
- * emitter or relay, plus the shared mercury flux beam.
+ * transmitter or relay, plus the shared mercury flux beam.
  */
 public class MercuryFluxRelayRenderer extends MercuryFluxTransporterRenderer<MercuryFluxRelayBlockEntity> {
 

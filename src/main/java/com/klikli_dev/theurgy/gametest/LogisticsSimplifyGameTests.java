@@ -120,7 +120,7 @@ public class LogisticsSimplifyGameTests {
         BlockPos stoneTarget = new BlockPos(4, 2, 2);
         BlockPos noCapabilityConnector = new BlockPos(3, 2, 2);
         helper.setBlock(emitterSupport, Blocks.STONE);
-        helper.setBlock(emitterPos, BlockRegistry.MERCURY_FLUX_EMITTER.get().defaultBlockState()
+        helper.setBlock(emitterPos, BlockRegistry.MERCURY_FLUX_TRANSMITTER.get().defaultBlockState()
                 .setValue(BlockStateProperties.FACING, Direction.EAST));
         helper.setBlock(stoneTarget, Blocks.STONE);
         helper.setBlock(noCapabilityConnector, BlockRegistry.LOGISTICS_ITEM_CONNECTOR.get().defaultBlockState()

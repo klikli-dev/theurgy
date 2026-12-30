@@ -282,9 +282,9 @@
     "trigger_type": "modonomicon:entry_viewed_once"
   },
   {
-    "fact_id": "theurgy:generated/the_hermetica/facts/entry_viewed_once/apparatus_mercury_flux_emitter",
-    "id": "theurgy:generated/the_hermetica/facts/entry_viewed_once/apparatus_mercury_flux_emitter_hook",
-    "trigger_target": "theurgy:apparatus/mercury_flux_emitter",
+    "fact_id": "theurgy:generated/the_hermetica/facts/entry_viewed_once/apparatus_mercury_flux_transmitter",
+    "id": "theurgy:generated/the_hermetica/facts/entry_viewed_once/apparatus_mercury_flux_transmitter_hook",
+    "trigger_target": "theurgy:apparatus/mercury_flux_transmitter",
     "trigger_type": "modonomicon:entry_viewed_once"
   },
   {

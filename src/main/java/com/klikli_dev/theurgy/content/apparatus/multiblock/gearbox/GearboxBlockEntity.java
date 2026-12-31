@@ -65,22 +65,19 @@ public class GearboxBlockEntity extends BlockEntity implements GeoBlockEntity {
     }
 
     /**
-     * Sets the flow through the relay, as a fraction in [0, 1]. Only changes are synced.
+     * Sets the transient flow through the relay, as a fraction in [0, 1].
+     * Synced to clients via {@link com.klikli_dev.theurgy.network.messages.MessageSyncMotionFlow} without marking the
+     * chunk dirty.
      */
     public void setFlow(double fraction) {
-        int step = MotionConstants.LOAD_SYNC_STEP_PERCENT;
-        int percent = (int) Math.round(fraction * 100 / step) * step;
-        if (fraction > 0 && percent == 0) {
-            percent = step;
-        }
-        percent = Math.max(0, Math.min(100, percent));
-        if (percent != this.load) {
-            this.load = percent;
-            this.setChanged();
-            if (this.level != null) {
-                this.level.sendBlockUpdated(this.getBlockPos(), this.getBlockState(), this.getBlockState(), Block.UPDATE_CLIENTS);
-            }
-        }
+        this.load = MotionConstants.quantizeLoad(fraction);
+    }
+
+    /**
+     * Applies a server-synced flow percentage directly on the client.
+     */
+    public void setClientLoad(int load) {
+        this.load = Math.max(0, Math.min(100, load));
     }
 
     /**

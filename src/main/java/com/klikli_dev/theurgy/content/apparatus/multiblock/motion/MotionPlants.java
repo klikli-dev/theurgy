@@ -23,6 +23,7 @@ import java.util.WeakHashMap;
 public final class MotionPlants {
 
     private static final Map<LevelReader, Map<BlockPos, ApparatusNetwork>> CACHES = new WeakHashMap<>();
+    private static final Map<LevelReader, Long> VERSIONS = new WeakHashMap<>();
 
     private MotionPlants() {
     }
@@ -49,5 +50,13 @@ public final class MotionPlants {
      */
     public static void invalidate(LevelReader level) {
         CACHES.remove(level);
+        VERSIONS.merge(level, 1L, Long::sum);
+    }
+
+    /**
+     * @return monotonic counter bumped whenever {@link #invalidate} drops cached networks for the level
+     */
+    public static long version(LevelReader level) {
+        return VERSIONS.getOrDefault(level, 0L);
     }
 }

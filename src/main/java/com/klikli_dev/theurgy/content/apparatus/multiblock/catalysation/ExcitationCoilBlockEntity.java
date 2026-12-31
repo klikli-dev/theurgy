@@ -142,6 +142,23 @@ public class ExcitationCoilBlockEntity extends ApparatusControllerBlockEntity im
         return this.job != null;
     }
 
+    @Override
+    public boolean isApparatusOperating(ApparatusNetwork network) {
+        ExcitationCoilBlockEntity master = this.getMasterCoil();
+        if (master == null) {
+            master = this;
+        }
+        if (master.level == null || !master.isValidStructure(network)) {
+            return false;
+        }
+        for (ExcitationCoilBlockEntity coil : master.coils(network)) {
+            if (coil.isApparatusActive()) {
+                return true;
+            }
+        }
+        return GrinderBlockEntity.firstWithWork(network, master.level) != null;
+    }
+
     /**
      * @return true while generation is paused because all battery banks were full and have not drained enough yet
      */
@@ -401,6 +418,8 @@ public class ExcitationCoilBlockEntity extends ApparatusControllerBlockEntity im
             boolean nextWillStart = this.hasNextInput(scan) && canAcceptFlux(targetHandler);
             coil.syncVisualState(nextWillStart);
         }
+        // Refill grinder immediately after a coil pulls its ground item so there is no dead tick between jobs.
+        this.feedGrindersFromInput(grinders, coils.size());
         this.setPausedFull(anyValidTarget && allValidTargetsFull);
         this.setChanged();
     }

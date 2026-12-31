@@ -215,6 +215,31 @@ public class CalcinationKilnBlockEntity extends ApparatusControllerBlockEntity i
         return master != null && master.crystallization != null;
     }
 
+    @Override
+    public boolean isApparatusOperating(ApparatusNetwork network) {
+        CalcinationKilnBlockEntity master = this.getMasterKiln();
+        if (master == null) {
+            master = this;
+        }
+        if (master.level == null || !master.isRunning(network)) {
+            return false;
+        }
+        for (CalcinationKilnBlockEntity tower : master.validTowers(network)) {
+            if (tower.getBlockState().hasProperty(CalcinationKilnBlock.ACTIVE)
+                    && tower.getBlockState().getValue(CalcinationKilnBlock.ACTIVE)) {
+                return true;
+            }
+        }
+        for (BlockPos pos : network.getPartsWithRole(ApparatusRole.CRYSTALLIZER)) {
+            if (master.level.hasChunkAt(pos)
+                    && master.level.getBlockEntity(pos) instanceof ApparatusPart part
+                    && part.isApparatusActive()) {
+                return true;
+            }
+        }
+        return GrinderBlockEntity.firstWithWork(network, master.level) != null;
+    }
+
     public static Optional<RecipeHolder<SaltExtractionRecipe>> findRecipe(Level level, ItemStack stack) {
         if (stack.isEmpty()) {
             return Optional.empty();

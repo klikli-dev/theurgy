@@ -4,18 +4,23 @@
 
 package com.klikli_dev.theurgy.content.apparatus.multiblock.motion.belt;
 
+import com.klikli_dev.theurgy.content.apparatus.multiblock.motion.MotionGroups;
 import com.klikli_dev.theurgy.network.Networking;
 import com.klikli_dev.theurgy.network.messages.MessageAddBelts;
 import com.klikli_dev.theurgy.network.messages.MessageRemoveBelts;
+import com.klikli_dev.theurgy.network.messages.MessageSyncMotionFlow;
 import it.unimi.dsi.fastutil.objects.Object2IntOpenHashMap;
 import it.unimi.dsi.fastutil.objects.Object2ObjectOpenHashMap;
 import it.unimi.dsi.fastutil.objects.ObjectOpenHashSet;
+import net.minecraft.core.BlockPos;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.level.ChunkPos;
 import net.neoforged.neoforge.event.entity.player.PlayerEvent;
 import net.neoforged.neoforge.event.level.ChunkWatchEvent;
 
+import java.util.ArrayList;
+import java.util.List;
 import java.util.Map;
 import java.util.Set;
 import java.util.UUID;
@@ -68,6 +73,51 @@ public class BeltSync {
             if (count > 0) {
                 entry.getValue().sentBelts.put(belt, count);
                 Networking.sendTo(player, new MessageAddBelts(Set.of(belt)));
+                int flow = MotionGroups.beltFlow(level, belt);
+                if (flow > 0) {
+                    Networking.sendTo(player, new MessageSyncMotionFlow(
+                            List.of(new MessageSyncMotionFlow.BeltFlow(belt, (byte) flow)), List.of()));
+                }
+            }
+        }
+    }
+
+    /**
+     * Sends a single batched flow update per player containing only the changed belts and gearboxes they are watching.
+     */
+    public void sendMotionFlows(ServerLevel level, Map<Belt, Integer> changedBelts, Map<BlockPos, Integer> changedGearboxes) {
+        if (changedBelts.isEmpty() && changedGearboxes.isEmpty()) {
+            return;
+        }
+        for (Map.Entry<UUID, PlayerBeltState> entry : this.playerStates.entrySet()) {
+            ServerPlayer player = level.getServer().getPlayerList().getPlayer(entry.getKey());
+            if (player == null || player.level() != level) {
+                continue;
+            }
+            PlayerBeltState state = entry.getValue();
+            List<MessageSyncMotionFlow.BeltFlow> beltsToSend = null;
+            for (Map.Entry<Belt, Integer> beltEntry : changedBelts.entrySet()) {
+                if (state.sentBelts.getInt(beltEntry.getKey()) > 0) {
+                    if (beltsToSend == null) {
+                        beltsToSend = new ArrayList<>();
+                    }
+                    beltsToSend.add(new MessageSyncMotionFlow.BeltFlow(beltEntry.getKey(), beltEntry.getValue().byteValue()));
+                }
+            }
+            List<MessageSyncMotionFlow.GearboxFlow> gearboxesToSend = null;
+            for (Map.Entry<BlockPos, Integer> gearboxEntry : changedGearboxes.entrySet()) {
+                BlockPos pos = gearboxEntry.getKey();
+                if (state.watchedChunks.contains(new ChunkPos(pos.getX() >> 4, pos.getZ() >> 4))) {
+                    if (gearboxesToSend == null) {
+                        gearboxesToSend = new ArrayList<>();
+                    }
+                    gearboxesToSend.add(new MessageSyncMotionFlow.GearboxFlow(gearboxEntry.getKey(), gearboxEntry.getValue().byteValue()));
+                }
+            }
+            if (beltsToSend != null || gearboxesToSend != null) {
+                Networking.sendTo(player, new MessageSyncMotionFlow(
+                        beltsToSend == null ? List.of() : beltsToSend,
+                        gearboxesToSend == null ? List.of() : gearboxesToSend));
             }
         }
     }
@@ -105,6 +155,30 @@ public class BeltSync {
         }
         if (!toSend.isEmpty()) {
             Networking.sendTo(player, new MessageAddBelts(toSend));
+        }
+
+        List<MessageSyncMotionFlow.BeltFlow> initialBelts = null;
+        for (Belt belt : toSend) {
+            int flow = MotionGroups.beltFlow(player.level(), belt);
+            if (flow > 0) {
+                if (initialBelts == null) {
+                    initialBelts = new ArrayList<>();
+                }
+                initialBelts.add(new MessageSyncMotionFlow.BeltFlow(belt, (byte) flow));
+            }
+        }
+        Map<BlockPos, Integer> chunkGearboxes = MotionGroups.gearboxFlowsInChunk(player.level(), chunkPos);
+        List<MessageSyncMotionFlow.GearboxFlow> initialGearboxes = null;
+        if (!chunkGearboxes.isEmpty()) {
+            initialGearboxes = new ArrayList<>(chunkGearboxes.size());
+            for (Map.Entry<BlockPos, Integer> entry : chunkGearboxes.entrySet()) {
+                initialGearboxes.add(new MessageSyncMotionFlow.GearboxFlow(entry.getKey(), entry.getValue().byteValue()));
+            }
+        }
+        if (initialBelts != null || initialGearboxes != null) {
+            Networking.sendTo(player, new MessageSyncMotionFlow(
+                    initialBelts == null ? List.of() : initialBelts,
+                    initialGearboxes == null ? List.of() : initialGearboxes));
         }
     }
 

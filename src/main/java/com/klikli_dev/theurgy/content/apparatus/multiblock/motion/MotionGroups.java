@@ -7,12 +7,14 @@ package com.klikli_dev.theurgy.content.apparatus.multiblock.motion;
 import com.klikli_dev.theurgy.content.apparatus.multiblock.ApparatusNetwork;
 import com.klikli_dev.theurgy.content.apparatus.multiblock.motion.belt.Belt;
 import com.klikli_dev.theurgy.content.apparatus.multiblock.motion.belt.BeltRules;
+import com.klikli_dev.theurgy.content.apparatus.multiblock.motion.belt.BeltSync;
 import com.klikli_dev.theurgy.content.apparatus.multiblock.motion.belt.Belts;
 import com.klikli_dev.theurgy.content.apparatus.multiblock.gearbox.GearboxBlockEntity;
 import com.klikli_dev.theurgy.content.apparatus.multiblock.pulley.AbstractBeltEndpointBlockEntity;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.server.level.ServerLevel;
+import net.minecraft.world.level.ChunkPos;
 import net.minecraft.world.level.LevelReader;
 import net.minecraft.world.level.chunk.LevelChunk;
 import net.minecraft.world.level.block.entity.BlockEntity;
@@ -46,8 +48,9 @@ import java.util.WeakHashMap;
  *     <li>Distribution: every switched-on engine runs and burns its idle fuel. The demand is shared by the engines in
  *     proportion to their capacity, limited by the fuel each one can burn this tick; what one engine cannot cover is taken
  *     over by the others, up to their capacity. Each engine then burns its fuel for its share exactly once.</li>
- *     <li>Speed: {@code min(1, supply / demand)} is pushed to all consumers. Belts, pulleys, gearboxes and running engines of
- *     the group turn at that ratio, or at full speed (1) without demand as soon as at least one engine runs.</li>
+ *     <li>Speed: {@code min(1, supply / demand)} is pushed to all consumers. Running engines turn at that ratio, or at
+ *     full speed (1) without demand as soon as at least one engine runs. Pulleys, belts and gearboxes turn at that ratio
+ *     only along branches carrying power from a supplying engine to a demanding consumer, and stop (0) otherwise.</li>
  *     <li>Engines that belong to no group (no belt, or no valid plant) are settled after the groups, without demand, so every
  *     switched-on engine with a valid plant burns its idle fuel exactly once per tick.</li>
  * </ol>
@@ -108,9 +111,21 @@ public final class MotionGroups {
          * Engines that ticked since the last motion tick. Only these are settled, so an engine in an unloaded chunk is not.
          */
         private final Set<BlockPos> ticked = new HashSet<>();
+        private final Map<BlockPos, CachedBranchFlow> branchCache = new HashMap<>();
+        private final Map<Belt, Integer> syncedBeltFlows = new HashMap<>();
+        private final Map<BlockPos, Integer> syncedGearboxFlows = new HashMap<>();
+        private final Map<BlockPos, Long> consumerHoldUntil = new HashMap<>();
         private Set<BlockPos> consumers = new HashSet<>();
         private Set<BlockPos> endpoints = new HashSet<>();
         private Set<BlockPos> gearboxes = new HashSet<>();
+    }
+
+    /**
+     * Cached result of {@link MotionFlow#activeEdges} for one group, keyed by its first endpoint. Recomputed only when
+     * the belt topology, apparatus network cache, or the set of active sources/sinks changes.
+     */
+    private record CachedBranchFlow(long topologyVersion, long plantVersion, Set<Object> sources, Set<Object> sinks,
+                                    Set<Belt> activeBelts, Set<BlockPos> activeEndpoints, Set<BlockPos> activeRelays) {
     }
 
     /**
@@ -126,9 +141,22 @@ public final class MotionGroups {
     }
 
     /**
+     * A motion consumer as its own leaf node of the branch flow graph, so consumers sharing an apparatus network do not
+     * bridge flow into an idle sibling's branch.
+     */
+    private record ConsumerNode(BlockPos host) {
+    }
+
+    /**
+     * A belt endpoint that belongs to neither a relay, a valid engine plant nor a motion consumer.
+     */
+    private record EndpointNode(BlockPos pos) {
+    }
+
+    /**
      * One engine of a group with the context of its plant.
      */
-    private record EngineSource(BlockPos host, MotionEngine engine, MotionContext context) {
+    private record EngineSource(BlockPos host, BlockPos plantKey, MotionEngine engine, MotionContext context) {
     }
 
     /**
@@ -140,7 +168,8 @@ public final class MotionGroups {
     /**
      * Everything one group needs during one tick.
      */
-    private record Group(List<BlockPos> endpoints, List<BlockPos> gearboxes, List<EngineSource> engines, List<ConsumerSource> consumers) {
+    private record Group(List<BlockPos> endpoints, List<BlockPos> gearboxes, List<EngineSource> engines,
+                         List<ConsumerSource> consumers, Map<BlockPos, Object> endpointNodes) {
     }
 
     /**
@@ -177,11 +206,15 @@ public final class MotionGroups {
             state.hosts = hosts(belts, state.adjacency.keySet());
             state.relays = relays(belts.gearboxes());
             state.relayMembers = relayMembers(state.relays);
+            state.branchCache.clear();
             state.version = belts.version();
             MotionPlants.invalidate(level);
         }
         state.ticks++;
         if (state.ticks % SAFETY_RESCAN_TICKS == 0) {
+            state.branchCache.clear();
+            long now = state.ticks;
+            state.consumerHoldUntil.values().removeIf(until -> until < now);
             MotionPlants.invalidate(level);
         }
 
@@ -205,21 +238,40 @@ public final class MotionGroups {
             }
         }
 
-        //phase 1: demand of the consumers, per group with an engine
+        //phase 1: demand of the consumers, per group with an engine (visual holds never affect demand or fuel burn)
         List<Double> demands = new ArrayList<>(groups.size());
+        List<Set<BlockPos>> visualConsumers = new ArrayList<>(groups.size());
         for (Group group : groups) {
             double demand = 0;
+            Set<BlockPos> visual = new HashSet<>();
             if (!group.engines().isEmpty()) {
                 for (ConsumerSource consumer : group.consumers()) {
-                    demand += Math.max(0, consumer.consumer().getMotionDemand(consumer.context()));
+                    double consumerDemand = Math.max(0, consumer.consumer().getMotionDemand(consumer.context()));
+                    demand += consumerDemand;
+                    boolean activeNow = consumerDemand > MotionPool.Result.DEMAND_EPSILON
+                            || consumer.consumer().keepsBranchRunning(consumer.context());
+                    if (activeNow) {
+                        state.consumerHoldUntil.put(consumer.host(), state.ticks + MotionConstants.BRANCH_HOLD_TICKS);
+                        visual.add(consumer.host());
+                    } else {
+                        Long holdUntil = state.consumerHoldUntil.get(consumer.host());
+                        if (holdUntil != null && state.ticks <= holdUntil) {
+                            visual.add(consumer.host());
+                        } else if (holdUntil != null) {
+                            state.consumerHoldUntil.remove(consumer.host());
+                        }
+                    }
                 }
             }
             demands.add(demand);
+            visualConsumers.add(visual);
         }
 
         //phase 2: distribution per group, speed and results
         Map<BlockPos, MotionPool.Result> results = new HashMap<>();
         Set<BlockPos> handled = new HashSet<>();
+        Map<Belt, Integer> desiredBeltFlows = new HashMap<>();
+        Map<BlockPos, Integer> desiredGearboxFlows = new HashMap<>();
         for (int i = 0; i < groups.size(); i++) {
             Group group = groups.get(i);
             if (group.engines().isEmpty()) {
@@ -227,7 +279,7 @@ public final class MotionGroups {
                 continue;
             }
             double demand = demands.get(i);
-            settle(level, state, group, demand, results, handled);
+            settle(level, state, group, demand, visualConsumers.get(i), results, handled, desiredBeltFlows, desiredGearboxFlows);
         }
 
         //phase 3: engines that belong to no group run without demand
@@ -236,6 +288,7 @@ public final class MotionGroups {
         //zero everything that dropped out of a group since the last tick
         for (BlockPos pos : state.consumers) {
             if (!consumers.contains(pos)) {
+                state.consumerHoldUntil.remove(pos);
                 setRatio(level, pos, 0);
             }
         }
@@ -250,6 +303,13 @@ public final class MotionGroups {
             }
         }
 
+        //send one batched packet per watching player containing only belts and gearboxes whose quantized flow changed
+        Map<Belt, Integer> changedBelts = diffFlows(state.syncedBeltFlows, desiredBeltFlows);
+        Map<BlockPos, Integer> changedGearboxes = diffFlows(state.syncedGearboxFlows, desiredGearboxFlows);
+        if (!changedBelts.isEmpty() || !changedGearboxes.isEmpty()) {
+            BeltSync.get().sendMotionFlows(level, changedBelts, changedGearboxes);
+        }
+
         state.consumers = consumers;
         state.endpoints = endpoints;
         state.gearboxes = gearboxes;
@@ -258,12 +318,33 @@ public final class MotionGroups {
         state.ticked.clear();
     }
 
+    private static <K> Map<K, Integer> diffFlows(Map<K, Integer> previous, Map<K, Integer> desired) {
+        Map<K, Integer> changed = new HashMap<>();
+        for (Map.Entry<K, Integer> entry : previous.entrySet()) {
+            if (!desired.containsKey(entry.getKey())) {
+                changed.put(entry.getKey(), 0);
+            }
+        }
+        for (Map.Entry<K, Integer> entry : desired.entrySet()) {
+            Integer old = previous.get(entry.getKey());
+            if (old == null || !old.equals(entry.getValue())) {
+                changed.put(entry.getKey(), entry.getValue());
+            }
+        }
+        if (!changed.isEmpty()) {
+            previous.clear();
+            previous.putAll(desired);
+        }
+        return changed;
+    }
+
     /**
      * Distributes the demand of a group over its engines, lets each engine burn its fuel once, and sets the ratio, the results
      * and the speed of the group.
      */
-    private static void settle(ServerLevel level, State state, Group group, double demand,
-                               Map<BlockPos, MotionPool.Result> results, Set<BlockPos> handled) {
+    private static void settle(ServerLevel level, State state, Group group, double demand, Set<BlockPos> visualConsumers,
+                               Map<BlockPos, MotionPool.Result> results, Set<BlockPos> handled,
+                               Map<Belt, Integer> desiredBeltFlows, Map<BlockPos, Integer> desiredGearboxFlows) {
         List<EngineSource> engines = group.engines();
         Distribution distribution = distribute(engines, demand);
         apply(engines, distribution);
@@ -292,16 +373,54 @@ public final class MotionGroups {
             }
         }
 
-        //with demand the belts, gearboxes and running engines turn at the ratio, without demand at full speed if any runs
-        double speed = demand > 0 ? ratio : (anyRunning ? 1 : 0);
+        //running engines turn at the ratio with demand or at full speed while idling
+        double engineSpeed = demand > 0 ? ratio : (anyRunning ? 1 : 0);
         for (int i = 0; i < engines.size(); i++) {
-            engines.get(i).engine().setSpeed(distribution.runnable()[i] ? speed : 0);
+            engines.get(i).engine().setSpeed(distribution.runnable()[i] ? engineSpeed : 0);
+        }
+
+        //pulleys, belts and gearboxes turn along branches feeding demanding, operating, or recently-active consumers
+        boolean hasDemand = demand > MotionPool.Result.DEMAND_EPSILON;
+        double visualSpeed = hasDemand ? ratio : (anyRunning ? 1 : 0);
+        Set<Belt> activeBelts = Set.of();
+        Set<BlockPos> activeEndpoints = Set.of();
+        Set<BlockPos> activeRelays = Set.of();
+        if (visualSpeed > 0 && !visualConsumers.isEmpty()) {
+            Set<Object> sources = new HashSet<>();
+            for (int i = 0; i < engines.size(); i++) {
+                boolean activeEngine = hasDemand
+                        ? distribution.motion()[i] > MotionPool.Result.DEMAND_EPSILON
+                        : distribution.runnable()[i];
+                if (activeEngine) {
+                    sources.add(new PlantNode(engines.get(i).plantKey()));
+                }
+            }
+            Set<Object> sinks = new HashSet<>();
+            for (BlockPos consumer : visualConsumers) {
+                sinks.add(new ConsumerNode(consumer));
+            }
+            CachedBranchFlow branch = resolveActiveBranch(level, state, group, sources, sinks);
+            activeBelts = branch.activeBelts();
+            activeEndpoints = branch.activeEndpoints();
+            activeRelays = branch.activeRelays();
+        }
+
+        int flowPercent = MotionConstants.quantizeLoad(visualSpeed);
+        if (flowPercent > 0) {
+            for (Belt belt : activeBelts) {
+                desiredBeltFlows.put(belt, flowPercent);
+            }
         }
         for (BlockPos endpoint : group.endpoints()) {
-            setEndpointFlow(level, endpoint, speed);
+            setEndpointFlow(level, endpoint, activeEndpoints.contains(endpoint) ? visualSpeed : 0);
         }
         for (BlockPos gearbox : group.gearboxes()) {
-            setGearboxFlow(level, gearbox, speed);
+            BlockPos relay = state.relays.get(gearbox);
+            boolean active = relay != null && activeRelays.contains(relay);
+            setGearboxFlow(level, gearbox, active ? visualSpeed : 0);
+            if (active && flowPercent > 0) {
+                desiredGearboxFlows.put(gearbox, flowPercent);
+            }
         }
 
         if (anyRunning) {
@@ -360,7 +479,7 @@ public final class MotionGroups {
                 parts.sort(Comparator.naturalOrder());
                 for (BlockPos part : parts) {
                     if (level.isPositionEntityTicking(part) && level.getBlockEntity(part) instanceof MotionEngine engine) {
-                        engines.add(new EngineSource(part, engine, context));
+                        engines.add(new EngineSource(part, key, engine, context));
                     }
                 }
             } else {
@@ -580,7 +699,7 @@ public final class MotionGroups {
                 parts.sort(Comparator.naturalOrder());
                 for (BlockPos part : parts) {
                     if (level.isPositionEntityTicking(part) && level.getBlockEntity(part) instanceof MotionEngine engine) {
-                        engines.add(new EngineSource(part, engine, context));
+                        engines.add(new EngineSource(part, key, engine, context));
                     }
                 }
             }
@@ -598,9 +717,78 @@ public final class MotionGroups {
                 }
             }
 
-            groups.add(new Group(groupEndpoints, gearboxes, engines, new ArrayList<>(consumers.values())));
+            Map<BlockPos, Object> nodeOf = new HashMap<>();
+            for (BlockPos endpoint : groupEndpoints) {
+                BlockPos relay = relayOf(state, endpoint);
+                if (relay != null) {
+                    nodeOf.put(endpoint, new RelayNode(relay));
+                    continue;
+                }
+                BlockPos machine = machineOf.get(endpoint);
+                BlockPos key = plantKeyOf.get(endpoint);
+                if (machine != null && key != null) {
+                    BlockEntity entity = level.getBlockEntity(machine);
+                    if (entity instanceof MotionEngine && !plants.get(key).hasMixedMachines()) {
+                        nodeOf.put(endpoint, new PlantNode(key));
+                        continue;
+                    }
+                    if (entity instanceof MotionConsumer) {
+                        nodeOf.put(endpoint, new ConsumerNode(machine));
+                        continue;
+                    }
+                }
+                nodeOf.put(endpoint, new EndpointNode(endpoint));
+            }
+
+            groups.add(new Group(groupEndpoints, gearboxes, engines, new ArrayList<>(consumers.values()), nodeOf));
         }
         return groups;
+    }
+
+    private static CachedBranchFlow resolveActiveBranch(ServerLevel level, State state, Group group,
+                                                        Set<Object> sources, Set<Object> sinks) {
+        BlockPos cacheKey = group.endpoints().getFirst();
+        long plantVersion = MotionPlants.version(level);
+        CachedBranchFlow cached = state.branchCache.get(cacheKey);
+        if (cached != null
+                && cached.topologyVersion() == state.version
+                && cached.plantVersion() == plantVersion
+                && cached.sources().equals(sources)
+                && cached.sinks().equals(sinks)) {
+            return cached;
+        }
+
+        Map<BlockPos, Object> nodeOf = group.endpointNodes();
+        List<MotionFlow.Edge<Belt>> edges = new ArrayList<>();
+        for (BlockPos endpoint : group.endpoints()) {
+            for (BlockPos neighbor : state.adjacency.getOrDefault(endpoint, Set.of())) {
+                if (endpoint.compareTo(neighbor) < 0) {
+                    edges.add(new MotionFlow.Edge<>(nodeOf.get(endpoint), nodeOf.get(neighbor), new Belt(endpoint, neighbor)));
+                }
+            }
+        }
+
+        Set<Belt> activeBelts = MotionFlow.activeEdges(edges, sources, sinks);
+        Set<BlockPos> activeEndpoints = new HashSet<>();
+        Set<BlockPos> activeRelays = new HashSet<>();
+        for (Belt belt : activeBelts) {
+            activeEndpoints.add(belt.first());
+            activeEndpoints.add(belt.second());
+            BlockPos relayFirst = relayOf(state, belt.first());
+            if (relayFirst != null) {
+                activeRelays.add(relayFirst);
+            }
+            BlockPos relaySecond = relayOf(state, belt.second());
+            if (relaySecond != null) {
+                activeRelays.add(relaySecond);
+            }
+        }
+
+        CachedBranchFlow computed = new CachedBranchFlow(state.version, plantVersion,
+                Set.copyOf(sources), Set.copyOf(sinks),
+                Set.copyOf(activeBelts), Set.copyOf(activeEndpoints), Set.copyOf(activeRelays));
+        state.branchCache.put(cacheKey, computed);
+        return computed;
     }
 
     /**
@@ -720,6 +908,35 @@ public final class MotionGroups {
     public static boolean isConnected(LevelReader level, BlockPos pos) {
         State state = STATES.get(level);
         return state != null && state.connected.contains(pos);
+    }
+
+    /**
+     * @return the last synced quantized flow ({@code 0..100}) for a belt
+     */
+    public static int beltFlow(LevelReader level, Belt belt) {
+        State state = STATES.get(level);
+        return state == null ? 0 : state.syncedBeltFlows.getOrDefault(belt, 0);
+    }
+
+    /**
+     * @return all non-zero synced gearbox flows ({@code 0..100}) inside the given chunk
+     */
+    public static Map<BlockPos, Integer> gearboxFlowsInChunk(LevelReader level, ChunkPos chunkPos) {
+        State state = STATES.get(level);
+        if (state == null || state.syncedGearboxFlows.isEmpty()) {
+            return Map.of();
+        }
+        Map<BlockPos, Integer> result = null;
+        for (Map.Entry<BlockPos, Integer> entry : state.syncedGearboxFlows.entrySet()) {
+            BlockPos pos = entry.getKey();
+            if ((pos.getX() >> 4) == chunkPos.x() && (pos.getZ() >> 4) == chunkPos.z()) {
+                if (result == null) {
+                    result = new HashMap<>();
+                }
+                result.put(entry.getKey(), entry.getValue());
+            }
+        }
+        return result == null ? Map.of() : result;
     }
 
     /**

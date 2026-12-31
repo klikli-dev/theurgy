@@ -420,7 +420,7 @@ public final class BeltRules {
         if (level instanceof ServerLevel server) {
             return Belts.get(server).count(pos);
         }
-        return (int) BeltClientCache.snapshot().stream().filter(belt -> belt.connects(pos)).count();
+        return BeltClientCache.count(pos);
     }
 
     /**

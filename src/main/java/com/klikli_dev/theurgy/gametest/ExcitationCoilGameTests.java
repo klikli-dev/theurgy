@@ -376,6 +376,8 @@ public final class ExcitationCoilGameTests {
         boolean flickeredOff = false;
         int jobsStarted = 0;
         boolean wasRunning = false;
+        int grindingTicksWhileWaiting = 0;
+        int waitingTicks = 0;
         for (int t = 0; t < 200; t++) {
             tickCoilsOnce(helper, GRINDER_COIL_POS);
             boolean hasJob = coil.hasJob();
@@ -385,6 +387,14 @@ public final class ExcitationCoilGameTests {
             wasRunning = hasJob;
             helper.assertTrue(grinder.getGround().getCount() <= 1,
                     "Grinder must buffer at most 1 pre-ground shard per coil, got " + grinder.getGround().getCount());
+            boolean hasWaitingToGrind = !ItemUtil.getStack(coil.input, 0).isEmpty()
+                    || !ItemUtil.getStack(grinder.input, 0).isEmpty();
+            if (jobsStarted > 0 && hasWaitingToGrind) {
+                waitingTicks++;
+                if (grinder.getLoad() > 0) {
+                    grindingTicksWhileWaiting++;
+                }
+            }
             boolean hasMoreWork = coil.hasJob() || !ItemUtil.getStack(coil.input, 0).isEmpty()
                     || !grinder.getGround().isEmpty() || !ItemUtil.getStack(grinder.input, 0).isEmpty();
             if (coil.isLoadedVisual()) {
@@ -396,6 +406,9 @@ public final class ExcitationCoilGameTests {
                 break;
             }
         }
+        helper.assertTrue(waitingTicks > 0 && grindingTicksWhileWaiting == waitingTicks,
+                "Grinder paced to coil cadence must keep grinding continuously while shards wait ("
+                        + grindingTicksWhileWaiting + "/" + waitingTicks + " ticks active)");
         helper.assertTrue(jobsStarted == 4, "All 4 coil-fed shards must run as ground jobs, got " + jobsStarted);
         helper.assertTrue(bankFlux(helper, GRINDER_CAP_POS) == beforeMulti + 4000,
                 "4 coil-fed ground shards must add 4000 flux, got " + (bankFlux(helper, GRINDER_CAP_POS) - beforeMulti));

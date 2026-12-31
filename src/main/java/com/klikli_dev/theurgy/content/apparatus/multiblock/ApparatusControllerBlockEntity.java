@@ -79,6 +79,14 @@ public abstract class ApparatusControllerBlockEntity extends ApparatusPartBlockE
     }
 
     /**
+     * @return true while this multiblock is actively operating (even in a stage that does not currently draw motion),
+     * used to keep connected pulley branches visually running without adding demand or fuel burn.
+     */
+    public boolean isApparatusOperating(ApparatusNetwork network) {
+        return false;
+    }
+
+    /**
      * @return the machine type this controller represents. Controllers of the same type in one network are instances
      * of the same machine (e.g. parallel kilns), and one of them is elected master.
      */

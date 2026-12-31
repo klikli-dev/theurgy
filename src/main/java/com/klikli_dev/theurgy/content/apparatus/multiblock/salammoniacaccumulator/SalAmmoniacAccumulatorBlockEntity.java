@@ -21,6 +21,7 @@ import com.klikli_dev.theurgy.content.apparatus.multiblock.centrifuge.Centrifuge
 import com.klikli_dev.theurgy.content.apparatus.multiblock.centrifuge.CentrifugeController;
 import com.klikli_dev.theurgy.content.apparatus.multiblock.centrifuge.CentrifugeMotorBlockEntity;
 import com.klikli_dev.theurgy.content.apparatus.multiblock.pelican.PelicanSiphonBlockEntity;
+import com.klikli_dev.theurgy.content.apparatus.multiblock.pelican.PelicanVesselBlock;
 import com.klikli_dev.theurgy.content.apparatus.multiblock.pelican.PelicanVesselBlockEntity;
 import com.klikli_dev.theurgy.content.apparatus.multiblock.pelican.PelicanVisual;
 import com.klikli_dev.theurgy.content.apparatus.multiblock.render.ApparatusAnimationHelper;
@@ -152,6 +153,26 @@ public class SalAmmoniacAccumulatorBlockEntity extends ApparatusControllerBlockE
     public boolean hasSeparationWork() {
         SalAmmoniacAccumulatorBlockEntity master = this.getMasterAccumulator();
         return master != null && master.separation != null && !master.separation.separated;
+    }
+
+    @Override
+    public boolean isApparatusOperating(ApparatusNetwork network) {
+        SalAmmoniacAccumulatorBlockEntity master = this.getMasterAccumulator();
+        if (master == null) {
+            master = this;
+        }
+        if (master.level == null || !master.isRunning(network)) {
+            return false;
+        }
+        for (BlockPos pos : network.getPartsWithRole(ApparatusRole.PELICAN_VESSEL)) {
+            if (master.level.hasChunkAt(pos)) {
+                BlockState state = master.level.getBlockState(pos);
+                if (state.hasProperty(PelicanVesselBlock.ACTIVE) && state.getValue(PelicanVesselBlock.ACTIVE)) {
+                    return true;
+                }
+            }
+        }
+        return master.hasSeparationWork();
     }
 
     public static List<RecipeHolder<AccumulationRecipe>> findSoluteRecipes(Level level, ItemStack stack) {

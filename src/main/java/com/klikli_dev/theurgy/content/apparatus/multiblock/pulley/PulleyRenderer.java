@@ -59,6 +59,13 @@ public class PulleyRenderer<T extends BlockEntity & GeoBlockEntity> extends Appa
      */
     private static final Map<Belt, ScrollState> SCROLL = new HashMap<>();
 
+    /**
+     * Cached loop samples and shared axis per belt. Rebuilt only when the belt is new or an endpoint's wheel normal changes.
+     */
+    private static final Map<Belt, CachedLoop> LOOP_CACHE = new HashMap<>();
+
+    private static int lastClearGeneration = -1;
+
     private final boolean hasFacing;
 
     public PulleyRenderer(BlockEntityRendererProvider.Context context, String modelName, boolean hasFacing) {
@@ -107,28 +114,31 @@ public class PulleyRenderer<T extends BlockEntity & GeoBlockEntity> extends Appa
         });
     }
 
+    private static void syncCacheGeneration() {
+        int gen = BeltClientCache.clearGeneration();
+        if (gen != lastClearGeneration) {
+            SCROLL.clear();
+            LOOP_CACHE.clear();
+            lastClearGeneration = gen;
+        }
+    }
+
     private static void updateWheel(Level level, BlockPos pos, Direction facing, float partialTick, BoneSnapshots snapshots) {
+        syncCacheGeneration();
         Belt belt = BeltClientCache.at(pos);
         if (belt == null) {
             return;
         }
-        Vec3 axis = sharedAxis(level, belt);
+        CachedLoop cached = cachedLoopOf(level, belt);
         Vec3 own = wheelCentre(pos, BlockPos.ZERO);
         Vec3 other = wheelCentre(belt.first().equals(pos) ? belt.second() : belt.first(), BlockPos.ZERO);
-        Vector3f axisVec = toVector3f(axis);
+        Vector3f axisVec = toVector3f(cached.axis());
         PulleyPose.WheelPose pose = PulleyPose.wheelPose(facing, axisVec, toVector3f(other.subtract(own)));
-        ScrollState scroll = scrollOf(level, belt, partialTick);
+        ScrollState scroll = scrollOf(level, belt, cached.period(), partialTick);
         float spin = (float) PulleyPose.wheelAngle(facing, pose, axisVec, scroll.wheelPhase);
         snapshots.ifPresent("turntable", bone -> bone.setRotZ((float) pose.turntable()));
         snapshots.ifPresent("tilt", bone -> bone.setRotX((float) pose.tilt()));
         snapshots.ifPresent("wheel", bone -> bone.setRotZ(spin));
-    }
-
-    /**
-     * The shared wheel axis of a belt, from the belt's pulley normals in world space.
-     */
-    private static Vec3 sharedAxis(Level level, Belt belt) {
-        return BeltRules.axisOf(belt, wheelNormal(level.getBlockState(belt.first())), wheelNormal(level.getBlockState(belt.second())));
     }
 
     private static Vector3f toVector3f(Vec3 v) {
@@ -186,19 +196,22 @@ public class PulleyRenderer<T extends BlockEntity & GeoBlockEntity> extends Appa
             return;
         }
 
+        syncCacheGeneration();
         List<Belt> belts = BeltClientCache.startingAt(origin);
         SCROLL.keySet().removeIf(belt -> belt.first().equals(origin) && !belts.contains(belt));
+        LOOP_CACHE.keySet().removeIf(belt -> belt.first().equals(origin) && !belts.contains(belt));
         if (belts.isEmpty()) {
             return;
         }
 
         for (Belt belt : belts) {
-            List<BeltGeometry.Sample> loop = loopOf(level, belt, origin);
-            double period = BeltGeometry.loopLength(loop);
+            CachedLoop cached = cachedLoopOf(level, belt);
+            double period = cached.period();
             if (period <= 0) {
                 continue;
             }
-            double phase = scrollOf(level, belt, state.partialTick).phase;
+            double phase = scrollOf(level, belt, period, state.partialTick).phase;
+            List<BeltGeometry.Sample> loop = cached.loop();
             submitNodeCollector.submitCustomGeometry(poseStack, RenderTypes.entitySolid(BELT_TEXTURE), (pose, builder) ->
                     putBelt(builder, pose, level, origin, loop, phase, period));
         }
@@ -207,14 +220,14 @@ public class PulleyRenderer<T extends BlockEntity & GeoBlockEntity> extends Appa
     /**
      * The scroll state of one belt at the current game time, advanced to it. The belt and its two wheels all read this one
      * state, and the advance is idempotent for one game time, so every frame moves each belt once, whichever renderer asks
-     * first. The load and the loop come from the first end, which is where the belt is drawn.
+     * first. Flow comes from {@link BeltClientCache} when synced, falling back to the first endpoint's initial update tag.
      */
-    private static ScrollState scrollOf(Level level, Belt belt, float partialTick) {
+    private static ScrollState scrollOf(Level level, Belt belt, double period, float partialTick) {
         BlockPos origin = belt.first();
-        double load = level.getBlockEntity(origin) instanceof AbstractBeltEndpointBlockEntity endpoint
-                ? endpoint.getLoad() / 100.0
+        int fallback = level.getBlockEntity(origin) instanceof AbstractBeltEndpointBlockEntity endpoint
+                ? endpoint.getLoad()
                 : 0;
-        double period = BeltGeometry.loopLength(loopOf(level, belt, origin));
+        double load = BeltClientCache.flowOrDefault(belt, fallback) / 100.0;
         double now = level.getGameTime() + partialTick;
         ScrollState state = SCROLL.computeIfAbsent(belt, key -> new ScrollState(now));
         double elapsed = now - state.lastTime;
@@ -226,11 +239,22 @@ public class PulleyRenderer<T extends BlockEntity & GeoBlockEntity> extends Appa
         return state;
     }
 
-    private static List<BeltGeometry.Sample> loopOf(Level level, Belt belt, BlockPos origin) {
+    private static CachedLoop cachedLoopOf(Level level, Belt belt) {
+        Direction normalFirst = wheelNormal(level.getBlockState(belt.first()));
+        Direction normalSecond = wheelNormal(level.getBlockState(belt.second()));
+        CachedLoop cached = LOOP_CACHE.get(belt);
+        if (cached != null && cached.normalFirst() == normalFirst && cached.normalSecond() == normalSecond) {
+            return cached;
+        }
+        BlockPos origin = belt.first();
         Vec3 centreA = wheelCentre(belt.first(), origin);
         Vec3 centreB = wheelCentre(belt.second(), origin);
-        Vec3 axis = BeltRules.axisOf(belt, wheelNormal(level.getBlockState(belt.first())), wheelNormal(level.getBlockState(belt.second())));
-        return BeltGeometry.loop(centreA, centreB, axis);
+        Vec3 axis = BeltRules.axisOf(belt, normalFirst, normalSecond);
+        List<BeltGeometry.Sample> loop = BeltGeometry.loop(centreA, centreB, axis);
+        double period = BeltGeometry.loopLength(loop);
+        CachedLoop fresh = new CachedLoop(normalFirst, normalSecond, axis, loop, period);
+        LOOP_CACHE.put(belt, fresh);
+        return fresh;
     }
 
     private static void putBelt(VertexConsumer builder, PoseStack.Pose pose, Level level, BlockPos origin,
@@ -314,6 +338,10 @@ public class PulleyRenderer<T extends BlockEntity & GeoBlockEntity> extends Appa
             return state.getValue(PulleyBlock.FACING).getOpposite();
         }
         return Direction.UP;
+    }
+
+    private record CachedLoop(Direction normalFirst, Direction normalSecond, Vec3 axis,
+                              List<BeltGeometry.Sample> loop, double period) {
     }
 
     /**

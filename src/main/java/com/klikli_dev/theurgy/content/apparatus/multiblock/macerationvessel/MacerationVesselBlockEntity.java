@@ -172,6 +172,24 @@ public class MacerationVesselBlockEntity extends ApparatusControllerBlockEntity 
         return master != null && master.separation != null && !master.separation.separated;
     }
 
+    @Override
+    public boolean isApparatusOperating(ApparatusNetwork network) {
+        MacerationVesselBlockEntity master = this.getMasterVessel();
+        if (master == null) {
+            master = this;
+        }
+        if (master.level == null || !master.isRunning(network)) {
+            return false;
+        }
+        for (MacerationVesselBlockEntity tower : master.validTowers(network)) {
+            if (tower.getBlockState().hasProperty(MacerationVesselBlock.ACTIVE)
+                    && tower.getBlockState().getValue(MacerationVesselBlock.ACTIVE)) {
+                return true;
+            }
+        }
+        return master.hasSeparationWork() || GrinderBlockEntity.firstWithWork(network, master.level) != null;
+    }
+
     public static Optional<RecipeHolder<SulfurExtractionRecipe>> findRecipe(Level level, ItemStack stack) {
         if (stack.isEmpty()) {
             return Optional.empty();

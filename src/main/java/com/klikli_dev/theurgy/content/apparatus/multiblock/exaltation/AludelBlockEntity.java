@@ -250,6 +250,23 @@ public class AludelBlockEntity extends ApparatusControllerBlockEntity implements
     }
 
     @Override
+    public boolean isApparatusOperating(ApparatusNetwork network) {
+        AludelBlockEntity master = this.getMasterAludel();
+        if (master == null) {
+            master = this;
+        }
+        if (master.level == null || !network.isComplete() || network.hasMixedMachines() || !master.evaluate(network).valid()) {
+            return false;
+        }
+        for (AludelBlockEntity tower : master.validTowers(network)) {
+            if (tower.isApparatusActive()) {
+                return true;
+            }
+        }
+        return master.hasSeparationWork();
+    }
+
+    @Override
     public boolean hasSeparationWork() {
         AludelBlockEntity master = this.getMasterAludel();
         if (master == null) {

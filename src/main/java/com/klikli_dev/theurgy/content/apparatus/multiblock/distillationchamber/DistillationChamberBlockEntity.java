@@ -167,6 +167,24 @@ public class DistillationChamberBlockEntity extends ApparatusControllerBlockEnti
         return master != null && master.separation != null && !master.separation.separated;
     }
 
+    @Override
+    public boolean isApparatusOperating(ApparatusNetwork network) {
+        DistillationChamberBlockEntity master = this.getMasterDistiller();
+        if (master == null) {
+            master = this;
+        }
+        if (master.level == null || !master.isRunning(network)) {
+            return false;
+        }
+        for (DistillationChamberBlockEntity tower : master.validTowers(network)) {
+            if (tower.getBlockState().hasProperty(DistillationChamberBlock.ACTIVE)
+                    && tower.getBlockState().getValue(DistillationChamberBlock.ACTIVE)) {
+                return true;
+            }
+        }
+        return master.hasSeparationWork() || GrinderBlockEntity.firstWithWork(network, master.level) != null;
+    }
+
     public static Optional<RecipeHolder<MercuryExtractionRecipe>> findRecipe(Level level, ItemStack stack) {
         if (stack.isEmpty()) {
             return Optional.empty();

@@ -63,6 +63,26 @@ public final class MotionConstants {
      */
     public static final int LOAD_SYNC_STEP_PERCENT = 10;
 
+    /**
+     * Visual hold-over (in server ticks) for a pulley branch after its consumer stops drawing power. Smooths short
+     * bursts (hopper transfers, pump strokes, stage handoffs) without adding demand or fuel burn.
+     */
+    public static final int BRANCH_HOLD_TICKS = 30;
+
+    /**
+     * Quantizes a flow or speed fraction in {@code [0, 1]} to a {@code 0..100} percentage stepped by
+     * {@link #LOAD_SYNC_STEP_PERCENT}. Positive fractions that would round to zero are lifted to one step so slow motion
+     * stays visible.
+     */
+    public static int quantizeLoad(double fraction) {
+        int step = LOAD_SYNC_STEP_PERCENT;
+        int percent = (int) Math.round(fraction * 100 / step) * step;
+        if (fraction > 0 && percent == 0) {
+            percent = step;
+        }
+        return Math.max(0, Math.min(100, percent));
+    }
+
     private MotionConstants() {
     }
 }

@@ -132,6 +132,23 @@ public class FermenterBlockEntity extends ApparatusControllerBlockEntity impleme
         return this.job != null;
     }
 
+    @Override
+    public boolean isApparatusOperating(ApparatusNetwork network) {
+        FermenterBlockEntity master = this.getMasterFermenter();
+        if (master == null) {
+            master = this;
+        }
+        if (master.level == null || !network.isComplete() || network.hasMixedMachines() || !master.evaluate(network).valid()) {
+            return false;
+        }
+        for (FermenterBlockEntity fermenter : master.fermenters(network)) {
+            if (fermenter.isApparatusActive()) {
+                return true;
+            }
+        }
+        return GrinderBlockEntity.firstWithWork(network, master.level) != null;
+    }
+
     /**
      * @return visual fill level in {@code [0, 1]} for the tinted {@code liquid} bone.
      */

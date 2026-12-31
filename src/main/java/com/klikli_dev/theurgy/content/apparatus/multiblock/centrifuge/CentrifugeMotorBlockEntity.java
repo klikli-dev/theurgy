@@ -147,6 +147,14 @@ public class CentrifugeMotorBlockEntity extends ApparatusPartBlockEntity impleme
     }
 
     @Override
+    public boolean keepsBranchRunning(MotionContext context) {
+        if (!this.isStackComplete()) {
+            return false;
+        }
+        return this.getController() != null && this.getController().isApparatusOperating(context.network());
+    }
+
+    @Override
     public void setMotionRatio(double ratio) {
         this.motionRatio = ratio;
         boolean working = this.isStackComplete() && this.isControllerSeparating();

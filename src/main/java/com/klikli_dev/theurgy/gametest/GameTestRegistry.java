@@ -2199,6 +2199,21 @@ public class GameTestRegistry {
     public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> MB_IDLE_ENGINE_ROWS =
             TEST_FUNCTIONS.register("motion_idle_engine_rows", () -> MotionBeltGameTests::idleEngineRows);
 
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> MB_FLOW_GRAPH_CASES =
+            TEST_FUNCTIONS.register("motion_flow_graph_cases", () -> MotionBeltGameTests::motionFlowGraphCases);
+
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> MB_BRANCH_FLOW_ACTIVE_IDLE =
+            TEST_FUNCTIONS.register("motion_pulley_branch_flow_active_vs_idle", () -> MotionBeltGameTests::pulleyBranchFlowActiveVsIdle);
+
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> MB_SHARED_PLANT_BRANCHES =
+            TEST_FUNCTIONS.register("motion_pulley_shared_plant_consumers_branch_independently", () -> MotionBeltGameTests::sharedPlantConsumersBranchIndependently);
+
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> MB_STARVED_ENGINE_BRANCH =
+            TEST_FUNCTIONS.register("motion_pulley_starved_second_engine_branch_stops", () -> MotionBeltGameTests::starvedSecondEngineBranchStops);
+
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> MB_NON_MOTION_STAGE_BRANCH =
+            TEST_FUNCTIONS.register("motion_pulley_stays_running_during_non_motion_stage", () -> MotionBeltGameTests::pulleyStaysRunningDuringNonMotionStage);
+
     private static void registerMotionBeltTests(RegisterGameTestsEvent event) {
         var environment = event.registerEnvironment(Theurgy.loc("motion_belt"));
         var structure = MotionTestSupport.MOTION_STRUCTURE;
@@ -2303,6 +2318,11 @@ public class GameTestRegistry {
         registerTest(event, MB_OLD_BELT_BOTH_INVALID, environment, structure, 60, 0);
         registerTest(event, MB_IDLE_PULLEY_GEARBOX_ROWS, environment, structure, 200, 0);
         registerTest(event, MB_IDLE_ENGINE_ROWS, environment, structure, 120, 0);
+        registerTest(event, MB_FLOW_GRAPH_CASES, environment, structure, 40, 0);
+        registerTest(event, MB_BRANCH_FLOW_ACTIVE_IDLE, environment, structure, 240, 0);
+        registerTest(event, MB_SHARED_PLANT_BRANCHES, environment, structure, 120, 0);
+        registerTest(event, MB_STARVED_ENGINE_BRANCH, environment, structure, 160, 0);
+        registerTest(event, MB_NON_MOTION_STAGE_BRANCH, environment, structure, 220, 0);
         registerTest(event, MB_PULLEY_FACINGS, environment, structure, 40, 0);
         registerTest(event, MB_ENGINE_DESCRIBES, environment, structure, 120, 0);
         registerTest(event, BG_WIDTH_FOLLOWS_AXIS, environment, structure, 40, 0);

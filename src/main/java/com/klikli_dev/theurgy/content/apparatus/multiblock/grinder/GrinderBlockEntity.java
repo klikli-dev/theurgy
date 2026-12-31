@@ -9,28 +9,18 @@ import com.geckolib.animatable.instance.AnimatableInstanceCache;
 import com.geckolib.animatable.manager.AnimatableManager;
 import com.geckolib.animation.AnimationController;
 import com.geckolib.util.GeckoLibUtil;
-import com.klikli_dev.theurgy.content.apparatus.multiblock.motion.MotionWork;
 import com.klikli_dev.theurgy.content.apparatus.multiblock.ApparatusControllerBlockEntity;
-import com.klikli_dev.theurgy.content.apparatus.multiblock.motion.MotionWork;
 import com.klikli_dev.theurgy.content.apparatus.multiblock.ApparatusNetwork;
-import com.klikli_dev.theurgy.content.apparatus.multiblock.motion.MotionWork;
 import com.klikli_dev.theurgy.content.apparatus.multiblock.ApparatusPartBlockEntity;
-import com.klikli_dev.theurgy.content.apparatus.multiblock.motion.MotionWork;
 import com.klikli_dev.theurgy.content.apparatus.multiblock.ApparatusRole;
-import com.klikli_dev.theurgy.content.apparatus.multiblock.motion.MotionWork;
 import com.klikli_dev.theurgy.content.apparatus.multiblock.calcinationkiln.CalcinationKilnBlockEntity;
-import com.klikli_dev.theurgy.content.apparatus.multiblock.motion.MotionWork;
 import com.klikli_dev.theurgy.content.apparatus.multiblock.macerationvessel.MacerationVesselBlockEntity;
-import com.klikli_dev.theurgy.content.apparatus.multiblock.motion.MotionWork;
 import com.klikli_dev.theurgy.content.apparatus.multiblock.catalysation.CatalysationConstants;
 import com.klikli_dev.theurgy.content.apparatus.multiblock.catalysation.ExcitationCoilBlockEntity;
 import com.klikli_dev.theurgy.content.apparatus.multiblock.distillationchamber.DistillationChamberBlockEntity;
 import com.klikli_dev.theurgy.content.apparatus.multiblock.fermenter.FermenterBlockEntity;
-import com.klikli_dev.theurgy.content.apparatus.multiblock.motion.MotionWork;
 import com.klikli_dev.theurgy.content.apparatus.multiblock.motion.MotionConsumer;
-import com.klikli_dev.theurgy.content.apparatus.multiblock.motion.MotionWork;
 import com.klikli_dev.theurgy.content.apparatus.multiblock.motion.MotionConstants;
-import com.klikli_dev.theurgy.content.apparatus.multiblock.motion.MotionWork;
 import com.klikli_dev.theurgy.content.apparatus.multiblock.motion.MotionContext;
 import com.klikli_dev.theurgy.content.apparatus.multiblock.motion.MotionWork;
 import com.klikli_dev.theurgy.content.apparatus.multiblock.render.ApparatusAnimationHelper;
@@ -259,9 +249,7 @@ public class GrinderBlockEntity extends ApparatusPartBlockEntity implements Moti
                     .map(holder -> holder.value().getTime())
                     .orElse(MatterFermentationRecipe.DEFAULT_TIME);
         } else if (controller instanceof ExcitationCoilBlockEntity) {
-            time = ExcitationCoilBlockEntity.findRecipe(this.level, inputStack)
-                    .map(holder -> this.catalysationTicks(holder.value()))
-                    .orElse(CatalysationConstants.DEFAULT_RECIPE_TICKS);
+            return this.catalysationGroundTicks(inputStack, controller);
         } else {
             time = CalcinationKilnBlockEntity.findRecipe(this.level, inputStack)
                     .map(holder -> holder.value().getTime())
@@ -280,6 +268,24 @@ public class GrinderBlockEntity extends ApparatusPartBlockEntity implements Moti
 
     private int catalysationTicks(CatalysationRecipe recipe) {
         return Math.max(1, recipe.totalMercuryFlux() / Math.max(1, recipe.mercuryFluxPerTick()));
+    }
+
+    /**
+     * Paces grinding in a Mercury Catalyst apparatus to match the ground conversion cadence of its coils, divided by
+     * the number of coils so the grinder stays busy without starving parallel coils.
+     */
+    private int catalysationGroundTicks(ItemStack inputStack, ApparatusControllerBlockEntity controller) {
+        int coilTicks = ExcitationCoilBlockEntity.findRecipe(this.level, inputStack)
+                .map(holder -> {
+                    CatalysationRecipe recipe = holder.value();
+                    int groundTotal = CatalysationConstants.groundTotalFlux(recipe.totalMercuryFlux());
+                    double groundRate = CatalysationConstants.baseFluxPerTick(recipe) * CatalysationConstants.GROUND_RATE_MULTIPLIER;
+                    return Math.max(1, (int) Math.ceil(groundTotal / Math.max(1.0, groundRate)));
+                })
+                .orElseGet(() -> Math.max(1, (int) Math.ceil(CatalysationConstants.DEFAULT_RECIPE_TICKS * 0.42)));
+        ApparatusNetwork scan = controller.getLastScan();
+        int coils = scan != null ? Math.max(1, scan.getPartsWithRole(ApparatusRole.EXCITATION_COIL).size()) : 1;
+        return Math.max(1, coilTicks / coils);
     }
 
     private int recipeBatchSize(ItemStack inputStack) {
@@ -430,6 +436,15 @@ public class GrinderBlockEntity extends ApparatusPartBlockEntity implements Moti
     @Override
     public double getMotionDemand(MotionContext context) {
         return context.firstGrinderWithWork() == this ? DEMAND : 0;
+    }
+
+    @Override
+    public boolean keepsBranchRunning(MotionContext context) {
+        if (!this.isInMachine()) {
+            return false;
+        }
+        ApparatusControllerBlockEntity controller = this.getController();
+        return controller != null && controller.isApparatusOperating(context.network());
     }
 
     @Override

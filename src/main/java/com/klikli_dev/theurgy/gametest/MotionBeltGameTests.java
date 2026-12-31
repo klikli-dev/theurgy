@@ -23,6 +23,7 @@ import com.klikli_dev.theurgy.content.apparatus.multiblock.hud.ApparatusHud;
 import com.klikli_dev.theurgy.content.apparatus.multiblock.hud.ApparatusInfoRow;
 import com.klikli_dev.theurgy.content.apparatus.multiblock.motion.MotionConstants;
 import com.klikli_dev.theurgy.content.apparatus.multiblock.motion.MotionContext;
+import com.klikli_dev.theurgy.content.apparatus.multiblock.motion.MotionFlow;
 import com.klikli_dev.theurgy.content.apparatus.multiblock.motion.MotionFuel;
 import com.klikli_dev.theurgy.content.apparatus.multiblock.steamengine.SteamEngineBlockEntity;
 import com.klikli_dev.theurgy.content.apparatus.multiblock.motion.MotionDiagnostics;
@@ -112,6 +113,7 @@ import static com.klikli_dev.theurgy.gametest.MotionTestSupport.ensureBelt;
 import static com.klikli_dev.theurgy.gametest.MotionTestSupport.clearBelts;
 import static com.klikli_dev.theurgy.gametest.MotionTestSupport.connectHosts;
 import static com.klikli_dev.theurgy.gametest.MotionTestSupport.fillSteam;
+import static com.klikli_dev.theurgy.gametest.MotionTestSupport.fillTank;
 import static com.klikli_dev.theurgy.gametest.MotionTestSupport.fuelHeater;
 import static com.klikli_dev.theurgy.gametest.MotionTestSupport.giveWork;
 import static com.klikli_dev.theurgy.gametest.MotionTestSupport.gearboxPost;
@@ -1249,20 +1251,34 @@ public class MotionBeltGameTests {
         Belt ac = new Belt(a, c);
         Belt ba = new Belt(b, a);
         BeltClientCache.clear();
+        int genAfterFirstClear = BeltClientCache.clearGeneration();
         BeltClientCache.add(List.of(ab, ac, ab));
         helper.assertTrue(BeltClientCache.startingAt(a).size() == 2,
                 "Two belts start at a, the duplicate must not count, got " + BeltClientCache.startingAt(a).size());
         helper.assertTrue(BeltClientCache.startsBelt(a) && !BeltClientCache.startsBelt(b),
                 "Only the first endpoint of a belt should be indexed");
+        helper.assertTrue(BeltClientCache.count(a) == 2 && BeltClientCache.count(b) == 1 && BeltClientCache.count(c) == 1,
+                "Endpoint count must index both ends of each belt");
+        helper.assertTrue(BeltClientCache.at(b) != null && BeltClientCache.at(b).equals(ab),
+                "at(b) must return ab in O(1) via endpoint index");
+        helper.assertTrue(BeltClientCache.flowOrDefault(ab, 70) == 70,
+                "Unseen belt flow must fall back to default");
+        BeltClientCache.setFlow(ab, 80);
+        helper.assertTrue(BeltClientCache.flowOf(ab) == 80 && BeltClientCache.flowOrDefault(ab, 70) == 80,
+                "Synced belt flow must be stored and returned");
         BeltClientCache.remove(List.of(ab));
+        helper.assertTrue(BeltClientCache.flowOf(ab) == 0 && BeltClientCache.flowOrDefault(ab, 70) == 70,
+                "Removing a belt must clear its synced flow");
         helper.assertTrue(BeltClientCache.startingAt(a).equals(List.of(ac)),
                 "Removing one belt should leave only the other one at a, got " + BeltClientCache.startingAt(a));
         BeltClientCache.remove(List.of(ac));
-        helper.assertTrue(!BeltClientCache.startsBelt(a) && BeltClientCache.snapshot().isEmpty(),
+        helper.assertTrue(!BeltClientCache.startsBelt(a) && BeltClientCache.count(a) == 0 && BeltClientCache.snapshot().isEmpty(),
                 "Removing the last belt at a should drop the index entry");
         BeltClientCache.add(List.of(ba));
         BeltClientCache.clear();
-        helper.assertTrue(!BeltClientCache.startsBelt(b) && BeltClientCache.snapshot().isEmpty(),
+        helper.assertTrue(BeltClientCache.clearGeneration() > genAfterFirstClear,
+                "clear() must advance clearGeneration so render caches reset");
+        helper.assertTrue(!BeltClientCache.startsBelt(b) && BeltClientCache.at(b) == null && BeltClientCache.snapshot().isEmpty(),
                 "Clear should drop the index and the belts");
         helper.succeed();
     }
@@ -2766,9 +2782,14 @@ public class MotionBeltGameTests {
             belt(helper, STEAM_PULLEY, gearboxPulley);
             helper.runAfterDelay(SETTLE_TICKS, () -> {
                 GearboxBlockEntity be = helper.getBlockEntity(gearbox, GearboxBlockEntity.class);
+                PulleyBlockEntity enginePulleyBe = helper.getBlockEntity(STEAM_PULLEY, PulleyBlockEntity.class);
+                PulleyBlockEntity gearboxPulleyBe = helper.getBlockEntity(gearboxPulley, PulleyBlockEntity.class);
                 SteamEngineBlockEntity engine = helper.getBlockEntity(STEAM_ENGINE, SteamEngineBlockEntity.class);
-                helper.assertTrue(be.getLoad() == 100,
-                        "Idle group with a running engine must turn gearboxes at full speed (100%), got " + be.getLoad());
+                helper.assertTrue(be.getLoad() == 0,
+                        "Idle group with no demand must keep gearbox stopped (0%), got " + be.getLoad());
+                helper.assertTrue(enginePulleyBe.getLoad() == 0 && gearboxPulleyBe.getLoad() == 0,
+                        "Idle group with no demand must keep pulleys stopped (0%), got "
+                                + enginePulleyBe.getLoad() + " / " + gearboxPulleyBe.getLoad());
                 helper.assertTrue(engine.getSpeed() == 100 && engine.getLoad() == 0,
                         "Idle running engine must animate at speed 100 while load stays 0, got speed=" + engine.getSpeed() + " load=" + engine.getLoad());
                 helper.assertTrue(engine.saveWithoutMetadata(helper.getLevel().registryAccess()).getIntOr("speed", 0) == 100,
@@ -3075,12 +3096,18 @@ public class MotionBeltGameTests {
         BlockPos g2 = new BlockPos(9, 4, 6);
         BlockPos g3 = new BlockPos(10, 4, 6);
         BlockPos p1 = gearboxPost(helper, g1, Direction.WEST);
+        BlockPos pGrinder = pulley(helper, g1, Direction.NORTH);
+        BlockPos grinder = new BlockPos(12, 2, 6);
+        buildGrinder(helper, grinder, Direction.NORTH);
+        attachKilnEast(helper, grinder);
         helper.setBlock(g2, BlockRegistry.GEARBOX.get());
         helper.setBlock(g3, BlockRegistry.GEARBOX.get());
         helper.runAfterDelay(2, () -> {
             clearBelts(helper);
             fillSteam(helper, STEAM_TANK, 1000);
             belt(helper, STEAM_PULLEY, p1);
+            belt(helper, pGrinder, grinderPulley(grinder, Direction.NORTH));
+            giveWork(helper, grinder);
             helper.runAfterDelay(SETTLE_TICKS, () -> {
                 int l1 = helper.getBlockEntity(g1, GearboxBlockEntity.class).getLoad();
                 int l2 = helper.getBlockEntity(g2, GearboxBlockEntity.class).getLoad();
@@ -3379,5 +3406,331 @@ public class MotionBeltGameTests {
                         && match.getStyle().getColor().getValue() == expectedColor.getColor(),
                 "Describe line " + key + " at " + pos + " expected color " + expectedColor
                         + ", got " + match.getStyle().getColor());
+    }
+
+    // --- Branch flow tests (THEURGY-43) ---
+
+    public static void motionFlowGraphCases(GameTestHelper helper) {
+        //empty inputs
+        helper.assertTrue(MotionFlow.activeEdges(List.of(), Set.of("A"), Set.of("B")).isEmpty(), "Empty edges must yield empty");
+        helper.assertTrue(MotionFlow.activeEdges(List.of(new MotionFlow.Edge<>("A", "B", "e1")), Set.of(), Set.of("B")).isEmpty(),
+                "Empty sources must yield empty");
+        helper.assertTrue(MotionFlow.activeEdges(List.of(new MotionFlow.Edge<>("A", "B", "e1")), Set.of("A"), Set.of()).isEmpty(),
+                "Empty sinks must yield empty");
+
+        //chain
+        var chain = MotionFlow.activeEdges(
+                List.of(new MotionFlow.Edge<>("A", "B", "e1"), new MotionFlow.Edge<>("B", "C", "e2")),
+                Set.of("A"), Set.of("C"));
+        helper.assertTrue(chain.equals(Set.of("e1", "e2")), "Chain must activate both edges, got " + chain);
+
+        //Y-branch (live + idle) + multi-hop idle spur
+        var yBranch = MotionFlow.activeEdges(
+                List.of(
+                        new MotionFlow.Edge<>("S", "H", "trunk"),
+                        new MotionFlow.Edge<>("H", "A", "live"),
+                        new MotionFlow.Edge<>("H", "B", "idle1"),
+                        new MotionFlow.Edge<>("B", "C", "idle2"),
+                        new MotionFlow.Edge<>("C", "D", "idle3")
+                ),
+                Set.of("S"), Set.of("A"));
+        helper.assertTrue(yBranch.equals(Set.of("trunk", "live")), "Only trunk and live branch must be active, got " + yBranch);
+
+        //dead-end loop hanging off a live relay
+        var deadLoop = MotionFlow.activeEdges(
+                List.of(
+                        new MotionFlow.Edge<>("S", "H", "trunk"),
+                        new MotionFlow.Edge<>("H", "A", "live"),
+                        new MotionFlow.Edge<>("H", "L1", "loop1"),
+                        new MotionFlow.Edge<>("L1", "L2", "loop2"),
+                        new MotionFlow.Edge<>("L2", "H", "loop3")
+                ),
+                Set.of("S"), Set.of("A"));
+        helper.assertTrue(deadLoop.equals(Set.of("trunk", "live")), "Dead-end loop off live relay must stay inactive, got " + deadLoop);
+
+        //diamond loop between source and sink
+        var diamond = MotionFlow.activeEdges(
+                List.of(
+                        new MotionFlow.Edge<>("S", "U", "su"),
+                        new MotionFlow.Edge<>("U", "T", "ut"),
+                        new MotionFlow.Edge<>("S", "D", "sd"),
+                        new MotionFlow.Edge<>("D", "T", "dt")
+                ),
+                Set.of("S"), Set.of("T"));
+        helper.assertTrue(diamond.equals(Set.of("su", "ut", "sd", "dt")), "Both sides of diamond must be active, got " + diamond);
+
+        //parallel belts: active on live path, inactive on dead-end spur
+        var parallel = MotionFlow.activeEdges(
+                List.of(
+                        new MotionFlow.Edge<>("S", "H", "trunk"),
+                        new MotionFlow.Edge<>("H", "A", "live_p1"),
+                        new MotionFlow.Edge<>("H", "A", "live_p2"),
+                        new MotionFlow.Edge<>("H", "B", "dead_p1"),
+                        new MotionFlow.Edge<>("H", "B", "dead_p2")
+                ),
+                Set.of("S"), Set.of("A"));
+        helper.assertTrue(parallel.equals(Set.of("trunk", "live_p1", "live_p2")),
+                "Parallel live belts must be active and parallel dead belts inactive, got " + parallel);
+
+        //self-loop ignored
+        var selfLoop = MotionFlow.activeEdges(
+                List.of(
+                        new MotionFlow.Edge<>("S", "H", "trunk"),
+                        new MotionFlow.Edge<>("H", "H", "self"),
+                        new MotionFlow.Edge<>("H", "A", "live")
+                ),
+                Set.of("S"), Set.of("A"));
+        helper.assertTrue(selfLoop.equals(Set.of("trunk", "live")), "Self-loop must be ignored, got " + selfLoop);
+
+        //multiple engines, only one supplying
+        var multiEngine = MotionFlow.activeEdges(
+                List.of(
+                        new MotionFlow.Edge<>("E1", "H", "e1h"),
+                        new MotionFlow.Edge<>("E2", "H", "e2h"),
+                        new MotionFlow.Edge<>("H", "A", "ha")
+                ),
+                Set.of("E1"), Set.of("A"));
+        helper.assertTrue(multiEngine.equals(Set.of("e1h", "ha")), "Only supplying engine branch must be active, got " + multiEngine);
+
+        helper.succeed();
+    }
+
+    public static void pulleyBranchFlowActiveVsIdle(GameTestHelper helper) {
+        buildSteamPlant(helper);
+        BlockPos hub = new BlockPos(8, 4, 6);
+        BlockPos hubFromEngine = postToward(helper, hub, STEAM_ENGINE);
+        BlockPos hubToA = pulley(helper, hub, Direction.NORTH);
+        BlockPos hubToB = pulley(helper, hub, Direction.SOUTH);
+
+        BlockPos grinderA = new BlockPos(12, 2, 6);
+        buildGrinder(helper, grinderA, Direction.NORTH);
+        attachKilnEast(helper, grinderA);
+        BlockPos aPulley = grinderPulley(grinderA, Direction.NORTH);
+
+        BlockPos gearboxB = new BlockPos(8, 4, 10);
+        helper.setBlock(gearboxB, BlockRegistry.GEARBOX.get());
+        BlockPos bFromHub = pulley(helper, gearboxB, Direction.NORTH);
+        BlockPos bToGrinderB = pulley(helper, gearboxB, Direction.EAST);
+        BlockPos grinderB = new BlockPos(12, 2, 11);
+        buildGrinder(helper, grinderB, Direction.NORTH);
+        attachKilnEast(helper, grinderB);
+        BlockPos grinderBPulley = grinderPulley(grinderB, Direction.NORTH);
+
+        helper.runAfterDelay(2, () -> {
+            clearBelts(helper);
+            fillSteam(helper, STEAM_TANK, 10000);
+            belt(helper, STEAM_PULLEY, hubFromEngine);
+            belt(helper, hubToA, aPulley);
+            belt(helper, hubToB, bFromHub);
+            belt(helper, bToGrinderB, grinderBPulley);
+
+            //1. Both idle: engine animates at 100 with load 0, all pulleys and gearboxes stopped
+            helper.runAfterDelay(SETTLE_TICKS, () -> {
+                SteamEngineBlockEntity engine = helper.getBlockEntity(STEAM_ENGINE, SteamEngineBlockEntity.class);
+                helper.assertTrue(engine.getSpeed() == 100 && engine.getLoad() == 0,
+                        "Idle engine must keep speed 100 and load 0, got speed=" + engine.getSpeed() + " load=" + engine.getLoad());
+                assertPulleyLoad(helper, STEAM_PULLEY, 0, "both idle: engine pulley");
+                assertPulleyLoad(helper, hubFromEngine, 0, "both idle: hub from engine");
+                assertGearboxLoad(helper, hub, 0, "both idle: hub gearbox");
+                assertPulleyLoad(helper, hubToA, 0, "both idle: hub to A");
+                assertPulleyLoad(helper, aPulley, 0, "both idle: grinder A pulley");
+                assertPulleyLoad(helper, hubToB, 0, "both idle: hub to B");
+                assertPulleyLoad(helper, bFromHub, 0, "both idle: gearbox B from hub");
+                assertGearboxLoad(helper, gearboxB, 0, "both idle: gearbox B");
+                assertPulleyLoad(helper, bToGrinderB, 0, "both idle: gearbox B to grinder B");
+                assertPulleyLoad(helper, grinderBPulley, 0, "both idle: grinder B pulley");
+
+                //2. Only Grinder A working
+                giveWork(helper, grinderA);
+                helper.runAfterDelay(SETTLE_TICKS, () -> {
+                    assertPulleyLoad(helper, STEAM_PULLEY, 100, "A only: engine pulley");
+                    assertPulleyLoad(helper, hubFromEngine, 100, "A only: hub from engine");
+                    assertGearboxLoad(helper, hub, 100, "A only: hub gearbox");
+                    assertPulleyLoad(helper, hubToA, 100, "A only: hub to A");
+                    assertPulleyLoad(helper, aPulley, 100, "A only: grinder A pulley");
+                    assertPulleyLoad(helper, hubToB, 0, "A only: hub to B");
+                    assertPulleyLoad(helper, bFromHub, 0, "A only: gearbox B from hub");
+                    assertGearboxLoad(helper, gearboxB, 0, "A only: gearbox B");
+                    assertPulleyLoad(helper, bToGrinderB, 0, "A only: gearbox B to grinder B");
+                    assertPulleyLoad(helper, grinderBPulley, 0, "A only: grinder B pulley");
+
+                    //3. Both working
+                    giveWork(helper, grinderB);
+                    helper.runAfterDelay(SETTLE_TICKS, () -> {
+                        assertPulleyLoad(helper, STEAM_PULLEY, 100, "both working: engine pulley");
+                        assertPulleyLoad(helper, hubFromEngine, 100, "both working: hub from engine");
+                        assertGearboxLoad(helper, hub, 100, "both working: hub gearbox");
+                        assertPulleyLoad(helper, hubToA, 100, "both working: hub to A");
+                        assertPulleyLoad(helper, aPulley, 100, "both working: grinder A pulley");
+                        assertPulleyLoad(helper, hubToB, 100, "both working: hub to B");
+                        assertPulleyLoad(helper, bFromHub, 100, "both working: gearbox B from hub");
+                        assertGearboxLoad(helper, gearboxB, 100, "both working: gearbox B");
+                        assertPulleyLoad(helper, bToGrinderB, 100, "both working: gearbox B to grinder B");
+                        assertPulleyLoad(helper, grinderBPulley, 100, "both working: grinder B pulley");
+
+                        //4. Clear Grinder A input: only Grinder B working
+                        helper.getBlockEntity(grinderA, GrinderBlockEntity.class).input.set(0, ItemResource.EMPTY, 0);
+                        helper.runAfterDelay(SETTLE_TICKS, () -> {
+                            //smoothed by BRANCH_HOLD_TICKS: Branch A stays running briefly after stopping
+                            assertPulleyLoad(helper, hubToA, 100, "B only (during hold): hub to A");
+                            assertPulleyLoad(helper, aPulley, 100, "B only (during hold): grinder A pulley");
+                            helper.runAfterDelay(MotionConstants.BRANCH_HOLD_TICKS + SETTLE_TICKS, () -> {
+                                assertPulleyLoad(helper, STEAM_PULLEY, 100, "B only: engine pulley");
+                                assertPulleyLoad(helper, hubFromEngine, 100, "B only: hub from engine");
+                                assertGearboxLoad(helper, hub, 100, "B only: hub gearbox");
+                                assertPulleyLoad(helper, hubToA, 0, "B only: hub to A");
+                                assertPulleyLoad(helper, aPulley, 0, "B only: grinder A pulley");
+                                assertPulleyLoad(helper, hubToB, 100, "B only: hub to B");
+                                assertPulleyLoad(helper, bFromHub, 100, "B only: gearbox B from hub");
+                                assertGearboxLoad(helper, gearboxB, 100, "B only: gearbox B");
+                                assertPulleyLoad(helper, bToGrinderB, 100, "B only: gearbox B to grinder B");
+                                assertPulleyLoad(helper, grinderBPulley, 100, "B only: grinder B pulley");
+                                helper.succeed();
+                            });
+                        });
+                    });
+                });
+            });
+        });
+    }
+
+    public static void sharedPlantConsumersBranchIndependently(GameTestHelper helper) {
+        buildSteamPlant(helper);
+        DistillationApparatusGameTests.buildFullMachine(helper, false);
+        BlockPos relay = new BlockPos(4, 2, 4);
+        helper.setBlock(relay, BlockRegistry.GEARBOX.get());
+        BlockPos relayFromEngine = pulley(helper, relay, Direction.SOUTH);
+        BlockPos relayToGrinder = pulley(helper, relay, Direction.WEST);
+        BlockPos relayToMotor = pulley(helper, relay, Direction.NORTH);
+        BlockPos relayToIdle = pulley(helper, relay, Direction.EAST);
+        BlockPos grinderPulley = pulley(helper, DISTILLATION_GRINDER, Direction.SOUTH);
+        BlockPos motorPulley = pulley(helper, DISTILLATION_MOTOR, Direction.EAST);
+        BlockPos idleGrinder = new BlockPos(12, 2, 6);
+        buildGrinder(helper, idleGrinder, Direction.NORTH);
+        attachKilnEast(helper, idleGrinder);
+        BlockPos idleGrinderPulley = grinderPulley(idleGrinder, Direction.NORTH);
+        helper.runAfterDelay(2, () -> {
+            clearBelts(helper);
+            fillSteam(helper, STEAM_TANK, 10000);
+            belt(helper, STEAM_PULLEY, relayFromEngine);
+            belt(helper, relayToGrinder, grinderPulley);
+            belt(helper, relayToMotor, motorPulley);
+            belt(helper, relayToIdle, idleGrinderPulley);
+            giveWork(helper, DISTILLATION_GRINDER);
+            helper.runAfterDelay(SETTLE_TICKS, () -> {
+                assertPulleyLoad(helper, STEAM_PULLEY, 100, "shared plant: engine pulley");
+                assertPulleyLoad(helper, relayFromEngine, 100, "shared plant: relay from engine");
+                assertGearboxLoad(helper, relay, 100, "shared plant: relay gearbox");
+                assertPulleyLoad(helper, relayToGrinder, 100, "shared plant: relay to grinder");
+                assertPulleyLoad(helper, grinderPulley, 100, "shared plant: grinder pulley");
+                assertPulleyLoad(helper, relayToMotor, 100, "shared plant: operating distillation keeps motor branch running");
+                assertPulleyLoad(helper, motorPulley, 100, "shared plant: operating distillation keeps motor pulley running");
+                assertPulleyLoad(helper, relayToIdle, 0, "shared plant: separate idle kiln branch stays stopped");
+                assertPulleyLoad(helper, idleGrinderPulley, 0, "shared plant: separate idle kiln pulley stays stopped");
+                helper.succeed();
+            });
+        });
+    }
+
+    public static void pulleyStaysRunningDuringNonMotionStage(GameTestHelper helper) {
+        buildSteamPlant(helper);
+        BlockPos grinder = new BlockPos(12, 2, 6);
+        buildGrinder(helper, grinder, Direction.NORTH);
+        attachKilnEast(helper, grinder);
+        BlockPos kilnPos = grinder.east(2);
+        BlockPos grinderPulley = grinderPulley(grinder, Direction.NORTH);
+        BlockPos hub = new BlockPos(8, 4, 6);
+        BlockPos hubFromEngine = postToward(helper, hub, STEAM_ENGINE);
+        BlockPos hubToGrinder = pulley(helper, hub, Direction.NORTH);
+        helper.runAfterDelay(2, () -> {
+            clearBelts(helper);
+            fillSteam(helper, STEAM_TANK, 10000);
+            fillTank(helper, grinder.east(3).above(), new FluidStack(Fluids.WATER, 1000));
+            fuelHeater(helper, kilnPos.below(), 4);
+            belt(helper, STEAM_PULLEY, hubFromEngine);
+            belt(helper, hubToGrinder, grinderPulley);
+            //single item: finishes grinding and enters the non-motion calcination stage (wait past BRANCH_HOLD_TICKS)
+            helper.getBlockEntity(grinder, GrinderBlockEntity.class).input.set(0, ItemResource.of(new ItemStack(Items.COBBLESTONE, 1)), 1);
+            helper.runAfterDelay(MotionConstants.BRANCH_HOLD_TICKS + 28, () -> {
+                GrinderBlockEntity grinderBe = helper.getBlockEntity(grinder, GrinderBlockEntity.class);
+                CalcinationKilnBlockEntity kilnBe = helper.getBlockEntity(kilnPos, CalcinationKilnBlockEntity.class);
+                SteamEngineBlockEntity engineBe = helper.getBlockEntity(STEAM_ENGINE, SteamEngineBlockEntity.class);
+                helper.assertTrue(!grinderBe.hasWork(), "Grinder should be past the grinding stage");
+                helper.assertTrue((kilnBe.hasCalcinatingItem() || kilnBe.hasCrystallizingItem())
+                                && kilnBe.isApparatusOperating(kilnBe.getLastScan()),
+                        "Kiln should still be actively operating: hasCalc=" + kilnBe.hasCalcinatingItem()
+                                + " hasCryst=" + kilnBe.hasCrystallizingItem()
+                                + " operating=" + kilnBe.isApparatusOperating(kilnBe.getLastScan())
+                                + " ground=" + grinderBe.getGround()
+                                + " engineLoad=" + engineBe.getLoad());
+                helper.assertTrue(engineBe.getLoad() == 0,
+                        "Engine must stay at load 0 (no fake demand/fuel) during non-motion stage, got " + engineBe.getLoad());
+                assertPulleyLoad(helper, STEAM_PULLEY, 100, "non-motion stage: engine pulley stays running");
+                assertPulleyLoad(helper, grinderPulley, 100, "non-motion stage: grinder pulley stays running");
+
+                helper.runAfterDelay(90 + MotionConstants.BRANCH_HOLD_TICKS, () -> {
+                    helper.assertTrue(!kilnBe.isApparatusOperating(kilnBe.getLastScan()),
+                            "Kiln should be finished operating after crystallization completes");
+                    assertPulleyLoad(helper, STEAM_PULLEY, 0, "after finish + hold: engine pulley stops");
+                    assertPulleyLoad(helper, grinderPulley, 0, "after finish + hold: grinder pulley stops");
+                    helper.succeed();
+                });
+            });
+        });
+    }
+
+    public static void starvedSecondEngineBranchStops(GameTestHelper helper) {
+        buildSteamPlant(helper);
+        BlockPos pedestal = new BlockPos(2, 2, 14);
+        BlockPos mercPos = new BlockPos(2, 3, 14);
+        helper.setBlock(pedestal, BlockRegistry.MERCURIAL_ENGINE_PEDESTAL.get().defaultBlockState()
+                .setValue(MercurialEnginePedestalBlock.FACING, Direction.SOUTH));
+        helper.setBlock(mercPos, BlockRegistry.MERCURIAL_ENGINE.get());
+        BlockPos steamSouth = pulley(helper, STEAM_ENGINE, Direction.SOUTH);
+        BlockPos mercPulley = pulley(helper, pedestal, Direction.EAST);
+        BlockPos hub = new BlockPos(8, 4, 10);
+        BlockPos steamHub = postToward(helper, hub, STEAM_ENGINE);
+        BlockPos mercHub = pulley(helper, hub, Direction.SOUTH);
+        BlockPos grinderHub = pulley(helper, hub, Direction.EAST);
+        BlockPos grinder = new BlockPos(12, 2, 11);
+        buildGrinder(helper, grinder, Direction.NORTH);
+        attachKilnEast(helper, grinder);
+        BlockPos grinderPulley = grinderPulley(grinder, Direction.NORTH);
+        helper.runAfterDelay(2, () -> {
+            clearBelts(helper);
+            fillSteam(helper, STEAM_TANK, 5000);
+            MercurialEnginePedestalBlockEntity ped = helper.getBlockEntity(pedestal, MercurialEnginePedestalBlockEntity.class);
+            ped.mercuryFlux.set(0);
+            belt(helper, steamSouth, steamHub);
+            belt(helper, mercPulley, mercHub);
+            belt(helper, grinderHub, grinderPulley);
+            giveWork(helper, grinder);
+            helper.runAfterDelay(SETTLE_TICKS, () -> {
+                assertPulleyLoad(helper, steamSouth, 100, "starved merc: steam pulley");
+                assertPulleyLoad(helper, steamHub, 100, "starved merc: steam hub pulley");
+                assertGearboxLoad(helper, hub, 100, "starved merc: hub gearbox");
+                assertPulleyLoad(helper, grinderHub, 100, "starved merc: grinder hub pulley");
+                assertPulleyLoad(helper, grinderPulley, 100, "starved merc: grinder pulley");
+                assertPulleyLoad(helper, mercPulley, 0, "starved merc: merc pulley");
+                assertPulleyLoad(helper, mercHub, 0, "starved merc: merc hub pulley");
+
+                ped.mercuryFlux.set(20000);
+                helper.runAfterDelay(SETTLE_TICKS, () -> {
+                    assertPulleyLoad(helper, mercPulley, 100, "fueled merc: merc pulley");
+                    assertPulleyLoad(helper, mercHub, 100, "fueled merc: merc hub pulley");
+                    helper.succeed();
+                });
+            });
+        });
+    }
+
+    private static void assertPulleyLoad(GameTestHelper helper, BlockPos pos, int expected, String label) {
+        int actual = helper.getBlockEntity(pos, PulleyBlockEntity.class).getLoad();
+        helper.assertTrue(actual == expected, label + " expected load " + expected + ", got " + actual);
+    }
+
+    private static void assertGearboxLoad(GameTestHelper helper, BlockPos pos, int expected, String label) {
+        int actual = helper.getBlockEntity(pos, GearboxBlockEntity.class).getLoad();
+        helper.assertTrue(actual == expected, label + " expected load " + expected + ", got " + actual);
     }
 }

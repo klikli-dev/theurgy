@@ -29,4 +29,12 @@ public interface MotionConsumer {
      * @return the speed ratio last given by the motion group, in [0, 1]. Zero if the part is not in a group with an engine.
      */
     double getMotionRatio();
+
+    /**
+     * Visual-only hint: when true, the pulley branch feeding this consumer stays visually running while a running
+     * engine is connected, even during non-motion stages of the consumer's multiblock. Never adds demand or fuel burn.
+     */
+    default boolean keepsBranchRunning(MotionContext context) {
+        return false;
+    }
 }

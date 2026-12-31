@@ -4,6 +4,7 @@
 
 package com.klikli_dev.theurgy.content.apparatus.multiblock.motion.belt;
 
+import it.unimi.dsi.fastutil.objects.Object2IntOpenHashMap;
 import it.unimi.dsi.fastutil.objects.ObjectOpenHashSet;
 import net.minecraft.core.BlockPos;
 import org.jspecify.annotations.Nullable;
@@ -19,14 +20,21 @@ import java.util.Set;
  * The belts the client knows about, filled by {@link BeltSync} and read by the belt renderer. Common code, so it does not
  * reference any client class.
  * <p>
- * Belts are also indexed by their first endpoint, so the renderer can find the belts of one pulley without scanning every
- * belt. The index is updated together with the set, and cleared together with it.
+ * Belts are indexed by both their first endpoint ({@link #startingAt}) and either endpoint ({@link #at}, {@link #count})
+ * for {@code O(1)} lookups, and carry the latest server-synced transient flow percentage per belt.
  */
 public final class BeltClientCache {
 
     private static final Object LOCK = new Object();
     private static final Set<Belt> BELTS = new ObjectOpenHashSet<>();
     private static final Map<BlockPos, List<Belt>> BY_FIRST = new HashMap<>();
+    private static final Map<BlockPos, List<Belt>> BY_ENDPOINT = new HashMap<>();
+    private static final Object2IntOpenHashMap<Belt> FLOW = new Object2IntOpenHashMap<>();
+    private static volatile int clearGeneration = 0;
+
+    static {
+        FLOW.defaultReturnValue(-1);
+    }
 
     private BeltClientCache() {
     }
@@ -65,13 +73,56 @@ public final class BeltClientCache {
      */
     public static @Nullable Belt at(BlockPos pos) {
         synchronized (LOCK) {
-            for (Belt belt : BELTS) {
-                if (belt.connects(pos)) {
-                    return belt;
-                }
-            }
-            return null;
+            List<Belt> belts = BY_ENDPOINT.get(pos);
+            return belts == null || belts.isEmpty() ? null : belts.getFirst();
         }
+    }
+
+    /**
+     * @return number of known belts attached to the given endpoint position
+     */
+    public static int count(BlockPos pos) {
+        synchronized (LOCK) {
+            List<Belt> belts = BY_ENDPOINT.get(pos);
+            return belts == null ? 0 : belts.size();
+        }
+    }
+
+    /**
+     * Records the server-synced flow percentage ({@code 0..100}) for a belt.
+     */
+    public static void setFlow(Belt belt, int load) {
+        int clamped = Math.max(0, Math.min(100, load));
+        synchronized (LOCK) {
+            FLOW.put(belt, clamped);
+        }
+    }
+
+    /**
+     * @return the synced flow percentage ({@code 0..100}) for a belt, or {@code 0} if none has been synced
+     */
+    public static int flowOf(Belt belt) {
+        synchronized (LOCK) {
+            return Math.max(0, FLOW.getInt(belt));
+        }
+    }
+
+    /**
+     * @return the synced flow percentage ({@code 0..100}) for a belt, or {@code fallback} if no flow packet has been
+     * received for it yet
+     */
+    public static int flowOrDefault(Belt belt, int fallback) {
+        synchronized (LOCK) {
+            int value = FLOW.getInt(belt);
+            return value >= 0 ? value : fallback;
+        }
+    }
+
+    /**
+     * @return a counter incremented each time {@link #clear()} runs, so render caches can drop stale entries cheaply
+     */
+    public static int clearGeneration() {
+        return clearGeneration;
     }
 
     public static void add(Collection<Belt> belts) {
@@ -79,6 +130,10 @@ public final class BeltClientCache {
             for (Belt belt : belts) {
                 if (BELTS.add(belt)) {
                     BY_FIRST.computeIfAbsent(belt.first(), pos -> new ArrayList<>()).add(belt);
+                    BY_ENDPOINT.computeIfAbsent(belt.first(), pos -> new ArrayList<>()).add(belt);
+                    if (!belt.second().equals(belt.first())) {
+                        BY_ENDPOINT.computeIfAbsent(belt.second(), pos -> new ArrayList<>()).add(belt);
+                    }
                 }
             }
         }
@@ -88,14 +143,23 @@ public final class BeltClientCache {
         synchronized (LOCK) {
             for (Belt belt : belts) {
                 if (BELTS.remove(belt)) {
-                    List<Belt> starting = BY_FIRST.get(belt.first());
-                    if (starting != null) {
-                        starting.remove(belt);
-                        if (starting.isEmpty()) {
-                            BY_FIRST.remove(belt.first());
-                        }
+                    FLOW.removeInt(belt);
+                    removeFrom(BY_FIRST, belt.first(), belt);
+                    removeFrom(BY_ENDPOINT, belt.first(), belt);
+                    if (!belt.second().equals(belt.first())) {
+                        removeFrom(BY_ENDPOINT, belt.second(), belt);
                     }
                 }
+            }
+        }
+    }
+
+    private static void removeFrom(Map<BlockPos, List<Belt>> map, BlockPos key, Belt belt) {
+        List<Belt> list = map.get(key);
+        if (list != null) {
+            list.remove(belt);
+            if (list.isEmpty()) {
+                map.remove(key);
             }
         }
     }
@@ -104,6 +168,9 @@ public final class BeltClientCache {
         synchronized (LOCK) {
             BELTS.clear();
             BY_FIRST.clear();
+            BY_ENDPOINT.clear();
+            FLOW.clear();
+            clearGeneration++;
         }
     }
 }

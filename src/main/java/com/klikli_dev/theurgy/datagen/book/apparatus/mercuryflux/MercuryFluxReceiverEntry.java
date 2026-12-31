@@ -44,11 +44,11 @@ public class MercuryFluxReceiverEntry extends EntryProvider {
         this.pageTitle("Usage");
         this.pageText(
                 """
-                        Place the receiver against the machine face that should accept the flux, then right-click the receiver with a transmitter or relay to make it the beam target.
+                        Place the receiver against the machine face that should accept the flux, then link a transmitter, relay or excitation coil to it using a {0}.
                         \\
                         If the machine is full the receiver applies back-pressure: its small buffer fills and the transmitter reports that the target cannot accept flux right now. It never accepts flux from the machine it feeds, so batteries pushing out of output faces cannot loop back into it. A redstone signal switches it off like a transmitter.
                         """,
-                this.itemLink(ItemRegistry.MERCURY_FLUX_RECEIVER.get())
+                this.itemLink(ItemRegistry.MERCURIAL_WAND.get())
         );
 
         this.page("machines", () -> BookTextPageModel.create()

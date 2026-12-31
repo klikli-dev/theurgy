@@ -72,10 +72,11 @@ public class MercuryFluxRelayEntry extends EntryProvider {
         this.pageTitle("Usage");
         this.pageText(
                 """
-                        Link and retarget it like a transmitter: right-click the target (receiver, relay or transmitter) with the relay in hand, then place the relay; to retarget a placed relay, select the new target and right-click the relay.
+                        Place the relay, then link or retarget it with a {0} by right-clicking the relay and its target (a receiver, relay or transmitter) in either order. Sneak-click to cancel a pending link.
                         \\
                         Loops are refused for mixed transmitter and relay chains, and an active redstone signal switches the relay off.
-                        """
+                        """,
+                this.itemLink(ItemRegistry.MERCURIAL_WAND.get())
         );
 
         this.page("recipe", () -> BookCraftingRecipePageModel.create()

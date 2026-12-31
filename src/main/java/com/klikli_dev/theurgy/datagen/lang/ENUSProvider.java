@@ -146,13 +146,9 @@ public class ENUSProvider extends AbstractModonomiconLanguageProvider implements
         this.add(TheurgyConstants.I18n.Behaviour.SELECTION_SUMMARY_SULFURIC_FLUX_EMITTER_NO_RESULT, "Sulfuric Flux Emitter has no linked result pedestal.");
 
         this.add(TheurgyConstants.I18n.Behaviour.SELECTION_MODE_MERCURY_FLUX_TRANSMITTER, "Transfer mercury flux to: ");
-        this.add(TheurgyConstants.I18n.Behaviour.SELECTION_SUMMARY_MERCURY_FLUX_TRANSMITTER, "Mercury Flux Transmitter targets %1$s.");
-        this.add(TheurgyConstants.I18n.Behaviour.SELECTION_SUMMARY_MERCURY_FLUX_TRANSMITTER_NO_SELECTION, "Mercury Flux Transmitter has no target.");
         this.add(TheurgyConstants.I18n.Behaviour.SELECTION_MODE_MERCURY_FLUX_EMITTER, "Transfer mercury flux to: ");
         this.add(TheurgyConstants.I18n.Behaviour.SELECTION_SUMMARY_MERCURY_FLUX_EMITTER, "Mercury Flux Emitter targets %1$s.");
         this.add(TheurgyConstants.I18n.Behaviour.SELECTION_SUMMARY_MERCURY_FLUX_EMITTER_NO_SELECTION, "Mercury Flux Emitter has no target.");
-        this.add(TheurgyConstants.I18n.Behaviour.SELECTION_SUMMARY_MERCURY_FLUX_RELAY, "Mercury Flux Relay targets %1$s.");
-        this.add(TheurgyConstants.I18n.Behaviour.SELECTION_SUMMARY_MERCURY_FLUX_RELAY_NO_SELECTION, "Mercury Flux Relay has no target.");
         this.add(TheurgyConstants.I18n.Behaviour.INTERACTION_FERMENTATION_VAT_NO_RECIPE, "Cannot close vat, the items in it do not form a valid fermentation recipe.");
         this.add(TheurgyConstants.I18n.Behaviour.INTERACTION_FERMENTATION_VAT_CLOSED, "Cannot add or remove items or fluids from the vat while it is closed. Sneak+Click to open.");
 
@@ -825,11 +821,10 @@ public class ENUSProvider extends AbstractModonomiconLanguageProvider implements
                 "Starts a crystal beam that transfers 40 mercury flux per tick to a target within 16 blocks.",
                 "Beams only target Mercury Flux Receivers, relays and transmitters; place a receiver on a machine to feed it. Needs line of sight; a redstone signal switches it off. Only the transmitter is a wire flux sink.",
                 this.f("""
-                                {0} a receiver, relay or transmitter, then place the transmitter on a Mercury Flux source block.
-                                To change the target of a placed transmitter, {0} the new target and then {0} the transmitter.
+                                Place the transmitter on a Mercury Flux source block, then link or retarget it to a receiver, relay or transmitter by {0} both blocks with a Mercurial Wand.
                                 It keeps its separate NeoForge Energy / FE channel. View The Hermetica for more information.
                                 """,
-                        this.green("Right-Click"))
+                        this.green("Right-Clicking"))
         );
 
         this.addBlock(BlockRegistry.MERCURY_FLUX_EMITTER, "Mercury Flux Emitter");
@@ -851,11 +846,10 @@ public class ENUSProvider extends AbstractModonomiconLanguageProvider implements
                 "Aiming relay that passes a beam on, transferring 40 mercury flux per tick to a target within 16 blocks.",
                 "Beams only target Mercury Flux Receivers, relays and transmitters. Its head points at its target and its receiver points at the transmitter or relay feeding it. Needs line of sight; a redstone signal switches it off. Beam-only: not a wire endpoint and has no colour.",
                 this.f("""
-                                {0} a receiver, relay or transmitter, then place the relay like a transmitter. Use relays in chains instead of bare transmitters so the beam visibly aims and the receiver shows where the flux comes from.
-                                To change the target of a placed relay, {0} the new target and then {0} the relay.
+                                Place the relay, then link or retarget it to a receiver, relay or transmitter by {0} both blocks with a Mercurial Wand. Use relays in chains instead of bare transmitters so the beam visibly aims and the receiver shows where the flux comes from.
                                 It keeps its separate NeoForge Energy / FE channel. View The Hermetica for more information.
                                 """,
-                        this.green("Right-Click"))
+                        this.green("Right-Clicking"))
         );
 
         this.addBlock(BlockRegistry.MERCURY_FLUX_RECEIVER, "Mercury Flux Receiver");
@@ -863,7 +857,7 @@ public class ENUSProvider extends AbstractModonomiconLanguageProvider implements
                 "A small receiver placed on a suitable machine face. Beams target it, and it pushes the buffered flux and FE into the machine.",
                 "Buffers 200 mercury flux and pushes 80 every 2 ticks (40 per tick). It respects redstone, back-pressures when the machine is full, and never accepts flux back from the attached machine.",
                 this.f("""
-                                Place it against the side of a machine you want to feed, then target it with a transmitter or relay.
+                                Place it against the side of a machine you want to feed, then link a transmitter, relay or excitation coil to it using a Mercurial Wand.
                                 Suitable sides: heater and flux coil flanges, any horizontal pedestal side, battery input faces not linked to another battery, or any side whose capability accepts flux.
                                 """,
                         this.green("Right-Click"))

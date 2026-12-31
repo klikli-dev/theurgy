@@ -46,12 +46,13 @@ public class MercuryFluxTransmitterEntry extends EntryProvider {
         this.pageTitle("Usage");
         this.pageText(
                 """
-                        Right-click the target (a receiver, relay or transmitter) with the {0} until it is highlighted. Then place the Transmitter onto a Mercury Flux source (**Sneak-Right-Click**!), such as a {1}.
+                        Place the {0} onto a Mercury Flux source, such as a {1}. Then use a {2} to right-click the transmitter and a target (a receiver, relay or transmitter) to link them.
                         \\
                         Machines are fed through a receiver placed on a suitable face; an old link directly to a machine stays saved but does nothing until you place a receiver there and retarget. The maximum range is **16** blocks and the beam needs an unobstructed line of sight. A blocked beam pauses and resumes when the path is clear again.
                         """,
                 this.itemLink(ItemRegistry.MERCURY_FLUX_TRANSMITTER.get()),
-                this.itemLink(ItemRegistry.MERCURY_CATALYST.get())
+                this.itemLink(ItemRegistry.MERCURY_CATALYST.get()),
+                this.itemLink(ItemRegistry.MERCURIAL_WAND.get())
         );
 
         this.page("relays", () -> BookTextPageModel.create()
@@ -88,10 +89,11 @@ public class MercuryFluxTransmitterEntry extends EntryProvider {
         this.pageTitle("Retargeting");
         this.pageText(
                 """
-                        To retarget an already placed transmitter, select the new target with the transmitter item in hand and then right-click the placed transmitter.
+                        To retarget an already placed transmitter, right-click the transmitter and the new target (in either order) with a {0}. Sneak-click to cancel a pending link.
                         \\
                         The HUD, Jade and in-world info show the current flux flow, buffer, target and the reason whenever the beam is idle (no target, out of range, blocked, loop or a machine waiting for a receiver).
-                        """
+                        """,
+                this.itemLink(ItemRegistry.MERCURIAL_WAND.get())
         );
 
         this.page("redstone", () -> BookTextPageModel.create()

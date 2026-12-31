@@ -14,7 +14,6 @@ import net.minecraft.world.level.block.entity.BlockEntityType;
 import com.klikli_dev.theurgy.content.apparatus.multiblock.motion.MotionGroups;
 import com.klikli_dev.theurgy.content.apparatus.multiblock.motion.MotionPool;
 import com.klikli_dev.theurgy.content.apparatus.multiblock.powerplant.PowerPlant;
-import com.klikli_dev.theurgy.content.apparatus.multiblock.pipe.PipeAnchorProvider;
 import net.minecraft.world.level.block.state.BlockState;
 import org.jetbrains.annotations.Nullable;
 
@@ -246,14 +245,9 @@ public abstract class ApparatusControllerBlockEntity extends ApparatusPartBlockE
         for (ApparatusMachineType.AdjacencyRule rule : type.adjacencyRules()) {
             Set<BlockPos> targets = network.getPartsWithRole(rule.target());
             for (BlockPos source : network.getPartsWithRole(rule.source())) {
-                Direction worldDirection = rule.direction();
-                if (rule.facingRelative() && worldDirection.getAxis().isHorizontal()
-                        && this.level != null && this.level.hasChunkAt(source)) {
-                    int turns = PipeAnchorProvider.quarterTurns(this.level.getBlockState(source));
-                    for (int i = 0; i < turns; i++) {
-                        worldDirection = worldDirection.getClockWise();
-                    }
-                }
+                Direction worldDirection = (this.level != null && this.level.hasChunkAt(source))
+                        ? rule.worldDirection(this.level.getBlockState(source))
+                        : rule.direction();
                 BlockPos neighbour = source.relative(worldDirection);
                 if (!targets.contains(neighbour)) {
                     problems.add(Component.translatable("theurgy.apparatus.diagnostic.adjacency",

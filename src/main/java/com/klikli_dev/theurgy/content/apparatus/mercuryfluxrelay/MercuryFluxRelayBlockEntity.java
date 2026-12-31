@@ -4,6 +4,7 @@
 
 package com.klikli_dev.theurgy.content.apparatus.mercuryfluxrelay;
 
+import com.klikli_dev.theurgy.content.apparatus.mercuryflux.MercuryFluxBeamEndpoint;
 import com.klikli_dev.theurgy.content.apparatus.mercuryflux.MercuryFluxClientAim;
 import com.klikli_dev.theurgy.content.apparatus.mercuryflux.MercuryFluxTransporterBlock;
 import com.klikli_dev.theurgy.content.apparatus.mercuryflux.MercuryFluxTransporterBlockEntity;
@@ -186,7 +187,7 @@ public class MercuryFluxRelayBlockEntity extends MercuryFluxTransporterBlockEnti
         if (level == null || !level.hasChunkAt(senderPos)) {
             return false;
         }
-        if (level.getBlockEntity(senderPos) instanceof MercuryFluxTransporterBlockEntity sender) {
+        if (level.getBlockEntity(senderPos) instanceof MercuryFluxBeamEndpoint sender) {
             return this.getBlockPos().equals(sender.getBeamTargetPos());
         }
         return false;

@@ -9,6 +9,9 @@ import com.geckolib.renderer.base.BoneSnapshots;
 import com.geckolib.renderer.base.RenderPassInfo;
 import com.klikli_dev.theurgy.Theurgy;
 import com.klikli_dev.theurgy.content.apparatus.mercuryflux.MercuryFluxBeamGeometry;
+import com.klikli_dev.theurgy.content.apparatus.mercuryflux.render.MercuryFluxTransporterBeamVisuals;
+import com.klikli_dev.theurgy.content.apparatus.multiblock.pipe.ApparatusPipe;
+import com.klikli_dev.theurgy.content.apparatus.multiblock.pipe.PipeAnchorProvider;
 import com.klikli_dev.theurgy.content.apparatus.multiblock.render.ApparatusGeoBlockRenderer;
 import com.klikli_dev.theurgy.content.apparatus.multiblock.render.ApparatusGeoModel;
 import com.mojang.blaze3d.vertex.PoseStack;
@@ -16,7 +19,10 @@ import com.mojang.blaze3d.vertex.VertexConsumer;
 import net.minecraft.client.renderer.SubmitNodeCollector;
 import net.minecraft.client.renderer.blockentity.BlockEntityRendererProvider;
 import net.minecraft.client.renderer.feature.ModelFeatureRenderer;
+import net.minecraft.client.renderer.rendertype.RenderType;
 import net.minecraft.client.renderer.rendertype.RenderTypes;
+
+import static com.klikli_dev.theurgy.content.render.RenderTypes.fluxLight;
 import net.minecraft.client.renderer.state.level.CameraRenderState;
 import net.minecraft.client.renderer.texture.OverlayTexture;
 import net.minecraft.core.BlockPos;
@@ -41,8 +47,10 @@ import java.util.WeakHashMap;
  */
 public class ExcitationCoilRenderer extends ApparatusGeoBlockRenderer<ExcitationCoilBlockEntity> {
 
+    private static final Identifier SOFT_TEXTURE = Theurgy.loc("textures/effect/mercury_flux_soft.png");
     private static final Identifier BEAM_TEXTURE = Theurgy.loc("textures/effect/mercury_flux_beam.png");
     private static final Identifier GLOW_TEXTURE = Theurgy.loc("textures/effect/mercury_flux_glow.png");
+    private static final RenderType CORE_RENDER_TYPE = fluxLight(SOFT_TEXTURE);
 
     private static final DataTicket<Boolean> LOADED = DataTicket.create("theurgy_excitation_coil_loaded", Boolean.class);
     private static final DataTicket<Direction> FACING = DataTicket.create("theurgy_excitation_coil_facing", Direction.class);
@@ -51,6 +59,11 @@ public class ExcitationCoilRenderer extends ApparatusGeoBlockRenderer<Excitation
     private static final DataTicket<Float> INNER_FADE = DataTicket.create("theurgy_excitation_coil_inner_fade", Float.class);
     private static final DataTicket<Float> OUTER_FADE = DataTicket.create("theurgy_excitation_coil_outer_fade", Float.class);
     private static final DataTicket<Vec3> CAMERA_POS = DataTicket.create("theurgy_excitation_coil_camera_pos", Vec3.class);
+    private static final DataTicket<Integer> PIPE_PORTS = DataTicket.create("theurgy_excitation_coil_pipe_ports", Integer.class);
+
+    private static final int PORT_EAST = 1;
+    private static final int PORT_WEST = 2;
+    private static final int PORT_SOUTH = 4;
 
     private static final float FADE_TICKS = 5.0F;
 
@@ -81,6 +94,20 @@ public class ExcitationCoilRenderer extends ApparatusGeoBlockRenderer<Excitation
         renderState.addGeckolibData(TIME, (float) now);
 
         BlockPos pos = animatable.getBlockPos();
+        int pipePorts = 0;
+        if (level != null) {
+            int turns = PipeAnchorProvider.quarterTurns(state);
+            if (isPipeConnected(level, pos, rotateHorizontal(Direction.EAST, turns))) {
+                pipePorts |= PORT_EAST;
+            }
+            if (isPipeConnected(level, pos, rotateHorizontal(Direction.WEST, turns))) {
+                pipePorts |= PORT_WEST;
+            }
+            if (isPipeConnected(level, pos, rotateHorizontal(Direction.SOUTH, turns))) {
+                pipePorts |= PORT_SOUTH;
+            }
+        }
+        renderState.addGeckolibData(PIPE_PORTS, pipePorts);
         boolean active = state.hasProperty(ExcitationCoilBlock.ACTIVE) && state.getValue(ExcitationCoilBlock.ACTIVE);
         BlockPos target = animatable.getChargeTarget();
         boolean innerTarget = active;
@@ -98,7 +125,8 @@ public class ExcitationCoilRenderer extends ApparatusGeoBlockRenderer<Excitation
         renderState.addGeckolibData(INNER_FADE, innerFade);
         renderState.addGeckolibData(OUTER_FADE, outerFade);
         if (outerTarget) {
-            Vec3 targetLocal = Vec3.atCenterOf(target).subtract(Vec3.atLowerCornerOf(pos));
+            Vec3 targetWorld = MercuryFluxTransporterBeamVisuals.targetWorld(level, target, now / 20.0);
+            Vec3 targetLocal = targetWorld.subtract(Vec3.atLowerCornerOf(pos));
             renderState.addGeckolibData(TARGET_LOCAL, targetLocal);
         }
     }
@@ -148,6 +176,28 @@ public class ExcitationCoilRenderer extends ApparatusGeoBlockRenderer<Excitation
         if (!renderPassInfo.renderState().getOrDefaultGeckolibData(LOADED, false)) {
             snapshots.ifPresent("shard", bone -> bone.skipRender(true));
         }
+        int pipePorts = renderPassInfo.renderState().getOrDefaultGeckolibData(PIPE_PORTS, 0);
+        snapshots.ifPresent("pipe_flange_east", bone -> bone.skipRender((pipePorts & PORT_EAST) == 0));
+        snapshots.ifPresent("pipe_flange_west", bone -> bone.skipRender((pipePorts & PORT_WEST) == 0));
+        snapshots.ifPresent("pipe_flange_south", bone -> bone.skipRender((pipePorts & PORT_SOUTH) == 0));
+    }
+
+    private static Direction rotateHorizontal(Direction localFace, int clockwiseTurns) {
+        Direction dir = localFace;
+        for (int i = 0; i < clockwiseTurns; i++) {
+            dir = dir.getClockWise();
+        }
+        return dir;
+    }
+
+    private static boolean isPipeConnected(Level level, BlockPos pos, Direction worldFace) {
+        BlockPos neighbourPos = pos.relative(worldFace);
+        if (!level.hasChunkAt(neighbourPos)) {
+            return false;
+        }
+        BlockState neighbourState = level.getBlockState(neighbourPos);
+        return neighbourState.getBlock() instanceof ApparatusPipe
+                && ApparatusPipe.isConnected(neighbourState, worldFace.getOpposite());
     }
 
     @Override
@@ -179,6 +229,10 @@ public class ExcitationCoilRenderer extends ApparatusGeoBlockRenderer<Excitation
     private static void submitBeam(SubmitNodeCollector submitNodeCollector, PoseStack poseStack,
                                    Vec3 source, Vec3 target, float time, float intensity, Vec3 cameraLocal) {
         MercuryFluxBeamGeometry.BeamMesh mesh = MercuryFluxBeamGeometry.build(source, target, time, intensity, cameraLocal);
+        if (!mesh.core().isEmpty()) {
+            submitNodeCollector.submitCustomGeometry(poseStack, CORE_RENDER_TYPE,
+                    (pose, builder) -> drawLightQuads(builder, pose, mesh.core()));
+        }
         if (!mesh.beam().isEmpty()) {
             submitNodeCollector.submitCustomGeometry(poseStack, RenderTypes.entityTranslucent(BEAM_TEXTURE),
                     (pose, builder) -> drawQuads(builder, pose, mesh.beam()));
@@ -187,6 +241,21 @@ public class ExcitationCoilRenderer extends ApparatusGeoBlockRenderer<Excitation
             submitNodeCollector.submitCustomGeometry(poseStack, RenderTypes.entityTranslucent(GLOW_TEXTURE),
                     (pose, builder) -> drawQuads(builder, pose, mesh.glow()));
         }
+    }
+
+    private static void drawLightQuads(VertexConsumer builder, PoseStack.Pose pose, List<MercuryFluxBeamGeometry.Quad> quads) {
+        for (MercuryFluxBeamGeometry.Quad quad : quads) {
+            putLightVertex(builder, pose, quad.a());
+            putLightVertex(builder, pose, quad.b());
+            putLightVertex(builder, pose, quad.c());
+            putLightVertex(builder, pose, quad.d());
+        }
+    }
+
+    private static void putLightVertex(VertexConsumer builder, PoseStack.Pose pose, MercuryFluxBeamGeometry.Vertex vertex) {
+        builder.addVertex(pose, (float) vertex.pos().x, (float) vertex.pos().y, (float) vertex.pos().z)
+                .setColor(vertex.argb())
+                .setUv(vertex.u(), vertex.v());
     }
 
     private static void drawQuads(VertexConsumer builder, PoseStack.Pose pose, List<MercuryFluxBeamGeometry.Quad> quads) {

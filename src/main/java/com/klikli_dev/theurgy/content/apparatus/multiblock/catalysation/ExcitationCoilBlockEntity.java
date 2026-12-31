@@ -10,26 +10,32 @@ import com.geckolib.animatable.manager.AnimatableManager;
 import com.geckolib.animation.AnimationController;
 import com.geckolib.util.GeckoLibUtil;
 import com.klikli_dev.theurgy.Theurgy;
-import com.klikli_dev.theurgy.content.apparatus.mercuryfluxbattery.MercuryFluxBatteryBank;
-import com.klikli_dev.theurgy.content.apparatus.mercuryfluxbattery.MercuryFluxBatteryBlock;
-import com.klikli_dev.theurgy.content.apparatus.mercuryfluxbattery.MercuryFluxBatteryBlockEntity;
+import com.klikli_dev.theurgy.content.apparatus.mercuryflux.MercuryFluxBeamEndpoint;
+import com.klikli_dev.theurgy.content.apparatus.mercuryflux.MercuryFluxBeamLineOfSight;
+import com.klikli_dev.theurgy.content.apparatus.mercuryflux.MercuryFluxBeamTargets;
+import com.klikli_dev.theurgy.content.apparatus.mercuryflux.MercuryFluxTransporterRange;
+import com.klikli_dev.theurgy.content.apparatus.mercuryflux.MercuryFluxTransporterStatus;
 import com.klikli_dev.theurgy.content.apparatus.multiblock.ApparatusControllerBlockEntity;
 import com.klikli_dev.theurgy.content.apparatus.multiblock.ApparatusMachineType;
 import com.klikli_dev.theurgy.content.apparatus.multiblock.ApparatusNetwork;
 import com.klikli_dev.theurgy.content.apparatus.multiblock.ApparatusRole;
 import com.klikli_dev.theurgy.content.apparatus.multiblock.StageSpeed;
 import com.klikli_dev.theurgy.content.apparatus.multiblock.grinder.GrinderBlockEntity;
+import com.klikli_dev.theurgy.content.apparatus.multiblock.motion.MotionGroups;
 import com.klikli_dev.theurgy.content.apparatus.multiblock.motion.MotionWork;
 import com.klikli_dev.theurgy.content.apparatus.multiblock.render.ApparatusAnimationHelper;
+import com.klikli_dev.theurgy.content.capability.MercuryFluxHandler;
 import com.klikli_dev.theurgy.content.recipe.CatalysationRecipe;
 import com.klikli_dev.theurgy.content.storage.MonitoredItemStackHandler;
 import com.klikli_dev.theurgy.content.storage.PreventExtractWrapper;
 import com.klikli_dev.theurgy.recipe.TheurgyRecipeManager;
 import com.klikli_dev.theurgy.registry.BlockEntityRegistry;
+import com.klikli_dev.theurgy.registry.CapabilityRegistry;
 import com.klikli_dev.theurgy.registry.RecipeTypeRegistry;
 import com.klikli_dev.theurgy.util.NetworkTagHelper;
 import net.minecraft.ChatFormatting;
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.Direction;
 import net.minecraft.core.HolderLookup;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.Connection;
@@ -46,6 +52,7 @@ import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.storage.ValueInput;
 import net.minecraft.world.level.storage.ValueOutput;
+import net.minecraft.world.phys.Vec3;
 import net.neoforged.neoforge.transfer.item.ItemResource;
 import net.neoforged.neoforge.transfer.item.ItemUtil;
 import net.neoforged.neoforge.transfer.transaction.Transaction;
@@ -54,26 +61,23 @@ import org.jetbrains.annotations.Nullable;
 
 import java.util.ArrayList;
 import java.util.Comparator;
-import java.util.HashSet;
 import java.util.List;
 import java.util.Objects;
 import java.util.Optional;
-import java.util.Set;
 
 /**
- * Controller of the Mercury Catalyst (catalysation) multiblock: the excitation coil.
+ * Controller of the Mercury Catalyst (catalysation) apparatus: the excitation coil.
  * <p>
- * Each coil on a valid network converts one catalysable item at a time, independently and in parallel, at twice the
- * legacy catalyst's base rate. Generated flux goes straight into the network's battery bank(s), split fairly when
- * several separate banks exist. When all banks are full, every job pauses without losing input or progress. A powered
- * optional grinder pre-grinds items: ground input converts faster (with diminishing returns per extra grinder) and
- * yields 25% more flux. An absent or unpowered grinder never blocks the machine.
+ * Each coil converts one catalysable item at a time, independently and in parallel, at twice the legacy catalyst's
+ * base rate, and beams the generated mercury flux to a linked mercury flux receiver (or relay/transmitter). When the
+ * target is full, missing, or blocked, the job pauses without losing input or progress. A powered optional grinder
+ * connected via brass pipes pre-grinds items: ground input converts faster (with diminishing returns per extra grinder)
+ * and yields 25% more flux. An absent or unpowered grinder never blocks the machine.
  */
-public class ExcitationCoilBlockEntity extends ApparatusControllerBlockEntity implements GeoBlockEntity {
+public class ExcitationCoilBlockEntity extends ApparatusControllerBlockEntity implements GeoBlockEntity, MercuryFluxBeamEndpoint {
 
     public static final ApparatusMachineType MACHINE_TYPE = ApparatusMachineType.builder(Theurgy.loc("catalysation"))
             .require(ApparatusRole.EXCITATION_COIL, 1)
-            .require(ApparatusRole.MERCURY_FLUX_BATTERY, 1)
             .optional(ApparatusRole.GRINDER)
             .build();
 
@@ -89,15 +93,14 @@ public class ExcitationCoilBlockEntity extends ApparatusControllerBlockEntity im
     @Nullable
     private CatalysationJob job;
 
-    /** Synced visual state: whether anything is loaded (shows the shard) and which battery receives the light arc. */
-    private boolean syncedLoaded;
+    /** Linked beam target (a mercury flux receiver, relay, or transmitter) receiving generated flux. */
     @Nullable
-    private BlockPos syncedChargeTarget;
+    private BlockPos beamTarget;
 
-    /**
-     * Server-side hysteresis state held by the master coil: true while generation is paused because all battery banks
-     * were full. Stays true until enough free space has recovered (see {@link CatalysationConstants#resumeFreeFlux}).
-     */
+    /** Synced visual state: whether anything is loaded (shows the shard). */
+    private boolean syncedLoaded;
+
+    /** True when this coil is currently paused because its linked target cannot accept flux. */
     private boolean pausedFull;
 
     public ExcitationCoilBlockEntity(BlockPos pos, BlockState state) {
@@ -147,14 +150,104 @@ public class ExcitationCoilBlockEntity extends ApparatusControllerBlockEntity im
     }
 
     public boolean isLoadedVisual() {
-        if (this.level != null && this.level.isClientSide()) {
-            return this.syncedLoaded;
-        }
-        return this.computeLoaded();
+        return this.syncedLoaded;
     }
 
     public @Nullable BlockPos getChargeTarget() {
-        return this.syncedChargeTarget;
+        return this.beamTarget;
+    }
+
+    @Override
+    public @Nullable BlockPos getBeamTargetPos() {
+        return this.beamTarget;
+    }
+
+    public void setBeamTarget(@Nullable BlockPos targetPos) {
+        if (Objects.equals(this.beamTarget, targetPos)) {
+            return;
+        }
+        this.beamTarget = targetPos;
+        this.setChanged();
+        if (this.level != null && !this.level.isClientSide()) {
+            this.level.sendBlockUpdated(this.getBlockPos(), this.getBlockState(), this.getBlockState(), Block.UPDATE_CLIENTS);
+        }
+    }
+
+    @Override
+    public @Nullable BlockPos getClientReceiverTargetPos() {
+        return null;
+    }
+
+    @Override
+    public double getHeadTipDistancePx() {
+        return 0.0;
+    }
+
+    @Override
+    public double getReceiverTipDistancePx() {
+        return 0.0;
+    }
+
+    @Override
+    public @Nullable Vec3 getClientBeamTargetPoint(double timeSeconds) {
+        return null;
+    }
+
+    public Vec3 getLineOfSightStartWorld() {
+        Direction facing = this.getBlockState().hasProperty(ExcitationCoilBlock.FACING)
+                ? this.getBlockState().getValue(ExcitationCoilBlock.FACING)
+                : Direction.NORTH;
+        return Vec3.atLowerCornerOf(this.getBlockPos()).add(ExcitationCoilGeometry.crystalTipLocal(facing));
+    }
+
+    public MercuryFluxTransporterStatus validateBeamTarget() {
+        if (this.level == null) {
+            return MercuryFluxTransporterStatus.NO_TARGET;
+        }
+        if (!this.isEnabledByRedstone()) {
+            return MercuryFluxTransporterStatus.DISABLED;
+        }
+        if (this.beamTarget == null) {
+            return MercuryFluxTransporterStatus.NO_TARGET;
+        }
+        BlockPos sourcePos = this.getBlockPos();
+        if (!MercuryFluxTransporterRange.isInRange(sourcePos, this.beamTarget)) {
+            return MercuryFluxTransporterStatus.OUT_OF_RANGE;
+        }
+        if (!this.level.hasChunkAt(this.beamTarget)) {
+            return MercuryFluxTransporterStatus.TARGET_INVALID;
+        }
+        BlockState targetState = this.level.getBlockState(this.beamTarget);
+        if (targetState.isAir()) {
+            return MercuryFluxTransporterStatus.TARGET_INVALID;
+        }
+        if (!MercuryFluxBeamTargets.isValidTarget(targetState)) {
+            return MercuryFluxBeamTargets.needsReceiver(this.level, this.beamTarget, targetState)
+                    ? MercuryFluxTransporterStatus.NEEDS_RECEIVER
+                    : MercuryFluxTransporterStatus.TARGET_INVALID;
+        }
+        if (!MercuryFluxBeamLineOfSight.isClear(this.level, sourcePos, this.beamTarget,
+                this.getLineOfSightStartWorld(), Vec3.atCenterOf(this.beamTarget))) {
+            return MercuryFluxTransporterStatus.BLOCKED;
+        }
+        if (this.level.getCapability(CapabilityRegistry.MERCURY_FLUX_HANDLER, this.beamTarget, targetState, null, null) == null) {
+            return MercuryFluxTransporterStatus.TARGET_INVALID;
+        }
+        return MercuryFluxTransporterStatus.ACTIVE;
+    }
+
+    private @Nullable MercuryFluxHandler resolveTargetHandler() {
+        if (this.level == null || this.beamTarget == null || this.validateBeamTarget() != MercuryFluxTransporterStatus.ACTIVE) {
+            return null;
+        }
+        BlockState targetState = this.level.getBlockState(this.beamTarget);
+        return this.level.getCapability(CapabilityRegistry.MERCURY_FLUX_HANDLER, this.beamTarget, targetState, null, null);
+    }
+
+    private static boolean canAcceptFlux(MercuryFluxHandler handler) {
+        try (Transaction tx = Transaction.openRoot()) {
+            return handler.insert(1, tx) > 0;
+        }
     }
 
     private boolean computeLoaded() {
@@ -185,7 +278,7 @@ public class ExcitationCoilBlockEntity extends ApparatusControllerBlockEntity im
             player.drop(stack, false);
         }
         this.setChanged();
-        this.syncVisualState(this.syncedChargeTarget);
+        this.syncVisualState();
     }
 
     /**
@@ -206,64 +299,6 @@ public class ExcitationCoilBlockEntity extends ApparatusControllerBlockEntity im
         return result;
     }
 
-    /**
-     * @return all battery positions of the network, sorted by position
-     */
-    private List<BlockPos> batteryPositions(ApparatusNetwork scan) {
-        List<BlockPos> positions = new ArrayList<>(scan.getPartsWithRole(ApparatusRole.MERCURY_FLUX_BATTERY));
-        positions.sort(Comparator.naturalOrder());
-        return positions;
-    }
-
-    /**
-     * @return distinct loaded battery banks of the network that have at least one enabled member, in stable order
-     */
-    private List<MercuryFluxBatteryBank> distinctBanks(ApparatusNetwork scan) {
-        List<MercuryFluxBatteryBank> result = new ArrayList<>();
-        if (this.level == null) {
-            return result;
-        }
-        Set<BlockPos> seen = new HashSet<>();
-        for (BlockPos pos : this.batteryPositions(scan)) {
-            if (!this.level.hasChunkAt(pos)) {
-                continue;
-            }
-            MercuryFluxBatteryBank bank = MercuryFluxBatteryBank.find(this.level, pos);
-            if (bank == null) {
-                continue;
-            }
-            List<BlockPos> members = bank.getMemberPositions();
-            if (members.isEmpty() || !seen.add(members.getFirst())) {
-                continue;
-            }
-            if (!this.hasEnabledMember(bank)) {
-                continue;
-            }
-            result.add(bank);
-        }
-        result.sort(Comparator.comparing(bank -> bank.getMemberPositions().isEmpty()
-                ? BlockPos.ZERO : bank.getMemberPositions().getFirst()));
-        return result;
-    }
-
-    private boolean hasEnabledMember(MercuryFluxBatteryBank bank) {
-        if (this.level == null) {
-            return false;
-        }
-        for (BlockPos pos : bank.getMemberPositions()) {
-            if (!this.level.hasChunkAt(pos)) {
-                continue;
-            }
-            BlockState state = this.level.getBlockState(pos);
-            if (state.hasProperty(MercuryFluxBatteryBlock.ENABLED)
-                    && state.getValue(MercuryFluxBatteryBlock.ENABLED)
-                    && this.level.getBlockEntity(pos) instanceof MercuryFluxBatteryBlockEntity) {
-                return true;
-            }
-        }
-        return false;
-    }
-
     private boolean isValidStructure(@Nullable ApparatusNetwork scan) {
         if (scan == null || this.level == null || !scan.isComplete() || scan.hasMixedMachines()) {
             return false;
@@ -277,7 +312,7 @@ public class ExcitationCoilBlockEntity extends ApparatusControllerBlockEntity im
     }
 
     private boolean isRunning(@Nullable ApparatusNetwork scan) {
-        return this.isValidStructure(scan) && !this.coils(scan).isEmpty() && !this.distinctBanks(scan).isEmpty();
+        return this.isValidStructure(scan) && !this.coils(scan).isEmpty();
     }
 
     public void tickServer() {
@@ -298,95 +333,76 @@ public class ExcitationCoilBlockEntity extends ApparatusControllerBlockEntity im
             return;
         }
         List<ExcitationCoilBlockEntity> coils = this.coils(scan);
-        List<MercuryFluxBatteryBank> banks = this.distinctBanks(scan);
-        if (coils.isEmpty() || banks.isEmpty()) {
+        if (coils.isEmpty()) {
             this.setAllCoilsIdle(scan);
             return;
         }
 
         List<GrinderBlockEntity> grinders = MotionWork.partsOf(this.level, scan, ApparatusRole.GRINDER, GrinderBlockEntity.class);
+        this.feedGrindersFromInput(grinders, coils.size());
         GrinderBlockEntity grinder = GrinderBlockEntity.firstWithWork(scan, this.level);
         if (grinder != null) {
             grinder.grind(MotionWork.speed(this.level, grinders, GrinderBlockEntity::hasWork));
         }
         int poweredGrinders = this.countPoweredGrinders(grinders);
+        long gameTime = this.level.getGameTime();
 
-        this.updateFullPauseState(banks);
-
-        //Start new batches on idle coils, but only while not paused for full banks so a full bank does not consume input.
-        if (!this.pausedFull) {
-            for (ExcitationCoilBlockEntity coil : coils) {
-                if (coil.job == null && coil.isEnabledByRedstone()) {
-                    this.tryStartJob(coil, scan);
+        boolean anyValidTarget = false;
+        boolean allValidTargetsFull = true;
+        for (ExcitationCoilBlockEntity coil : coils) {
+            if (!coil.isEnabledByRedstone()) {
+                coil.setPausedFull(false);
+                coil.setCoilActive(false);
+                coil.syncVisualState();
+                continue;
+            }
+            MercuryFluxHandler targetHandler = coil.resolveTargetHandler();
+            if (targetHandler == null) {
+                coil.setPausedFull(false);
+                coil.setCoilActive(false);
+                coil.syncVisualState();
+                continue;
+            }
+            anyValidTarget = true;
+            boolean hasSpace = canAcceptFlux(targetHandler);
+            if (coil.job == null && hasSpace) {
+                this.tryStartJob(coil, scan);
+            }
+            int emitted = 0;
+            if (coil.job != null) {
+                int desired = coil.desiredFluxThisTick(poweredGrinders);
+                if (desired > 0) {
+                    try (Transaction tx = Transaction.openRoot()) {
+                        emitted = targetHandler.insert(desired, tx);
+                        if (emitted > 0) {
+                            tx.commit();
+                        }
+                    }
+                    if (emitted > 0) {
+                        coil.applyEmittedFlux(emitted);
+                        if (coil.beamTarget != null
+                                && this.level.getBlockEntity(coil.beamTarget) instanceof MercuryFluxBeamEndpoint endpoint) {
+                            endpoint.onFluxReceivedFrom(coil.getBlockPos(), gameTime);
+                        }
+                    }
+                }
+                boolean full = emitted <= 0 && desired > 0;
+                coil.setPausedFull(full);
+                if (!full) {
+                    allValidTargetsFull = false;
+                }
+            } else {
+                coil.setPausedFull(!hasSpace);
+                if (hasSpace) {
+                    allValidTargetsFull = false;
                 }
             }
+            coil.setCoilActive(emitted > 0);
+            boolean nextWillStart = this.hasNextInput(scan) && canAcceptFlux(targetHandler);
+            coil.syncVisualState(nextWillStart);
         }
-
-        //Desired flux of every coil this tick
-        int[] desired = new int[coils.size()];
-        int totalDesired = 0;
-        if (!this.pausedFull) {
-            for (int i = 0; i < coils.size(); i++) {
-                ExcitationCoilBlockEntity coil = coils.get(i);
-                if (coil.job != null && coil.isEnabledByRedstone()) {
-                    desired[i] = coil.desiredFluxThisTick(poweredGrinders);
-                    totalDesired += desired[i];
-                }
-            }
-        }
-
-        int accepted = 0;
-        if (totalDesired > 0) {
-            int rotation = (int) Math.floorMod(this.level.getGameTime(), banks.size());
-            accepted = CatalysationBankDistributor.insertFair(banks, totalDesired, rotation);
-        }
-        if (accepted > 0) {
-            //Generation may have just filled the last free space; enter the paused state right away so the next tick
-            //does not start jobs or generate again before the hysteresis threshold is reached.
-            this.updateFullPauseState(banks);
-        }
-
-        int remainingAccepted = accepted;
-        for (int i = 0; i < coils.size(); i++) {
-            ExcitationCoilBlockEntity coil = coils.get(i);
-            int credit = 0;
-            if (coil.job != null && desired[i] > 0 && remainingAccepted > 0) {
-                credit = Math.min(desired[i], remainingAccepted);
-                remainingAccepted -= credit;
-                coil.applyEmittedFlux(credit);
-            }
-            coil.setCoilActive(credit > 0);
-            coil.syncVisualState(this.pausedFull ? null : this.nearestBatteryPos(scan, coil.getBlockPos()));
-        }
+        this.setPausedFull(anyValidTarget && allValidTargetsFull);
         this.setChanged();
-    }
-
-    /**
-     * Re-evaluates the full-bank pause state from the current banks. Pauses only when every bank is full; resumes when
-     * aggregate free space reaches the hysteresis threshold, or when any single bank passes its own threshold so a
-     * small drained bank is not starved beside a large full one.
-     */
-    private void updateFullPauseState(List<MercuryFluxBatteryBank> banks) {
-        long totalCapacity = 0L;
-        long totalFree = 0L;
-        boolean anyBankReady = false;
-        for (MercuryFluxBatteryBank bank : banks) {
-            long capacity = Math.max(0L, bank.getCapacityAsLong());
-            long free = Math.max(0L, capacity - bank.getAmountAsLong());
-            totalCapacity += capacity;
-            totalFree += free;
-            if (capacity > 0L && free >= CatalysationConstants.resumeFreeFlux(capacity)) {
-                anyBankReady = true;
-            }
-        }
-        if (this.pausedFull) {
-            if (totalFree > 0L
-                    && (totalFree >= CatalysationConstants.resumeFreeFlux(totalCapacity) || anyBankReady)) {
-                this.setPausedFull(false);
-            }
-        } else if (totalFree <= 0L) {
-            this.setPausedFull(true);
-        }
     }
 
     private void setPausedFull(boolean paused) {
@@ -397,6 +413,63 @@ public class ExcitationCoilBlockEntity extends ApparatusControllerBlockEntity im
         this.setChanged();
     }
 
+    private boolean hasNextInput(ApparatusNetwork scan) {
+        if (this.level == null) {
+            return false;
+        }
+        ItemStack masterStack = ItemUtil.getStack(this.input, 0);
+        if (!masterStack.isEmpty() && findRecipe(this.level, masterStack).isPresent()) {
+            return true;
+        }
+        for (BlockPos pos : scan.getPartsWithRole(ApparatusRole.GRINDER)) {
+            if (!this.level.hasChunkAt(pos) || !(this.level.getBlockEntity(pos) instanceof GrinderBlockEntity grinder)) {
+                continue;
+            }
+            ItemStack ground = grinder.getGround();
+            if (!ground.isEmpty() && findRecipe(this.level, ground).isPresent()) {
+                return true;
+            }
+            if (MotionGroups.isRunning(this.level, pos)) {
+                ItemStack grinderInput = ItemUtil.getStack(grinder.input, 0);
+                if (!grinderInput.isEmpty() && findRecipe(this.level, grinderInput).isPresent()) {
+                    return true;
+                }
+            }
+        }
+        return false;
+    }
+
+    private void feedGrindersFromInput(List<GrinderBlockEntity> grinders, int coilCount) {
+        if (this.level == null || grinders.isEmpty()) {
+            return;
+        }
+        ItemStack masterStack = ItemUtil.getStack(this.input, 0);
+        if (masterStack.isEmpty() || findRecipe(this.level, masterStack).isEmpty()) {
+            return;
+        }
+        int maxGroundBuffer = Math.max(1, coilCount);
+        List<GrinderBlockEntity> connected = MotionWork.connected(this.level, grinders);
+        for (GrinderBlockEntity grinder : connected) {
+            if (!MotionGroups.isRunning(this.level, grinder.getBlockPos())) {
+                continue;
+            }
+            if (!ItemUtil.getStack(grinder.input, 0).isEmpty() || grinder.getGround().getCount() >= maxGroundBuffer) {
+                continue;
+            }
+            ItemStack one = masterStack.copyWithCount(1);
+            try (var tx = Transaction.openRoot()) {
+                ItemStack remainder = ItemUtil.insertItemReturnRemaining(grinder.input, 0, one, false, tx);
+                if (remainder.isEmpty()) {
+                    tx.commit();
+                    int remaining = masterStack.getCount() - 1;
+                    this.input.set(0, remaining > 0 ? ItemResource.of(masterStack.copyWithCount(remaining)) : ItemResource.EMPTY, remaining);
+                    this.setChanged();
+                    return;
+                }
+            }
+        }
+    }
+
     private int countPoweredGrinders(List<GrinderBlockEntity> grinders) {
         int count = 0;
         for (GrinderBlockEntity grinder : MotionWork.connected(this.level, grinders)) {
@@ -405,6 +478,18 @@ public class ExcitationCoilBlockEntity extends ApparatusControllerBlockEntity im
             }
         }
         return count;
+    }
+
+    private boolean hasRunningGrinder(ApparatusNetwork scan) {
+        if (this.level == null) {
+            return false;
+        }
+        for (BlockPos pos : scan.getPartsWithRole(ApparatusRole.GRINDER)) {
+            if (MotionGroups.isRunning(this.level, pos)) {
+                return true;
+            }
+        }
+        return false;
     }
 
     private void tryStartJob(ExcitationCoilBlockEntity coil, ApparatusNetwork scan) {
@@ -436,6 +521,11 @@ public class ExcitationCoilBlockEntity extends ApparatusControllerBlockEntity im
             grinder.takeGround(1);
             coil.setChanged();
             this.setChanged();
+            return;
+        }
+
+        // When a connected grinder is actively powered, let it grind waiting input rather than bypassing it raw.
+        if (this.hasRunningGrinder(scan)) {
             return;
         }
 
@@ -496,7 +586,7 @@ public class ExcitationCoilBlockEntity extends ApparatusControllerBlockEntity im
     private void handOverToMaster(@Nullable ExcitationCoilBlockEntity master) {
         if (!this.isDrivenByMaster(master)) {
             this.setCoilActive(false);
-            this.syncVisualState(null);
+            this.syncVisualState();
         }
         if (master == null || this.level == null) {
             return;
@@ -510,20 +600,20 @@ public class ExcitationCoilBlockEntity extends ApparatusControllerBlockEntity im
             }
             this.setChanged();
             master.setChanged();
-            this.syncVisualState(this.syncedChargeTarget);
-            master.syncVisualState(master.syncedChargeTarget);
+            this.syncVisualState();
+            master.syncVisualState();
         }
     }
 
     private void setAllCoilsIdle(@Nullable ApparatusNetwork scan) {
         this.setCoilActive(false);
-        this.syncVisualState(null);
+        this.syncVisualState();
         if (scan == null || this.level == null) {
             return;
         }
         for (ExcitationCoilBlockEntity coil : this.coils(scan)) {
             coil.setCoilActive(false);
-            coil.syncVisualState(null);
+            coil.syncVisualState();
         }
     }
 
@@ -536,29 +626,19 @@ public class ExcitationCoilBlockEntity extends ApparatusControllerBlockEntity im
         }
     }
 
-    private @Nullable BlockPos nearestBatteryPos(ApparatusNetwork scan, BlockPos from) {
-        BlockPos best = null;
-        double bestDistance = Double.MAX_VALUE;
-        for (BlockPos pos : this.batteryPositions(scan)) {
-            double distance = pos.distSqr(from);
-            if (distance < bestDistance) {
-                bestDistance = distance;
-                best = pos;
-            }
-        }
-        return best;
+    /**
+     * Updates the synced shard visibility, sending a block update only on change.
+     */
+    public void syncVisualState() {
+        this.syncVisualState(false);
     }
 
-    /**
-     * Updates the synced shard visibility and light-arc target, sending a block update only on change.
-     */
-    public void syncVisualState(@Nullable BlockPos chargeTarget) {
-        boolean loaded = this.computeLoaded();
-        if (this.syncedLoaded == loaded && Objects.equals(this.syncedChargeTarget, chargeTarget)) {
+    public void syncVisualState(boolean nextWillStart) {
+        boolean loaded = this.computeLoaded() || nextWillStart;
+        if (this.syncedLoaded == loaded) {
             return;
         }
         this.syncedLoaded = loaded;
-        this.syncedChargeTarget = chargeTarget;
         this.setChanged();
         if (this.level != null && !this.level.isClientSide()) {
             this.level.sendBlockUpdated(this.getBlockPos(), this.getBlockState(), this.getBlockState(), Block.UPDATE_CLIENTS);
@@ -592,13 +672,13 @@ public class ExcitationCoilBlockEntity extends ApparatusControllerBlockEntity im
 
     public void readNetwork(ValueInput input) {
         this.syncedLoaded = input.getBooleanOr("loaded", this.syncedLoaded);
-        this.syncedChargeTarget = input.getLong("chargeTarget").map(BlockPos::of).orElse(null);
+        this.beamTarget = input.getLong("beamTarget").map(BlockPos::of).orElse(null);
     }
 
     public void writeNetwork(ValueOutput output) {
-        output.putBoolean("loaded", this.computeLoaded());
-        if (this.syncedChargeTarget != null) {
-            output.putLong("chargeTarget", this.syncedChargeTarget.asLong());
+        output.putBoolean("loaded", this.syncedLoaded);
+        if (this.beamTarget != null) {
+            output.putLong("beamTarget", this.beamTarget.asLong());
         }
     }
 
@@ -615,6 +695,11 @@ public class ExcitationCoilBlockEntity extends ApparatusControllerBlockEntity im
         } else {
             output.discard("job");
         }
+        if (this.beamTarget != null) {
+            output.putLong("beamTarget", this.beamTarget.asLong());
+        } else {
+            output.discard("beamTarget");
+        }
         output.putBoolean("pausedFull", this.pausedFull);
     }
 
@@ -626,9 +711,9 @@ public class ExcitationCoilBlockEntity extends ApparatusControllerBlockEntity im
                 () -> this.input.set(0, ItemResource.EMPTY, 0)
         );
         this.job = input.read("job", CatalysationJob.CODEC).orElse(null);
+        this.beamTarget = input.getLong("beamTarget").map(BlockPos::of).orElse(null);
         this.pausedFull = input.getBooleanOr("pausedFull", false);
         this.syncedLoaded = this.computeLoaded();
-        this.syncedChargeTarget = null;
     }
 
     @Override
@@ -650,36 +735,6 @@ public class ExcitationCoilBlockEntity extends ApparatusControllerBlockEntity im
             }
             this.job = null;
         }
-    }
-
-    @Override
-    public ApparatusStatus evaluate(ApparatusNetwork network) {
-        ApparatusStatus base = super.evaluate(network);
-        if (base.valid() || !network.hasMixedMachines()) {
-            return base;
-        }
-        if (network.getPartsWithRole(ApparatusRole.MERCURY_FLUX_BATTERY).isEmpty()
-                || !network.getControllers().containsKey(MACHINE_TYPE.id())) {
-            return base;
-        }
-        List<Component> otherMachines = new ArrayList<>();
-        for (ApparatusMachineType type : network.getMachineTypes()) {
-            if (!type.id().equals(MACHINE_TYPE.id())) {
-                otherMachines.add(type.displayName());
-            }
-        }
-        Component others = Component.empty();
-        for (int i = 0; i < otherMachines.size(); i++) {
-            if (i > 0) {
-                others = others.copy().append(", ");
-            }
-            others = others.copy().append(otherMachines.get(i));
-        }
-        List<Component> problems = new ArrayList<>();
-        problems.add(Component.translatable("theurgy.apparatus.catalysation.diagnostic.shared_bank", others)
-                .withStyle(ChatFormatting.RED));
-        problems.addAll(base.problems());
-        return new ApparatusStatus(false, problems);
     }
 
     @Override
@@ -721,14 +776,32 @@ public class ExcitationCoilBlockEntity extends ApparatusControllerBlockEntity im
         List<ExcitationCoilBlockEntity> coils = this.coils(network);
         boolean anyWork = !ItemUtil.getStack(this.input, 0).isEmpty()
                 || coils.stream().anyMatch(ExcitationCoilBlockEntity::hasJob);
-        if (!anyWork) {
-            return Optional.empty();
-        }
         boolean anyEnabled = coils.stream().anyMatch(ExcitationCoilBlockEntity::isEnabledByRedstone);
-        if (!anyEnabled) {
+        if (anyWork && !anyEnabled) {
             return Optional.of(Component.translatable("theurgy.apparatus.catalysation.blocked.redstone"));
         }
-        if (this.pausedFull) {
+        boolean anyValidTarget = false;
+        MercuryFluxTransporterStatus firstProblem = null;
+        for (ExcitationCoilBlockEntity coil : coils) {
+            if (!coil.isEnabledByRedstone()) {
+                continue;
+            }
+            MercuryFluxTransporterStatus status = coil.validateBeamTarget();
+            if (status == MercuryFluxTransporterStatus.ACTIVE) {
+                anyValidTarget = true;
+                break;
+            }
+            if (firstProblem == null) {
+                firstProblem = status;
+            }
+        }
+        if (!anyValidTarget) {
+            if (firstProblem == MercuryFluxTransporterStatus.NO_TARGET || firstProblem == null) {
+                return Optional.of(Component.translatable("theurgy.apparatus.catalysation.blocked.no_target"));
+            }
+            return Optional.of(firstProblem.displayName());
+        }
+        if (anyWork && this.pausedFull) {
             return Optional.of(Component.translatable("theurgy.apparatus.catalysation.blocked.bank_full"));
         }
         return Optional.empty();
@@ -740,9 +813,12 @@ public class ExcitationCoilBlockEntity extends ApparatusControllerBlockEntity im
             master = this;
         }
         List<ExcitationCoilBlockEntity> coils = master.coils(network);
-        List<MercuryFluxBatteryBank> banks = master.distinctBanks(network);
+        int linkedCoils = 0;
         int activeJobs = 0;
         for (ExcitationCoilBlockEntity coil : coils) {
+            if (coil.validateBeamTarget() == MercuryFluxTransporterStatus.ACTIVE) {
+                linkedCoils++;
+            }
             if (coil.job != null) {
                 activeJobs++;
             }
@@ -752,13 +828,14 @@ public class ExcitationCoilBlockEntity extends ApparatusControllerBlockEntity im
             int poweredGrinders = master.countPoweredGrinders(
                     MotionWork.partsOf(master.level, network, ApparatusRole.GRINDER, GrinderBlockEntity.class));
             for (ExcitationCoilBlockEntity coil : coils) {
-                if (coil.job != null) {
+                if (coil.job != null && coil.isEnabledByRedstone()
+                        && coil.validateBeamTarget() == MercuryFluxTransporterStatus.ACTIVE) {
                     int desired = coil.desiredFluxThisTick(poweredGrinders);
                     rate += desired;
                 }
             }
         }
-        return Component.translatable("theurgy.apparatus.catalysation.hud.status", rate, activeJobs, banks.size());
+        return Component.translatable("theurgy.apparatus.catalysation.hud.status", rate, activeJobs, linkedCoils);
     }
 
     @Override
@@ -773,15 +850,18 @@ public class ExcitationCoilBlockEntity extends ApparatusControllerBlockEntity im
         }
         List<ExcitationCoilBlockEntity> coils = master.coils(network);
         int grinders = network.getPartsWithRole(ApparatusRole.GRINDER).size();
-        int banks = master.distinctBanks(network).size();
+        int linkedCoils = 0;
         int activeJobs = 0;
         for (ExcitationCoilBlockEntity coil : coils) {
+            if (coil.validateBeamTarget() == MercuryFluxTransporterStatus.ACTIVE) {
+                linkedCoils++;
+            }
             if (coil.job != null) {
                 activeJobs++;
             }
         }
         lines.add(Component.translatable("theurgy.apparatus.catalysation.status.parts",
-                coils.size(), grinders, banks, activeJobs).withStyle(ChatFormatting.GRAY));
+                coils.size(), grinders, linkedCoils, activeJobs).withStyle(ChatFormatting.GRAY));
         lines.add(Component.translatable("theurgy.apparatus.catalysation.status.rate",
                 master.hudStatus(network)).withStyle(ChatFormatting.GRAY));
         lines.add(Component.translatable("theurgy.apparatus.catalysation.hint.ground_bonus",
@@ -808,7 +888,7 @@ public class ExcitationCoilBlockEntity extends ApparatusControllerBlockEntity im
         @Override
         protected void onContentTypeChanged(int slot, ItemStack oldStack, ItemStack newStack) {
             ExcitationCoilBlockEntity.this.setChanged();
-            ExcitationCoilBlockEntity.this.syncVisualState(ExcitationCoilBlockEntity.this.syncedChargeTarget);
+            ExcitationCoilBlockEntity.this.syncVisualState();
         }
 
         @Override

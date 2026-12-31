@@ -29,8 +29,7 @@ import com.klikli_dev.theurgy.content.apparatus.multiblock.hud.ApparatusHud;
 import com.klikli_dev.theurgy.content.apparatus.multiblock.pelican.PelicanSiphonRenderer;
 import com.klikli_dev.theurgy.content.apparatus.multiblock.incubation.CoagulationMoldBlock;
 import com.klikli_dev.theurgy.content.apparatus.multiblock.incubation.CoagulationMoldBlockEntity;
-import com.klikli_dev.theurgy.content.apparatus.multiblock.incubation.FluxCoilBlock;
-import com.klikli_dev.theurgy.content.apparatus.multiblock.incubation.FluxCoilBlockEntity;
+import com.klikli_dev.theurgy.content.apparatus.multiblock.incubation.FluxCoilRenderer;
 import com.klikli_dev.theurgy.content.apparatus.multiblock.incubation.IncubationChamberRenderer;
 import com.klikli_dev.theurgy.content.apparatus.multiblock.incubation.IncubationPedestalRenderer;
 import com.klikli_dev.theurgy.content.apparatus.multiblock.incubation.MercuryVesselRenderer;
@@ -74,6 +73,7 @@ import com.klikli_dev.theurgy.content.item.derivative.AlchemicalDerivativeItem;
 import com.klikli_dev.theurgy.content.item.filter.FilterStyles;
 import com.klikli_dev.theurgy.content.item.renderer.DivinationDistanceProperty;
 import com.klikli_dev.theurgy.content.item.salt.AlchemicalSaltItem;
+import com.klikli_dev.theurgy.content.item.mercurialwand.MercurialWandItem;
 import com.klikli_dev.theurgy.content.item.wire.WireItem;
 import com.klikli_dev.theurgy.content.render.*;
 import com.klikli_dev.theurgy.content.render.inworldhud.ClientItemStacksTooltip;
@@ -231,6 +231,8 @@ public class Theurgy {
             NeoForge.EVENT_BUS.addListener((ClientPlayerNetworkEvent.LoggingOut event) -> {
                 BeltClientCache.clear();
                 ExcitationCoilRenderer.clearFadeCache();
+                FluxCoilRenderer.clearStateCache();
+                ReformationStillRenderer.clearVisualCache();
                 MercuryFluxTransmitterRenderer.clearFadeCache();
                 MercuryFluxClientAim.clear();
                 MercuryFluxReceiverClientAim.clear();
@@ -303,6 +305,7 @@ public class Theurgy {
 
 
             WireItem.onClientTick(player);
+            MercurialWandItem.onClientTick(player);
 
             HeldStackFitOutline.onClientTick(player);
         }
@@ -419,9 +422,7 @@ public class Theurgy {
             event.registerBlockEntityRenderer(BlockEntityRegistry.COAGULATION_MOLD.get(), ctx -> new ApparatusGeoBlockRenderer<CoagulationMoldBlockEntity>(
                     ctx, ApparatusGeoModel.single("coagulation_mold"),
                     be -> be.getBlockState().getValue(CoagulationMoldBlock.ACTIVE), false, false, false));
-            event.registerBlockEntityRenderer(BlockEntityRegistry.FLUX_COIL.get(), ctx -> new ApparatusGeoBlockRenderer<FluxCoilBlockEntity>(
-                    ctx, ApparatusGeoModel.activeTexture("flux_coil", "flux_coil_active"),
-                    be -> be.getBlockState().getValue(FluxCoilBlock.ACTIVE), true, false, false));
+            event.registerBlockEntityRenderer(BlockEntityRegistry.FLUX_COIL.get(), FluxCoilRenderer::new);
             event.registerBlockEntityRenderer(BlockEntityRegistry.CENTRIFUGE_MOTOR.get(), ctx -> ApparatusGeoBlockRenderer.simple(ctx, "centrifuge_motor"));
             event.registerBlockEntityRenderer(BlockEntityRegistry.CENTRIFUGE_CHAMBER.get(), ctx -> ApparatusGeoBlockRenderer.simple(ctx, "centrifuge_chamber"));
             event.registerBlockEntityRenderer(BlockEntityRegistry.CENTRIFUGE_CAP.get(), ctx -> ApparatusGeoBlockRenderer.simple(ctx, "centrifuge_cap"));

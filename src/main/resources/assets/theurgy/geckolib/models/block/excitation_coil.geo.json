@@ -2905,7 +2905,7 @@
           ]
         },
         {
-          "name": "pipe_flanges",
+          "name": "pipe_flange_west",
           "parent": "root",
           "pivot": [
             0,
@@ -3019,6 +3019,16 @@
                     4
                   ]
                 },
+                "west": {
+                  "uv": [
+                    23,
+                    1
+                  ],
+                  "uv_size": [
+                    4,
+                    4
+                  ]
+                },
                 "up": {
                   "uv": [
                     44,
@@ -3040,7 +3050,18 @@
                   ]
                 }
               }
-            },
+            }
+          ]
+        },
+        {
+          "name": "pipe_flange_south",
+          "parent": "root",
+          "pivot": [
+            0,
+            0,
+            0
+          ],
+          "cubes": [
             {
               "origin": [
                 -3,
@@ -3127,6 +3148,16 @@
                 0.95
               ],
               "uv": {
+                "north": {
+                  "uv": [
+                    23,
+                    1
+                  ],
+                  "uv_size": [
+                    4,
+                    4
+                  ]
+                },
                 "east": {
                   "uv": [
                     43,
@@ -3168,7 +3199,18 @@
                   ]
                 }
               }
-            },
+            }
+          ]
+        },
+        {
+          "name": "pipe_flange_east",
+          "parent": "root",
+          "pivot": [
+            0,
+            0,
+            0
+          ],
+          "cubes": [
             {
               "origin": [
                 -8,
@@ -3262,6 +3304,16 @@
                   ],
                   "uv_size": [
                     1,
+                    4
+                  ]
+                },
+                "east": {
+                  "uv": [
+                    23,
+                    1
+                  ],
+                  "uv_size": [
+                    4,
                     4
                   ]
                 },

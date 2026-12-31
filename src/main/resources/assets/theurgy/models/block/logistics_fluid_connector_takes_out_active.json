@@ -11,6 +11,66 @@
   },
   "elements": [
     {
+      "name": "base_pipe",
+      "from": [
+        6.5,
+        -3,
+        6.5
+      ],
+      "to": [
+        9.5,
+        0,
+        9.5
+      ],
+      "faces": {
+        "north": {
+          "uv": [
+            12.5,
+            3.5,
+            13.5,
+            4
+          ],
+          "texture": "#parts"
+        },
+        "east": {
+          "uv": [
+            12.5,
+            3.5,
+            13.5,
+            4
+          ],
+          "texture": "#parts"
+        },
+        "south": {
+          "uv": [
+            12.5,
+            3.5,
+            13.5,
+            4
+          ],
+          "texture": "#parts"
+        },
+        "west": {
+          "uv": [
+            12.5,
+            3.5,
+            13.5,
+            4
+          ],
+          "texture": "#parts"
+        },
+        "down": {
+          "uv": [
+            6.5,
+            3.5,
+            8,
+            5
+          ],
+          "texture": "#parts"
+        }
+      }
+    },
+    {
       "name": "flange",
       "from": [
         5,

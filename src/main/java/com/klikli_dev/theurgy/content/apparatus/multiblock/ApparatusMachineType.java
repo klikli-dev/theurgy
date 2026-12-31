@@ -4,9 +4,11 @@
 
 package com.klikli_dev.theurgy.content.apparatus.multiblock;
 
+import com.klikli_dev.theurgy.content.apparatus.multiblock.pipe.PipeAnchorProvider;
 import net.minecraft.core.Direction;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.Identifier;
+import net.minecraft.world.level.block.state.BlockState;
 
 import java.util.ArrayList;
 import java.util.LinkedHashMap;
@@ -43,6 +45,17 @@ public record ApparatusMachineType(
     public record AdjacencyRule(ApparatusRole source, Direction direction, ApparatusRole target, boolean facingRelative) {
         public AdjacencyRule(ApparatusRole source, Direction direction, ApparatusRole target) {
             this(source, direction, target, false);
+        }
+
+        public Direction worldDirection(BlockState sourceState) {
+            Direction worldDirection = this.direction;
+            if (this.facingRelative && worldDirection.getAxis().isHorizontal()) {
+                int turns = PipeAnchorProvider.quarterTurns(sourceState);
+                for (int i = 0; i < turns; i++) {
+                    worldDirection = worldDirection.getClockWise();
+                }
+            }
+            return worldDirection;
         }
     }
 

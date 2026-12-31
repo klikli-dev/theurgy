@@ -19,7 +19,9 @@ import com.klikli_dev.theurgy.content.apparatus.mercuryflux.MercuryFluxTransport
 import com.klikli_dev.theurgy.content.apparatus.mercuryflux.MercuryFluxTransporterSelectedPoint;
 import com.klikli_dev.theurgy.content.apparatus.mercuryflux.MercuryFluxTransporterStatus;
 import com.klikli_dev.theurgy.content.apparatus.mercuryfluxrelay.MercuryFluxRelayBlockEntity;
+import com.klikli_dev.theurgy.content.apparatus.multiblock.catalysation.ExcitationCoilBlockEntity;
 import com.klikli_dev.theurgy.content.capability.MercuryFluxHandler;
+import com.klikli_dev.theurgy.content.item.mercurialwand.MercurialWandItem;
 import com.klikli_dev.theurgy.registry.BlockRegistry;
 import com.klikli_dev.theurgy.registry.ItemRegistry;
 import net.minecraft.core.BlockPos;
@@ -28,8 +30,10 @@ import net.minecraft.gametest.framework.GameTestHelper;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.util.ProblemReporter;
 import net.minecraft.world.InteractionHand;
+import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.DyeColor;
 import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.context.UseOnContext;
 import net.minecraft.world.level.GameType;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.state.BlockState;
@@ -425,8 +429,26 @@ public class MercuryFluxTransmitterGameTests {
         Vec3 target = new Vec3(8.5, 1.5, 4.5);
         Vec3 camera = new Vec3(2.0, 3.0, 10.0);
         var mesh = MercuryFluxBeamGeometry.build(source, target, 10.0F, 1.0F, camera);
-        helper.assertTrue(!mesh.beam().isEmpty(), "Beam geometry must contain beam quads");
+        helper.assertTrue(!mesh.core().isEmpty(), "Beam geometry must contain continuous core quads");
+        helper.assertTrue(!mesh.beam().isEmpty(), "Beam geometry must contain helix beam quads");
         helper.assertTrue(!mesh.glow().isEmpty(), "Beam geometry must contain impact glow quads");
+        for (var quad : mesh.core()) {
+            for (var vertex : List.of(quad.a(), quad.b(), quad.c(), quad.d())) {
+                helper.assertTrue(Double.isFinite(vertex.pos().x) && Double.isFinite(vertex.pos().y) && Double.isFinite(vertex.pos().z),
+                        "Core vertices must be finite");
+                int alpha = (vertex.argb() >>> 24) & 0xFF;
+                helper.assertTrue(alpha > 0, "Core vertices must have visible alpha");
+            }
+        }
+        // Consecutive segments of the inner core ribbon must share edges with zero gaps.
+        int coreRibbonSegments = mesh.core().size() / 2;
+        for (int i = 0; i < coreRibbonSegments - 1; i++) {
+            var current = mesh.core().get(i);
+            var next = mesh.core().get(i + 1);
+            helper.assertTrue(current.d().pos().distanceTo(next.a().pos()) < 1e-6
+                            && current.c().pos().distanceTo(next.b().pos()) < 1e-6,
+                    "Inner core ribbon segments must stay continuously connected");
+        }
         for (var quad : mesh.beam()) {
             for (var vertex : List.of(quad.a(), quad.b(), quad.c(), quad.d())) {
                 helper.assertTrue(Double.isFinite(vertex.pos().x) && Double.isFinite(vertex.pos().y) && Double.isFinite(vertex.pos().z),
@@ -467,12 +489,14 @@ public class MercuryFluxTransmitterGameTests {
         Vec3 longSource = new Vec3(0.5, 0.95, 0.5);
         Vec3 longTarget = new Vec3(16.0, 2.0, 4.5);
         var longMesh = MercuryFluxBeamGeometry.build(longSource, longTarget, 10.0F, 1.0F, camera);
-        helper.assertTrue(longMesh.beam().size() > mesh.beam().size(),
+        int shortTotal = mesh.core().size() + mesh.beam().size();
+        int longTotal = longMesh.core().size() + longMesh.beam().size();
+        helper.assertTrue(longTotal > shortTotal,
                 "Longer beam should use more segments than a shorter beam");
-        helper.assertTrue(mesh.beam().size() >= 140,
-                "Short 8-block beam should have enough segments for smooth helix ribbons, got " + mesh.beam().size());
-        helper.assertTrue(longMesh.beam().size() <= 360,
-                "16-block beam should keep a modest quad budget, got " + longMesh.beam().size());
+        helper.assertTrue(shortTotal >= 140,
+                "Short 8-block beam should have enough segments for smooth core and helix ribbons, got " + shortTotal);
+        helper.assertTrue(longTotal <= 360,
+                "16-block beam should keep a modest quad budget, got " + longTotal);
         helper.succeed();
     }
 
@@ -715,6 +739,85 @@ public class MercuryFluxTransmitterGameTests {
             MercuryFluxClientAim.clear();
             helper.succeed();
         });
+    }
+
+    // --- Mercurial Wand Linking ---
+
+    public static void mercurialWandLinking(GameTestHelper helper) {
+        BlockPos transmitterPos = new BlockPos(1, 1, 2);
+        BlockPos relayAPos = new BlockPos(4, 1, 2);
+        BlockPos relayBPos = new BlockPos(7, 1, 2);
+        BlockPos batteryPos = new BlockPos(10, 1, 2);
+        BlockPos receiverPos = new BlockPos(9, 1, 2);
+        BlockPos coilPos = new BlockPos(6, 1, 5);
+
+        helper.setBlock(transmitterPos, BlockRegistry.MERCURY_FLUX_TRANSMITTER.get());
+        helper.setBlock(relayAPos, BlockRegistry.MERCURY_FLUX_RELAY.get());
+        helper.setBlock(relayBPos, BlockRegistry.MERCURY_FLUX_RELAY.get());
+        helper.setBlock(batteryPos, BlockRegistry.MERCURY_FLUX_BATTERY.get());
+        helper.setBlock(receiverPos, BlockRegistry.MERCURY_FLUX_RECEIVER.get().defaultBlockState()
+                .setValue(BlockStateProperties.FACING, Direction.WEST));
+        helper.setBlock(coilPos, BlockRegistry.EXCITATION_COIL.get());
+
+        var player = helper.makeMockPlayer(GameType.SURVIVAL);
+        ItemStack wand = new ItemStack(ItemRegistry.MERCURIAL_WAND.get());
+        player.setItemInHand(InteractionHand.MAIN_HAND, wand);
+
+        // 1. Transmitter -> Relay A (sender first, target second).
+        useWandOn(helper, player, wand, transmitterPos);
+        helper.assertTrue(MercurialWandItem.getPendingLink(wand) != null, "First click must store pending link");
+        useWandOn(helper, player, wand, relayAPos);
+        helper.assertTrue(MercurialWandItem.getPendingLink(wand) == null, "Second click must clear pending link");
+        var transmitter = helper.getBlockEntity(transmitterPos, MercuryFluxTransmitterBlockEntity.class);
+        helper.assertTrue(helper.absolutePos(relayAPos).equals(transmitter.getBeamTargetPos()),
+                "Transmitter must be linked to relay A");
+
+        // 2. Relay A -> Relay B (directional: first clicked sends to second clicked).
+        useWandOn(helper, player, wand, relayAPos);
+        useWandOn(helper, player, wand, relayBPos);
+        var relayA = helper.getBlockEntity(relayAPos, MercuryFluxRelayBlockEntity.class);
+        var relayB = helper.getBlockEntity(relayBPos, MercuryFluxRelayBlockEntity.class);
+        helper.assertTrue(helper.absolutePos(relayBPos).equals(relayA.getBeamTargetPos()),
+                "Relay A must be linked to relay B");
+        helper.assertTrue(relayB.getBeamTargetPos() == null, "Relay B must not be linked back to relay A");
+
+        // 3. Loop prevention: Relay B -> Relay A must be rejected.
+        useWandOn(helper, player, wand, relayBPos);
+        useWandOn(helper, player, wand, relayAPos);
+        helper.assertTrue(relayB.getBeamTargetPos() == null, "Loop link from relay B to relay A must be rejected");
+        // Cancel pending link with sneak-click.
+        player.setShiftKeyDown(true);
+        useWandOn(helper, player, wand, relayBPos);
+        player.setShiftKeyDown(false);
+        helper.assertTrue(MercurialWandItem.getPendingLink(wand) == null, "Sneak-click must cancel pending link");
+
+        // 4. Receiver -> Relay B (reverse order: target first, sender second).
+        useWandOn(helper, player, wand, receiverPos);
+        useWandOn(helper, player, wand, relayBPos);
+        helper.assertTrue(helper.absolutePos(receiverPos).equals(relayB.getBeamTargetPos()),
+                "Clicking receiver then relay B must link relay B -> receiver");
+
+        // 5. Excitation coil -> Receiver (both orders work).
+        useWandOn(helper, player, wand, coilPos);
+        useWandOn(helper, player, wand, receiverPos);
+        var coil = helper.getBlockEntity(coilPos, ExcitationCoilBlockEntity.class);
+        helper.assertTrue(helper.absolutePos(receiverPos).equals(coil.getBeamTargetPos()),
+                "Clicking excitation coil then receiver must link coil -> receiver");
+
+        // Retarget coil by clicking relay A then coil (target first, sender second).
+        useWandOn(helper, player, wand, relayAPos);
+        useWandOn(helper, player, wand, coilPos);
+        helper.assertTrue(helper.absolutePos(relayAPos).equals(coil.getBeamTargetPos()),
+                "Clicking relay A then excitation coil must link coil -> relay A");
+
+        helper.succeed();
+    }
+
+    private static void useWandOn(GameTestHelper helper, Player player,
+                                  ItemStack wand, BlockPos relPos) {
+        BlockPos absPos = helper.absolutePos(relPos);
+        BlockHitResult hit = new BlockHitResult(Vec3.atCenterOf(absPos), Direction.UP, absPos, false);
+        wand.getItem().onItemUseFirst(wand, new UseOnContext(player, InteractionHand.MAIN_HAND, hit));
     }
 
     // --- Helpers ---

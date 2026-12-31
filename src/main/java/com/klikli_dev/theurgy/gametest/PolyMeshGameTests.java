@@ -49,7 +49,8 @@ public class PolyMeshGameTests {
                 new ExpectedMesh("mercury_flux_receiver", "base", 64, false, 2),
                 new ExpectedMesh("mercury_flux_receiver", "head", 144, false, 0),
                 new ExpectedMesh("mercury_flux_receiver", "lens", 56, true, 0),
-                new ExpectedMesh("flux_coil", "windings", 128, false, 0)
+                new ExpectedMesh("flux_coil", "windings", 128, false, 0),
+                new ExpectedMesh("flux_coil", "core_glow", 24, true, 0)
         );
         for (ExpectedMesh entry : expected) {
             try {

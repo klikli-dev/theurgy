@@ -32,12 +32,14 @@ public class CatalysationApparatusEntry extends EntryProvider {
                 .withItem(Ingredient.of(ItemRegistry.EXCITATION_COIL.get()))
                 .withText(this.context().pageText()));
         this.pageText("""
-                        The **Mercury Catalyst** is a free-form multiblock that turns mercury into **Mercury Flux** faster than the legacy single-block {0}.
+                        The **Mercury Catalyst** turns mercury into **Mercury Flux** faster than the legacy single-block {0}.
                         \\
-                        Place at least one {1} and at least one {2} touching or connected with brass pipes. Right-click a coil with a mercury shard to start; it converts **800 flux** from a shard and **3200 flux** from a crystal at **40 flux per tick per coil**, twice the legacy rate, with the same total flux as before.
+                        Place an {1} and link it with a {2} to a {3} (for example mounted on a {4}). Right-click the coil with a mercury shard to start; it converts **800 flux** from a shard and **3200 flux** from a crystal at **40 flux per tick per coil**, twice the legacy rate, beaming the flux straight to its linked receiver.
                         """,
                 this.itemLink(ItemRegistry.MERCURY_CATALYST.get()),
                 this.itemLink(ItemRegistry.EXCITATION_COIL.get()),
+                this.itemLink(ItemRegistry.MERCURIAL_WAND.get()),
+                this.itemLink(ItemRegistry.MERCURY_FLUX_RECEIVER.get()),
                 this.itemLink(ItemRegistry.MERCURY_FLUX_BATTERY.get()));
 
         this.page("minimal_build", () -> BookMultiblockPageModel.create()
@@ -49,9 +51,8 @@ public class CatalysationApparatusEntry extends EntryProvider {
                 .withText(this.context().pageText()));
         this.pageTitle("Parallel Coils & Grinders");
         this.pageText("""
-                        Every {0} in the network works in parallel with its own job. Generated flux goes straight into the network battery bank(s).
-                        \\
-                        Adding an optional {1} powered by a drive belt pre-grinds the input:
+                        An {0} works on its own, or you can pipe multiple coils together with an optional {1} powered by a drive belt to form a larger catalyst:
+                        - Every coil in the piped network works in parallel with its own job and beams flux to its own linked receiver.
                         - Ground items convert 50% faster and yield **+{2}% more flux** (800 -> 1000 per shard).
                         - Extra connected grinders speed the grinding stage with diminishing returns ({3}).
                         - An absent or unpowered grinder never blocks the machine; raw input still converts at the normal rate.
@@ -64,12 +65,11 @@ public class CatalysationApparatusEntry extends EntryProvider {
         this.page("banks", () -> BookTextPageModel.create()
                 .withTitle(this.context().pageTitle())
                 .withText(this.context().pageText()));
-        this.pageTitle("Banks, Redstone & Pausing");
+        this.pageTitle("Receivers, Redstone & Pausing");
         this.pageText("""
-                        - If the battery bank is full, generation pauses without losing waiting input or job progress, and resumes when space is free.
-                        - Several separate battery banks in one network are filled fairly; a full bank share is redistributed to the others.
+                        - If the linked receiver or the battery behind it is full, generation pauses without losing waiting input or job progress, and resumes automatically when space is free.
+                        - Each coil beams independently to its linked receiver, relay, or transmitter within 16 blocks with clear line of sight.
                         - A redstone signal pauses an excitation coil. Breaking a coil returns its waiting input items; the source item of a running job is returned only while no flux has been delivered yet. Once conversion has stored flux, breaking the coil does not return the item and the undelivered remainder is lost.
-                        - A battery bank must belong to this machine only. Sharing a bank with another machine type shows a diagnostic hint; give each machine its own bank.
                         """);
 
         this.page("full_build", () -> BookMultiblockPageModel.create()

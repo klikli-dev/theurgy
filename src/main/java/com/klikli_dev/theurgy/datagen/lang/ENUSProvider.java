@@ -287,10 +287,11 @@ public class ENUSProvider extends AbstractModonomiconLanguageProvider implements
         this.add("theurgy.apparatus.role.mercury_flux_battery", "Mercury Flux Battery");
         this.add("theurgy.apparatus.role.excitation_coil", "Excitation Coil");
         this.add("theurgy.apparatus.machine.catalysation", "Mercury Catalyst");
-        this.add("theurgy.apparatus.catalysation.status.parts", "Excitation Coils: %s, Grinders: %s, Battery Banks: %s, Active Jobs: %s");
+        this.add("theurgy.apparatus.catalysation.status.parts", "Excitation Coils: %s, Grinders: %s, Linked Coils: %s, Active Jobs: %s");
         this.add("theurgy.apparatus.catalysation.status.rate", "Output: %s");
-        this.add("theurgy.apparatus.catalysation.hud.status", "%s flux/t, %s active job(s), %s battery bank(s)");
-        this.add("theurgy.apparatus.catalysation.blocked.bank_full", "The battery bank is full. Generation resumes once the bank has drained somewhat.");
+        this.add("theurgy.apparatus.catalysation.hud.status", "%s flux/t, %s active job(s), %s linked coil(s)");
+        this.add("theurgy.apparatus.catalysation.blocked.bank_full", "The linked receiver is full. Generation resumes once space is free.");
+        this.add("theurgy.apparatus.catalysation.blocked.no_target", "No linked receiver. Use a Mercurial Wand to link to a Mercury Flux Receiver.");
         this.add("theurgy.apparatus.catalysation.blocked.redstone", "Redstone signal pauses all excitation coils.");
         this.add("theurgy.apparatus.catalysation.blocked.unknown_item", "This item cannot be catalysed.");
         this.add("theurgy.apparatus.catalysation.diagnostic.shared_bank", "This battery bank is shared with another machine (%s). Give each machine its own separate battery bank.");
@@ -777,13 +778,12 @@ public class ENUSProvider extends AbstractModonomiconLanguageProvider implements
 
         this.addBlock(BlockRegistry.EXCITATION_COIL, "Excitation Coil");
         this.addTooltip(BlockRegistry.EXCITATION_COIL.get()::asItem,
-                "Controller of the Mercury Catalyst multiblock. Converts a mercury shard into 800 flux at 40 flux/tick, twice the legacy catalyst.",
-                "Place it next to or piped to a Mercury Flux Battery bank. More coils work in parallel; a powered Grinder pre-grinds for more speed and +25% flux.",
+                "Converts a mercury shard into 800 flux at 40 flux/tick, twice the legacy catalyst, and beams it to a linked Mercury Flux Receiver.",
+                "Works standalone or piped to more coils and an optional powered Grinder (+25% flux and faster conversion).",
                 this.f("""
-                                {0} with mercury shards (or use hoppers) to insert them.
-                                {1} the front with an empty hand to take waiting input out.
-                                The generated flux goes straight into the network battery bank(s).
-                                """, this.green("Right-Click"), this.green("Right-Click")));
+                                {0} with a Mercurial Wand to link the coil to a Mercury Flux Receiver (for example on a battery).
+                                {1} with mercury shards (or use hoppers) to insert them; {2} the front with an empty hand to take waiting input out.
+                                """, this.green("Right-Click"), this.green("Right-Click"), this.green("Right-Click")));
 
         this.addBlock(BlockRegistry.MERCURY_CAPACITOR, "Mercury Capacitor");
         this.addTooltip(BlockRegistry.MERCURY_CAPACITOR.get()::asItem,
@@ -795,7 +795,7 @@ public class ENUSProvider extends AbstractModonomiconLanguageProvider implements
         this.addTooltip(BlockRegistry.MERCURY_FLUX_BATTERY.get()::asItem,
                 "A tall mercury flux storage tank that stores 500,000 mercury flux per block.",
                 "Face-adjacent batteries merge into one bank of any shape (up to 256 blocks), sharing storage and capacity. Faces touching the legacy Mercury Capacitor are inert; route flux through a transmitter, relay or connector.",
-                "Outer faces can be input, output, both or none; a redstone signal disables that block's own faces. A Mercury Flux Receiver, a mounted transmitter, relay or flux connector, a brass pipe, or an excitation coil beside or above the battery show the standard pipe port on that face.");
+                "Outer faces can be input, output, both or none; a redstone signal disables that block's own faces. A Mercury Flux Receiver, a mounted transmitter, relay or flux connector, or a brass pipe show the standard pipe port on that face.");
 
         this.addBlock(BlockRegistry.CALORIC_FLUX_EMITTER, "Caloric Flux Emitter");
         this.addTooltip(BlockRegistry.CALORIC_FLUX_EMITTER.get()::asItem,
@@ -1674,6 +1674,7 @@ public class ENUSProvider extends AbstractModonomiconLanguageProvider implements
         var wandUsage = this.f("""
                         {0} a connector to cycle the side of the target block it uses.
                         {0} a mercury capacitor or battery face to cycle its input/output mode.
+                        {0} a mercury flux transmitter, relay, excitation coil, or receiver to link beams.
                         """,
                 this.green("Right-Click")
         );
@@ -1692,6 +1693,14 @@ public class ENUSProvider extends AbstractModonomiconLanguageProvider implements
         this.add(TheurgyConstants.I18n.Message.MERCURIAL_WAND_TARGET_INVENTORY, "inventory");
         this.add(TheurgyConstants.I18n.Message.MERCURIAL_WAND_TARGET_TANK, "tank");
         this.add(TheurgyConstants.I18n.Message.MERCURIAL_WAND_TARGET_FLUX, "mercury flux storage");
+        this.add(TheurgyConstants.I18n.Message.MERCURIAL_WAND_LINK_START, "Selected %s — right-click a target or sender to link (sneak-click to cancel).");
+        this.add(TheurgyConstants.I18n.Message.MERCURIAL_WAND_LINK_SUCCESS, "Linked %s -> %s");
+        this.add(TheurgyConstants.I18n.Message.MERCURIAL_WAND_LINK_CANCELLED, "Mercury flux link cancelled.");
+        this.add(TheurgyConstants.I18n.Message.MERCURIAL_WAND_LINK_WRONG_DIMENSION, "Both endpoints must be in the same dimension.");
+        this.add(TheurgyConstants.I18n.Message.MERCURIAL_WAND_LINK_OUT_OF_RANGE, "Target is out of range (max %s blocks).");
+        this.add(TheurgyConstants.I18n.Message.MERCURIAL_WAND_LINK_INVALID_PAIR, "Cannot link these two blocks.");
+        this.add(TheurgyConstants.I18n.Message.MERCURIAL_WAND_LINK_HUD_PROMPT, "Right-click to link mercury flux");
+        this.add(TheurgyConstants.I18n.Message.MERCURIAL_WAND_LINK_HUD_PENDING, "Linking from %s");
         this.add("theurgy.side_mode.none", "None");
         this.add("theurgy.side_mode.input", "Input");
         this.add("theurgy.side_mode.output", "Output");

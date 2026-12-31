@@ -103,7 +103,6 @@ public class WireRenderer {
         this.renderPreview(minecraft, poseStack, buffer, lineWidth);
         poseStack.popPose();
         bufferSource.endBatch(renderType);
-        WirePulseRenderer.get().onRenderLevelStage(event);
     }
 
     private void renderPreview(Minecraft minecraft, PoseStack poseStack, VertexConsumer buffer, float lineWidth) {

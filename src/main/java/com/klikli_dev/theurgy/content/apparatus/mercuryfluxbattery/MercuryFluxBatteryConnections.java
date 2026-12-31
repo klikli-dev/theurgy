@@ -8,7 +8,6 @@ import com.klikli_dev.theurgy.content.apparatus.logisticsmercuryfluxconnector.Lo
 import com.klikli_dev.theurgy.content.apparatus.mercuryfluxreceiver.MercuryFluxReceiverBlock;
 import com.klikli_dev.theurgy.content.apparatus.mercuryfluxrelay.MercuryFluxRelayBlock;
 import com.klikli_dev.theurgy.content.apparatus.mercuryfluxtransmitter.MercuryFluxTransmitterBlock;
-import com.klikli_dev.theurgy.content.apparatus.multiblock.catalysation.ExcitationCoilBlock;
 import com.klikli_dev.theurgy.content.apparatus.multiblock.pipe.ApparatusPipe;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
@@ -58,9 +57,6 @@ public final class MercuryFluxBatteryConnections {
         if (state.getValue(MercuryFluxBatteryBlock.PROPERTY_BY_DIRECTION.get(face))
                 || neighbourState.getBlock() instanceof MercuryFluxBatteryBlock) {
             return ConnectionType.BATTERY;
-        }
-        if (neighbourState.getBlock() instanceof ExcitationCoilBlock) {
-            return face == Direction.DOWN ? ConnectionType.NONE : ConnectionType.PIPE;
         }
         if (MercuryFluxReceiverBlock.isAttachedTo(neighbourState, face)) {
             return ConnectionType.PIPE;

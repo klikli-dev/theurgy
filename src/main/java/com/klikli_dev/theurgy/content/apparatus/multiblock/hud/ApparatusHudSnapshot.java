@@ -531,10 +531,12 @@ public record ApparatusHudSnapshot(
 
         if (controller != null) {
             for (ApparatusMachineType.AdjacencyRule rule : controller.getMachineType().adjacencyRules()) {
-                if (network.getPartsWithRole(rule.source()).contains(pos)
-                        && !network.getPartsWithRole(rule.target()).contains(pos.relative(rule.direction()))) {
-                    return Optional.of(Component.translatable("theurgy.apparatus.hud.error.adjacency",
-                            rule.target().displayName(), rule.direction().getSerializedName()));
+                if (network.getPartsWithRole(rule.source()).contains(pos)) {
+                    Direction worldDirection = rule.worldDirection(state);
+                    if (!network.getPartsWithRole(rule.target()).contains(pos.relative(worldDirection))) {
+                        return Optional.of(Component.translatable("theurgy.apparatus.hud.error.adjacency",
+                                rule.target().displayName(), worldDirection.getSerializedName()));
+                    }
                 }
             }
         }

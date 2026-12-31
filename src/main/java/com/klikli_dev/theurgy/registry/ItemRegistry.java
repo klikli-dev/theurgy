@@ -307,7 +307,8 @@ public class ItemRegistry {
     public static final DeferredItem<BlockItem> EXCITATION_COIL =
             ITEMS.registerItem("excitation_coil", p -> new ApparatusGeoBlockItem(
                     BlockRegistry.EXCITATION_COIL.get(), p.useBlockDescriptionPrefix(),
-                    () -> ApparatusGeoModel.single("excitation_coil"), false, false, 1.0F, Set.of("shard"), null));
+                    () -> ApparatusGeoModel.single("excitation_coil"), false, false, 1.0F,
+                    Set.of("shard", "pipe_flange_east", "pipe_flange_west", "pipe_flange_south"), null));
     public static final DeferredItem<BlockItem> REFORMATION_STILL =
             ITEMS.registerItem("reformation_still", p -> ApparatusGeoBlockItem.withGlassAndHiddenBones(
                     BlockRegistry.REFORMATION_STILL.get(), p.useBlockDescriptionPrefix(), "reformation_still",

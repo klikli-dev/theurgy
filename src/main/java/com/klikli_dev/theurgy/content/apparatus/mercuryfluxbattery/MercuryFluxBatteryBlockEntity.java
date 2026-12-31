@@ -141,9 +141,9 @@ public class MercuryFluxBatteryBlockEntity extends ApparatusPartBlockEntity impl
             this.sideAwareStorages.put(direction, new SideAwareMercuryFluxHandler(direction));
         }
 
-        // Default: TOP and BOTTOM are OUTPUT (push flux up/down), other sides are INPUT (receive flux)
-        this.sideModes.put(Direction.UP, SideMode.OUTPUT);
-        this.sideModes.put(Direction.DOWN, SideMode.OUTPUT);
+        // Default: TOP and BOTTOM are BOTH (allow receivers and transmitters), horizontal sides are INPUT (receive flux)
+        this.sideModes.put(Direction.UP, SideMode.BOTH);
+        this.sideModes.put(Direction.DOWN, SideMode.BOTH);
         this.sideModes.put(Direction.NORTH, SideMode.INPUT);
         this.sideModes.put(Direction.SOUTH, SideMode.INPUT);
         this.sideModes.put(Direction.EAST, SideMode.INPUT);

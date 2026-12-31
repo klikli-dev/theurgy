@@ -17,18 +17,23 @@
     "c": {
       "type": "modonomicon:block",
       "block": "theurgy:mercury_flux_battery"
+    },
+    "r": {
+      "type": "modonomicon:block",
+      "block": "theurgy:mercury_flux_receiver",
+      "display": "theurgy:mercury_flux_receiver[facing=west]"
     }
   },
   "pattern": [
     [
-      "____",
-      "_0c_",
-      "____"
+      "______",
+      "_0_rc_",
+      "______"
     ],
     [
-      "*+*+",
-      "+*+*",
-      "*+*+"
+      "*+*+*+",
+      "+*+*+*",
+      "*+*+*+"
     ]
   ]
 }

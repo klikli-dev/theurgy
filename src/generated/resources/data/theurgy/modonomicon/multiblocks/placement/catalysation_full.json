@@ -31,18 +31,23 @@
     "p": {
       "type": "modonomicon:block",
       "block": "theurgy:brass_pipe"
+    },
+    "r": {
+      "type": "modonomicon:block",
+      "block": "theurgy:mercury_flux_receiver",
+      "display": "theurgy:mercury_flux_receiver[facing=west]"
     }
   },
   "pattern": [
     [
-      "_________",
-      "_0cpgp1c_",
-      "_________"
+      "__________",
+      "_0pgp1_rc_",
+      "__________"
     ],
     [
-      "*+*+*+*+*",
-      "+*+*+*+*+",
-      "*+*+*+*+*"
+      "*+*+*+*+*+",
+      "+*+*+*+*+*",
+      "*+*+*+*+*+"
     ]
   ]
 }

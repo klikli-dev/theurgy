@@ -53,31 +53,37 @@ public final class MercuryFluxBeamGeometry {
     }
 
     /**
-     * @param beam the core, sheath, helix and cap quads, drawn with the streak texture
-     * @param glow camera-facing impact and source halo quads, drawn with the radial glow texture
+     * @param core continuous inner ray and soft outer sheath ribbons, drawn with the soft glow gradient texture
+     * @param beam the twisting outer helix ribbons, drawn with the streak texture
+     * @param glow camera-facing impact and source halo quads plus end caps, drawn with the radial glow texture
      */
-    public record BeamMesh(List<Quad> beam, List<Quad> glow) {
+    public record BeamMesh(List<Quad> core, List<Quad> beam, List<Quad> glow) {
     }
 
     public static BeamMesh build(Vec3 source, Vec3 target, float time, float intensity, Vec3 cameraPos) {
         float clampedIntensity = Mth.clamp(intensity, 0.0F, 1.0F);
         if (clampedIntensity <= 0.001F || source.distanceToSqr(target) < 1.0e-6) {
-            return new BeamMesh(List.of(), List.of());
+            return new BeamMesh(List.of(), List.of(), List.of());
         }
 
-        List<Quad> beam = new ArrayList<>(512);
+        List<Quad> core = new ArrayList<>(128);
+        List<Quad> beam = new ArrayList<>(384);
         List<Quad> glow = new ArrayList<>(16);
         double length = source.distanceTo(target);
         int coreSegments = Mth.clamp((int) Math.ceil(length * CORE_SEGMENTS_PER_BLOCK), CORE_MIN_SEGMENTS, CORE_MAX_SEGMENTS);
         double turns = Mth.clamp(length * HELIX_TURNS_PER_BLOCK, 1.0, HELIX_MAX_TURNS);
         int helixSegments = Mth.clamp((int) Math.ceil(turns * HELIX_SEGMENTS_PER_TURN), HELIX_MIN_SEGMENTS, HELIX_MAX_SEGMENTS);
 
-        addCore(beam, source, target, time, clampedIntensity, coreSegments);
-        addSheath(beam, source, target, time, clampedIntensity, Math.max(4, coreSegments / 2));
+        addCore(core, source, target, time, clampedIntensity, cameraPos, coreSegments);
+        addSheath(core, source, target, time, clampedIntensity, cameraPos, coreSegments);
         addHelices(beam, source, target, time, clampedIntensity, cameraPos, helixSegments, length, turns);
         addCoreEndCaps(glow, source, target, time, clampedIntensity);
         addImpactGlow(glow, source, target, time, clampedIntensity, cameraPos);
-        return new BeamMesh(Collections.unmodifiableList(beam), Collections.unmodifiableList(glow));
+        return new BeamMesh(
+                Collections.unmodifiableList(core),
+                Collections.unmodifiableList(beam),
+                Collections.unmodifiableList(glow)
+        );
     }
 
     /**
@@ -183,79 +189,74 @@ public final class MercuryFluxBeamGeometry {
     }
 
     private static int coreColor(float p, float intensity) {
-        int rgb = mixRgb(CYAN, WHITE_CYAN, Mth.clamp((p - 0.25F) / 0.55F, 0.0F, 1.0F));
-        int alpha = Math.round((150.0F + 105.0F * p) * intensity);
-        return tint(rgb, alpha, 0.76F + 0.34F * p);
+        int rgb = mixRgb(CYAN, WHITE_CYAN, 0.35F + 0.65F * p);
+        int alpha = Math.round((185.0F + 65.0F * p) * intensity);
+        return tint(rgb, alpha, 0.88F + 0.12F * p);
     }
 
-    private static void addCore(List<Quad> out, Vec3 source, Vec3 target, float time, float intensity, int segments) {
-        int sides = 4;
+    private static Vec3 ribbonRight(Vec3 point, Frame frame, Vec3 cameraPos) {
+        Vec3 viewDir = cameraPos.subtract(point);
+        double viewLength = viewDir.length();
+        viewDir = viewLength < 1.0e-5 ? frame.side : viewDir.scale(1.0 / viewLength);
+        Vec3 right = frame.tangent.cross(viewDir);
+        return right.lengthSqr() < 1.0e-8 ? frame.side : right.normalize();
+    }
+
+    private static void addCore(List<Quad> out, Vec3 source, Vec3 target, float time, float intensity,
+                                Vec3 cameraPos, int segments) {
         Vec3[] centers = sampleCenters(source, target, time, segments);
         Frame[] frames = frames(centers);
+        Vec3[] rights = new Vec3[segments + 1];
+        int[] colors = new int[segments + 1];
+        for (int i = 0; i <= segments; i++) {
+            double t = (double) i / segments;
+            float p = pulse(t, time);
+            double halfWidth = CORE_RADIUS * 1.45 * (0.88 + 0.24 * p);
+            rights[i] = ribbonRight(centers[i], frames[i], cameraPos).scale(halfWidth);
+            colors[i] = coreColor(p, intensity);
+        }
         for (int segment = 0; segment < segments; segment++) {
-            double t0 = (double) segment / segments;
-            double t1 = (double) (segment + 1) / segments;
-            Frame f0 = frames[segment];
-            Frame f1 = frames[segment + 1];
-            Vec3 c0 = centers[segment];
-            Vec3 c1 = centers[segment + 1];
-            float p0 = pulse(t0, time);
-            float p1 = pulse(t1, time);
-            float r0 = (float) CORE_RADIUS * (0.72F + 0.68F * p0);
-            float r1 = (float) CORE_RADIUS * (0.72F + 0.68F * p1);
-            int color0 = coreColor(p0, intensity);
-            int color1 = coreColor(p1, intensity);
-            for (int side = 0; side < sides; side++) {
-                double a = 2.0 * Math.PI * side / sides;
-                double b = 2.0 * Math.PI * (side + 1) / sides;
-                Vec3 off0a = f0.side.scale(Math.cos(a) * r0).add(f0.normal.scale(Math.sin(a) * r0));
-                Vec3 off0b = f0.side.scale(Math.cos(b) * r0).add(f0.normal.scale(Math.sin(b) * r0));
-                Vec3 off1a = f1.side.scale(Math.cos(a) * r1).add(f1.normal.scale(Math.sin(a) * r1));
-                Vec3 off1b = f1.side.scale(Math.cos(b) * r1).add(f1.normal.scale(Math.sin(b) * r1));
-                Vec3 n0 = f0.side.scale(Math.cos(a)).add(f0.normal.scale(Math.sin(a))).normalize();
-                Vec3 n0b = f0.side.scale(Math.cos(b)).add(f0.normal.scale(Math.sin(b))).normalize();
-                Vec3 n1 = f1.side.scale(Math.cos(a)).add(f1.normal.scale(Math.sin(a))).normalize();
-                Vec3 n1b = f1.side.scale(Math.cos(b)).add(f1.normal.scale(Math.sin(b))).normalize();
-                out.add(new Quad(
-                        new Vertex(c0.add(off0a), color0, 0.0F, (float) t0, n0),
-                        new Vertex(c0.add(off0b), color0, 1.0F, (float) t0, n0b),
-                        new Vertex(c1.add(off1b), color1, 1.0F, (float) t1, n1b),
-                        new Vertex(c1.add(off1a), color1, 0.0F, (float) t1, n1)));
-            }
+            int i0 = segment;
+            int i1 = segment + 1;
+            float v0 = (float) i0 / segments;
+            float v1 = (float) i1 / segments;
+            Vec3 n = frames[i0].tangent.cross(centers[i0].subtract(cameraPos));
+            n = n.lengthSqr() < 1.0e-8 ? frames[i0].normal : n.normalize();
+            out.add(new Quad(
+                    new Vertex(centers[i0].subtract(rights[i0]), colors[i0], 0.0F, v0, n),
+                    new Vertex(centers[i0].add(rights[i0]), colors[i0], 1.0F, v0, n),
+                    new Vertex(centers[i1].add(rights[i1]), colors[i1], 1.0F, v1, n),
+                    new Vertex(centers[i1].subtract(rights[i1]), colors[i1], 0.0F, v1, n)));
         }
     }
 
-    private static void addSheath(List<Quad> out, Vec3 source, Vec3 target, float time, float intensity, int segments) {
-        int sides = 4;
+    private static void addSheath(List<Quad> out, Vec3 source, Vec3 target, float time, float intensity,
+                                  Vec3 cameraPos, int segments) {
         Vec3[] centers = sampleCenters(source, target, time, segments);
         Frame[] frames = frames(centers);
+        Vec3[] rights = new Vec3[segments + 1];
+        int[] colors = new int[segments + 1];
+        for (int i = 0; i <= segments; i++) {
+            double t = (double) i / segments;
+            double envelope = Math.sqrt(Math.max(0.0, Math.sin(Math.PI * t)));
+            float p = pulse(t, time);
+            double halfWidth = SHEATH_RADIUS * 1.5 * (0.45 + 0.55 * envelope);
+            rights[i] = ribbonRight(centers[i], frames[i], cameraPos).scale(halfWidth);
+            colors[i] = tint(mixRgb(VIOLET, CYAN, 0.35F + 0.35F * p),
+                    Math.round((45.0F + 40.0F * p) * intensity), 0.90F + 0.10F * p);
+        }
         for (int segment = 0; segment < segments; segment++) {
-            double t0 = (double) segment / segments;
-            double t1 = (double) (segment + 1) / segments;
-            Frame f0 = frames[segment];
-            Frame f1 = frames[segment + 1];
-            Vec3 c0 = centers[segment];
-            Vec3 c1 = centers[segment + 1];
-            double radius = SHEATH_RADIUS * Math.sqrt(Math.max(0.0, Math.sin(Math.PI * t0)));
-            double radius1 = SHEATH_RADIUS * Math.sqrt(Math.max(0.0, Math.sin(Math.PI * t1)));
-            float p0 = pulse(t0, time);
-            float p1 = pulse(t1, time);
-            int color0 = tint(mixRgb(VIOLET, CYAN, 0.35F * p0), Math.round((12.0F + 34.0F * p0) * intensity), 0.9F + 0.15F * p0);
-            int color1 = tint(mixRgb(VIOLET, CYAN, 0.35F * p1), Math.round((12.0F + 34.0F * p1) * intensity), 0.9F + 0.15F * p1);
-            for (int side = 0; side < sides; side++) {
-                double a = 2.0 * Math.PI * side / sides + time * 0.03;
-                double b = 2.0 * Math.PI * (side + 1) / sides + time * 0.03;
-                Vec3 o0a = f0.side.scale(Math.cos(a) * radius).add(f0.normal.scale(Math.sin(a) * radius));
-                Vec3 o0b = f0.side.scale(Math.cos(b) * radius).add(f0.normal.scale(Math.sin(b) * radius));
-                Vec3 o1a = f1.side.scale(Math.cos(a) * radius1).add(f1.normal.scale(Math.sin(a) * radius1));
-                Vec3 o1b = f1.side.scale(Math.cos(b) * radius1).add(f1.normal.scale(Math.sin(b) * radius1));
-                Vec3 n = f0.side.scale(Math.cos(a)).add(f0.normal.scale(Math.sin(a))).normalize();
-                out.add(new Quad(
-                        new Vertex(c0.add(o0a), color0, 0.0F, (float) t0, n),
-                        new Vertex(c0.add(o0b), color0, 1.0F, (float) t0, n),
-                        new Vertex(c1.add(o1b), color1, 1.0F, (float) t1, n),
-                        new Vertex(c1.add(o1a), color1, 0.0F, (float) t1, n)));
-            }
+            int i0 = segment;
+            int i1 = segment + 1;
+            float v0 = (float) i0 / segments;
+            float v1 = (float) i1 / segments;
+            Vec3 n = frames[i0].tangent.cross(centers[i0].subtract(cameraPos));
+            n = n.lengthSqr() < 1.0e-8 ? frames[i0].normal : n.normalize();
+            out.add(new Quad(
+                    new Vertex(centers[i0].subtract(rights[i0]), colors[i0], 0.0F, v0, n),
+                    new Vertex(centers[i0].add(rights[i0]), colors[i0], 1.0F, v0, n),
+                    new Vertex(centers[i1].add(rights[i1]), colors[i1], 1.0F, v1, n),
+                    new Vertex(centers[i1].subtract(rights[i1]), colors[i1], 0.0F, v1, n)));
         }
     }
 

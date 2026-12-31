@@ -4,7 +4,6 @@
 
 package com.klikli_dev.theurgy.content.apparatus.multiblock.catalysation;
 
-import com.klikli_dev.theurgy.content.apparatus.mercuryfluxbattery.MercuryFluxBatteryBlock;
 import com.klikli_dev.theurgy.content.apparatus.multiblock.ApparatusBlock;
 import com.klikli_dev.theurgy.content.apparatus.multiblock.ApparatusDiagnostics;
 import com.klikli_dev.theurgy.content.apparatus.multiblock.ApparatusNetwork;
@@ -44,11 +43,11 @@ import org.jetbrains.annotations.Nullable;
 import java.util.Set;
 
 /**
- * Excitation coil: the controller of the Mercury Catalyst (catalysation) multiblock. It accepts items matching the
- * catalysation recipes by hand, hopper or logistics and stores the generated mercury flux directly in the battery
- * bank(s) of its network.
+ * Excitation coil: the controller of the Mercury Catalyst (catalysation) apparatus. It accepts items matching the
+ * catalysation recipes by hand, hopper or logistics and beams the generated mercury flux to a linked mercury flux
+ * receiver (or relay/transmitter).
  * <p>
- * North-facing model with pipe sockets on east, west and south. Touching a mercury flux battery directly also links it.
+ * North-facing model with pipe sockets on east, west and south for connecting grinders or additional coils.
  */
 public class ExcitationCoilBlock extends Block implements EntityBlock, ApparatusBlock {
 
@@ -67,11 +66,6 @@ public class ExcitationCoilBlock extends Block implements EntityBlock, Apparatus
     @Override
     protected RenderShape getRenderShape(BlockState state) {
         return RenderShape.INVISIBLE;
-    }
-
-    @Override
-    public boolean connectsDirectlyTo(BlockState state, Direction direction, BlockState neighbourState) {
-        return neighbourState.getBlock() instanceof MercuryFluxBatteryBlock;
     }
 
     @Override

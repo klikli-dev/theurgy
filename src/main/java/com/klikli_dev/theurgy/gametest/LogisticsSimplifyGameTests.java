@@ -233,13 +233,13 @@ public class LogisticsSimplifyGameTests {
 
             useWandOn(helper, player, batteryPos, Direction.UP);
             var battery = helper.getBlockEntity(batteryPos, MercuryFluxBatteryBlockEntity.class);
-            helper.assertTrue(battery.getSideMode(Direction.UP) == SideMode.BOTH, "Battery UP should cycle OUTPUT to BOTH");
-            useWandOn(helper, player, batteryPos, Direction.UP);
             helper.assertTrue(battery.getSideMode(Direction.UP) == SideMode.NONE, "Battery UP should cycle BOTH to NONE");
             useWandOn(helper, player, batteryPos, Direction.UP);
             helper.assertTrue(battery.getSideMode(Direction.UP) == SideMode.INPUT, "Battery UP should cycle NONE to INPUT");
             useWandOn(helper, player, batteryPos, Direction.UP);
             helper.assertTrue(battery.getSideMode(Direction.UP) == SideMode.OUTPUT, "Battery UP should cycle INPUT to OUTPUT");
+            useWandOn(helper, player, batteryPos, Direction.UP);
+            helper.assertTrue(battery.getSideMode(Direction.UP) == SideMode.BOTH, "Battery UP should cycle OUTPUT to BOTH");
 
             var stack = player.getMainHandItem();
             var stoneHit = new BlockHitResult(Vec3.atCenterOf(helper.absolutePos(stonePos)), Direction.UP,

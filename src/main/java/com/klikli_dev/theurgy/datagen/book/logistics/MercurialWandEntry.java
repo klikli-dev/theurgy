@@ -49,6 +49,9 @@ public class MercurialWandEntry extends EntryProvider {
                 \\
                 \\
                 Right-click a mercury capacitor or battery face to cycle its input/output mode.
+                \\
+                \\
+                Right-click a mercury flux transmitter, relay, excitation coil, or receiver, then right-click its partner to link them directly in the world. Sneak-click to cancel.
                 """
         );
 

@@ -62,7 +62,7 @@ public class MercuryFluxBatteryEntry extends EntryProvider {
                         - [#](ad03fc)BOTH[#]() - Both receives and pushes
                         - [#](808080)NONE[#]() - No interaction
                         
-                        By default UP/DOWN are OUTPUT and NORTH/SOUTH/EAST/WEST are INPUT. A redstone signal disables the faces of that block; other unpowered blocks in the same bank keep working.
+                        By default UP/DOWN are BOTH (allowing both receivers and transmitters) and NORTH/SOUTH/EAST/WEST are INPUT. A redstone signal disables the faces of that block; other unpowered blocks in the same bank keep working.
                         
                         Brass pipes, Mercury Flux Receivers, mounted transmitters, relays and Mercurial Flux Connectors, and excitation coils beside or above the battery show the standard pipe port on that face. An excitation coil directly below a battery shows the plain base instead. The legacy Mercury Flux Emitter and the Caloric and Sulfuric Flux Emitters have their own base and get no special battery face. Right-click a battery face with the Mercurial Wand to change the faces.
                         """,

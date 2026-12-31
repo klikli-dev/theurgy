@@ -9,7 +9,6 @@ import com.klikli_dev.theurgy.content.apparatus.multiblock.ApparatusDiagnostics;
 import com.klikli_dev.theurgy.content.apparatus.multiblock.ApparatusNetwork;
 import com.klikli_dev.theurgy.content.apparatus.mercurycapacitor.SideMode;
 import com.klikli_dev.theurgy.content.apparatus.mercuryfluxreceiver.MercuryFluxReceiverHost;
-import com.klikli_dev.theurgy.content.apparatus.multiblock.catalysation.ExcitationCoilBlock;
 import com.klikli_dev.theurgy.registry.BlockEntityRegistry;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
@@ -143,8 +142,7 @@ public class MercuryFluxBatteryBlock extends Block implements EntityBlock, Appar
 
     @Override
     public boolean connectsDirectlyTo(BlockState state, Direction direction, BlockState neighbourState) {
-        return neighbourState.getBlock() instanceof MercuryFluxBatteryBlock
-                || neighbourState.getBlock() instanceof ExcitationCoilBlock;
+        return neighbourState.getBlock() instanceof MercuryFluxBatteryBlock;
     }
 
     /**

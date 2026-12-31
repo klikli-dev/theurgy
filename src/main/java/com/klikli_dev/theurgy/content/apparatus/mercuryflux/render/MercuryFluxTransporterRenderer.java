@@ -18,7 +18,10 @@ import com.mojang.blaze3d.vertex.VertexConsumer;
 import net.minecraft.client.renderer.SubmitNodeCollector;
 import net.minecraft.client.renderer.blockentity.BlockEntityRendererProvider;
 import net.minecraft.client.renderer.feature.ModelFeatureRenderer;
+import net.minecraft.client.renderer.rendertype.RenderType;
 import net.minecraft.client.renderer.rendertype.RenderTypes;
+
+import static com.klikli_dev.theurgy.content.render.RenderTypes.fluxLight;
 import net.minecraft.client.renderer.state.level.CameraRenderState;
 import net.minecraft.client.renderer.texture.OverlayTexture;
 import net.minecraft.core.BlockPos;
@@ -47,8 +50,10 @@ import java.util.function.Predicate;
 public abstract class MercuryFluxTransporterRenderer<T extends MercuryFluxTransporterBlockEntity>
         extends ApparatusGeoBlockRenderer<T> {
 
+    protected static final Identifier SOFT_TEXTURE = Theurgy.loc("textures/effect/mercury_flux_soft.png");
     protected static final Identifier BEAM_TEXTURE = Theurgy.loc("textures/effect/mercury_flux_beam.png");
     protected static final Identifier GLOW_TEXTURE = Theurgy.loc("textures/effect/mercury_flux_glow.png");
+    private static final RenderType CORE_RENDER_TYPE = fluxLight(SOFT_TEXTURE);
 
     public static final DataTicket<Vec3> BEAM_TARGET = DataTicket.create("theurgy_transporter_beam_target", Vec3.class);
     public static final DataTicket<Vec3> BEAM_SOURCE = DataTicket.create("theurgy_transporter_beam_source", Vec3.class);
@@ -184,6 +189,10 @@ public abstract class MercuryFluxTransporterRenderer<T extends MercuryFluxTransp
         Vec3 cameraLocal = cameraWorld.subtract(origin);
 
         MercuryFluxBeamGeometry.BeamMesh mesh = MercuryFluxBeamGeometry.build(sourceLocal, targetLocal, time, fade, cameraLocal);
+        if (!mesh.core().isEmpty()) {
+            submitNodeCollector.submitCustomGeometry(poseStack, CORE_RENDER_TYPE,
+                    (pose, builder) -> drawLightQuads(builder, pose, mesh.core()));
+        }
         if (!mesh.beam().isEmpty()) {
             submitNodeCollector.submitCustomGeometry(poseStack, RenderTypes.entityTranslucent(BEAM_TEXTURE),
                     (pose, builder) -> drawQuads(builder, pose, mesh.beam()));
@@ -192,6 +201,21 @@ public abstract class MercuryFluxTransporterRenderer<T extends MercuryFluxTransp
             submitNodeCollector.submitCustomGeometry(poseStack, RenderTypes.entityTranslucent(GLOW_TEXTURE),
                     (pose, builder) -> drawQuads(builder, pose, mesh.glow()));
         }
+    }
+
+    private static void drawLightQuads(VertexConsumer builder, PoseStack.Pose pose, List<MercuryFluxBeamGeometry.Quad> quads) {
+        for (MercuryFluxBeamGeometry.Quad quad : quads) {
+            putLightVertex(builder, pose, quad.a());
+            putLightVertex(builder, pose, quad.b());
+            putLightVertex(builder, pose, quad.c());
+            putLightVertex(builder, pose, quad.d());
+        }
+    }
+
+    private static void putLightVertex(VertexConsumer builder, PoseStack.Pose pose, MercuryFluxBeamGeometry.Vertex vertex) {
+        builder.addVertex(pose, (float) vertex.pos().x, (float) vertex.pos().y, (float) vertex.pos().z)
+                .setColor(vertex.argb())
+                .setUv(vertex.u(), vertex.v());
     }
 
     private static void drawQuads(VertexConsumer builder, PoseStack.Pose pose, List<MercuryFluxBeamGeometry.Quad> quads) {

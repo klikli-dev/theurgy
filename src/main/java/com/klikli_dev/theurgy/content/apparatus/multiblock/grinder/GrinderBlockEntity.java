@@ -150,9 +150,20 @@ public class GrinderBlockEntity extends ApparatusPartBlockEntity implements Moti
 
     private boolean canAcceptIntoGround(ItemStack inputStack) {
         ItemStack groundStack = ItemUtil.getStack(this.ground, 0);
-        return groundStack.isEmpty()
-                || (ItemStack.isSameItemSameComponents(groundStack, inputStack)
-                && groundStack.getCount() < groundStack.getMaxStackSize());
+        if (groundStack.isEmpty()) {
+            return true;
+        }
+        if (!ItemStack.isSameItemSameComponents(groundStack, inputStack)) {
+            return false;
+        }
+        int limit = groundStack.getMaxStackSize();
+        ApparatusControllerBlockEntity controller = this.getController();
+        if (controller instanceof ExcitationCoilBlockEntity) {
+            ApparatusNetwork scan = controller.getLastScan();
+            int coils = scan != null ? Math.max(1, scan.getPartsWithRole(ApparatusRole.EXCITATION_COIL).size()) : 1;
+            limit = Math.min(limit, coils);
+        }
+        return groundStack.getCount() < limit;
     }
 
     public boolean hasMatchingRecipe(ItemStack stack) {

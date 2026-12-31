@@ -295,13 +295,13 @@ public final class MercuryFluxBatteryGameTests {
         var beA = helper.getBlockEntity(a, MercuryFluxBatteryBlockEntity.class);
         var beB = helper.getBlockEntity(b, MercuryFluxBatteryBlockEntity.class);
 
-        helper.assertTrue(beA.getSideMode(Direction.UP) == SideMode.OUTPUT
-                        && beA.getSideMode(Direction.DOWN) == SideMode.OUTPUT
+        helper.assertTrue(beA.getSideMode(Direction.UP) == SideMode.BOTH
+                        && beA.getSideMode(Direction.DOWN) == SideMode.BOTH
                         && beA.getSideMode(Direction.NORTH) == SideMode.INPUT
                         && beA.getSideMode(Direction.SOUTH) == SideMode.INPUT
                         && beA.getSideMode(Direction.EAST) == SideMode.INPUT
                         && beA.getSideMode(Direction.WEST) == SideMode.INPUT,
-                "Battery default side modes must be UP/DOWN output and sides input");
+                "Battery default side modes must be UP/DOWN BOTH and horizontal sides INPUT");
 
         MercuryFluxHandler north = helper.getLevel().getCapability(CapabilityRegistry.MERCURY_FLUX_HANDLER,
                 helper.absolutePos(a), Direction.NORTH);
@@ -481,9 +481,9 @@ public final class MercuryFluxBatteryGameTests {
         helper.assertTrue(BlockRegistry.MERCURY_FLUX_BATTERY.get().connectsDirectlyTo(
                         helper.getBlockState(batteryPos), Direction.EAST, helper.getBlockState(batteryB)),
                 "Batteries must link directly to each other");
-        helper.assertTrue(BlockRegistry.MERCURY_FLUX_BATTERY.get().connectsDirectlyTo(
+        helper.assertTrue(!BlockRegistry.MERCURY_FLUX_BATTERY.get().connectsDirectlyTo(
                         helper.getBlockState(batteryPos), Direction.UP, helper.getBlockState(coilPos)),
-                "Battery must link directly to an excitation coil");
+                "Battery must not link directly to an excitation coil");
         helper.assertTrue(!BlockRegistry.MERCURY_FLUX_BATTERY.get().requiresPipeConnection(),
                 "Battery must not require a pipe connection");
         helper.assertTrue(!ApparatusControllerBlockEntity.class.isAssignableFrom(MercuryFluxBatteryBlockEntity.class),
@@ -498,38 +498,24 @@ public final class MercuryFluxBatteryGameTests {
 
     public static void generatorFillsBatteryBank(GameTestHelper helper) {
         BlockPos coilPos = new BlockPos(2, 1, 2);
-        BlockPos batteryPos = new BlockPos(3, 1, 2);
+        BlockPos receiverPos = new BlockPos(4, 1, 2);
+        BlockPos batteryPos = new BlockPos(5, 1, 2);
         helper.setBlock(coilPos, BlockRegistry.EXCITATION_COIL.get().defaultBlockState()
                 .setValue(ExcitationCoilBlock.FACING, Direction.NORTH));
         helper.setBlock(batteryPos, BlockRegistry.MERCURY_FLUX_BATTERY.get());
+        helper.setBlock(receiverPos, BlockRegistry.MERCURY_FLUX_RECEIVER.get().defaultBlockState()
+                .setValue(DirectionalBlock.FACING, Direction.WEST));
 
         ExcitationCoilBlockEntity coil = helper.getBlockEntity(coilPos, ExcitationCoilBlockEntity.class);
         coil.rescan();
+        coil.setBeamTarget(helper.absolutePos(receiverPos));
         helper.assertTrue(coil.evaluate(coil.getLastScan()).valid(),
-                "Coil with a battery bank must form a valid machine: " + coil.evaluate(coil.getLastScan()).problems());
+                "Standalone excitation coil must form a valid machine: " + coil.evaluate(coil.getLastScan()).problems());
         master(coil).input.set(0, ItemResource.of(new ItemStack(ItemRegistry.MERCURY_SHARD.get(), 1)), 1);
-        coil.tickServer();
         MercuryFluxBatteryBank batteryBank = MercuryFluxBatteryBank.find(helper.getLevel(), helper.absolutePos(batteryPos));
         helper.assertTrue(batteryBank != null, "Battery bank must be discoverable");
-        helper.assertTrue(batteryBank.getAmountAsLong() == 40,
-                "One generator tick must emit 40 flux into the battery bank, got " + batteryBank.getAmountAsLong());
-        for (int i = 0; i < 19; i++) {
-            coil.tickServer();
-        }
-        helper.assertTrue(batteryBank.getAmountAsLong() == 800,
-                "One shard must fill the battery bank with 800 flux, got " + batteryBank.getAmountAsLong());
-
-        // The legacy capacitor is not a valid generator store; only the battery is the required output store.
-        BlockPos coilPos2 = new BlockPos(2, 1, 6);
-        BlockPos capacitorPos2 = new BlockPos(3, 1, 6);
-        helper.setBlock(coilPos2, BlockRegistry.EXCITATION_COIL.get().defaultBlockState()
-                .setValue(ExcitationCoilBlock.FACING, Direction.NORTH));
-        helper.setBlock(capacitorPos2, BlockRegistry.MERCURY_CAPACITOR.get());
-        ExcitationCoilBlockEntity coil2 = helper.getBlockEntity(coilPos2, ExcitationCoilBlockEntity.class);
-        coil2.rescan();
-        helper.assertTrue(!coil2.evaluate(coil2.getLastScan()).valid(),
-                "Coil with only the legacy capacitor must not form a Mercury Catalyst machine");
-        helper.succeed();
+        helper.succeedWhen(() -> helper.assertTrue(batteryBank.getAmountAsLong() == 800,
+                "One shard must fill the battery bank with 800 flux via receiver, got " + batteryBank.getAmountAsLong()));
     }
 
     private static ExcitationCoilBlockEntity master(ExcitationCoilBlockEntity coil) {
@@ -867,25 +853,14 @@ public final class MercuryFluxBatteryGameTests {
         helper.setBlock(topNeighbour, Blocks.AIR);
         helper.setBlock(topSupport, Blocks.AIR);
 
-        // The excitation coil couples directly from any face except directly below the battery, where the pipe_down
-        // ring would stick out around the crystal tip; that face stays plain base.
+        // Adjacent excitation coils no longer couple directly to a battery; they beam through a receiver.
         for (Direction coilFace : Direction.values()) {
             BlockPos coilNeighbour = batteryPos.relative(coilFace);
-            ConnectionType expected = coilFace == Direction.DOWN ? ConnectionType.NONE : ConnectionType.PIPE;
-            for (Direction facing : Direction.Plane.HORIZONTAL) {
-                helper.setBlock(coilNeighbour, BlockRegistry.EXCITATION_COIL.get().defaultBlockState()
-                        .setValue(ExcitationCoilBlock.FACING, facing));
-                batteryState = helper.getBlockState(batteryPos);
-                assertConnectionType(helper, level, absolute, batteryState, coilFace, expected);
-                for (Direction other : Direction.values()) {
-                    if (other != coilFace) {
-                        helper.assertTrue(MercuryFluxBatteryConnections.connectionType(level, absolute, batteryState, other) == ConnectionType.NONE,
-                                "Only the " + coilFace + " face should show the coil connection, but " + other + " does too");
-                    }
-                }
-            }
+            helper.setBlock(coilNeighbour, BlockRegistry.EXCITATION_COIL.get().defaultBlockState()
+                    .setValue(ExcitationCoilBlock.FACING, Direction.NORTH));
+            batteryState = helper.getBlockState(batteryPos);
+            assertConnectionType(helper, level, absolute, batteryState, coilFace, ConnectionType.NONE);
             helper.setBlock(coilNeighbour, Blocks.AIR);
-            assertConnectionType(helper, level, absolute, helper.getBlockState(batteryPos), coilFace, ConnectionType.NONE);
         }
 
         // Pipes connect only when their arm actually connects on the face towards the battery.

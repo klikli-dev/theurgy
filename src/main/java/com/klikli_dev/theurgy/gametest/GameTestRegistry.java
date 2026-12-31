@@ -161,16 +161,6 @@ public class GameTestRegistry {
             TEST_FUNCTIONS.register("excitation_coil_parallel", () -> ExcitationCoilGameTests::parallelCoils);
     public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> EC_BANK_FULL =
             TEST_FUNCTIONS.register("excitation_coil_bank_full", () -> ExcitationCoilGameTests::bankFullPauseAndResume);
-    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> EC_FULL_HYSTERESIS =
-            TEST_FUNCTIONS.register("excitation_coil_full_hysteresis", () -> ExcitationCoilGameTests::fullBankDrainHysteresis);
-    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> EC_FULL_MULTI_BANK =
-            TEST_FUNCTIONS.register("excitation_coil_full_multi_bank", () -> ExcitationCoilGameTests::fullBankMultiBankNonStarvation);
-    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> EC_FULL_SAVE_LOAD =
-            TEST_FUNCTIONS.register("excitation_coil_full_save_load", () -> ExcitationCoilGameTests::fullBankPauseSaveLoad);
-    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> EC_TWO_BANKS =
-            TEST_FUNCTIONS.register("excitation_coil_two_banks", () -> ExcitationCoilGameTests::twoBanksFillFairly);
-    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> EC_SHARED_BANK =
-            TEST_FUNCTIONS.register("excitation_coil_shared_bank", () -> ExcitationCoilGameTests::sharedBankHint);
     public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> EC_BREAK =
             TEST_FUNCTIONS.register("excitation_coil_break", () -> ExcitationCoilGameTests::breakPartsMidProcess);
     public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> EC_BREAK_BEFORE_FLUX =
@@ -1056,6 +1046,9 @@ public class GameTestRegistry {
 
     public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> MFE_AIM_ANIMATION =
             TEST_FUNCTIONS.register("mercury_flux_transmitter_aim_animation", () -> MercuryFluxTransmitterGameTests::aimingAnimation);
+
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> MFE_WAND_LINKING =
+            TEST_FUNCTIONS.register("mercury_flux_transmitter_wand_linking", () -> MercuryFluxTransmitterGameTests::mercurialWandLinking);
 
     // --- Legacy Mercury Flux Emitter ---
 
@@ -2467,6 +2460,7 @@ public class GameTestRegistry {
         registerTest(event, MFE_INCLUSIVE_RANGE, environment, structure, 140, 0);
         registerTest(event, MFE_AIMING, environment, structure, 80, 0);
         registerTest(event, MFE_AIM_ANIMATION, environment, structure, 80, 0);
+        registerTest(event, MFE_WAND_LINKING, environment, structure, 80, 0);
     }
 
     private static void registerMercuryFluxEmitterTests(RegisterGameTestsEvent event) {
@@ -3040,11 +3034,6 @@ public class GameTestRegistry {
         registerTest(event, EC_GRINDER, environment, structure, 200, 0);
         registerTest(event, EC_PARALLEL, environment, structure, 80, 0);
         registerTest(event, EC_BANK_FULL, environment, structure, 120, 0);
-        registerTest(event, EC_FULL_HYSTERESIS, environment, structure, 120, 0);
-        registerTest(event, EC_FULL_MULTI_BANK, environment, structure, 120, 0);
-        registerTest(event, EC_FULL_SAVE_LOAD, environment, structure, 120, 0);
-        registerTest(event, EC_TWO_BANKS, environment, structure, 100, 0);
-        registerTest(event, EC_SHARED_BANK, environment, structure, 80, 0);
         registerTest(event, EC_BREAK, environment, structure, 120, 0);
         registerTest(event, EC_BREAK_BEFORE_FLUX, environment, structure, 80, 0);
         registerTest(event, EC_DISABLED, environment, structure, 120, 0);

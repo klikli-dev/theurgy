@@ -279,8 +279,12 @@ public class MercuryFluxReceiverGameTests {
                 .defaultBlockState().setValue(BlockStateProperties.HORIZONTAL_FACING, Direction.NORTH));
         helper.setBlock(heaterReceiverPos, receiverState(Direction.NORTH));
         helper.runAfterDelay(1, () -> {
+            var battery = helper.getBlockEntity(batteryPos, MercuryFluxBatteryBlockEntity.class);
             var batteryReceiver = helper.getBlockEntity(batteryReceiverPos, MercuryFluxReceiverBlockEntity.class);
             var heaterReceiver = helper.getBlockEntity(heaterReceiverPos, MercuryFluxReceiverBlockEntity.class);
+            helper.assertTrue(batteryReceiver.isConnected(),
+                    "Receiver on battery UP face must connect by default");
+            battery.setSideMode(Direction.UP, SideMode.OUTPUT);
             batteryReceiver.fluxHandler.set(80);
             heaterReceiver.fluxHandler.set(80);
             helper.runAfterDelay(6, () -> {

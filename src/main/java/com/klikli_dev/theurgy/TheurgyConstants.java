@@ -63,6 +63,14 @@ public class TheurgyConstants {
             public static final String MERCURIAL_WAND_TARGET_INVENTORY = PREFIX + "mercurial_wand.target.inventory";
             public static final String MERCURIAL_WAND_TARGET_TANK = PREFIX + "mercurial_wand.target.tank";
             public static final String MERCURIAL_WAND_TARGET_FLUX = PREFIX + "mercurial_wand.target.flux";
+            public static final String MERCURIAL_WAND_LINK_START = PREFIX + "mercurial_wand.link.start";
+            public static final String MERCURIAL_WAND_LINK_SUCCESS = PREFIX + "mercurial_wand.link.success";
+            public static final String MERCURIAL_WAND_LINK_CANCELLED = PREFIX + "mercurial_wand.link.cancelled";
+            public static final String MERCURIAL_WAND_LINK_WRONG_DIMENSION = PREFIX + "mercurial_wand.link.wrong_dimension";
+            public static final String MERCURIAL_WAND_LINK_OUT_OF_RANGE = PREFIX + "mercurial_wand.link.out_of_range";
+            public static final String MERCURIAL_WAND_LINK_INVALID_PAIR = PREFIX + "mercurial_wand.link.invalid_pair";
+            public static final String MERCURIAL_WAND_LINK_HUD_PROMPT = PREFIX + "mercurial_wand.link.hud.prompt";
+            public static final String MERCURIAL_WAND_LINK_HUD_PENDING = PREFIX + "mercurial_wand.link.hud.pending";
 
             public static final String CONNECTOR_STATUS_PREFIX = "theurgy.logistics.connector.status.";
             public static final String CONNECTOR_STATUS_TRANSFERRING = CONNECTOR_STATUS_PREFIX + "transferring";

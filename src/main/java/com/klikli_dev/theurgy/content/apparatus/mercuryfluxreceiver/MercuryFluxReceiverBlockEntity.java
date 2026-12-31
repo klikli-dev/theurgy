@@ -57,7 +57,7 @@ public class MercuryFluxReceiverBlockEntity extends BlockEntity implements GeoBl
 
     public static final int FLUX_CAPACITY = 200;
     public static final int ENERGY_CAPACITY = 200;
-    public static final int FLUX_PER_PUSH = 80;
+    public static final int FLUX_PER_PUSH = 200;
     public static final int PUSH_INTERVAL = 2;
     public static final int FLOW_RATE_PER_TICK = FLUX_PER_PUSH / PUSH_INTERVAL;
     public static final int ENERGY_PER_PUSH = 40;
@@ -415,7 +415,7 @@ public class MercuryFluxReceiverBlockEntity extends BlockEntity implements GeoBl
         if (level == null || !level.hasChunkAt(senderPos)) {
             return false;
         }
-        if (level.getBlockEntity(senderPos) instanceof MercuryFluxTransporterBlockEntity sender) {
+        if (level.getBlockEntity(senderPos) instanceof MercuryFluxBeamEndpoint sender) {
             return this.getBlockPos().equals(sender.getBeamTargetPos());
         }
         return false;

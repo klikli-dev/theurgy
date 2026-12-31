@@ -13,6 +13,7 @@ import com.klikli_dev.theurgy.util.TheurgyExtraCodecs;
 import com.klikli_dev.theurgy.util.TheurgyExtraStreamCodecs;
 import com.mojang.serialization.Codec;
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.GlobalPos;
 import net.minecraft.core.Holder;
 import net.minecraft.core.UUIDUtil;
 import net.minecraft.core.component.DataComponentType;
@@ -121,6 +122,12 @@ public class DataComponentRegistry {
     public static final DeferredHolder<DataComponentType<?>, DataComponentType<WireEndPoint>> WIRE_END_POINT = DATA_COMPONENTS.registerComponentType("wire_end_point", builder -> builder
             .persistent(WireEndPoint.CODEC)
             .networkSynchronized(WireEndPoint.STREAM_CODEC)
+            .cacheEncoding()
+    );
+
+    public static final DeferredHolder<DataComponentType<?>, DataComponentType<GlobalPos>> MERCURIAL_WAND_LINK_POS = DATA_COMPONENTS.registerComponentType("mercurial_wand_link_pos", builder -> builder
+            .persistent(GlobalPos.CODEC)
+            .networkSynchronized(GlobalPos.STREAM_CODEC)
             .cacheEncoding()
     );
 

@@ -4,7 +4,6 @@
 
 package com.klikli_dev.theurgy.content.apparatus.mercuryflux;
 
-import com.klikli_dev.theurgy.content.behaviour.selection.SelectionBehaviour;
 import com.mojang.serialization.MapCodec;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
@@ -41,14 +40,6 @@ public abstract class MercuryFluxTransporterBlock extends DirectionalBlock imple
         super(properties);
         this.registerDefaultState(this.stateDefinition.any().setValue(FACING, Direction.UP).setValue(ENABLED, false));
     }
-
-    public SelectionBehaviour<MercuryFluxTransporterSelectedPoint> selectionBehaviour() {
-        return MercuryFluxTransporterSelectionBehaviour.get();
-    }
-
-    public abstract String selectionSummaryKey();
-
-    public abstract String selectionSummaryNoSelectionKey();
 
     protected abstract VoxelShape shapeFor(Direction facing);
 

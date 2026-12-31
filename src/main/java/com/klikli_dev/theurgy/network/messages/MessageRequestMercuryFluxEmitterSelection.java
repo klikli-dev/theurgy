@@ -19,7 +19,7 @@ import org.jetbrains.annotations.NotNull;
 /**
  * Legacy mercury flux emitter networking kept for existing worlds.
  *
- * @deprecated Use {@link MessageMercuryFluxTransmitterSelection} instead. Will be removed in a future version.
+ * @deprecated Legacy emitter networking; transmitters and relays are linked with the Mercurial Wand. Will be removed in a future version.
  */
 @SuppressWarnings({"deprecation", "removal"})
 @Deprecated(forRemoval = true)

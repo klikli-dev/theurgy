@@ -4,7 +4,6 @@
 
 package com.klikli_dev.theurgy.content.apparatus.mercuryfluxrelay;
 
-import com.klikli_dev.theurgy.TheurgyConstants;
 import com.klikli_dev.theurgy.content.apparatus.mercuryflux.MercuryFluxTransporterBlock;
 import com.klikli_dev.theurgy.registry.BlockEntityRegistry;
 import com.mojang.serialization.MapCodec;
@@ -21,16 +20,6 @@ public class MercuryFluxRelayBlock extends MercuryFluxTransporterBlock {
 
     public MercuryFluxRelayBlock(Properties properties) {
         super(properties);
-    }
-
-    @Override
-    public String selectionSummaryKey() {
-        return TheurgyConstants.I18n.Behaviour.SELECTION_SUMMARY_MERCURY_FLUX_RELAY;
-    }
-
-    @Override
-    public String selectionSummaryNoSelectionKey() {
-        return TheurgyConstants.I18n.Behaviour.SELECTION_SUMMARY_MERCURY_FLUX_RELAY_NO_SELECTION;
     }
 
     @Override

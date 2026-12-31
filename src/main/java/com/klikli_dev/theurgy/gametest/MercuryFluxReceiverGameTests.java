@@ -12,8 +12,8 @@ import com.klikli_dev.theurgy.content.apparatus.mercuryflux.MercuryFluxAim;
 import com.klikli_dev.theurgy.content.apparatus.mercuryflux.MercuryFluxBeamTargets;
 import com.klikli_dev.theurgy.content.apparatus.mercuryflux.MercuryFluxTransporterBlockItem;
 import com.klikli_dev.theurgy.content.apparatus.mercuryflux.MercuryFluxTransporterSelectedPoint;
-import com.klikli_dev.theurgy.content.apparatus.mercuryflux.MercuryFluxTransporterSelectionBehaviour;
 import com.klikli_dev.theurgy.content.apparatus.mercuryflux.MercuryFluxTransporterStatus;
+import com.klikli_dev.theurgy.content.item.mercurialwand.MercurialWandItem;
 import com.klikli_dev.theurgy.content.apparatus.mercuryfluxbattery.MercuryFluxBatteryBlockEntity;
 import com.klikli_dev.theurgy.content.apparatus.mercuryfluxbattery.MercuryFluxBatteryConnections;
 import com.klikli_dev.theurgy.content.apparatus.mercuryfluxbattery.MercuryFluxBatteryConnections.ConnectionType;
@@ -38,18 +38,22 @@ import net.minecraft.core.Direction;
 import net.minecraft.gametest.framework.GameTestHelper;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.util.ProblemReporter;
+import net.minecraft.world.InteractionHand;
 import net.minecraft.world.entity.item.ItemEntity;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
+import net.minecraft.world.item.context.UseOnContext;
 import net.minecraft.world.item.crafting.CraftingInput;
 import net.minecraft.world.item.crafting.RecipeType;
 import net.minecraft.world.item.crafting.ShapedRecipe;
+import net.minecraft.world.level.GameType;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.DirectionalBlock;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.properties.BlockStateProperties;
 import net.minecraft.world.level.storage.TagValueInput;
 import net.minecraft.world.phys.AABB;
+import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.Vec3;
 import net.minecraft.world.phys.shapes.VoxelShape;
 import org.joml.Quaternionf;
@@ -100,7 +104,9 @@ public class MercuryFluxReceiverGameTests {
         helper.setBlock(batteryPos, BlockRegistry.MERCURY_FLUX_BATTERY.get());
         helper.setBlock(receiverPos, receiverState(Direction.WEST));
         var level = helper.getLevel();
-        var selection = MercuryFluxTransporterSelectionBehaviour.get();
+        var player = helper.makeMockPlayer(GameType.SURVIVAL);
+        ItemStack wand = new ItemStack(ItemRegistry.MERCURIAL_WAND.get());
+        player.setItemInHand(InteractionHand.MAIN_HAND, wand);
 
         helper.assertTrue(MercuryFluxBeamTargets.isValidTarget(helper.getBlockState(receiverPos)),
                 "Receiver must be a valid beam target");
@@ -110,17 +116,27 @@ public class MercuryFluxReceiverGameTests {
                 "Relay must stay a valid beam target");
         helper.assertTrue(!MercuryFluxBeamTargets.isValidTarget(helper.getBlockState(batteryPos)),
                 "Battery must not be a valid beam target");
-        helper.assertTrue(!selection.canCreate(level, helper.absolutePos(batteryPos), helper.getBlockState(batteryPos)),
-                "Selection must refuse a direct machine target");
-        helper.assertTrue(selection.canCreate(level, helper.absolutePos(receiverPos), helper.getBlockState(receiverPos)),
-                "Selection must accept a receiver");
+        helper.assertTrue(!MercurialWandItem.isBeamTarget(helper.getBlockState(batteryPos)),
+                "Wand must refuse a direct machine target");
+        helper.assertTrue(MercurialWandItem.isBeamTarget(helper.getBlockState(receiverPos)),
+                "Wand must accept a receiver");
         helper.assertTrue(MercuryFluxBeamTargets.needsReceiver(level, helper.absolutePos(batteryPos), helper.getBlockState(batteryPos)),
                 "Battery must report that it needs a receiver");
 
         helper.runAfterDelay(1, () -> {
             var emitter = helper.getBlockEntity(emitterPos, MercuryFluxTransmitterBlockEntity.class);
-            emitter.setSelectedPoints(List.of(new MercuryFluxTransporterSelectedPoint(helper.absolutePos(receiverPos))));
-            helper.assertTrue(emitter.getSelectedPoints().size() == 1, "Emitter must link to a receiver");
+            BlockPos absEmitter = helper.absolutePos(emitterPos);
+            BlockPos absBattery = helper.absolutePos(batteryPos);
+            BlockPos absReceiver = helper.absolutePos(receiverPos);
+            wand.getItem().onItemUseFirst(wand, new UseOnContext(player, InteractionHand.MAIN_HAND,
+                    new BlockHitResult(Vec3.atCenterOf(absEmitter), Direction.UP, absEmitter, false)));
+            wand.getItem().onItemUseFirst(wand, new UseOnContext(player, InteractionHand.MAIN_HAND,
+                    new BlockHitResult(Vec3.atCenterOf(absBattery), Direction.UP, absBattery, false)));
+            helper.assertTrue(emitter.getBeamTargetPos() == null,
+                    "Linking emitter to a battery with the wand must not set a target");
+            wand.getItem().onItemUseFirst(wand, new UseOnContext(player, InteractionHand.MAIN_HAND,
+                    new BlockHitResult(Vec3.atCenterOf(absReceiver), Direction.UP, absReceiver, false)));
+            helper.assertTrue(emitter.getSelectedPoints().size() == 1, "Emitter must link to a receiver via the wand");
             helper.assertTrue(emitter.validateConfiguration() == MercuryFluxTransporterStatus.ACTIVE,
                     "Receiver link must be a valid configuration, got " + emitter.validateConfiguration());
 

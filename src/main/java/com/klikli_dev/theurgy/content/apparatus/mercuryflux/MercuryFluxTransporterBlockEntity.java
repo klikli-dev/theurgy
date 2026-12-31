@@ -12,7 +12,6 @@ import com.geckolib.util.GeckoLibUtil;
 import com.klikli_dev.theurgy.content.apparatus.mercuryflux.render.MercuryFluxTransporterClientParticles;
 import com.klikli_dev.theurgy.content.apparatus.mercuryflux.MercuryFluxBeamLineOfSight;
 import com.klikli_dev.theurgy.content.apparatus.multiblock.render.ApparatusAnimationHelper;
-import com.klikli_dev.theurgy.content.behaviour.selection.SelectionBehaviour;
 import com.klikli_dev.theurgy.content.capability.MercuryFluxHandler;
 import com.klikli_dev.theurgy.content.capability.SimpleMercuryFluxHandler;
 import com.klikli_dev.theurgy.content.capability.SimpleTheurgyEnergyHandler;
@@ -29,7 +28,6 @@ import net.minecraft.network.Connection;
 import net.minecraft.network.protocol.Packet;
 import net.minecraft.network.protocol.game.ClientGamePacketListener;
 import net.minecraft.network.protocol.game.ClientboundBlockEntityDataPacket;
-import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.entity.BlockEntity;
@@ -43,7 +41,6 @@ import org.jetbrains.annotations.Nullable;
 
 import java.util.ArrayList;
 import java.util.List;
-import java.util.UUID;
 
 /**
  * Shared block entity of the mercury flux transmitter and relay: flux and FE buffers, target selection, redstone,
@@ -76,8 +73,6 @@ public abstract class MercuryFluxTransporterBlockEntity extends BlockEntity impl
     private long lastTransferTick = Long.MIN_VALUE;
     private int lastTransferAmount;
     private boolean syncedBeaming;
-    @Nullable
-    private UUID pendingSelectionPlayer;
 
     protected MercuryFluxTransporterBlockEntity(BlockEntityType<?> type, BlockPos pos, BlockState state, String animationName) {
         super(type, pos, state);
@@ -127,10 +122,6 @@ public abstract class MercuryFluxTransporterBlockEntity extends BlockEntity impl
      */
     public @Nullable Vec3 getClientBeamTargetPoint(double timeSeconds) {
         return null;
-    }
-
-    public SelectionBehaviour<MercuryFluxTransporterSelectedPoint> getSelectionBehaviour() {
-        return this.transporterBlock().selectionBehaviour();
     }
 
     @Override
@@ -325,7 +316,6 @@ public abstract class MercuryFluxTransporterBlockEntity extends BlockEntity impl
         input.child("energyStorage").ifPresent(this.energyStorage::deserialize);
         this.selectedPoints = input.read("selectedPoints", MercuryFluxTransporterSelectedPoint.LIST_CODEC).orElseGet(ArrayList::new);
         this.syncedBeaming = input.getBooleanOr("beaming", false);
-        this.pendingSelectionPlayer = null;
         this.clearTransfer();
     }
 
@@ -373,22 +363,6 @@ public abstract class MercuryFluxTransporterBlockEntity extends BlockEntity impl
     protected void collectImplicitComponents(DataComponentMap.@NotNull Builder pComponents) {
         super.collectImplicitComponents(pComponents);
         pComponents.set(DataComponentRegistry.MERCURY_FLUX_STORAGE, this.mercuryFluxHandler.getAmountAsInt());
-    }
-
-    /**
-     * Remembers that this transporter was just placed by {@code player}; the first selection packet after placement
-     * may configure it even if placing the last item left the player's hand empty.
-     */
-    public void markSelectionPending(Player player) {
-        this.pendingSelectionPlayer = player.getUUID();
-    }
-
-    public boolean consumePendingSelection(Player player) {
-        boolean match = player.getUUID().equals(this.pendingSelectionPlayer);
-        if (match) {
-            this.pendingSelectionPlayer = null;
-        }
-        return match;
     }
 
     public void setSelectedPointsClient(List<MercuryFluxTransporterSelectedPoint> selectedPoints) {

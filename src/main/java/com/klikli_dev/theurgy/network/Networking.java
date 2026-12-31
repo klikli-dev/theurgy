@@ -23,7 +23,6 @@ public class Networking {
         registrar.playToServer(MessageSetDivinationResult.TYPE, MessageSetDivinationResult.STREAM_CODEC, MessageHandler::handle);
         registrar.playToServer(MessageCaloricFluxEmitterSelection.TYPE, MessageCaloricFluxEmitterSelection.STREAM_CODEC, MessageHandler::handle);
         registrar.playToServer(MessageSulfuricFluxEmitterSelection.TYPE, MessageSulfuricFluxEmitterSelection.STREAM_CODEC, MessageHandler::handle);
-        registrar.playToServer(MessageMercuryFluxTransmitterSelection.TYPE, MessageMercuryFluxTransmitterSelection.STREAM_CODEC, MessageHandler::handle);
         registrar.playToServer(MessageMercuryFluxEmitterSelection.TYPE, MessageMercuryFluxEmitterSelection.STREAM_CODEC, MessageHandler::handle);
 
         registrar.playToServer(MessageRequestInWorldHUD.TYPE, MessageRequestInWorldHUD.STREAM_CODEC, MessageHandler::handle);
@@ -33,7 +32,6 @@ public class Networking {
         //to client
         registrar.playToClient(MessageRequestCaloricFluxEmitterSelection.TYPE, MessageRequestCaloricFluxEmitterSelection.STREAM_CODEC, MessageHandler::handle);
         registrar.playToClient(MessageRequestSulfuricFluxEmitterSelection.TYPE, MessageRequestSulfuricFluxEmitterSelection.STREAM_CODEC, MessageHandler::handle);
-        registrar.playToClient(MessageRequestMercuryFluxTransmitterSelection.TYPE, MessageRequestMercuryFluxTransmitterSelection.STREAM_CODEC, MessageHandler::handle);
         registrar.playToClient(MessageRequestMercuryFluxEmitterSelection.TYPE, MessageRequestMercuryFluxEmitterSelection.STREAM_CODEC, MessageHandler::handle);
 
         registrar.playToClient(MessageShowCaloricFlux.TYPE, MessageShowCaloricFlux.STREAM_CODEC, MessageHandler::handle);

@@ -4,7 +4,6 @@
 
 package com.klikli_dev.theurgy.content.apparatus.mercuryfluxtransmitter;
 
-import com.klikli_dev.theurgy.TheurgyConstants;
 import com.klikli_dev.theurgy.content.apparatus.mercuryflux.MercuryFluxTransporterBlock;
 import com.klikli_dev.theurgy.content.behaviour.logistics.HasWireEndPoint;
 import com.klikli_dev.theurgy.content.behaviour.logistics.LogisticsConnectorInteractions;
@@ -33,16 +32,6 @@ public class MercuryFluxTransmitterBlock extends MercuryFluxTransporterBlock imp
 
     public MercuryFluxTransmitterBlock(Properties pProperties) {
         super(pProperties);
-    }
-
-    @Override
-    public String selectionSummaryKey() {
-        return TheurgyConstants.I18n.Behaviour.SELECTION_SUMMARY_MERCURY_FLUX_TRANSMITTER;
-    }
-
-    @Override
-    public String selectionSummaryNoSelectionKey() {
-        return TheurgyConstants.I18n.Behaviour.SELECTION_SUMMARY_MERCURY_FLUX_TRANSMITTER_NO_SELECTION;
     }
 
     @Override

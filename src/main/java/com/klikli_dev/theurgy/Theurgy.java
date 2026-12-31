@@ -61,7 +61,6 @@ import com.klikli_dev.theurgy.content.apparatus.mercurycapacitor.render.MercuryC
 import com.klikli_dev.theurgy.content.apparatus.mercuryfluxbattery.render.MercuryFluxBatteryConnectionsModel;
 import com.klikli_dev.theurgy.content.apparatus.mercuryfluxbattery.render.MercuryFluxBatteryRenderer;
 import com.klikli_dev.theurgy.content.apparatus.mercurycatalyst.MercuryCatalystBlock;
-import com.klikli_dev.theurgy.content.apparatus.mercuryflux.MercuryFluxTransporterSelectionBehaviour;
 import com.klikli_dev.theurgy.content.apparatus.mercuryfluxtransmitter.render.MercuryFluxTransmitterRenderer;
 import com.klikli_dev.theurgy.content.apparatus.mercuryflux.MercuryFluxClientAim;
 import com.klikli_dev.theurgy.content.apparatus.mercuryfluxrelay.render.MercuryFluxRelayRenderer;
@@ -301,7 +300,6 @@ public class Theurgy {
             BlockRegistry.CALORIC_FLUX_EMITTER.get().selectionBehaviour().tick(player);
             BlockRegistry.SULFURIC_FLUX_EMITTER.get().selectionBehaviour().tick(player);
             BlockRegistry.MERCURY_FLUX_EMITTER.get().selectionBehaviour().tick(player);
-            MercuryFluxTransporterSelectionBehaviour.get().tick(player);
 
 
             WireItem.onClientTick(player);
@@ -513,12 +511,6 @@ public class Theurgy {
             if (BlockRegistry.MERCURY_FLUX_EMITTER.get().selectionBehaviour().onRightClickBlock(event.getLevel(), event.getEntity(), event.getHand(), event.getPos(), event.getFace())) {
                 event.setCanceled(true);
                 event.setCancellationResult(InteractionResult.SUCCESS);
-                return;
-            }
-
-            if (MercuryFluxTransporterSelectionBehaviour.get().onRightClickBlock(event.getLevel(), event.getEntity(), event.getHand(), event.getPos(), event.getFace())) {
-                event.setCanceled(true);
-                event.setCancellationResult(InteractionResult.SUCCESS);
             }
         }
 
@@ -535,11 +527,6 @@ public class Theurgy {
             }
 
             if (BlockRegistry.MERCURY_FLUX_EMITTER.get().selectionBehaviour().onLeftClickBlock(event.getLevel(), event.getEntity(), event.getHand(), event.getPos(), event.getFace())) {
-                event.setCanceled(true);
-                return;
-            }
-
-            if (MercuryFluxTransporterSelectionBehaviour.get().onLeftClickBlock(event.getLevel(), event.getEntity(), event.getHand(), event.getPos(), event.getFace())) {
                 event.setCanceled(true);
             }
         }

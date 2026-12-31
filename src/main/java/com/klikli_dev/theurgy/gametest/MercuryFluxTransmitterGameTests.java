@@ -810,6 +810,26 @@ public class MercuryFluxTransmitterGameTests {
         helper.assertTrue(helper.absolutePos(relayAPos).equals(coil.getBeamTargetPos()),
                 "Clicking relay A then excitation coil must link coil -> relay A");
 
+        // 6. Retargeting an already-linked transmitter and relay via the wand.
+        useWandOn(helper, player, wand, transmitterPos);
+        useWandOn(helper, player, wand, relayBPos);
+        helper.assertTrue(helper.absolutePos(relayBPos).equals(transmitter.getBeamTargetPos()),
+                "Wand must retarget transmitter from relay A to relay B");
+        useWandOn(helper, player, wand, relayAPos);
+        useWandOn(helper, player, wand, receiverPos);
+        helper.assertTrue(helper.absolutePos(receiverPos).equals(relayA.getBeamTargetPos()),
+                "Wand must retarget relay A from relay B to receiver");
+
+        // 7. Transmitter and relay block items no longer intercept attacks for click-before-place targeting.
+        BlockPos absReceiver = helper.absolutePos(receiverPos);
+        BlockState receiverState = helper.getBlockState(receiverPos);
+        ItemStack transmitterStack = new ItemStack(ItemRegistry.MERCURY_FLUX_TRANSMITTER.get());
+        ItemStack relayStack = new ItemStack(ItemRegistry.MERCURY_FLUX_RELAY.get());
+        helper.assertTrue(transmitterStack.getItem().canDestroyBlock(transmitterStack, receiverState, helper.getLevel(), absReceiver, player),
+                "Transmitter item must not block attacking a receiver");
+        helper.assertTrue(relayStack.getItem().canDestroyBlock(relayStack, receiverState, helper.getLevel(), absReceiver, player),
+                "Relay item must not block attacking a receiver");
+
         helper.succeed();
     }
 

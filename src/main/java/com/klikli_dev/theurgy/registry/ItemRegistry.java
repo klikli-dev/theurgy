@@ -24,6 +24,7 @@ import com.klikli_dev.theurgy.content.apparatus.mercuryfluxemitter.MercuryFluxEm
 import com.klikli_dev.theurgy.content.apparatus.mercuryfluxrelay.MercuryFluxRelayBlockItem;
 import com.klikli_dev.theurgy.content.apparatus.mercuryfluxreceiver.MercuryFluxReceiverBlockItem;
 import com.klikli_dev.theurgy.content.apparatus.multiblock.boiler.BoilerGaugeLayer;
+import com.klikli_dev.theurgy.content.apparatus.multiblock.handcrank.HandCrankBlockItem;
 import com.klikli_dev.theurgy.content.apparatus.multiblock.pulley.PulleyBlockItem;
 import com.klikli_dev.theurgy.content.apparatus.multiblock.pump.PumpBlockItem;
 import com.klikli_dev.theurgy.content.apparatus.multiblock.render.ApparatusGeoBlockItem;
@@ -224,6 +225,8 @@ public class ItemRegistry {
             ITEMS.registerItem("mercurial_heater", p -> ApparatusGeoBlockItem.simple(BlockRegistry.MERCURIAL_HEATER.get(), p.useBlockDescriptionPrefix(), "mercurial_heater"));
     public static final DeferredItem<BlockItem> CALCINATION_KILN =
             ITEMS.registerItem("calcination_kiln", p -> ApparatusGeoBlockItem.simple(BlockRegistry.CALCINATION_KILN.get(), p.useBlockDescriptionPrefix(), "calcination_kiln"));
+    public static final DeferredItem<BlockItem> CRUCIBLE =
+            ITEMS.registerItem("crucible", p -> ApparatusGeoBlockItem.simple(BlockRegistry.CRUCIBLE.get(), p.useBlockDescriptionPrefix(), "crucible"));
     public static final DeferredItem<BlockItem> TANK =
             ITEMS.registerItem("tank", p -> ApparatusGeoBlockItem.withGlass(BlockRegistry.TANK.get(), p.useBlockDescriptionPrefix(), "tank"));
     public static final DeferredItem<BlockItem> COLLECTOR =
@@ -253,6 +256,8 @@ public class ItemRegistry {
             ITEMS.registerItem("bellows", p -> ApparatusGeoBlockItem.simple(BlockRegistry.BELLOWS.get(), p.useBlockDescriptionPrefix(), "bellows"));
     public static final DeferredItem<BlockItem> GRINDER =
             ITEMS.registerItem("grinder", p -> ApparatusGeoBlockItem.simple(BlockRegistry.GRINDER.get(), p.useBlockDescriptionPrefix(), "grinder"));
+    public static final DeferredItem<BlockItem> HAND_CRANK =
+            ITEMS.registerItem("hand_crank", p -> new HandCrankBlockItem(BlockRegistry.HAND_CRANK.get(), p.useBlockDescriptionPrefix()));
     public static final DeferredItem<BlockItem> PUMP =
             ITEMS.registerItem("pump", p -> new PumpBlockItem(BlockRegistry.PUMP.get(), p.useBlockDescriptionPrefix()));
     public static final DeferredItem<BlockItem> BOILER =

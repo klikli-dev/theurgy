@@ -2,7 +2,7 @@
   "type": "minecraft:crafting_shaped",
   "category": "misc",
   "key": {
-    "A": "#c:ingots/brass",
+    "A": "theurgy:brass_ingot",
     "B": "minecraft:brick"
   },
   "pattern": [

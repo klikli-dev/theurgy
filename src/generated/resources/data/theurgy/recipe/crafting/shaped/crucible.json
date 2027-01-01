@@ -1,0 +1,16 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "key": {
+    "I": "#c:ingots/iron",
+    "S": "#c:stones"
+  },
+  "pattern": [
+    "S S",
+    "SIS",
+    "SSS"
+  ],
+  "result": {
+    "id": "theurgy:crucible"
+  }
+}

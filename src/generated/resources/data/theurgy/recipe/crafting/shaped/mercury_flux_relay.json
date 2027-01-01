@@ -3,7 +3,7 @@
   "category": "misc",
   "key": {
     "E": "theurgy:mercury_flux_transmitter",
-    "b": "#c:ingots/brass"
+    "b": "theurgy:brass_ingot"
   },
   "pattern": [
     " b ",

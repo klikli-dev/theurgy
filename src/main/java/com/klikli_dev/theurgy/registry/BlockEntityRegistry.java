@@ -17,6 +17,7 @@ import com.klikli_dev.theurgy.content.apparatus.incubator.IncubatorSulfurVesselB
 import com.klikli_dev.theurgy.content.apparatus.liquefactioncauldron.LiquefactionCauldronBlockEntity;
 import com.klikli_dev.theurgy.content.apparatus.multiblock.bellows.BellowsBlockEntity;
 import com.klikli_dev.theurgy.content.apparatus.multiblock.boiler.BoilerBlockEntity;
+import com.klikli_dev.theurgy.content.apparatus.multiblock.crucible.CrucibleBlockEntity;
 import com.klikli_dev.theurgy.content.apparatus.multiblock.gearbox.GearboxBlockEntity;
 import com.klikli_dev.theurgy.content.apparatus.multiblock.centrifuge.CentrifugeCapBlockEntity;
 import com.klikli_dev.theurgy.content.apparatus.multiblock.centrifuge.CentrifugeChamberBlockEntity;
@@ -41,6 +42,7 @@ import com.klikli_dev.theurgy.content.apparatus.multiblock.pelican.PelicanVessel
 import com.klikli_dev.theurgy.content.apparatus.multiblock.salammoniacaccumulator.SalAmmoniacAccumulatorBlockEntity;
 import com.klikli_dev.theurgy.content.apparatus.multiblock.salammoniacaccumulator.SalAmmoniacCondenserBlockEntity;
 import com.klikli_dev.theurgy.content.apparatus.multiblock.grinder.GrinderBlockEntity;
+import com.klikli_dev.theurgy.content.apparatus.multiblock.handcrank.HandCrankBlockEntity;
 import com.klikli_dev.theurgy.content.apparatus.multiblock.pulley.PulleyBlockEntity;
 import com.klikli_dev.theurgy.content.apparatus.multiblock.pump.PumpBlockEntity;
 import com.klikli_dev.theurgy.content.apparatus.multiblock.calcinationkiln.CalcinationKilnBlockEntity;
@@ -207,6 +209,10 @@ public class BlockEntityRegistry {
             BLOCKS.register("calcination_kiln", () ->
                     new BlockEntityType<>(CalcinationKilnBlockEntity::new, Set.of(BlockRegistry.CALCINATION_KILN.get())));
 
+    public static final Supplier<BlockEntityType<CrucibleBlockEntity>> CRUCIBLE =
+            BLOCKS.register("crucible", () ->
+                    new BlockEntityType<>(CrucibleBlockEntity::new, Set.of(BlockRegistry.CRUCIBLE.get())));
+
     public static final Supplier<BlockEntityType<TankBlockEntity>> TANK =
             BLOCKS.register("tank", () ->
                     new BlockEntityType<>(TankBlockEntity::new, Set.of(BlockRegistry.TANK.get())));
@@ -238,6 +244,10 @@ public class BlockEntityRegistry {
     public static final Supplier<BlockEntityType<GrinderBlockEntity>> GRINDER =
             BLOCKS.register("grinder", () ->
                     new BlockEntityType<>(GrinderBlockEntity::new, Set.of(BlockRegistry.GRINDER.get())));
+
+    public static final Supplier<BlockEntityType<HandCrankBlockEntity>> HAND_CRANK =
+            BLOCKS.register("hand_crank", () ->
+                    new BlockEntityType<>(HandCrankBlockEntity::new, Set.of(BlockRegistry.HAND_CRANK.get())));
 
     public static final Supplier<BlockEntityType<PumpBlockEntity>> PUMP =
             BLOCKS.register("pump", () ->

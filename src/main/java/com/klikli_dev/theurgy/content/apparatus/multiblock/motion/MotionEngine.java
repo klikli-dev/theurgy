@@ -23,6 +23,15 @@ public interface MotionEngine {
     double getMotionCapacity();
 
     /**
+     * @return true if this engine runs from stored work rather than a fuel pool (e.g. a Hand Crank). Stored-work
+     * engines have no idle burn, drain only the motion they actually deliver, and are used after fuel engines in the
+     * same group so they do not drain needlessly.
+     */
+    default boolean usesStoredWork() {
+        return false;
+    }
+
+    /**
      * @return the fuel burned per tick at full load: steam in mB, or mercury flux
      */
     double getFullFuelRate();

@@ -200,6 +200,7 @@ public class ENUSProvider extends AbstractModonomiconLanguageProvider implements
         this.add("theurgy.apparatus.role.heater", "Heater");
         this.add("theurgy.apparatus.role.tank", "Tank");
         this.add("theurgy.apparatus.role.calcination_kiln", "Calcination Kiln");
+        this.add("theurgy.apparatus.role.crucible", "Crucible");
         this.add("theurgy.apparatus.role.crystallizer", "Crystallizer");
         this.add("theurgy.apparatus.role.steam_engine", "Steam Engine");
         this.add("theurgy.apparatus.role.mercurial_engine", "Mercurial Engine");
@@ -211,6 +212,8 @@ public class ENUSProvider extends AbstractModonomiconLanguageProvider implements
         this.add("theurgy.apparatus.motion.summary", "Motion: %s of %s units supplied (%s%%).");
         this.add("theurgy.apparatus.motion.starved.steam", "Steam Engine at (%s) has no fuel: no steam in the network.");
         this.add("theurgy.apparatus.motion.starved.flux", "Mercurial Engine at (%s) has no fuel: no mercury flux.");
+        this.add("theurgy.apparatus.motion.hand_crank.unwound", "Hand Crank at (%s) is unwound. Hold right-click to wind it.");
+        this.add("theurgy.apparatus.motion.hand_crank_unwound", "Consumer at (%s) has an unwound Hand Crank.");
         this.add("theurgy.apparatus.motion.no_pulley", "Machine at (%s) has no pulley. Place a pulley on one of its free sides.");
         this.add("theurgy.apparatus.motion.no_belt", "Pulley of the machine at (%s) has no drive belt.");
         this.add("theurgy.apparatus.motion.no_engine", "Drive belt of the machine at (%s) does not reach an engine.");
@@ -223,9 +226,10 @@ public class ENUSProvider extends AbstractModonomiconLanguageProvider implements
         this.add("theurgy.apparatus.motion.engine.switched_off", "Engine at (%s) is switched off by redstone.");
         this.add("theurgy.apparatus.motion.engine.no_load", "Engine at (%s) is running idle: nothing needs power.");
         this.add("theurgy.apparatus.role.bellows", "Bellows");
-        this.add("theurgy.apparatus.motion.bellows.no_motion", "Bellows at (%s) has no motion (needs a Steam or Mercurial Engine).");
+        this.add("theurgy.apparatus.motion.bellows.no_motion", "Bellows at (%s) has no motion (needs a Steam Engine, Mercurial Engine or wound Hand Crank).");
         this.add("theurgy.apparatus.motion.bellows.no_heater", "Bellows at (%s) is not pointing at a heater.");
         this.add("theurgy.apparatus.role.grinder", "Grinder");
+        this.add("theurgy.apparatus.role.hand_crank", "Wind-Up Hand Crank");
         this.add("theurgy.apparatus.role.pump", "Pump");
         this.add("theurgy.apparatus.motion.pump.no_source", "Pump at (%s) has no water source below it.");
         this.add("theurgy.apparatus.motion.pump.full", "Pump at (%s) has no room in the network tanks.");
@@ -247,7 +251,7 @@ public class ENUSProvider extends AbstractModonomiconLanguageProvider implements
         this.add("theurgy.apparatus.distillation.stage.distillation", "distillation");
         this.add("theurgy.apparatus.distillation.stage.separation", "separation");
         this.add("theurgy.apparatus.distillation.blocked.not_running", "Not running: needs a complete network with a heater below a distillation chamber, a grinder, a 3-block centrifuge, and a collector.");
-        this.add("theurgy.apparatus.distillation.blocked.no_motion", "Centrifuge has no motion (needs a Steam or Mercurial Engine).");
+        this.add("theurgy.apparatus.distillation.blocked.no_motion", "Centrifuge has no motion (needs a Steam Engine, Mercurial Engine or wound Hand Crank).");
         this.add("theurgy.apparatus.distillation.blocked.collector_full", "Separation is done, but the collectors are full.");
         this.add("theurgy.apparatus.role.maceration_vessel", "Maceration Vessel");
         this.add("theurgy.apparatus.machine.maceration_vessel", "Liquefaction Apparatus");
@@ -261,7 +265,7 @@ public class ENUSProvider extends AbstractModonomiconLanguageProvider implements
         this.add("theurgy.apparatus.liquefaction.blocked.not_running", "Not running: needs a complete network with a heater below a maceration vessel, a grinder, a tank, a 3-block centrifuge, and a collector.");
         this.add("theurgy.apparatus.liquefaction.blocked.no_solvent", "Waiting for %s mB of %s in the tanks.");
         this.add("theurgy.apparatus.liquefaction.blocked.not_enough_input", "Need %s input item (%s present).");
-        this.add("theurgy.apparatus.liquefaction.blocked.no_motion", "Centrifuge has no motion (needs a Steam or Mercurial Engine).");
+        this.add("theurgy.apparatus.liquefaction.blocked.no_motion", "Centrifuge has no motion (needs a Steam Engine, Mercurial Engine or wound Hand Crank).");
         this.add("theurgy.apparatus.liquefaction.blocked.collector_full", "Separation is done, but the collectors are full.");
         this.add("theurgy.apparatus.liquefaction.solvent_fallback", "solvent");
         this.add("theurgy.apparatus.role.pelican_vessel", "Pelican Vessel");
@@ -311,7 +315,7 @@ public class ENUSProvider extends AbstractModonomiconLanguageProvider implements
         this.add("theurgy.apparatus.machine.fermentation", "Fermentation Apparatus");
         this.add("theurgy.apparatus.fermentation.jei.motion", "Needs Motion");
         this.add("theurgy.apparatus.fermentation.status.parts", "Fermenters: %s, Grinders: %s, Active: %s");
-        this.add("theurgy.apparatus.fermentation.blocked.no_motion", "Grinder has no motion. Connect a drive belt to a running engine.");
+        this.add("theurgy.apparatus.fermentation.blocked.no_motion", "Grinder has no motion. Connect a drive belt to a running engine or mount a wound Hand Crank.");
         this.add("theurgy.apparatus.fermentation.blocked.no_water", "Not enough water in the tank.");
         this.add("theurgy.apparatus.fermentation.blocked.collector_full", "Collector is full.");
         this.add("theurgy.apparatus.fermentation.blocked.unknown_item", "This item cannot be fermented.");
@@ -321,7 +325,7 @@ public class ENUSProvider extends AbstractModonomiconLanguageProvider implements
         this.add("theurgy.apparatus.exaltation.blocked.unknown_item", "This item cannot be exalted.");
         this.add("theurgy.apparatus.exaltation.blocked.not_enough_input", "Need %s input mercury (%s present).");
         this.add("theurgy.apparatus.exaltation.blocked.collector_full", "Collector is full.");
-        this.add("theurgy.apparatus.exaltation.blocked.no_motion", "Centrifuge has no motion (needs a Steam or Mercurial Engine).");
+        this.add("theurgy.apparatus.exaltation.blocked.no_motion", "Centrifuge has no motion (needs a Steam Engine, Mercurial Engine or wound Hand Crank).");
         this.add("theurgy.apparatus.machine.reformation", "Reformation Apparatus");
         this.add("theurgy.apparatus.reformation.status.target", "Target aspect: %s");
         this.add("theurgy.apparatus.reformation.status.no_target", "No target aspect selected.");
@@ -371,12 +375,14 @@ public class ENUSProvider extends AbstractModonomiconLanguageProvider implements
         this.add("theurgy.apparatus.sal_ammoniac.stage.separation", "separation");
         this.add("theurgy.apparatus.sal_ammoniac.blocked.not_running", "Not running: needs a complete network with a side-by-side pelican, a 3-block centrifuge, and a sal ammoniac condenser above a sal ammoniac accumulator.");
         this.add("theurgy.apparatus.sal_ammoniac.blocked.no_evaporant", "Waiting for %s mB of %s in the tanks.");
-        this.add("theurgy.apparatus.sal_ammoniac.blocked.no_motion", "Centrifuge has no motion (needs a Steam or Mercurial Engine).");
+        this.add("theurgy.apparatus.sal_ammoniac.blocked.no_motion", "Centrifuge has no motion (needs a Steam Engine, Mercurial Engine or wound Hand Crank).");
         this.add("theurgy.apparatus.sal_ammoniac.blocked.tank_full", "Separation is done, but the sal ammoniac accumulators are full.");
         this.add("theurgy.apparatus.sal_ammoniac.evaporant_fallback", "evaporant");
         this.add("theurgy.apparatus.pelican.rejected.no_recipe", "%s cannot be circulated in the Pelican.");
-        this.add("theurgy.apparatus.motion.centrifuge_motor.no_motion", "Centrifuge Motor at (%s) has no motion (needs a Steam or Mercurial Engine).");
+        this.add("theurgy.apparatus.motion.centrifuge_motor.no_motion", "Centrifuge Motor at (%s) has no motion (needs a Steam Engine, Mercurial Engine or wound Hand Crank).");
         this.add("theurgy.apparatus.machine.calcination_kiln", "Calcination Kiln Apparatus");
+        this.add("theurgy.apparatus.machine.crucible", "Crucible Apparatus");
+        this.add("theurgy.apparatus.crucible.blocked.not_running", "Not running: the network contains another machine type. Give the Crucible its own brass pipes.");
         this.add("theurgy.apparatus.kiln.stage_calcination", "Calcination: %s ticks per item, %s tower(s)");
         this.add("theurgy.apparatus.kiln.stage_crystallization", "Crystallization: %s ticks per item, %s crystallizer(s)");
         this.add("theurgy.apparatus.kiln.bottleneck", "Bottleneck: %s");
@@ -463,8 +469,8 @@ public class ENUSProvider extends AbstractModonomiconLanguageProvider implements
         this.add("theurgy.apparatus.hud.error.needs_pipe", "Requires a brass pipe connection.");
         this.add("theurgy.apparatus.hud.error.adjacency", "Needs a %s directly %s of it.");
         this.add("theurgy.apparatus.hud.error.bellows.no_heater", "Not pointing at a heater.");
-        this.add("theurgy.apparatus.hud.error.bellows.no_motion", "No motion (needs a Steam or Mercurial Engine).");
-        this.add("theurgy.apparatus.hud.error.motion.no_pulley", "No pulley.");
+        this.add("theurgy.apparatus.hud.error.bellows.no_motion", "No motion (needs a Steam Engine, Mercurial Engine or wound Hand Crank).");
+        this.add("theurgy.apparatus.hud.error.motion.no_pulley", "No pulley or mounted Hand Crank.");
         this.add("theurgy.apparatus.hud.error.motion.no_belt", "No drive belt.");
         this.add("theurgy.apparatus.hud.error.motion.no_engine", "Drive belt does not reach an engine.");
         this.add("theurgy.apparatus.hud.error.motion.switched_off", "Engine is switched off by redstone.");
@@ -473,6 +479,7 @@ public class ENUSProvider extends AbstractModonomiconLanguageProvider implements
         this.add("theurgy.apparatus.pulley.group", "Group: %s of %s units supplied (%s%%).");
         this.add("theurgy.apparatus.motion.engine_group", "Engine at (%s) drives a group that supplies %s of %s units (%s%%).");
         this.add("theurgy.apparatus.hud.error.motion.no_fuel", "Engine has no fuel.");
+        this.add("theurgy.apparatus.hud.error.motion.hand_crank_unwound", "Hand Crank is unwound.");
         this.add("theurgy.apparatus.hud.part.powered", "Powered");
         this.add("theurgy.apparatus.hud.boiler.water_bath", "Water Bath");
         this.add("theurgy.apparatus.hud.part.idle", "Running idle: nothing needs power.");
@@ -493,12 +500,38 @@ public class ENUSProvider extends AbstractModonomiconLanguageProvider implements
         this.add("theurgy.apparatus.hud.error.mercurial_engine.no_pedestal", "No pedestal below.");
         this.add("theurgy.apparatus.hud.error.mercurial_engine_pedestal.no_engine", "No mercurial engine above.");
         this.add("theurgy.apparatus.hud.error.mercurial_engine.no_flux", "No mercury flux.");
-        this.add("theurgy.apparatus.hud.error.grinder.no_motion", "No motion (needs a Steam or Mercurial Engine).");
+        this.add("theurgy.apparatus.hud.error.grinder.no_motion", "No motion (needs a Steam Engine, Mercurial Engine or wound Hand Crank).");
         this.add("theurgy.apparatus.grinder.rejected.linked_machine", "Grinder is linked to %s \u2014 cannot grind %s.");
         this.add("theurgy.apparatus.grinder.rejected.no_recipe", "%s cannot be ground.");
+        this.add("theurgy.apparatus.grinder.rejected.crucible", "%s cannot be ground for the Crucible.");
+        this.add("theurgy.apparatus.crucible.rejected.no_recipe", "%s cannot be refined or alloyed in the Crucible.");
+        this.add("theurgy.apparatus.crucible.status.no_heat", "No heat below (needs fire, lit campfire, lava, or a Heater).");
+        this.add("theurgy.apparatus.crucible.status.heater_no_fuel", "Heater below has no fuel.");
+        this.add("theurgy.apparatus.crucible.status.output_full", "Output is full.");
+        this.add("theurgy.apparatus.crucible.status.working", "Refining %s (%s%% yield, %s%%).");
+        this.add("theurgy.apparatus.crucible.status.idle", "Idle.");
+        this.add("theurgy.apparatus.crucible.status.waiting_grind", "Waiting for the Grinder to grind raw ore.");
+        this.add("theurgy.apparatus.crucible.status.waiting_grind_no_power", "Waiting for the Grinder to grind raw ore: no power.");
+        this.add("theurgy.apparatus.crucible.status.waiting_grind_busy", "Waiting for the Grinder to grind raw ore: the Grinder is busy.");
+        this.add("theurgy.apparatus.hud.crucible.waiting_grind", "Waiting for Grinder (200% yield).");
+        this.add("theurgy.apparatus.hud.crucible.waiting_grind_no_power", "Waiting for Grinder (no power, 200% yield).");
+        this.add("theurgy.apparatus.hud.crucible.waiting_grind_busy", "Waiting for Grinder (busy, 200% yield).");
+        this.add("theurgy.apparatus.hud.crucible.no_heat", "No heat source below.");
+        this.add("theurgy.apparatus.hud.crucible.heater_no_fuel", "Heater below has no fuel.");
+        this.add("theurgy.apparatus.hud.crucible.output_full", "Output full.");
+        this.add("theurgy.apparatus.hud.crucible.working", "Refining (%s%% yield).");
+        this.add("theurgy.apparatus.hud.crucible.working_ground", "Refining ground ore (%s%% yield).");
+        this.add("theurgy.apparatus.hud.crucible.idle", "Idle.");
+        this.add("theurgy.hand_crank.needs_socket", "The Wind-Up Hand Crank attaches to a horizontal drive socket of a machine, gearbox or engine.");
+        this.add("theurgy.apparatus.hand_crank.status.unwound", "Unwound \u2014 hold right-click to wind.");
+        this.add("theurgy.apparatus.hand_crank.status.driving", "Driving: %ss / %ss remaining.");
+        this.add("theurgy.apparatus.hand_crank.status.idle", "Wound: %ss / %ss (weight holds while idle).");
+        this.add("theurgy.apparatus.hud.hand_crank.unwound", "Unwound \u2014 hold right-click to wind.");
+        this.add("theurgy.apparatus.hud.hand_crank.driving", "Driving (%ss / %ss).");
+        this.add("theurgy.apparatus.hud.hand_crank.idle", "Idle (%ss / %ss).");
         this.add("theurgy.apparatus.diagnostic.grinder.incompatible_item", "Grinder at %3$s holds %1$s, which cannot be ground for %2$s (right-click with empty hand to remove).");
         this.add("theurgy.apparatus.hud.error.grinder.incompatible_item", "%s cannot be ground for %s (right-click empty-handed to remove).");
-        this.add("theurgy.apparatus.hud.error.centrifuge_motor.no_motion", "No motion (needs a Steam or Mercurial Engine).");
+        this.add("theurgy.apparatus.hud.error.centrifuge_motor.no_motion", "No motion (needs a Steam Engine, Mercurial Engine or wound Hand Crank).");
         this.add("theurgy.apparatus.hud.error.heater.no_fuel", "No fuel.");
         this.add("theurgy.apparatus.hud.error.heater.no_flux", "No mercury flux.");
         this.add("theurgy.subtitle.apparatus.collector_deposit", "Collector stores item");
@@ -916,11 +949,20 @@ public class ENUSProvider extends AbstractModonomiconLanguageProvider implements
         this.addBlock(BlockRegistry.DEEPSLATE_ZINC_ORE, "Deepslate Zinc Ore");
         this.addBlock(BlockRegistry.ZINC_BLOCK, "Block of Zinc");
         this.addBlock(BlockRegistry.RAW_ZINC_BLOCK, "Block of Raw Zinc");
-        this.addBlock(BlockRegistry.BRASS_BLOCK, "Block of Brass");
+        this.addBlock(BlockRegistry.BRASS_BLOCK, "Block of Alchemical Brass");
         this.addBlock(BlockRegistry.BRASS_PIPE, "Brass Pipe");
         this.addBlock(BlockRegistry.HEATER, "Heater");
         this.addBlock(BlockRegistry.MERCURIAL_HEATER, "Mercurial Heater");
         this.addBlock(BlockRegistry.CALCINATION_KILN, "Calcination Kiln");
+        this.addBlock(BlockRegistry.CRUCIBLE, "Crucible");
+        this.addTooltip(BlockRegistry.CRUCIBLE.get()::asItem,
+                "Performs the whole Work crudely in one pot: impurities burn off and the principles reunite unseen.",
+                "Heat it from below with fire, a lit campfire, lava, or a Heater (all at the same slow speed). Refines raw ore at 150% yield and alloys copper and zinc into Alchemical Brass. With a connected Grinder, raw ore put into the Crucible waits for the Grinder and is ground first for 200% yield; without a connected Grinder it refines directly at 150%.",
+                this.f("""
+                                {0} with raw ore, copper, or zinc to insert it.
+                                {1} with an empty hand to retrieve finished ingots or waiting inputs.
+                                {2} or pipes insert through the top or sides and extract finished ingots from below.
+                                """, this.green("Right-Click"), this.green("Right-Click"), this.green("Hoppers")));
         this.addBlock(BlockRegistry.CRYSTALLIZER, "Crystallizer");
         this.addBlock(BlockRegistry.TANK, "Tank");
         this.addBlock(BlockRegistry.STEAM_ENGINE, "Steam Engine");
@@ -929,6 +971,22 @@ public class ENUSProvider extends AbstractModonomiconLanguageProvider implements
         this.addBlock(BlockRegistry.BOILER, "Boiler");
         this.addBlock(BlockRegistry.BELLOWS, "Bellows");
         this.addBlock(BlockRegistry.GRINDER, "Grinder");
+        this.addTooltip(BlockRegistry.GRINDER.get()::asItem,
+                "Grinds raw ore for an apparatus.",
+                "Connect it with a Brass Pipe to the side of a Crucible to raise its ore yield to 200%, or to the other machines that use a Grinder. Feed items through the top or a hopper, and drive it with a pulley and belt or a Hand Crank mounted directly on its drive socket.",
+                this.f("""
+                                {0} with an item to insert it.
+                                {1} with an empty hand to take items back.
+                                {2} or pipes insert through the top or sides.
+                                """, this.green("Right-Click"), this.green("Right-Click"), this.green("Hoppers")));
+        this.addBlock(BlockRegistry.HAND_CRANK, "Wind-Up Hand Crank");
+        this.addTooltip(BlockRegistry.HAND_CRANK.get()::asItem,
+                "A weighted hand crank that works as a motion source without fuel.",
+                "Attach it to a horizontal drive socket to drive that machine directly, or attach a pulley to its back face to drive belts and gearboxes. Holding right-click for about 3 seconds winds 60 seconds for one Grinder (4 motion units); the weight only drops for the motion actually delivered.",
+                this.f("""
+                                {0} and hold to raise the counterweight.
+                                {1} to inspect remaining wind time.
+                                """, this.green("Right-Click"), this.green("Shift + Right-Click")));
         this.addBlock(BlockRegistry.PULLEY, "Pulley");
         this.addBlock(BlockRegistry.GEARBOX, "Gearbox");
         this.addBlock(BlockRegistry.PUMP, "Pump");
@@ -1732,8 +1790,8 @@ public class ENUSProvider extends AbstractModonomiconLanguageProvider implements
         this.addItem(ItemRegistry.RAW_ZINC, "Raw Zinc");
         this.addItem(ItemRegistry.ZINC_INGOT, "Zinc Ingot");
         this.addItem(ItemRegistry.ZINC_NUGGET, "Zinc Nugget");
-        this.addItem(ItemRegistry.BRASS_INGOT, "Brass Ingot");
-        this.addItem(ItemRegistry.BRASS_NUGGET, "Brass Nugget");
+        this.addItem(ItemRegistry.BRASS_INGOT, "Alchemical Brass Ingot");
+        this.addItem(ItemRegistry.BRASS_NUGGET, "Alchemical Brass Nugget");
 
         this.addItem(ItemRegistry.MERCURY_SHARD, "Mercury Shard");
         this.addExtendedTooltip(ItemRegistry.MERCURY_SHARD,

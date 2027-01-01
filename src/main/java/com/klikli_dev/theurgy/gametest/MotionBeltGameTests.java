@@ -11,6 +11,7 @@ import com.klikli_dev.theurgy.content.apparatus.multiblock.bellows.BellowsBlock;
 import com.klikli_dev.theurgy.content.apparatus.multiblock.bellows.BellowsBlockEntity;
 import com.klikli_dev.theurgy.content.apparatus.multiblock.calcinationkiln.CalcinationKilnBlockEntity;
 import com.klikli_dev.theurgy.content.apparatus.multiblock.centrifuge.CentrifugeMotorBlockEntity;
+import com.klikli_dev.theurgy.content.apparatus.multiblock.grinder.GrinderBlock;
 import com.klikli_dev.theurgy.content.apparatus.multiblock.grinder.GrinderBlockEntity;
 import com.klikli_dev.theurgy.content.apparatus.multiblock.heater.HeaterBlockEntity;
 import com.klikli_dev.theurgy.content.apparatus.multiblock.mercurialengine.MercurialEnginePedestalBlock;
@@ -19,6 +20,8 @@ import com.klikli_dev.theurgy.content.apparatus.multiblock.boiler.BoilerBlock;
 import com.klikli_dev.theurgy.content.apparatus.multiblock.boiler.BoilerBlockEntity;
 import com.klikli_dev.theurgy.content.apparatus.multiblock.mercurialengine.MercurialEngineBlockEntity;
 import com.klikli_dev.theurgy.content.apparatus.multiblock.gearbox.GearboxBlockEntity;
+import com.klikli_dev.theurgy.content.apparatus.multiblock.handcrank.HandCrankBlock;
+import com.klikli_dev.theurgy.content.apparatus.multiblock.handcrank.HandCrankBlockEntity;
 import com.klikli_dev.theurgy.content.apparatus.multiblock.hud.ApparatusHud;
 import com.klikli_dev.theurgy.content.apparatus.multiblock.hud.ApparatusInfoRow;
 import com.klikli_dev.theurgy.content.apparatus.multiblock.motion.MotionConstants;
@@ -37,6 +40,7 @@ import com.klikli_dev.theurgy.content.apparatus.multiblock.motion.belt.Belts;
 import com.klikli_dev.theurgy.content.apparatus.multiblock.powerplant.PowerPlant;
 import com.klikli_dev.theurgy.content.apparatus.multiblock.pulley.PulleyBlock;
 import com.klikli_dev.theurgy.content.apparatus.multiblock.pulley.PulleyBlockEntity;
+import com.klikli_dev.theurgy.content.apparatus.multiblock.pulley.PulleyBounds;
 import com.klikli_dev.theurgy.content.apparatus.multiblock.pulley.PulleyHost;
 import com.klikli_dev.theurgy.content.apparatus.multiblock.pulley.PulleyDiagnostics;
 import com.klikli_dev.theurgy.content.apparatus.multiblock.pulley.PulleyPose;
@@ -3181,6 +3185,472 @@ public class MotionBeltGameTests {
         checkSockets(helper, BlockRegistry.PUMP.get(), Set.of(Direction.EAST, Direction.WEST));
         checkSockets(helper, BlockRegistry.BELLOWS.get(), Set.of(Direction.EAST));
         checkSockets(helper, BlockRegistry.GEARBOX.get(), Set.of(Direction.values()));
+        helper.succeed();
+    }
+
+    /**
+     * Places {@code item} through its real item use path on the given face of {@code host}, with full neighbour updates.
+     */
+    private static InteractionResult placeOnFace(GameTestHelper helper, Item item, BlockPos host, Direction face) {
+        ServerLevel level = helper.getLevel();
+        Player player = helper.makeMockPlayer(GameType.SURVIVAL);
+        ItemStack stack = new ItemStack(item);
+        player.setItemInHand(InteractionHand.MAIN_HAND, stack);
+        BlockPos absoluteHost = helper.absolutePos(host);
+        Vec3 hitVec = Vec3.atCenterOf(absoluteHost)
+                .add(face.getStepX() * 0.5, face.getStepY() * 0.5, face.getStepZ() * 0.5);
+        BlockHitResult hit = new BlockHitResult(hitVec, face, absoluteHost, false);
+        // The real right-click path asks the block first; an empty-hand action must not swallow held items.
+        var hostState = level.getBlockState(absoluteHost);
+        InteractionResult blockResult = hostState.useItemOn(stack, level, player, InteractionHand.MAIN_HAND, hit);
+        if (blockResult.consumesAction()) {
+            return blockResult;
+        }
+        if (blockResult == InteractionResult.TRY_WITH_EMPTY_HAND) {
+            InteractionResult emptyResult = hostState.useWithoutItem(level, player, hit);
+            if (emptyResult.consumesAction()) {
+                return emptyResult;
+            }
+        }
+        return stack.useOn(new UseOnContext(level, player, InteractionHand.MAIN_HAND, stack, hit));
+    }
+
+    public static void handCrankPlacementSurvivesOnEveryHost(GameTestHelper helper) {
+        BlockPos[] hosts = {
+                new BlockPos(2, 2, 2),
+                new BlockPos(5, 2, 2),
+                new BlockPos(8, 2, 2),
+                new BlockPos(11, 2, 2),
+                new BlockPos(14, 2, 2),
+                new BlockPos(17, 2, 2),
+                new BlockPos(20, 2, 2)
+        };
+        Block[] blocks = {
+                BlockRegistry.STEAM_ENGINE.get(),
+                BlockRegistry.MERCURIAL_ENGINE_PEDESTAL.get(),
+                BlockRegistry.GRINDER.get(),
+                BlockRegistry.CENTRIFUGE_MOTOR.get(),
+                BlockRegistry.PUMP.get(),
+                BlockRegistry.BELLOWS.get(),
+                BlockRegistry.GEARBOX.get()
+        };
+        BlockPos[] sockets = new BlockPos[hosts.length];
+        for (int i = 0; i < hosts.length; i++) {
+            helper.setBlock(hosts[i], blocks[i]);
+            BlockState hostState = helper.getBlockState(hosts[i]);
+            PulleyHost host = (PulleyHost) hostState.getBlock();
+            Direction side = null;
+            for (Direction candidate : Direction.Plane.HORIZONTAL) {
+                if (host.allowsPulleyOn(helper.getLevel(), hosts[i], hostState, candidate)) {
+                    side = candidate;
+                    break;
+                }
+            }
+            helper.assertTrue(side != null, blocks[i] + " must have a horizontal socket");
+            BlockPos socket = hosts[i].relative(side);
+            sockets[i] = socket;
+
+            InteractionResult result = placeOnFace(helper, ItemRegistry.HAND_CRANK.get(), hosts[i], side);
+            helper.assertTrue(result.consumesAction(),
+                    "Placing a Hand Crank on " + blocks[i] + " must succeed, got " + result);
+            BlockState crankState = helper.getBlockState(socket);
+            helper.assertTrue(crankState.getBlock() instanceof HandCrankBlock,
+                    "Hand Crank must stay on " + blocks[i] + " after placement, found " + crankState);
+            helper.assertTrue(crankState.getValue(HandCrankBlock.FACING) == side.getOpposite(),
+                    "Hand Crank placed on " + blocks[i] + " must face its host");
+
+            // Trigger a full neighbour update on the crank, the way placing any adjacent block would.
+            helper.setBlock(socket.above(), Blocks.STONE);
+        }
+        helper.runAfterDelay(2, () -> {
+            for (int i = 0; i < hosts.length; i++) {
+                BlockState crankState = helper.getBlockState(sockets[i]);
+                helper.assertTrue(crankState.getBlock() instanceof HandCrankBlock,
+                        "Hand Crank on " + blocks[i] + " must survive neighbour updates, found " + crankState);
+            }
+            helper.succeed();
+        });
+    }
+
+    /**
+     * Real item placement of a pulley works on every PulleyHost, including the hosts whose empty-hand interaction opens
+     * diagnostics.
+     */
+    public static void pulleyRealPlacementWorksOnEveryHost(GameTestHelper helper) {
+        BlockPos[] hosts = {
+                new BlockPos(2, 2, 2),
+                new BlockPos(5, 2, 2),
+                new BlockPos(8, 2, 2),
+                new BlockPos(11, 2, 2),
+                new BlockPos(14, 2, 2),
+                new BlockPos(17, 2, 2),
+                new BlockPos(20, 2, 2)
+        };
+        Block[] blocks = {
+                BlockRegistry.STEAM_ENGINE.get(),
+                BlockRegistry.MERCURIAL_ENGINE_PEDESTAL.get(),
+                BlockRegistry.GRINDER.get(),
+                BlockRegistry.CENTRIFUGE_MOTOR.get(),
+                BlockRegistry.PUMP.get(),
+                BlockRegistry.BELLOWS.get(),
+                BlockRegistry.GEARBOX.get()
+        };
+        for (int i = 0; i < hosts.length; i++) {
+            helper.setBlock(hosts[i], blocks[i]);
+            BlockState hostState = helper.getBlockState(hosts[i]);
+            PulleyHost host = (PulleyHost) hostState.getBlock();
+            Direction side = null;
+            for (Direction candidate : Direction.Plane.HORIZONTAL) {
+                if (host.allowsPulleyOn(helper.getLevel(), hosts[i], hostState, candidate)) {
+                    side = candidate;
+                    break;
+                }
+            }
+            helper.assertTrue(side != null, blocks[i] + " must have a horizontal socket");
+            InteractionResult result = placeOnFace(helper, ItemRegistry.PULLEY.get(), hosts[i], side);
+            helper.assertTrue(result.consumesAction(),
+                    "Real right-click placement of a pulley on " + blocks[i] + " must succeed, got " + result);
+            BlockState pulleyState = helper.getBlockState(hosts[i].relative(side));
+            helper.assertTrue(pulleyState.getBlock() instanceof PulleyBlock,
+                    "Pulley must stand on " + blocks[i] + " after real placement, found " + pulleyState);
+            helper.assertTrue(pulleyState.getValue(PulleyBlock.FACING) == side.getOpposite(),
+                    "Pulley on " + blocks[i] + " must face its host");
+        }
+        helper.succeed();
+    }
+
+    public static void handCrankOnGrinderWithBackPulleyDrivesSecondConsumer(GameTestHelper helper) {
+        BlockPos grinder = new BlockPos(5, 2, 8);
+        BlockPos secondGrinder = new BlockPos(5, 2, 14);
+        helper.setBlock(grinder, BlockRegistry.GRINDER.get().defaultBlockState()
+                .setValue(GrinderBlock.FACING, Direction.NORTH));
+        helper.setBlock(secondGrinder, BlockRegistry.GRINDER.get().defaultBlockState()
+                .setValue(GrinderBlock.FACING, Direction.NORTH));
+        Direction grinderSocket = Direction.SOUTH;
+        BlockPos crankPos = grinder.relative(grinderSocket);
+
+        InteractionResult crankResult = placeOnFace(helper, ItemRegistry.HAND_CRANK.get(), grinder, grinderSocket);
+        helper.assertTrue(crankResult.consumesAction(), "Hand Crank must place on the Grinder socket");
+        helper.assertTrue(helper.getBlockState(crankPos).getBlock() instanceof HandCrankBlock,
+                "Hand Crank must be present on the Grinder before placing the back pulley");
+
+        // Place the pulley on the crank's back through the real item path: the neighbour update calls
+        // HandCrankBlock.canSurvive, which asks the Grinder whether the crank socket is still valid.
+        InteractionResult pulleyResult = placeOnFace(helper, ItemRegistry.PULLEY.get(), crankPos, Direction.SOUTH);
+        helper.assertTrue(pulleyResult.consumesAction(), "Pulley must place on the Hand Crank back socket");
+        BlockPos backPulley = crankPos.south();
+        helper.assertTrue(helper.getBlockState(backPulley).getBlock() instanceof PulleyBlock,
+                "Pulley must be present on the Hand Crank back socket");
+
+        helper.runAfterDelay(2, () -> {
+            helper.assertTrue(helper.getBlockState(crankPos).getBlock() instanceof HandCrankBlock,
+                    "Hand Crank on the Grinder must survive placing a pulley on its back");
+            BlockState backPulleyState = helper.getBlockState(backPulley);
+            helper.assertTrue(backPulleyState.getBlock() instanceof PulleyBlock,
+                    "Back pulley must survive the neighbour updates, found " + backPulleyState);
+            BlockPos secondPulley = pulley(helper, secondGrinder, Direction.NORTH);
+            belt(helper, backPulley, secondPulley);
+            helper.assertTrue(Belts.get(helper.getLevel()).at(helper.absolutePos(backPulley)).size() == 1,
+                    "The Hand Crank back pulley must carry the belt to the second consumer");
+            helper.assertTrue(helper.getBlockState(crankPos).getBlock() instanceof HandCrankBlock
+                            && helper.getBlockState(backPulley).getBlock() instanceof PulleyBlock,
+                    "Crank and back pulley must still stand after linking the belt");
+            helper.succeed();
+        });
+    }
+
+    public static void pulleyAndHandCrankCannotShareSocket(GameTestHelper helper) {
+        BlockPos grinder = new BlockPos(5, 2, 4);
+        helper.setBlock(grinder, BlockRegistry.GRINDER.get().defaultBlockState()
+                .setValue(GrinderBlock.FACING, Direction.NORTH));
+        Direction socketSide = Direction.SOUTH;
+        BlockPos socket = grinder.relative(socketSide);
+
+        InteractionResult crankResult = placeOnFace(helper, ItemRegistry.HAND_CRANK.get(), grinder, socketSide);
+        helper.assertTrue(crankResult.consumesAction(), "Hand Crank must place on the free Grinder socket");
+        helper.assertTrue(helper.getBlockState(socket).getBlock() instanceof HandCrankBlock,
+                "Hand Crank must occupy the Grinder socket");
+        InteractionResult pulleyOnCrankResult = placeOnFace(helper, ItemRegistry.PULLEY.get(), grinder, socketSide);
+        helper.assertTrue(!pulleyOnCrankResult.consumesAction(),
+                "A pulley must not replace the Hand Crank on the same Grinder socket, got " + pulleyOnCrankResult);
+        helper.assertTrue(helper.getBlockState(socket).getBlock() instanceof HandCrankBlock,
+                "The Grinder socket must still hold the Hand Crank");
+
+        BlockPos gearbox = new BlockPos(10, 2, 4);
+        helper.setBlock(gearbox, BlockRegistry.GEARBOX.get());
+        Direction gearboxSide = Direction.NORTH;
+        BlockPos gearboxSocket = gearbox.relative(gearboxSide);
+        InteractionResult pulleyResult = placeOnFace(helper, ItemRegistry.PULLEY.get(), gearbox, gearboxSide);
+        helper.assertTrue(pulleyResult.consumesAction(), "Pulley must place on the free gearbox socket");
+        helper.assertTrue(helper.getBlockState(gearboxSocket).getBlock() instanceof PulleyBlock,
+                "Pulley must occupy the gearbox socket");
+        InteractionResult crankOnPulleyResult = placeOnFace(helper, ItemRegistry.HAND_CRANK.get(), gearbox, gearboxSide);
+        helper.assertTrue(!crankOnPulleyResult.consumesAction(),
+                "A Hand Crank must not replace the pulley on the same gearbox socket, got " + crankOnPulleyResult);
+        helper.assertTrue(helper.getBlockState(gearboxSocket).getBlock() instanceof PulleyBlock,
+                "The gearbox socket must still hold the pulley");
+        helper.succeed();
+    }
+
+    /**
+     * Places a pulley stack of two on a gearbox hub at {@code hub}, with one valid partner pulley on each of two belts.
+     *
+     * @return {front pulley, rear pulley, front partner pulley, rear partner pulley}
+     */
+    private static BlockPos[] buildBeltedPulleyStack(GameTestHelper helper, BlockPos hub) {
+        helper.setBlock(hub, BlockRegistry.GEARBOX.get());
+        BlockPos front = pulley(helper, hub, Direction.NORTH);
+        BlockPos rear = front.north();
+        helper.setBlock(rear, BlockRegistry.PULLEY.get().defaultBlockState().setValue(PulleyBlock.FACING, Direction.SOUTH));
+        BlockPos frontPartnerHost = new BlockPos(hub.getX() + 6, hub.getY(), front.getZ());
+        helper.setBlock(frontPartnerHost, BlockRegistry.GEARBOX.get());
+        BlockPos frontPartner = pulley(helper, frontPartnerHost, Direction.WEST);
+        BlockPos rearPartnerHost = new BlockPos(front.getX(), hub.getY(), hub.getZ() - 8);
+        helper.setBlock(rearPartnerHost, BlockRegistry.GEARBOX.get());
+        BlockPos rearPartner = pulley(helper, rearPartnerHost, Direction.SOUTH);
+        return new BlockPos[]{front, rear, frontPartner, rearPartner};
+    }
+
+    /**
+     * Two pulleys stacked on one engine socket each carry a belt to a grinder. Both grinders run, the engine supplies its
+     * eight units once and the two grinders demand eight together.
+     */
+    public static void pulleyStackTransfersMotionOnBothBelts(GameTestHelper helper) {
+        buildSteamPlant(helper);
+        BlockPos front = STEAM_PULLEY;
+        BlockPos rear = front.north();
+        helper.setBlock(rear, BlockRegistry.PULLEY.get().defaultBlockState().setValue(PulleyBlock.FACING, Direction.SOUTH));
+        BlockPos first = new BlockPos(10, 2, 8);
+        BlockPos second = new BlockPos(4, 2, 2);
+        buildGrinder(helper, first, Direction.NORTH);
+        attachKilnEast(helper, first);
+        buildGrinder(helper, second, Direction.SOUTH);
+        attachKilnEast(helper, second);
+        helper.runAfterDelay(2, () -> {
+            clearBelts(helper);
+            fillSteam(helper, STEAM_TANK, 1000);
+            belt(helper, front, grinderPulley(first, Direction.NORTH));
+            belt(helper, rear, grinderPulley(second, Direction.SOUTH));
+            giveWork(helper, first);
+            giveWork(helper, second);
+            helper.runAfterDelay(SETTLE_TICKS, () -> {
+                double ratioFirst = helper.getBlockEntity(first, GrinderBlockEntity.class).getMotionRatio();
+                double ratioSecond = helper.getBlockEntity(second, GrinderBlockEntity.class).getMotionRatio();
+                helper.assertTrue(ratioFirst == 1 && ratioSecond == 1,
+                        "Both belts of a pulley stack must transfer motion at full speed, got " + ratioFirst + " and " + ratioSecond);
+                MotionPool.Result result = helper.getBlockEntity(STEAM_ENGINE, SteamEngineBlockEntity.class).getLastMotion();
+                helper.assertTrue(result != null && Math.abs(result.demand() - 8) < 1e-9,
+                        "Two stacked pulleys must not count consumer demand twice, got demand " + (result == null ? "none" : result.demand()));
+                helper.assertTrue(result != null && Math.abs(result.supply() - 8) < 1e-9,
+                        "Two stacked pulleys must not count engine supply twice, got supply " + (result == null ? "none" : result.supply()));
+                helper.succeed();
+            });
+        });
+    }
+
+    /**
+     * A stack holds two pulleys: the second places on the back of the first, the third is refused by real placement, on a
+     * gearbox and on a Hand Crank's back.
+     */
+    public static void pulleyStackPlacementLimit(GameTestHelper helper) {
+        BlockPos gearbox = new BlockPos(5, 2, 5);
+        helper.setBlock(gearbox, BlockRegistry.GEARBOX.get());
+        InteractionResult first = placeOnFace(helper, ItemRegistry.PULLEY.get(), gearbox, Direction.NORTH);
+        helper.assertTrue(first.consumesAction(), "The first pulley must place on the gearbox socket");
+        BlockPos front = gearbox.north();
+        InteractionResult second = placeOnFace(helper, ItemRegistry.PULLEY.get(), front, Direction.NORTH);
+        helper.assertTrue(second.consumesAction(), "The second pulley must place on the back of the first pulley");
+        BlockPos rear = front.north();
+        helper.assertTrue(helper.getBlockState(front).getBlock() instanceof PulleyBlock
+                        && helper.getBlockState(rear).getBlock() instanceof PulleyBlock,
+                "Both stacked pulleys must be present on the gearbox stack");
+        InteractionResult third = placeOnFace(helper, ItemRegistry.PULLEY.get(), rear, Direction.NORTH);
+        helper.assertTrue(!third.consumesAction(), "A third pulley in a stack must be refused, got " + third);
+        helper.assertTrue(helper.getBlockState(rear.north()).isAir(),
+                "No third pulley block may be placed on the stack");
+        helper.assertTrue(helper.getBlockState(rear).getBlock() instanceof PulleyBlock,
+                "The rear pulley must remain after refusing the third");
+
+        BlockPos grinder = new BlockPos(14, 2, 5);
+        helper.setBlock(grinder, BlockRegistry.GRINDER.get().defaultBlockState().setValue(GrinderBlock.FACING, Direction.NORTH));
+        InteractionResult crank = placeOnFace(helper, ItemRegistry.HAND_CRANK.get(), grinder, Direction.SOUTH);
+        helper.assertTrue(crank.consumesAction(), "The Hand Crank must place on the Grinder socket");
+        BlockPos crankPos = grinder.south();
+        InteractionResult crankPulley = placeOnFace(helper, ItemRegistry.PULLEY.get(), crankPos, Direction.SOUTH);
+        helper.assertTrue(crankPulley.consumesAction(), "A pulley must place on the Hand Crank's back");
+        BlockPos crankFront = crankPos.south();
+        InteractionResult crankRear = placeOnFace(helper, ItemRegistry.PULLEY.get(), crankFront, Direction.SOUTH);
+        helper.assertTrue(crankRear.consumesAction(), "A second pulley must stack on the pulley on the Hand Crank's back");
+        BlockPos crankRearPos = crankFront.south();
+        InteractionResult crankThird = placeOnFace(helper, ItemRegistry.PULLEY.get(), crankRearPos, Direction.SOUTH);
+        helper.assertTrue(!crankThird.consumesAction(), "A third pulley on the Hand Crank stack must be refused, got " + crankThird);
+        helper.assertTrue(helper.getBlockState(crankRearPos.south()).isAir(),
+                "No third pulley block may be placed on the Hand Crank back stack");
+        helper.succeed();
+    }
+
+    public static void pulleyStackBreakingFrontDropsRearAndBelts(GameTestHelper helper) {
+        BlockPos hub = new BlockPos(8, 4, 10);
+        BlockPos[] stack = buildBeltedPulleyStack(helper, hub);
+        BlockPos front = stack[0];
+        BlockPos rear = stack[1];
+        BlockPos frontPartner = stack[2];
+        BlockPos rearPartner = stack[3];
+        helper.runAfterDelay(2, () -> {
+            clearBelts(helper);
+            belt(helper, front, frontPartner);
+            belt(helper, rear, rearPartner);
+            helper.getLevel().destroyBlock(helper.absolutePos(front), true);
+            helper.runAfterDelay(SETTLE_TICKS, () -> {
+                helper.assertTrue(helper.getBlockState(front).isAir() && helper.getBlockState(rear).isAir(),
+                        "Breaking the front pulley must remove the rear pulley as well");
+                helper.assertTrue(!beltExists(helper, front, frontPartner) && !beltExists(helper, rear, rearPartner),
+                        "Both the front belt and the rear belt must be cut");
+                helper.assertTrue(droppedCount(helper, ItemRegistry.PULLEY.get()) == 2,
+                        "The front and the rear pulley must each drop once, got " + droppedCount(helper, ItemRegistry.PULLEY.get()));
+                helper.assertTrue(droppedBelts(helper) == 2,
+                        "The front and rear belts must each drop once, got " + droppedBelts(helper));
+                helper.succeed();
+            });
+        });
+    }
+
+    public static void pulleyStackBreakingRearKeepsFrontAndFrontBelt(GameTestHelper helper) {
+        BlockPos hub = new BlockPos(8, 4, 10);
+        BlockPos[] stack = buildBeltedPulleyStack(helper, hub);
+        BlockPos front = stack[0];
+        BlockPos rear = stack[1];
+        BlockPos frontPartner = stack[2];
+        BlockPos rearPartner = stack[3];
+        helper.runAfterDelay(2, () -> {
+            clearBelts(helper);
+            belt(helper, front, frontPartner);
+            belt(helper, rear, rearPartner);
+            helper.getLevel().destroyBlock(helper.absolutePos(rear), true);
+            helper.runAfterDelay(SETTLE_TICKS, () -> {
+                helper.assertTrue(helper.getBlockState(rear).isAir() && helper.getBlockState(front).getBlock() instanceof PulleyBlock,
+                        "Breaking the rear pulley must keep the front pulley");
+                helper.assertTrue(beltExists(helper, front, frontPartner), "The front belt must remain");
+                helper.assertTrue(!beltExists(helper, rear, rearPartner), "The rear belt must be cut");
+                helper.assertTrue(droppedCount(helper, ItemRegistry.PULLEY.get()) == 1,
+                        "Only the rear pulley must drop, got " + droppedCount(helper, ItemRegistry.PULLEY.get()));
+                helper.assertTrue(droppedBelts(helper) == 1,
+                        "Only the rear belt must drop, got " + droppedBelts(helper));
+                helper.succeed();
+            });
+        });
+    }
+
+    public static void pulleyStackSurvivesSaveAndLoad(GameTestHelper helper) {
+        BlockPos hub = new BlockPos(8, 4, 10);
+        BlockPos[] stack = buildBeltedPulleyStack(helper, hub);
+        BlockPos front = stack[0];
+        BlockPos rear = stack[1];
+        BlockPos frontPartner = stack[2];
+        BlockPos rearPartner = stack[3];
+        helper.runAfterDelay(2, () -> {
+            clearBelts(helper);
+            belt(helper, front, frontPartner);
+            belt(helper, rear, rearPartner);
+            Belts belts = Belts.get(helper.getLevel());
+            Tag tag = Belts.CODEC.encodeStart(NbtOps.INSTANCE, belts).getOrThrow();
+            Belts loaded = Belts.CODEC.parse(NbtOps.INSTANCE, tag).getOrThrow();
+            BlockPos absHub = helper.absolutePos(hub);
+            BlockPos absFront = helper.absolutePos(front);
+            BlockPos absRear = helper.absolutePos(rear);
+            helper.assertTrue(loaded.contains(new Belt(absFront, helper.absolutePos(frontPartner)))
+                            && loaded.contains(new Belt(absRear, helper.absolutePos(rearPartner))),
+                    "Both belts of a pulley stack must survive save and load");
+            helper.assertTrue(absFront.equals(loaded.hostOf(absRear)) && absHub.equals(loaded.hostOf(absFront)),
+                    "The pulley stack host chain must survive save and load");
+            helper.assertTrue(loaded.axisOf(new Belt(absFront, helper.absolutePos(frontPartner))) != null
+                            && loaded.axisOf(new Belt(absRear, helper.absolutePos(rearPartner))) != null,
+                    "Both stacked belt axes must be known after load");
+            List<BlockPos> onRelay = loaded.pulleysOn(loaded.gearboxRelay(absHub, 256));
+            helper.assertTrue(onRelay.contains(absFront) && onRelay.contains(absRear),
+                    "Both belted pulleys of the stack must resolve to the gearbox relay after load, got " + onRelay);
+            helper.succeed();
+        });
+    }
+
+    public static void pulleyStackRulesNotBypassed(GameTestHelper helper) {
+        BlockPos grinder = new BlockPos(10, 2, 8);
+        helper.setBlock(grinder, BlockRegistry.GRINDER.get().defaultBlockState().setValue(GrinderBlock.FACING, Direction.NORTH));
+        BlockPos front = pulley(helper, grinder, Direction.NORTH);
+        BlockPos rear = front.north();
+        helper.setBlock(rear, BlockRegistry.PULLEY.get().defaultBlockState().setValue(PulleyBlock.FACING, Direction.SOUTH));
+        BlockPos engine = new BlockPos(10, 2, 2);
+        helper.setBlock(engine, BlockRegistry.STEAM_ENGINE.get());
+        BlockPos enginePulley = pulley(helper, engine, Direction.SOUTH);
+        BlockPos targetHost = new BlockPos(16, 2, 7);
+        helper.setBlock(targetHost, BlockRegistry.GEARBOX.get());
+        BlockPos targetPulley = pulley(helper, targetHost, Direction.WEST);
+        BlockPos secondGrinder = new BlockPos(18, 2, 12);
+        buildGrinder(helper, secondGrinder, Direction.NORTH);
+        helper.runAfterDelay(2, () -> {
+            clearBelts(helper);
+            helper.assertTrue(reject(helper, front, rear) == BeltRules.Rejection.INVALID_TARGET,
+                    "A belt inside one pulley stack must be refused as the same host");
+            helper.assertTrue(reject(helper, rear, grinderPulley(secondGrinder, Direction.NORTH)) == BeltRules.Rejection.CONSUMER_TO_CONSUMER,
+                    "A stacked pulley on a consumer must still refuse a consumer-to-consumer belt, got "
+                            + reject(helper, rear, grinderPulley(secondGrinder, Direction.NORTH)));
+            belt(helper, rear, enginePulley);
+            helper.assertTrue(BeltRules.hostBeltCount(helper.getLevel(), helper.absolutePos(grinder)) == 1,
+                    "The consumer host belt count must include belts on stacked pulleys");
+            helper.assertTrue(reject(helper, front, targetPulley) == BeltRules.Rejection.FULL,
+                    "A consumer with one belt on a stacked pulley must refuse a second belt on the other stacked pulley, got "
+                            + reject(helper, front, targetPulley));
+            helper.succeed();
+        });
+    }
+
+    public static void handCrankBackPulleyStackDrivesConsumer(GameTestHelper helper) {
+        BlockPos gearbox = new BlockPos(5, 2, 8);
+        helper.setBlock(gearbox, BlockRegistry.GEARBOX.get());
+        InteractionResult crankResult = placeOnFace(helper, ItemRegistry.HAND_CRANK.get(), gearbox, Direction.NORTH);
+        helper.assertTrue(crankResult.consumesAction(), "The Hand Crank must place on the gearbox socket");
+        BlockPos crankPos = gearbox.north();
+        InteractionResult frontResult = placeOnFace(helper, ItemRegistry.PULLEY.get(), crankPos, Direction.NORTH);
+        helper.assertTrue(frontResult.consumesAction(), "The front pulley must place on the Hand Crank's back");
+        BlockPos front = crankPos.north();
+        InteractionResult rearResult = placeOnFace(helper, ItemRegistry.PULLEY.get(), front, Direction.NORTH);
+        helper.assertTrue(rearResult.consumesAction(), "The rear pulley must stack on the front pulley");
+        BlockPos rear = front.north();
+        BlockPos grinder = new BlockPos(5, 2, 1);
+        buildGrinder(helper, grinder, Direction.SOUTH);
+        attachKilnEast(helper, grinder);
+        helper.runAfterDelay(2, () -> {
+            clearBelts(helper);
+            belt(helper, rear, grinderPulley(grinder, Direction.SOUTH));
+            giveWork(helper, grinder);
+            helper.getBlockEntity(crankPos, HandCrankBlockEntity.class).setStoredWork(MotionConstants.HAND_CRANK_MAX_WORK);
+            helper.runAfterDelay(SETTLE_TICKS, () -> {
+                double ratio = helper.getBlockEntity(grinder, GrinderBlockEntity.class).getMotionRatio();
+                helper.assertTrue(ratio == 1,
+                        "A belt from the rear pulley of a stack on a Hand Crank's back must drive the consumer at full speed, got " + ratio);
+                helper.assertTrue(helper.getBlockState(crankPos).getBlock() instanceof HandCrankBlock
+                                && helper.getBlockState(front).getBlock() instanceof PulleyBlock
+                                && helper.getBlockState(rear).getBlock() instanceof PulleyBlock,
+                        "The crank and both stacked pulleys must remain present after linking");
+                helper.succeed();
+            });
+        });
+    }
+
+    public static void pulleyRenderBoundsExtendTowardsAxleHost(GameTestHelper helper) {
+        BlockPos pos = new BlockPos(10, 4, 10);
+        for (Direction facing : Direction.values()) {
+            AABB base = new AABB(pos);
+            AABB extended = PulleyBounds.extendTowardsHost(base, pos, facing);
+            AABB hostBox = new AABB(pos.relative(facing));
+            AABB expected = new AABB(
+                    Math.min(base.minX, hostBox.minX), Math.min(base.minY, hostBox.minY), Math.min(base.minZ, hostBox.minZ),
+                    Math.max(base.maxX, hostBox.maxX), Math.max(base.maxY, hostBox.maxY), Math.max(base.maxZ, hostBox.maxZ));
+            helper.assertTrue(Math.abs(extended.minX - expected.minX) < 1e-9 && Math.abs(extended.minY - expected.minY) < 1e-9
+                            && Math.abs(extended.minZ - expected.minZ) < 1e-9 && Math.abs(extended.maxX - expected.maxX) < 1e-9
+                            && Math.abs(extended.maxY - expected.maxY) < 1e-9 && Math.abs(extended.maxZ - expected.maxZ) < 1e-9,
+                    "The render box must extend one block towards the host for facing " + facing + ", got " + extended);
+        }
         helper.succeed();
     }
 

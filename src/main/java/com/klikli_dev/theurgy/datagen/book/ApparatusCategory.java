@@ -192,6 +192,11 @@ public class ApparatusCategory extends CategoryProvider {
         var legacyMercuryFluxEmitterEntry = this.add(new MercuryFluxEmitterEntry(this).generate());
         legacyMercuryFluxEmitterEntry.addParent(this.parent(mercuryCatalystEntry));
         this.layout().entry(legacyMercuryFluxEmitterEntry).rightOf(mercuryFluxReceiverEntry, 2);
+
+        //Early-tier Crucible & Hand Crank entry appended last to preserve existing sort numbers.
+        var crucibleEntry = this.add(new CrucibleEntry(this).generate());
+        crucibleEntry.addParent(this.parent(introEntry));
+        this.layout().entry(crucibleEntry).rightOf(introEntry, 2);
     }
 
     @Override

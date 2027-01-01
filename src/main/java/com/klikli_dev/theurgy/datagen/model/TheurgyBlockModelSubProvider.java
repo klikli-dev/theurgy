@@ -144,6 +144,7 @@ public class TheurgyBlockModelSubProvider {
         this.registerGeoApparatus(blockModels, itemModels, BlockRegistry.HEATER.get(), slateParticle, this.heaterDisplay());
         this.registerGeoApparatus(blockModels, itemModels, BlockRegistry.MERCURIAL_HEATER.get(), brassParticle, this.heaterDisplay());
         this.registerGeoApparatus(blockModels, itemModels, BlockRegistry.CALCINATION_KILN.get(), slateParticle, this.northFacingGeoApparatusDisplay(0F, 0.90F, 0.72F));
+        this.registerGeoApparatus(blockModels, itemModels, BlockRegistry.CRUCIBLE.get(), stoneParticle);
         this.registerGeoApparatus(blockModels, itemModels, BlockRegistry.CRYSTALLIZER.get(), brassParticle, this.heaterDisplay());
         this.registerGeoApparatus(blockModels, itemModels, BlockRegistry.COLLECTOR.get(), slateParticle);
         this.registerGeoApparatus(blockModels, itemModels, BlockRegistry.TANK.get(), glassParticle);
@@ -153,6 +154,7 @@ public class TheurgyBlockModelSubProvider {
         this.registerGeoApparatus(blockModels, itemModels, BlockRegistry.BOILER.get(), slateParticle, this.northFacingGeoApparatusDisplay(0F, 0.71F, 0.72F));
         this.registerGeoApparatus(blockModels, itemModels, BlockRegistry.BELLOWS.get(), woodParticle);
         this.registerGeoApparatus(blockModels, itemModels, BlockRegistry.GRINDER.get(), stoneParticle);
+        this.registerGeoApparatus(blockModels, itemModels, BlockRegistry.HAND_CRANK.get(), woodParticle);
         this.registerGeoApparatus(blockModels, itemModels, BlockRegistry.PUMP.get(), brassParticle);
         this.registerGeoApparatus(blockModels, itemModels, BlockRegistry.PULLEY.get(), brassParticle);
         this.registerSingleStateBlock(blockModels, BlockRegistry.GEARBOX.get(), Theurgy.loc("block/gearbox"));

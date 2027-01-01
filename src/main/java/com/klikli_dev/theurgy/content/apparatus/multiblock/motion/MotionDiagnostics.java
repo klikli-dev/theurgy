@@ -10,15 +10,19 @@ import com.klikli_dev.theurgy.content.apparatus.multiblock.ApparatusRole;
 import com.klikli_dev.theurgy.content.apparatus.multiblock.bellows.BellowsBlockEntity;
 import com.klikli_dev.theurgy.content.apparatus.multiblock.boiler.BoilerBlockEntity;
 import com.klikli_dev.theurgy.content.apparatus.multiblock.centrifuge.CentrifugeMotorBlockEntity;
+import com.klikli_dev.theurgy.content.apparatus.multiblock.handcrank.HandCrankBlock;
+import com.klikli_dev.theurgy.content.apparatus.multiblock.handcrank.HandCrankBlockEntity;
 import com.klikli_dev.theurgy.content.apparatus.multiblock.mercurialengine.MercurialEngineBlockEntity;
 import com.klikli_dev.theurgy.content.apparatus.multiblock.motion.belt.BeltRules;
 import com.klikli_dev.theurgy.content.apparatus.multiblock.pump.PumpBlockEntity;
 import com.klikli_dev.theurgy.content.apparatus.multiblock.steamengine.SteamEngineBlockEntity;
 import net.minecraft.ChatFormatting;
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.Direction;
 import net.minecraft.network.chat.Component;
 import net.minecraft.world.level.LevelReader;
 import net.minecraft.world.level.block.entity.BlockEntity;
+import net.minecraft.world.level.block.state.BlockState;
 import org.jetbrains.annotations.Nullable;
 
 import java.util.ArrayList;
@@ -149,6 +153,25 @@ public final class MotionDiagnostics {
      * (or was not part of a group yet)
      */
     public static @Nullable String causeKey(LevelReader level, BlockPos host) {
+        if (MotionGroups.isConnected(level, host)) {
+            MotionPool.Result result = MotionGroups.lastResultFor(level, List.of(host));
+            if (result != null) {
+                if (result.ratio() > 0 && MotionGroups.isRunning(level, host)) {
+                    return null;
+                }
+                BlockPos pulley = BeltRules.pulleyOf(level, host);
+                if (pulley != null && BeltRules.beltCount(level, pulley) == 0) {
+                    return NO_BELT;
+                }
+                if (MotionGroups.isSwitchedOff(level, host)) {
+                    return SWITCHED_OFF;
+                }
+                if (hasDirectUnwoundCrank(level, host)) {
+                    return HAND_CRANK_UNWOUND;
+                }
+                return NO_FUEL;
+            }
+        }
         BlockPos pulley = BeltRules.pulleyOf(level, host);
         if (pulley == null) {
             return NO_PULLEY;
@@ -164,9 +187,29 @@ public final class MotionDiagnostics {
         }
         MotionPool.Result result = MotionGroups.lastResultFor(level, List.of(host));
         if (result != null && (result.ratio() <= 0 || !MotionGroups.isRunning(level, host))) {
-            return NO_FUEL;
+            return hasDirectUnwoundCrank(level, host) ? HAND_CRANK_UNWOUND : NO_FUEL;
         }
         return null;
+    }
+
+    private static boolean hasDirectUnwoundCrank(LevelReader level, BlockPos host) {
+        for (Direction side : Direction.values()) {
+            BlockPos crankPos = host.relative(side);
+            if (!level.hasChunkAt(crankPos)) {
+                continue;
+            }
+            BlockState state = level.getBlockState(crankPos);
+            if (!(state.getBlock() instanceof HandCrankBlock)) {
+                continue;
+            }
+            if (state.getValue(HandCrankBlock.FACING) != side.getOpposite()) {
+                continue;
+            }
+            if (level.getBlockEntity(crankPos) instanceof HandCrankBlockEntity crank && crank.getStoredWork() <= 1e-9) {
+                return true;
+            }
+        }
+        return false;
     }
 
     /**
@@ -176,6 +219,9 @@ public final class MotionDiagnostics {
      * @return the translation key of the line, or null if the engine is fine
      */
     private static @Nullable String engineStateKey(MotionEngine engine, ApparatusPart part, MotionContext context) {
+        if (engine instanceof HandCrankBlockEntity crank) {
+            return crank.getStoredWork() <= 1e-9 ? "theurgy.apparatus.motion.hand_crank.unwound" : null;
+        }
         if (engine.isSwitchedOff()) {
             return "theurgy.apparatus.motion.engine.switched_off";
         }
@@ -201,6 +247,7 @@ public final class MotionDiagnostics {
     private static final String NO_ENGINE = "no_engine";
     private static final String SWITCHED_OFF = "switched_off";
     private static final String NO_FUEL = "no_fuel";
+    private static final String HAND_CRANK_UNWOUND = "hand_crank_unwound";
 
     private static String pos(BlockPos pos) {
         return pos.getX() + ", " + pos.getY() + ", " + pos.getZ();

@@ -24,6 +24,15 @@ public class TheurgyMultiblockProvider extends MultiblockProvider {
                         .build()
         );
 
+        this.add(this.modLoc("placement/crucible_grinder"),
+                new DenseMultiblockBuilder()
+                        .layer("0pG")
+                        .block('0', BlockRegistry.CRUCIBLE)
+                        .block('p', BlockRegistry.BRASS_PIPE)
+                        .block('G', BlockRegistry.GRINDER)
+                        .build()
+        );
+
         this.add(this.modLoc("placement/calcination_oven"),
                 new DenseMultiblockBuilder()
                         .layer("0")

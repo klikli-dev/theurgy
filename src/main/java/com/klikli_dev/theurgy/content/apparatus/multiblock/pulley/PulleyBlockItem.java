@@ -16,14 +16,22 @@ import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.state.BlockState;
 
+import java.util.Set;
+
 /**
  * BlockItem for {@link PulleyBlock}. Tells the player when placement is refused because the clicked face is not a drive
  * socket.
  */
 public class PulleyBlockItem extends ApparatusGeoBlockItem {
 
+    /**
+     * The axle parts only belong to a mounted pulley; the item keeps the old pulley silhouette.
+     */
+    private static final Set<String> HIDDEN_BONES = Set.of(
+            "axle", "axle_crank", "axle_pulley", "axle_holder", "axle_holder_crank");
+
     public PulleyBlockItem(Block block, Properties properties) {
-        super(block, properties, () -> ApparatusGeoModel.single("pulley"), false, false);
+        super(block, properties, () -> ApparatusGeoModel.single("pulley"), false, false, 1.0F, HIDDEN_BONES, null);
     }
 
     @Override

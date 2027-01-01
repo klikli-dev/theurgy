@@ -14,11 +14,14 @@ import com.klikli_dev.theurgy.content.apparatus.multiblock.boiler.BoilerBlockEnt
 import com.klikli_dev.theurgy.content.apparatus.multiblock.boiler.BoilerGaugeLayer;
 import com.klikli_dev.theurgy.content.apparatus.multiblock.calcinationkiln.CalcinationKilnBlock;
 import com.klikli_dev.theurgy.content.apparatus.multiblock.calcinationkiln.CalcinationKilnBlockEntity;
+import com.klikli_dev.theurgy.content.apparatus.multiblock.crucible.CrucibleBlock;
+import com.klikli_dev.theurgy.content.apparatus.multiblock.crucible.CrucibleBlockEntity;
 import com.klikli_dev.theurgy.content.apparatus.multiblock.crystallizer.CrystallizerRenderer;
 import com.klikli_dev.theurgy.content.apparatus.multiblock.digestionvessel.DigestionVesselRenderer;
 import com.klikli_dev.theurgy.content.apparatus.multiblock.catalysation.ExcitationCoilRenderer;
 import com.klikli_dev.theurgy.content.apparatus.multiblock.exaltation.AludelRenderer;
 import com.klikli_dev.theurgy.content.apparatus.multiblock.fermenter.FermenterRenderer;
+import com.klikli_dev.theurgy.content.apparatus.multiblock.handcrank.HandCrankRenderer;
 import com.klikli_dev.theurgy.content.apparatus.multiblock.macerationvessel.MacerationVesselBlock;
 import com.klikli_dev.theurgy.content.apparatus.multiblock.macerationvessel.MacerationVesselBlockEntity;
 import com.klikli_dev.theurgy.content.apparatus.multiblock.distillationchamber.DistillationChamberBlock;
@@ -237,6 +240,7 @@ public class Theurgy {
                 MercuryFluxReceiverClientAim.clear();
                 LogisticsTransferManager.get().clear();
                 LogisticsConnectorRenderer.clearStateCache();
+                HandCrankRenderer.clearStateCache();
             });
 
             Client.registerConfigScreen(modContainer);
@@ -396,6 +400,10 @@ public class Theurgy {
             event.registerBlockEntityRenderer(BlockEntityRegistry.MERCURIAL_ENGINE_PEDESTAL.get(), MercurialEnginePedestalRenderer::new);
             event.registerBlockEntityRenderer(BlockEntityRegistry.BELLOWS.get(), ctx -> ApparatusGeoBlockRenderer.simple(ctx, "bellows"));
             event.registerBlockEntityRenderer(BlockEntityRegistry.GRINDER.get(), ctx -> ApparatusGeoBlockRenderer.simple(ctx, "grinder"));
+            event.registerBlockEntityRenderer(BlockEntityRegistry.HAND_CRANK.get(), HandCrankRenderer::new);
+            event.registerBlockEntityRenderer(BlockEntityRegistry.CRUCIBLE.get(), ctx -> new ApparatusGeoBlockRenderer<CrucibleBlockEntity>(
+                    ctx, ApparatusGeoModel.activeTexture("crucible", "crucible_active"),
+                    be -> be.getBlockState().getValue(CrucibleBlock.ACTIVE), true, false, false));
             event.registerBlockEntityRenderer(BlockEntityRegistry.PUMP.get(), ctx -> ApparatusGeoBlockRenderer.simple(ctx, "pump"));
             event.registerBlockEntityRenderer(BlockEntityRegistry.DISTILLATION_CHAMBER.get(), ctx -> new ApparatusGeoBlockRenderer<DistillationChamberBlockEntity>(
                     ctx, ApparatusGeoModel.litVariant("distillation_chamber", "distillation_chamber_active"),

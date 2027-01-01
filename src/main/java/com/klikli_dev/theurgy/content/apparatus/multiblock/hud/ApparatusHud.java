@@ -6,7 +6,9 @@ package com.klikli_dev.theurgy.content.apparatus.multiblock.hud;
 
 import com.klikli_dev.theurgy.config.ClientConfig;
 import com.klikli_dev.theurgy.content.apparatus.multiblock.ApparatusBlock;
+import com.klikli_dev.theurgy.content.apparatus.multiblock.crucible.CrucibleBlock;
 import com.klikli_dev.theurgy.content.apparatus.multiblock.gearbox.GearboxBlock;
+import com.klikli_dev.theurgy.content.apparatus.multiblock.handcrank.HandCrankBlock;
 import com.klikli_dev.theurgy.content.apparatus.multiblock.incubation.SulfurRegulatorBlock;
 import com.klikli_dev.theurgy.content.apparatus.multiblock.pipe.ApparatusPipe;
 import com.klikli_dev.theurgy.content.behaviour.logistics.HasWireEndPoint;
@@ -60,6 +62,7 @@ public class ApparatusHud implements GuiLayer {
     public static boolean isApparatusTarget(Block block) {
         return block instanceof ApparatusBlock || block instanceof ApparatusPipe
                 || block instanceof PulleyBlock || block instanceof GearboxBlock
+                || block instanceof CrucibleBlock || block instanceof HandCrankBlock
                 || block instanceof MercuryFluxTransporterBlock || block instanceof MercuryFluxReceiverBlock
                 || block instanceof HasWireEndPoint;
     }
@@ -115,6 +118,14 @@ public class ApparatusHud implements GuiLayer {
 
         if (snapshot.standalone()) {
             //parts that work without a machine: their own status, the group they reach, and their extra lines
+            if (snapshot.progress() >= 0.0F) {
+                int percent = Math.round(snapshot.progress() * 100.0F);
+                rows.add(ApparatusInfoRow.withBar(
+                        Component.translatable("theurgy.apparatus.hud.progress", percent),
+                        snapshot.progress(),
+                        ApparatusInfoRow.PROGRESS_COLOR
+                ));
+            }
             snapshot.standaloneRows().forEach(row -> rows.add(ApparatusInfoRow.colored(row.text(), row.color())));
             rows.add(ApparatusInfoRow.colored(Component.translatable("theurgy.apparatus.hud.debug_hint"), ApparatusInfoRow.NEUTRAL_COLOR));
         } else if (!snapshot.hasController()) {

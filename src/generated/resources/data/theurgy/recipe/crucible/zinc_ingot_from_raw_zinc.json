@@ -1,0 +1,25 @@
+{
+  "neoforge:conditions": [
+    {
+      "type": "neoforge:not",
+      "value": {
+        "type": "neoforge:tag_empty",
+        "tag": "c:raw_materials/zinc"
+      }
+    }
+  ],
+  "type": "theurgy:crucible",
+  "category": "misc",
+  "ground_yield_percent": 200,
+  "ingredients": [
+    {
+      "count": 1,
+      "ingredient": "#c:raw_materials/zinc"
+    }
+  ],
+  "result": {
+    "id": "theurgy:zinc_ingot"
+  },
+  "time": 400,
+  "yield_percent": 150
+}

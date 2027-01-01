@@ -53,12 +53,7 @@ public class ShapelessRecipeProvider extends JsonRecipeProvider {
         );
         this.makeRecipe("brass_nugget_from_brass_ingot",
                 new ShapelessRecipeBuilder(ItemRegistry.BRASS_NUGGET.get(), 9)
-                        .requires(ItemTagRegistry.INGOTS_BRASS)
-        );
-        this.makeRecipe("brass_ingot_from_copper_and_zinc",
-                new ShapelessRecipeBuilder(ItemRegistry.BRASS_INGOT.get(), 2)
-                        .requires(Tags.Items.INGOTS_COPPER)
-                        .requires(ItemTagRegistry.INGOTS_ZINC)
+                        .requires(ItemRegistry.BRASS_INGOT.get())
         );
 
         this.makeRecipe("drive_belt",

@@ -2,7 +2,7 @@
   "type": "minecraft:crafting_shaped",
   "category": "misc",
   "key": {
-    "B": "#c:ingots/brass",
+    "B": "theurgy:brass_ingot",
     "C": "#c:ingots/copper",
     "M": "theurgy:mercury_crystal",
     "R": "#c:dusts/redstone"

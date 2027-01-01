@@ -88,6 +88,7 @@ public class CreativeModeTabRegistry {
                 output.accept(ItemRegistry.HEATER.get());
                 output.accept(ItemRegistry.MERCURIAL_HEATER.get());
                 output.accept(ItemRegistry.CALCINATION_KILN.get());
+                output.accept(ItemRegistry.CRUCIBLE.get());
                 output.accept(ItemRegistry.CRYSTALLIZER.get());
                 output.accept(ItemRegistry.DISTILLATION_CHAMBER.get());
                 output.accept(ItemRegistry.MACERATION_VESSEL.get());
@@ -118,6 +119,7 @@ public class CreativeModeTabRegistry {
                 output.accept(ItemRegistry.BOILER.get());
                 output.accept(ItemRegistry.BELLOWS.get());
                 output.accept(ItemRegistry.GRINDER.get());
+                output.accept(ItemRegistry.HAND_CRANK.get());
                 output.accept(ItemRegistry.PUMP.get());
                 output.accept(ItemRegistry.PULLEY.get());
                 output.accept(ItemRegistry.GEARBOX.get());

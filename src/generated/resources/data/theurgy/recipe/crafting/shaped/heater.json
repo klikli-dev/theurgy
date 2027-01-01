@@ -2,7 +2,7 @@
   "type": "minecraft:crafting_shaped",
   "category": "misc",
   "key": {
-    "B": "#c:ingots/brass",
+    "B": "theurgy:brass_ingot",
     "F": "minecraft:furnace",
     "I": "#c:ingots/iron"
   },

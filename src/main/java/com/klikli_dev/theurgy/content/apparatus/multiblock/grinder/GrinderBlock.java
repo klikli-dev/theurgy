@@ -107,11 +107,12 @@ public class GrinderBlock extends Block implements EntityBlock, ApparatusBlock, 
     @Override
     protected InteractionResult useWithoutItem(BlockState state, Level level, BlockPos pos, Player player, BlockHitResult hit) {
         if (!level.isClientSide()) {
-            if (!player.isShiftKeyDown() && level.getBlockEntity(pos) instanceof GrinderBlockEntity grinder && !grinder.isEmpty()) {
+            if (level.getBlockEntity(pos) instanceof GrinderBlockEntity grinder
+                    && !player.isShiftKeyDown() && !grinder.isEmpty()) {
                 grinder.giveContentsTo(player);
-            } else {
-                ApparatusDiagnostics.sendToPlayer(level, pos, player);
+                return InteractionResult.SUCCESS;
             }
+            ApparatusDiagnostics.sendToPlayer(level, pos, player);
         }
         return InteractionResult.SUCCESS;
     }
@@ -150,18 +151,22 @@ public class GrinderBlock extends Block implements EntityBlock, ApparatusBlock, 
 
     @Override
     public <T extends BlockEntity> @Nullable BlockEntityTicker<T> getTicker(Level level, BlockState state, BlockEntityType<T> type) {
-        if (!level.isClientSide()) {
-            return null;
+        if (level.isClientSide()) {
+            return (lvl, pos, blockState, be) -> {
+                if (lvl instanceof ClientLevel clientLevel && be instanceof GrinderBlockEntity grinder && grinder.getLoad() > 0) {
+                    ApparatusWorkingSound.ensurePlaying(
+                            clientLevel,
+                            pos,
+                            SoundRegistry.APPARATUS_GRINDER_WORK.get(),
+                            () -> clientLevel.getBlockEntity(pos) instanceof GrinderBlockEntity g && g.getLoad() > 0,
+                            () -> 0.85 + 0.30 * (grinder.getLoad() / 100.0)
+                    );
+                }
+            };
         }
         return (lvl, pos, blockState, be) -> {
-            if (lvl instanceof ClientLevel clientLevel && be instanceof GrinderBlockEntity grinder && grinder.getLoad() > 0) {
-                ApparatusWorkingSound.ensurePlaying(
-                        clientLevel,
-                        pos,
-                        SoundRegistry.APPARATUS_GRINDER_WORK.get(),
-                        () -> clientLevel.getBlockEntity(pos) instanceof GrinderBlockEntity g && g.getLoad() > 0,
-                        () -> 0.85 + 0.30 * (grinder.getLoad() / 100.0)
-                );
+            if (be instanceof GrinderBlockEntity grinder) {
+                grinder.tickServer();
             }
         };
     }

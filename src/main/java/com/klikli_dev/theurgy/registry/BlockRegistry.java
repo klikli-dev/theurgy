@@ -31,6 +31,7 @@ import com.klikli_dev.theurgy.content.apparatus.mercuryfluxrelay.MercuryFluxRela
 import com.klikli_dev.theurgy.content.apparatus.mercuryfluxreceiver.MercuryFluxReceiverBlock;
 import com.klikli_dev.theurgy.content.apparatus.multiblock.bellows.BellowsBlock;
 import com.klikli_dev.theurgy.content.apparatus.multiblock.boiler.BoilerBlock;
+import com.klikli_dev.theurgy.content.apparatus.multiblock.crucible.CrucibleBlock;
 import com.klikli_dev.theurgy.content.apparatus.multiblock.centrifuge.CentrifugeCapBlock;
 import com.klikli_dev.theurgy.content.apparatus.multiblock.centrifuge.CentrifugeChamberBlock;
 import com.klikli_dev.theurgy.content.apparatus.multiblock.centrifuge.CentrifugeMotorBlock;
@@ -55,6 +56,7 @@ import com.klikli_dev.theurgy.content.apparatus.multiblock.salammoniacaccumulato
 import com.klikli_dev.theurgy.content.apparatus.multiblock.salammoniacaccumulator.SalAmmoniacCondenserBlock;
 import com.klikli_dev.theurgy.content.apparatus.multiblock.gearbox.GearboxBlock;
 import com.klikli_dev.theurgy.content.apparatus.multiblock.grinder.GrinderBlock;
+import com.klikli_dev.theurgy.content.apparatus.multiblock.handcrank.HandCrankBlock;
 import com.klikli_dev.theurgy.content.apparatus.multiblock.pump.PumpBlock;
 import com.klikli_dev.theurgy.content.apparatus.multiblock.pulley.PulleyBlock;
 import com.klikli_dev.theurgy.content.apparatus.multiblock.calcinationkiln.CalcinationKilnBlock;
@@ -374,6 +376,13 @@ public class BlockRegistry {
                     .noOcclusion()
                     .sound(SoundType.STONE));
 
+    public static final DeferredBlock<CrucibleBlock> CRUCIBLE =
+            BLOCKS.registerBlock("crucible", CrucibleBlock::new, () -> functionalBlockProperties()
+                    .mapColor(MapColor.STONE)
+                    .noOcclusion()
+                    .sound(SoundType.STONE)
+                    .lightLevel(state -> state.getValue(CrucibleBlock.ACTIVE) ? 7 : 0));
+
     public static final DeferredBlock<TankBlock> TANK =
             BLOCKS.registerBlock("tank", TankBlock::new, () -> functionalBlockProperties()
                     .mapColor(MapColor.METAL)
@@ -421,6 +430,12 @@ public class BlockRegistry {
                     .mapColor(MapColor.STONE)
                     .noOcclusion()
                     .sound(SoundType.STONE));
+
+    public static final DeferredBlock<HandCrankBlock> HAND_CRANK =
+            BLOCKS.registerBlock("hand_crank", HandCrankBlock::new, () -> functionalBlockProperties()
+                    .mapColor(MapColor.WOOD)
+                    .noOcclusion()
+                    .sound(SoundType.WOOD));
 
     public static final DeferredBlock<PumpBlock> PUMP =
             BLOCKS.registerBlock("pump", PumpBlock::new, () -> functionalBlockProperties()

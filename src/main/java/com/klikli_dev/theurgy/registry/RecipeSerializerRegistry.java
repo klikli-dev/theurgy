@@ -66,4 +66,6 @@ public class RecipeSerializerRegistry {
 
     public static final Supplier<RecipeSerializer<SulfurReformationRecipe>> SULFUR_REFORMATION = RECIPE_SERIALIZERS.register("sulfur_reformation", () -> SulfurReformationRecipe.SERIALIZER);
 
+    public static final Supplier<RecipeSerializer<CrucibleRecipe>> CRUCIBLE = RECIPE_SERIALIZERS.register("crucible", () -> CrucibleRecipe.SERIALIZER);
+
 }

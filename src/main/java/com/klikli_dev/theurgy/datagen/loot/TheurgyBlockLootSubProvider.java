@@ -112,6 +112,7 @@ public class TheurgyBlockLootSubProvider extends BlockLootSubProvider {
         this.dropSelf(BlockRegistry.HEATER.get());
         this.dropSelf(BlockRegistry.MERCURIAL_HEATER.get());
         this.dropSelf(BlockRegistry.CALCINATION_KILN.get());
+        this.dropSelf(BlockRegistry.CRUCIBLE.get());
         this.dropSelf(BlockRegistry.CRYSTALLIZER.get());
         this.dropSelf(BlockRegistry.TANK.get());
         this.dropSelf(BlockRegistry.STEAM_ENGINE.get());
@@ -120,6 +121,7 @@ public class TheurgyBlockLootSubProvider extends BlockLootSubProvider {
         this.dropSelf(BlockRegistry.BOILER.get());
         this.dropSelf(BlockRegistry.BELLOWS.get());
         this.dropSelf(BlockRegistry.GRINDER.get());
+        this.dropSelf(BlockRegistry.HAND_CRANK.get());
         this.dropSelf(BlockRegistry.PULLEY.get());
         this.dropSelf(BlockRegistry.GEARBOX.get());
         this.dropSelf(BlockRegistry.PUMP.get());

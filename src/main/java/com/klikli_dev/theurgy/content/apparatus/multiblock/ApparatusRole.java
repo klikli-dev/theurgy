@@ -19,6 +19,7 @@ public record ApparatusRole(Identifier id) {
     public static final ApparatusRole HEATER = of("heater");
     public static final ApparatusRole TANK = of("tank");
     public static final ApparatusRole CALCINATION_KILN = of("calcination_kiln");
+    public static final ApparatusRole CRUCIBLE = of("crucible");
     public static final ApparatusRole CRYSTALLIZER = of("crystallizer");
     public static final ApparatusRole COLLECTOR = of("collector");
     public static final ApparatusRole STEAM_ENGINE = of("steam_engine");
@@ -27,6 +28,7 @@ public record ApparatusRole(Identifier id) {
     public static final ApparatusRole BOILER = of("boiler");
     public static final ApparatusRole BELLOWS = of("bellows");
     public static final ApparatusRole GRINDER = of("grinder");
+    public static final ApparatusRole HAND_CRANK = of("hand_crank");
     public static final ApparatusRole PUMP = of("pump");
     public static final ApparatusRole DISTILLATION_CHAMBER = of("distillation_chamber");
     public static final ApparatusRole CENTRIFUGE_MOTOR = of("centrifuge_motor");

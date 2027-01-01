@@ -193,8 +193,8 @@ public final class ExtractionEconomyGameTests {
         helper.assertTrue(saltOut.is(ItemRegistry.METALLIC_SALT.get()) && saltOut.getCount() == 3,
                 "Expected raw_iron salt_extraction -> 3 metallic_salt, got " + saltOut);
         helper.assertTrue(sulfurOuts.size() == 1 && sulfurOuts.getFirst().is(ItemRegistry.FIXATIVE_SULFUR.get())
-                        && sulfurOuts.getFirst().getCount() == 6,
-                "Expected raw_iron sulfur_extraction -> 6 fixative_sulfur, got " + sulfurOuts);
+                        && sulfurOuts.getFirst().getCount() == 12,
+                "Expected raw_iron sulfur_extraction -> 12 fixative_sulfur, got " + sulfurOuts);
         helper.assertTrue(mercuryOut.is(ItemRegistry.CRUDE_MERCURY.get()) && mercuryOut.getCount() == 2,
                 "Expected raw_iron mercury_extraction -> 2 crude_mercury, got " + mercuryOut);
 
@@ -265,9 +265,9 @@ public final class ExtractionEconomyGameTests {
                 iron += s.getCount();
             }
         }
-        // 3 salt + 2 mercury + 6 sulfur at 100% yield = 2 iron ingots (leaving 1 salt, 0 mercury, 0 sulfur)
+        // 3 salt + 2 mercury + 12 sulfur at 100% yield = 2 iron ingots (leaving 1 salt, 0 mercury, 6 sulfur)
         helper.assertTrue(iron == 2,
-                "Expected 2 iron ingots from raw_iron extracted principles (3 salt, 2 mercury, 6 sulfur), got " + iron);
+                "Expected 2 iron ingots from raw_iron extracted principles (3 salt, 2 mercury, 12 sulfur), got " + iron);
         helper.succeed();
     }
 }

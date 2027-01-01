@@ -2,8 +2,8 @@
   "type": "minecraft:crafting_shaped",
   "category": "misc",
   "key": {
-    "B": "#c:storage_blocks/brass",
-    "b": "#c:ingots/brass",
+    "B": "theurgy:brass_block",
+    "b": "theurgy:brass_ingot",
     "c": "#c:ingots/copper",
     "g": "#c:glass_blocks"
   },

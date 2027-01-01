@@ -32,10 +32,12 @@ import com.klikli_dev.theurgy.content.apparatus.multiblock.boiler.BoilerBlockEnt
 import com.klikli_dev.theurgy.content.apparatus.multiblock.calcinationkiln.CalcinationKilnBlockEntity;
 import com.klikli_dev.theurgy.content.apparatus.multiblock.catalysation.ExcitationCoilBlockEntity;
 import com.klikli_dev.theurgy.content.apparatus.multiblock.centrifuge.CentrifugeMotorBlockEntity;
+import com.klikli_dev.theurgy.content.apparatus.multiblock.crucible.CrucibleBlockEntity;
 import com.klikli_dev.theurgy.content.apparatus.multiblock.crystallizer.CrystallizerBlockEntity;
 import com.klikli_dev.theurgy.content.apparatus.multiblock.reformation.ReformationStillBlockEntity;
 import com.klikli_dev.theurgy.content.apparatus.multiblock.gearbox.GearboxBlock;
 import com.klikli_dev.theurgy.content.apparatus.multiblock.grinder.GrinderBlockEntity;
+import com.klikli_dev.theurgy.content.apparatus.multiblock.handcrank.HandCrankBlockEntity;
 import com.klikli_dev.theurgy.content.apparatus.multiblock.incubation.IncubationPedestalBlockEntity;
 import com.klikli_dev.theurgy.content.apparatus.multiblock.incubation.PrincipleStorageBlockEntity;
 import com.klikli_dev.theurgy.content.apparatus.multiblock.incubation.SulfurRegulatorBlockEntity;
@@ -187,6 +189,9 @@ public record ApparatusHudSnapshot(
 
         BlockState lookedAtState = level.getBlockState(lookedAt);
         BlockEntity lookedAtEntity = level.getBlockEntity(lookedAt);
+        if (lookedAtEntity instanceof HandCrankBlockEntity crank) {
+            return handCrankSnapshot(level, lookedAt, crank);
+        }
         if (lookedAtEntity instanceof MercuryFluxTransporterBlockEntity
                 || lookedAtEntity instanceof MercuryFluxReceiverBlockEntity
                 || lookedAtEntity instanceof LogisticsMercuryFluxConnectorBlockEntity) {
@@ -289,7 +294,28 @@ public record ApparatusHudSnapshot(
         if (part == PartStatus.NONE && controller instanceof ExcitationCoilBlockEntity catalysation) {
             part = new PartStatus(Optional.of(catalysation.hudStatus(network)), Optional.empty(), Optional.empty());
         }
+        if (part == PartStatus.NONE && controller instanceof CrucibleBlockEntity) {
+            if (level.getBlockEntity(pos) instanceof CrucibleBlockEntity crucible) {
+                part = new PartStatus(crucible.hudStatus(), Optional.empty(), Optional.empty());
+            }
+        }
         return new ApparatusHudSnapshot(title, true, false, true, progress, blocker, contents, part);
+    }
+
+    private static ApparatusHudSnapshot handCrankSnapshot(LevelReader level, BlockPos pos, HandCrankBlockEntity crank) {
+        Component blockName = level.getBlockState(pos).getBlock().getName();
+        Optional<Component> blocker = Optional.empty();
+        Optional<Component> status = Optional.empty();
+        if (crank.getWindTicks() <= 0) {
+            blocker = Optional.of(Component.translatable("theurgy.apparatus.hud.hand_crank.unwound"));
+        } else {
+            String key = crank.isUnwinding()
+                    ? "theurgy.apparatus.hud.hand_crank.driving"
+                    : "theurgy.apparatus.hud.hand_crank.idle";
+            status = Optional.of(Component.translatable(key, crank.getRemainingSeconds(), HandCrankBlockEntity.MAX_WIND_TICKS / 20));
+        }
+        return new ApparatusHudSnapshot(blockName, false, true, false, crank.getWindFraction(), blocker, BlockContents.EMPTY,
+                new PartStatus(status, Optional.empty(), Optional.empty()));
     }
 
     private static ApparatusHudSnapshot mercuryFluxInfrastructureSnapshot(LevelReader level, BlockPos pos, BlockEntity be) {
@@ -646,6 +672,12 @@ public record ApparatusHudSnapshot(
         if (be instanceof GrinderBlockEntity grinder) {
             addMergedItem(items, ItemUtil.getStack(grinder.input, 0));
             addMergedItem(items, grinder.getGround());
+        } else if (be instanceof CrucibleBlockEntity crucible) {
+            for (int i = 0; i < crucible.input.size(); i++) {
+                addMergedItem(items, ItemUtil.getStack(crucible.input, i));
+            }
+            addMergedItem(items, ItemUtil.getStack(crucible.groundInput, 0));
+            addMergedItem(items, ItemUtil.getStack(crucible.output, 0));
         } else if (be instanceof CalcinationKilnBlockEntity kiln) {
             var cap = kiln.getItemCapability();
             if (cap != null) {

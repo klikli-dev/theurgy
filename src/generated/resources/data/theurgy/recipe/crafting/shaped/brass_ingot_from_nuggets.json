@@ -2,7 +2,7 @@
   "type": "minecraft:crafting_shaped",
   "category": "misc",
   "key": {
-    "N": "#c:nuggets/brass"
+    "N": "theurgy:brass_nugget"
   },
   "pattern": [
     "NNN",

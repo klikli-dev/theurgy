@@ -6,7 +6,7 @@
     "G": "#c:ingots/gold",
     "I": "#c:ingots/iron",
     "R": "#c:dusts/redstone",
-    "b": "#c:ingots/brass"
+    "b": "theurgy:brass_ingot"
   },
   "pattern": [
     "bRb",

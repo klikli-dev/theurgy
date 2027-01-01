@@ -184,8 +184,8 @@ public final class BeltRules {
     }
 
     /**
-     * @return the belts taken by all pulleys attached to one block together, used for the consumer limit of the attached
-     * block (a consumer's attached block is its motion machine)
+     * @return the belts taken by all pulleys attached to one block together, including pulleys stacked on those pulleys,
+     * used for the consumer limit of the attached block (a consumer's attached block is its motion machine)
      */
     public static int hostBeltCount(ServerLevel level, BlockPos host) {
         int count = 0;
@@ -193,10 +193,48 @@ public final class BeltRules {
             BlockPos neighbour = host.relative(direction);
             if (level.hasChunkAt(neighbour) && isPulley(level.getBlockState(neighbour))
                     && host.equals(hostOf(level, neighbour))) {
-                count += Belts.get(level).count(neighbour);
+                count += stackBeltCount(level, neighbour, 0);
             }
         }
         return count;
+    }
+
+    private static int stackBeltCount(ServerLevel level, BlockPos pulley, int depth) {
+        if (depth >= 8) {
+            return 0;
+        }
+        int count = Belts.get(level).count(pulley);
+        BlockState state = level.getBlockState(pulley);
+        Direction back = state.getValue(PulleyBlock.FACING).getOpposite();
+        BlockPos rear = pulley.relative(back);
+        if (level.hasChunkAt(rear) && isPulley(level.getBlockState(rear))
+                && pulley.equals(hostOf(level, rear))) {
+            count += stackBeltCount(level, rear, depth + 1);
+        }
+        return count;
+    }
+
+    /**
+     * The root host at the end of a pulley stack, or null if the pulley has no host. A pulley mounted on another pulley
+     * resolves through the stack to the block the front pulley is attached to; a pulley directly on a host resolves to that
+     * host.
+     */
+    public static @Nullable BlockPos rootHostOf(LevelReader level, BlockPos pulley) {
+        BlockPos host = hostOf(level, pulley);
+        if (host == null) {
+            return null;
+        }
+        for (int depth = 0; depth < 8; depth++) {
+            if (!level.hasChunkAt(host) || !(level.getBlockState(host).getBlock() instanceof PulleyBlock)) {
+                return host;
+            }
+            BlockPos parent = hostOf(level, host);
+            if (parent == null || parent.equals(host)) {
+                return host;
+            }
+            host = parent;
+        }
+        return host;
     }
 
     /**
@@ -242,6 +280,11 @@ public final class BeltRules {
         BlockPos hostA = hostOf(level, a);
         BlockPos hostB = hostOf(level, b);
         if (hostA != null && hostA.equals(hostB)) {
+            return Rejection.INVALID_TARGET;
+        }
+        BlockPos rootHostA = rootHostOf(level, a);
+        BlockPos rootHostB = rootHostOf(level, b);
+        if (rootHostA != null && rootHostA.equals(rootHostB)) {
             return Rejection.INVALID_TARGET;
         }
         boolean consumerA = isConsumerEndpoint(level, a);
@@ -400,6 +443,7 @@ public final class BeltRules {
      * @return the pulley position, or null if the block has no pulley
      */
     public static @Nullable BlockPos pulleyOf(LevelReader level, BlockPos host) {
+        BlockPos unbelted = null;
         for (Direction side : Direction.values()) {
             BlockPos pos = host.relative(side);
             if (!level.hasChunkAt(pos)) {
@@ -407,8 +451,31 @@ public final class BeltRules {
             }
             BlockState state = level.getBlockState(pos);
             if (isPulley(state) && state.getValue(PulleyBlock.FACING) == side.getOpposite()) {
-                return pos;
+                BlockPos belted = beltedPulleyInStack(level, pos, 0);
+                if (belted != null) {
+                    return belted;
+                }
+                if (unbelted == null) {
+                    unbelted = pos;
+                }
             }
+        }
+        return unbelted;
+    }
+
+    private static @Nullable BlockPos beltedPulleyInStack(LevelReader level, BlockPos pulley, int depth) {
+        if (depth >= 8) {
+            return null;
+        }
+        if (beltCount(level, pulley) > 0) {
+            return pulley;
+        }
+        BlockState state = level.getBlockState(pulley);
+        Direction back = state.getValue(PulleyBlock.FACING).getOpposite();
+        BlockPos rear = pulley.relative(back);
+        if (level.hasChunkAt(rear) && isPulley(level.getBlockState(rear))
+                && pulley.equals(hostOf(level, rear))) {
+            return beltedPulleyInStack(level, rear, depth + 1);
         }
         return null;
     }

@@ -31,6 +31,17 @@ public final class MotionConstants {
      * Motion units a mercurial engine provides at full load.
      */
     public static final double MERCURIAL_ENGINE_CAPACITY = 8.0;
+
+    /**
+     * Motion units a Hand Crank provides at full load, same peak as the steam engine.
+     */
+    public static final double HAND_CRANK_CAPACITY = 8.0;
+
+    /**
+     * Stored work of a fully wound Hand Crank, in motion unit-ticks. A full wind (about 3 seconds of cranking) gives
+     * 60 seconds for one Grinder (4 units): 60 s * 20 ticks/s * 4 units = 4800 unit-ticks = 240 unit-seconds.
+     */
+    public static final double HAND_CRANK_MAX_WORK = 4800.0;
     /**
      * Mercury flux a mercurial engine burns per tick at full load. Idle engines burn {@link #ENGINE_IDLE_FRACTION} of this.
      */

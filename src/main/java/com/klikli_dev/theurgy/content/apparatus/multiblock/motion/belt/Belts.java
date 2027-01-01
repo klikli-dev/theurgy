@@ -5,6 +5,7 @@
 package com.klikli_dev.theurgy.content.apparatus.multiblock.motion.belt;
 
 import com.klikli_dev.theurgy.content.apparatus.multiblock.gearbox.GearboxBlock;
+import com.klikli_dev.theurgy.content.apparatus.multiblock.pulley.PulleyBlock;
 import com.mojang.logging.LogUtils;
 import com.mojang.serialization.Codec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
@@ -339,13 +340,23 @@ public class Belts extends SavedData {
     }
 
     /**
-     * @return the saved pulleys that carry a belt and whose host is one of the given hosts
+     * @return the saved pulleys that carry a belt and whose host, or the root host of their pulley stack, is one of the
+     * given hosts
      */
     public List<BlockPos> pulleysOn(Collection<BlockPos> hostPositions) {
         List<BlockPos> result = new ArrayList<>();
-        for (Map.Entry<BlockPos, BlockPos> entry : this.hosts.entrySet()) {
-            if (hostPositions.contains(entry.getValue())) {
-                result.add(entry.getKey());
+        for (BlockPos pulley : this.byEndpoint.keySet()) {
+            BlockPos current = pulley;
+            for (int depth = 0; depth < 8; depth++) {
+                BlockPos host = current == null ? null : this.hosts.get(current);
+                if (host == null) {
+                    break;
+                }
+                if (hostPositions.contains(host)) {
+                    result.add(pulley);
+                    break;
+                }
+                current = this.hosts.containsKey(host) ? host : null;
             }
         }
         return result;
@@ -442,6 +453,8 @@ public class Belts extends SavedData {
         }
         this.hosts.put(belt.first(), hostA);
         this.hosts.put(belt.second(), hostB);
+        this.rememberHostChain(level, belt.first());
+        this.rememberHostChain(level, belt.second());
         Vec3 axis = this.axisIfKnown(belt);
         if (axis == null) {
             return false;
@@ -451,6 +464,44 @@ public class Belts extends SavedData {
         this.setDirty();
         BeltSync.get().sendAdd(level, belt);
         return true;
+    }
+
+    /**
+     * Saves the loaded hosts of the pulleys in a stack up to the root host, so the relay topology of a pulley stacked on
+     * another pulley is known even when the chunks are not loaded.
+     */
+    private void rememberHostChain(ServerLevel level, BlockPos pulley) {
+        BlockPos current = pulley;
+        for (int depth = 0; depth < 8; depth++) {
+            BlockPos host = this.hosts.get(current);
+            if (host == null) {
+                host = BeltRules.hostOf(level, current);
+                if (host == null) {
+                    return;
+                }
+                this.hosts.put(current, host);
+            }
+            if (!level.hasChunkAt(host) || !(level.getBlockState(host).getBlock() instanceof PulleyBlock)) {
+                return;
+            }
+            current = host;
+        }
+    }
+
+    private void pruneHosts() {
+        Map<BlockPos, BlockPos> all = new HashMap<>(this.hosts);
+        this.hosts.clear();
+        for (BlockPos endpoint : this.byEndpoint.keySet()) {
+            BlockPos current = endpoint;
+            for (int depth = 0; depth < 8; depth++) {
+                BlockPos host = all.get(current);
+                if (host == null) {
+                    break;
+                }
+                this.hosts.put(current, host);
+                current = all.containsKey(host) ? host : null;
+            }
+        }
     }
 
     /**
@@ -480,6 +531,7 @@ public class Belts extends SavedData {
         }
         this.sweepQueue.remove(belt);
         this.dirty.remove(belt);
+        this.pruneHosts();
         this.version++;
         this.setDirty();
         return true;
@@ -491,7 +543,6 @@ public class Belts extends SavedData {
             set.remove(belt);
             if (set.isEmpty()) {
                 this.byEndpoint.remove(pos);
-                this.hosts.remove(pos);
             }
         }
     }

@@ -1,0 +1,30 @@
+{
+  "neoforge:conditions": [
+    {
+      "type": "neoforge:not",
+      "value": {
+        "type": "neoforge:tag_empty",
+        "tag": "c:ingots/zinc"
+      }
+    }
+  ],
+  "type": "theurgy:crucible",
+  "category": "misc",
+  "ground_yield_percent": 100,
+  "ingredients": [
+    {
+      "count": 1,
+      "ingredient": "#c:ingots/copper"
+    },
+    {
+      "count": 1,
+      "ingredient": "#c:ingots/zinc"
+    }
+  ],
+  "result": {
+    "count": 2,
+    "id": "theurgy:brass_ingot"
+  },
+  "time": 200,
+  "yield_percent": 100
+}

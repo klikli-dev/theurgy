@@ -2,7 +2,7 @@
   "type": "theurgy:sulfur_extraction",
   "category": "misc",
   "ingredient": {
-    "count": 1,
+    "count": 4,
     "ingredient": "minecraft:glowstone_dust"
   },
   "results": [

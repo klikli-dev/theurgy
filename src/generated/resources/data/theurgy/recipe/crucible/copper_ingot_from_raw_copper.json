@@ -1,0 +1,16 @@
+{
+  "type": "theurgy:crucible",
+  "category": "misc",
+  "ground_yield_percent": 200,
+  "ingredients": [
+    {
+      "count": 1,
+      "ingredient": "#c:raw_materials/copper"
+    }
+  ],
+  "result": {
+    "id": "minecraft:copper_ingot"
+  },
+  "time": 400,
+  "yield_percent": 150
+}

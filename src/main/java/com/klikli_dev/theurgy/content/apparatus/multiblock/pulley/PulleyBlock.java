@@ -36,13 +36,20 @@ import org.jetbrains.annotations.Nullable;
 
 /**
  * Pulley: a wheel attached to one free side of a {@link PulleyHost}. {@link #FACING} points from the pulley to its host.
+ * A pulley also offers a socket on its back face (opposite {@link #FACING}), so a second pulley can be stacked on it and
+ * both turn together. A stack holds at most two pulleys.
  * <p>
  * A pulley is a belt endpoint, not a part of the brass pipe network. It drops when its host is gone, and the belts at it
  * drop with it, see {@link BeltRules#breakAt}.
  */
-public class PulleyBlock extends Block implements EntityBlock {
+public class PulleyBlock extends Block implements EntityBlock, PulleyHost {
 
     public static final EnumProperty<Direction> FACING = BlockStateProperties.FACING;
+
+    /**
+     * Most pulleys in one stack: the pulley on the host and one pulley on its back.
+     */
+    public static final int MAX_STACK = 2;
 
     public PulleyBlock(Properties properties) {
         super(properties);
@@ -53,6 +60,48 @@ public class PulleyBlock extends Block implements EntityBlock {
     @Override
     protected void createBlockStateDefinition(StateDefinition.Builder<Block, BlockState> builder) {
         builder.add(FACING);
+    }
+
+    /**
+     * A pulley takes another pulley on its back face, opposite its host.
+     */
+    @Override
+    public boolean allowsPulleyOn(BlockState state, Direction side) {
+        return side == state.getValue(FACING).getOpposite();
+    }
+
+    /**
+     * {@inheritDoc}
+     * <p>
+     * A front pulley that already sits on another pulley cannot take a second one, which limits a stack to
+     * {@link #MAX_STACK} pulleys. Unloaded hosts are not judged.
+     */
+    @Override
+    public boolean allowsPulleyOn(LevelReader level, BlockPos hostPos, BlockState state, Direction side) {
+        if (!this.allowsPulleyOn(state, side)) {
+            return false;
+        }
+        BlockPos ownHost = hostPos.relative(state.getValue(FACING));
+        if (!level.hasChunkAt(ownHost)) {
+            return true;
+        }
+        return !(level.getBlockState(ownHost).getBlock() instanceof PulleyBlock);
+    }
+
+    /**
+     * A pulley stacked on this pulley serves the same motion machine as this pulley's own host.
+     */
+    @Override
+    public @Nullable BlockPos motionMachineOf(LevelReader level, BlockPos hostPos, BlockState hostState) {
+        BlockPos parentHost = hostPos.relative(hostState.getValue(FACING));
+        if (!level.hasChunkAt(parentHost)) {
+            return null;
+        }
+        BlockState parentState = level.getBlockState(parentHost);
+        if (!(parentState.getBlock() instanceof PulleyHost host)) {
+            return null;
+        }
+        return host.motionMachineOf(level, parentHost, parentState);
     }
 
     /**

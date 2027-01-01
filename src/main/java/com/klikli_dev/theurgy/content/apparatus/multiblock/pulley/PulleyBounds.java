@@ -7,6 +7,7 @@ package com.klikli_dev.theurgy.content.apparatus.multiblock.pulley;
 import com.klikli_dev.theurgy.content.apparatus.multiblock.motion.belt.Belt;
 import com.klikli_dev.theurgy.content.apparatus.multiblock.motion.belt.BeltGeometry;
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.Direction;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
 
@@ -48,6 +49,14 @@ public final class PulleyBounds {
             box = union(box, beltBox);
         }
         return box;
+    }
+
+    /**
+     * Extends a pulley's render box by the host block one block towards its host. The crank and pulley axle parts reach
+     * into the host's block, so culling must keep them when the host is near the screen edge.
+     */
+    public static AABB extendTowardsHost(AABB box, BlockPos pos, Direction facing) {
+        return union(box, new AABB(pos.relative(facing)));
     }
 
     private static AABB union(AABB a, AABB b) {

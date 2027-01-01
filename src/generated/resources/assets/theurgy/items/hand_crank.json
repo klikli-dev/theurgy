@@ -1,0 +1,9 @@
+{
+  "model": {
+    "type": "minecraft:special",
+    "base": "theurgy:item/hand_crank",
+    "model": {
+      "type": "geckolib:geckolib"
+    }
+  }
+}

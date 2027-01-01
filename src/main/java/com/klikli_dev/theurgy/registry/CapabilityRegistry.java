@@ -80,6 +80,7 @@ public class CapabilityRegistry {
         registerBoiler(event);
         registerMercurialEngine(event);
         registerGrinder(event);
+        registerCrucible(event);
         registerLiquefactionCauldron(event);
         registerLogisticsCapabilityProxy(event);
         registerLogisticsMercuryFluxConnector(event);
@@ -325,6 +326,21 @@ public class CapabilityRegistry {
                 ITEM_HANDLER,
                 BlockEntityRegistry.GRINDER.get(),
                 (blockEntity, side) -> blockEntity.inputInsertOnly);
+    }
+
+    public static void registerCrucible(RegisterCapabilitiesEvent event) {
+        event.registerBlockEntity(
+                ITEM_HANDLER,
+                BlockEntityRegistry.CRUCIBLE.get(),
+                (blockEntity, side) -> {
+                    if (side == Direction.UP) {
+                        return blockEntity.inputInsertOnly;
+                    }
+                    if (side == Direction.DOWN) {
+                        return blockEntity.outputExtractOnly;
+                    }
+                    return blockEntity.sideCombined;
+                });
     }
 
     public static void registerMercurialEngine(RegisterCapabilitiesEvent event) {

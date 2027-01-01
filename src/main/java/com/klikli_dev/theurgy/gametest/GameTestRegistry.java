@@ -1466,6 +1466,7 @@ public class GameTestRegistry {
         registerMercuryFluxConnectorTests(event);
         registerDivinationRodTests(event);
         registerBlockBreakPropertiesTests(event);
+        registerCrucibleTests(event);
         gameTestFilter.finish();
     }
 
@@ -2184,6 +2185,42 @@ public class GameTestRegistry {
     public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> MB_PULLEY_SOCKETS =
             TEST_FUNCTIONS.register("motion_pulley_sockets_all_facings", () -> MotionBeltGameTests::pulleySocketsAllFacings);
 
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> MB_HAND_CRANK_PLACEMENT_HOSTS =
+            TEST_FUNCTIONS.register("motion_hand_crank_placement_survives_on_hosts", () -> MotionBeltGameTests::handCrankPlacementSurvivesOnEveryHost);
+
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> MB_HAND_CRANK_GRINDER_BACK_PULLEY =
+            TEST_FUNCTIONS.register("motion_hand_crank_on_grinder_with_back_pulley_drives_consumer", () -> MotionBeltGameTests::handCrankOnGrinderWithBackPulleyDrivesSecondConsumer);
+
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> MB_PULLEY_REAL_PLACEMENT_HOSTS =
+            TEST_FUNCTIONS.register("motion_pulley_real_placement_works_on_hosts", () -> MotionBeltGameTests::pulleyRealPlacementWorksOnEveryHost);
+
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> MB_PULLEY_CRANK_SOCKET_EXCLUSIVE =
+            TEST_FUNCTIONS.register("motion_pulley_and_hand_crank_cannot_share_socket", () -> MotionBeltGameTests::pulleyAndHandCrankCannotShareSocket);
+
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> MB_PULLEY_STACK_MOTION =
+            TEST_FUNCTIONS.register("motion_pulley_stack_transfers_motion_on_both_belts", () -> MotionBeltGameTests::pulleyStackTransfersMotionOnBothBelts);
+
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> MB_PULLEY_STACK_LIMIT =
+            TEST_FUNCTIONS.register("motion_pulley_stack_placement_limit", () -> MotionBeltGameTests::pulleyStackPlacementLimit);
+
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> MB_PULLEY_STACK_BREAK_FRONT =
+            TEST_FUNCTIONS.register("motion_pulley_stack_breaking_front_drops_rear_and_belts", () -> MotionBeltGameTests::pulleyStackBreakingFrontDropsRearAndBelts);
+
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> MB_PULLEY_STACK_BREAK_REAR =
+            TEST_FUNCTIONS.register("motion_pulley_stack_breaking_rear_keeps_front_and_front_belt", () -> MotionBeltGameTests::pulleyStackBreakingRearKeepsFrontAndFrontBelt);
+
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> MB_PULLEY_STACK_SAVE_LOAD =
+            TEST_FUNCTIONS.register("motion_pulley_stack_survives_save_and_load", () -> MotionBeltGameTests::pulleyStackSurvivesSaveAndLoad);
+
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> MB_PULLEY_STACK_RULES =
+            TEST_FUNCTIONS.register("motion_pulley_stack_rules_not_bypassed", () -> MotionBeltGameTests::pulleyStackRulesNotBypassed);
+
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> MB_HAND_CRANK_BACK_STACK =
+            TEST_FUNCTIONS.register("motion_hand_crank_back_pulley_stack_drives_consumer", () -> MotionBeltGameTests::handCrankBackPulleyStackDrivesConsumer);
+
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> MB_PULLEY_BOUNDS_HOST_EXTENSION =
+            TEST_FUNCTIONS.register("motion_pulley_render_bounds_extend_towards_axle_host", () -> MotionBeltGameTests::pulleyRenderBoundsExtendTowardsAxleHost);
+
     public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> MB_PULLEY_REFUSAL =
             TEST_FUNCTIONS.register("motion_pulley_refusal_message", () -> MotionBeltGameTests::pulleyRefusalMessage);
 
@@ -2313,6 +2350,18 @@ public class GameTestRegistry {
         registerTest(event, MB_GEARBOX_RELAY_THREE, environment, structure, 120, 0);
         registerTest(event, MB_HUD_BUILD_ROWS, environment, structure, 120, 0);
         registerTest(event, MB_PULLEY_SOCKETS, environment, structure, 40, 0);
+        registerTest(event, MB_HAND_CRANK_PLACEMENT_HOSTS, environment, structure, 60, 0);
+        registerTest(event, MB_HAND_CRANK_GRINDER_BACK_PULLEY, environment, structure, 60, 0);
+        registerTest(event, MB_PULLEY_REAL_PLACEMENT_HOSTS, environment, structure, 60, 0);
+        registerTest(event, MB_PULLEY_CRANK_SOCKET_EXCLUSIVE, environment, structure, 60, 0);
+        registerTest(event, MB_PULLEY_STACK_MOTION, environment, structure, 120, 0);
+        registerTest(event, MB_PULLEY_STACK_LIMIT, environment, structure, 60, 0);
+        registerTest(event, MB_PULLEY_STACK_BREAK_FRONT, environment, structure, 60, 0);
+        registerTest(event, MB_PULLEY_STACK_BREAK_REAR, environment, structure, 60, 0);
+        registerTest(event, MB_PULLEY_STACK_SAVE_LOAD, environment, structure, 60, 0);
+        registerTest(event, MB_PULLEY_STACK_RULES, environment, structure, 60, 0);
+        registerTest(event, MB_HAND_CRANK_BACK_STACK, environment, structure, 120, 0);
+        registerTest(event, MB_PULLEY_BOUNDS_HOST_EXTENSION, environment, structure, 40, 0);
         registerTest(event, MB_PULLEY_REFUSAL, environment, structure, 40, 0);
         registerTest(event, MB_OLD_PULLEY_DROP, environment, structure, 60, 0);
         registerTest(event, MB_OLD_BELT_BOTH_INVALID, environment, structure, 60, 0);
@@ -3196,6 +3245,131 @@ public class GameTestRegistry {
         var structure = Theurgy.loc("reformation_pedestal_test");
 
         registerTest(event, BLOCK_BREAK_PROPERTIES, environment, structure, 20, 0);
+    }
+
+    // --- Crucible & Hand Crank ---
+
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> CRUCIBLE_RAW_ORE_150 =
+            TEST_FUNCTIONS.register("crucible_raw_ore_150_yield",
+                    () -> CrucibleGameTests::crucibleRefinesRawOreAt150Yield);
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> CRUCIBLE_HEAT_SOURCES =
+            TEST_FUNCTIONS.register("crucible_all_heat_sources_same_speed",
+                    () -> CrucibleGameTests::crucibleAllHeatSourcesSameSpeed);
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> CRUCIBLE_BRASS_ALLOY =
+            TEST_FUNCTIONS.register("crucible_alloys_brass_no_crafting",
+                    () -> CrucibleGameTests::crucibleAlloysBrassAndNoCraftingRecipe);
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> CRUCIBLE_REJECTS_STONE =
+            TEST_FUNCTIONS.register("crucible_rejects_stone",
+                    () -> CrucibleGameTests::crucibleRejectsStone);
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> CRUCIBLE_GRINDER_CRANK_200 =
+            TEST_FUNCTIONS.register("crucible_grinder_hand_crank_200_yield",
+                    () -> CrucibleGameTests::cruciblePlusGrinderAndHandCrankYields200);
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> CRANK_WEIGHT_ONLY_WHILE_GRINDING =
+            TEST_FUNCTIONS.register("hand_crank_weight_only_drops_while_grinding",
+                    () -> CrucibleGameTests::handCrankWeightOnlyDropsWhileGrinding);
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> CRUCIBLE_GRINDER_BELT_ENGINE =
+            TEST_FUNCTIONS.register("crucible_grinder_works_with_belt_engine",
+                    () -> CrucibleGameTests::cruciblePlusGrinderWorksWithBeltEngine);
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> CRUCIBLE_CRANK_SAVE_LOAD =
+            TEST_FUNCTIONS.register("crucible_and_crank_save_load",
+                    () -> CrucibleGameTests::crucibleAndCrankSaveLoad);
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> CRUCIBLE_CRANK_HUD =
+            TEST_FUNCTIONS.register("crucible_and_crank_hud_snapshots",
+                    () -> CrucibleGameTests::crucibleAndCrankHudSnapshots);
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> CRUCIBLE_STANDALONE_WITHOUT_PIPE =
+            TEST_FUNCTIONS.register("crucible_standalone_without_pipe",
+                    () -> CrucibleGameTests::crucibleWorksStandaloneWithoutPipe);
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> GRINDER_ON_TOP_WITHOUT_PIPE_NO_BONUS =
+            TEST_FUNCTIONS.register("grinder_on_top_without_pipe_no_bonus",
+                    () -> CrucibleGameTests::grinderOnTopWithoutPipeGivesNoBonus);
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> CRUCIBLE_UNPOWERED_GRINDER_WAITS =
+            TEST_FUNCTIONS.register("crucible_piped_grinder_without_power_waits",
+                    () -> CrucibleGameTests::cruciblePipedGrinderWithoutPowerWaitsAndKeepsItems);
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> BREAKING_PIPE_RETURNS_STANDALONE =
+            TEST_FUNCTIONS.register("breaking_pipe_returns_crucible_to_standalone",
+                    () -> CrucibleGameTests::breakingPipeReturnsCrucibleToStandaloneWithoutItemLoss);
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> CRUCIBLE_DIRECT_WAITS_FOR_POWER_200 =
+            TEST_FUNCTIONS.register("crucible_direct_input_waits_for_unpowered_grinder_200",
+                    () -> CrucibleGameTests::crucibleDirectInputWaitsForUnpoweredGrinderThenYields200);
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> CRUCIBLE_ALLOY_AND_BUFFER_WHILE_ORE_WAITS =
+            TEST_FUNCTIONS.register("crucible_alloy_and_buffer_while_ore_waits",
+                    () -> CrucibleGameTests::crucibleAlloyAndBufferedGroundProceedWhileOreWaits);
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> CRUCIBLE_WAIT_NO_DRAIN_WHEN_BUFFER_FULL =
+            TEST_FUNCTIONS.register("crucible_waiting_buffer_full_does_not_drain_crank",
+                    () -> CrucibleGameTests::crucibleWaitingDoesNotDrainCrankWhenGroundBufferFull);
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> CRUCIBLE_REMOVE_NETWORK_WHILE_WAITING_150 =
+            TEST_FUNCTIONS.register("crucible_remove_network_while_waiting_150",
+                    () -> CrucibleGameTests::crucibleRemovingNetworkWhileWaitingFallsBackTo150);
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> CRUCIBLE_REMOVE_NETWORK_MID_GRIND_150 =
+            TEST_FUNCTIONS.register("crucible_remove_network_mid_grind_150",
+                    () -> CrucibleGameTests::crucibleRemovingNetworkMidGrindFallsBackTo150);
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> CRUCIBLE_NOT_LOADED_KEEPS_WAITING =
+            TEST_FUNCTIONS.register("crucible_not_loaded_scan_keeps_waiting_grinder",
+                    () -> CrucibleGameTests::crucibleNotLoadedScanKeepsWaitingForGrinder);
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> CRUCIBLE_HOPPER_FEED_FAIRNESS =
+            TEST_FUNCTIONS.register("crucible_waiting_get_turn_with_hopper_feeding_grinder",
+                    () -> CrucibleGameTests::crucibleWaitingCruciblesGetTurnWithHopperFeedingGrinder);
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> CRUCIBLE_CRANK_RUNS_OUT_MID_GRIND =
+            TEST_FUNCTIONS.register("crucible_crank_runs_out_mid_grind_no_loss",
+                    () -> CrucibleGameTests::crucibleCrankRunsOutMidGrindNoLossOrDuplication);
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> HAND_CRANK_DRIVES_PUMP_DIRECTLY =
+            TEST_FUNCTIONS.register("hand_crank_drives_pump_directly",
+                    () -> CrucibleGameTests::handCrankDrivesPumpDirectly);
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> HAND_CRANK_DRIVES_PUMP_BELT =
+            TEST_FUNCTIONS.register("hand_crank_drives_pump_through_pulley_and_belt",
+                    () -> CrucibleGameTests::handCrankDrivesPumpThroughPulleyAndBelt);
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> HAND_CRANK_AFTER_ENGINE =
+            TEST_FUNCTIONS.register("hand_crank_used_after_fuel_engine",
+                    () -> CrucibleGameTests::handCrankIsUsedAfterFuelEngineInSameGroup);
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> HAND_CRANK_SIXTY_SECONDS_ONE_GRINDER =
+            TEST_FUNCTIONS.register("hand_crank_lasts_sixty_seconds_one_grinder",
+                    () -> CrucibleGameTests::handCrankLastsSixtySecondsForOneGrinder);
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> HAND_CRANK_HALF_TWO_CRUCIBLES =
+            TEST_FUNCTIONS.register("hand_crank_lasts_about_half_two_crucibles",
+                    () -> CrucibleGameTests::handCrankLastsAboutHalfForTwoCrucibles);
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> TWO_CRUCIBLES_SHARE_GRINDER_FAIRLY =
+            TEST_FUNCTIONS.register("two_crucibles_share_one_grinder_fairly",
+                    () -> CrucibleGameTests::twoCruciblesShareOneGrinderFairly);
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> CRUCIBLE_YIELD_TABLE_AND_CHEAP_SULFUR =
+            TEST_FUNCTIONS.register("crucible_proper_setup_yield_and_cheap_sulfur",
+                    () -> CrucibleGameTests::properSetupYieldTableAndCheapSulfur);
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> CRUCIBLE_MACHINES_REQUIRE_ALCHEMICAL_BRASS =
+            TEST_FUNCTIONS.register("crucible_machines_require_alchemical_brass",
+                    () -> CrucibleGameTests::machineRecipesRequireTheurgyAlchemicalBrass);
+
+    private static void registerCrucibleTests(RegisterGameTestsEvent event) {
+        var environment = event.registerEnvironment(Theurgy.loc("crucible"));
+        var structure = Theurgy.loc("motion_belt_test");
+
+        registerTest(event, CRUCIBLE_RAW_ORE_150, environment, structure, 100, 0);
+        registerTest(event, CRUCIBLE_HEAT_SOURCES, environment, structure, 100, 0);
+        registerTest(event, CRUCIBLE_BRASS_ALLOY, environment, structure, 100, 0);
+        registerTest(event, CRUCIBLE_REJECTS_STONE, environment, structure, 40, 0);
+        registerTest(event, CRUCIBLE_GRINDER_CRANK_200, environment, structure, 700, 0);
+        registerTest(event, CRANK_WEIGHT_ONLY_WHILE_GRINDING, environment, structure, 150, 0);
+        registerTest(event, CRUCIBLE_GRINDER_BELT_ENGINE, environment, structure, 700, 0);
+        registerTest(event, CRUCIBLE_CRANK_SAVE_LOAD, environment, structure, 60, 0);
+        registerTest(event, CRUCIBLE_CRANK_HUD, environment, structure, 40, 0);
+        registerTest(event, CRUCIBLE_STANDALONE_WITHOUT_PIPE, environment, structure, 100, 0);
+        registerTest(event, GRINDER_ON_TOP_WITHOUT_PIPE_NO_BONUS, environment, structure, 100, 0);
+        registerTest(event, CRUCIBLE_UNPOWERED_GRINDER_WAITS, environment, structure, 100, 0);
+        registerTest(event, BREAKING_PIPE_RETURNS_STANDALONE, environment, structure, 100, 0);
+        registerTest(event, CRUCIBLE_DIRECT_WAITS_FOR_POWER_200, environment, structure, 700, 0);
+        registerTest(event, CRUCIBLE_ALLOY_AND_BUFFER_WHILE_ORE_WAITS, environment, structure, 100, 0);
+        registerTest(event, CRUCIBLE_WAIT_NO_DRAIN_WHEN_BUFFER_FULL, environment, structure, 150, 0);
+        registerTest(event, CRUCIBLE_REMOVE_NETWORK_WHILE_WAITING_150, environment, structure, 100, 0);
+        registerTest(event, CRUCIBLE_REMOVE_NETWORK_MID_GRIND_150, environment, structure, 100, 0);
+        registerTest(event, CRUCIBLE_NOT_LOADED_KEEPS_WAITING, environment, structure, 60, 0);
+        registerTest(event, CRUCIBLE_HOPPER_FEED_FAIRNESS, environment, structure, 1200, 0);
+        registerTest(event, CRUCIBLE_CRANK_RUNS_OUT_MID_GRIND, environment, structure, 800, 0);
+        registerTest(event, HAND_CRANK_DRIVES_PUMP_DIRECTLY, environment, structure, 100, 0);
+        registerTest(event, HAND_CRANK_DRIVES_PUMP_BELT, environment, structure, 100, 0);
+        registerTest(event, HAND_CRANK_AFTER_ENGINE, environment, structure, 120, 0);
+        registerTest(event, HAND_CRANK_SIXTY_SECONDS_ONE_GRINDER, environment, structure, 1300, 0);
+        registerTest(event, HAND_CRANK_HALF_TWO_CRUCIBLES, environment, structure, 700, 0);
+        registerTest(event, TWO_CRUCIBLES_SHARE_GRINDER_FAIRLY, environment, structure, 1000, 0);
+        registerTest(event, CRUCIBLE_YIELD_TABLE_AND_CHEAP_SULFUR, environment, structure, 40, 0);
+        registerTest(event, CRUCIBLE_MACHINES_REQUIRE_ALCHEMICAL_BRASS, environment, structure, 40, 0);
     }
 
     private static void registerTest(

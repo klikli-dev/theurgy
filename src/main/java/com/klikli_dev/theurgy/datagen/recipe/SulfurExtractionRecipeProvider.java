@@ -89,14 +89,15 @@ public class SulfurExtractionRecipeProvider extends JsonRecipeProvider {
         this.sulfurItem(Items.GOLDEN_CARROT, salAmmoniac, 15, out(SulfurAspect.FERMENTATIVE, 1), out(SulfurAspect.SOLAR, 1));
 
         // --- Stones / Earth / Fixative / Caloric / Solar / Umbral ---
-        this.sulfurTag("stone", Tags.Items.STONES, salAmmoniac, 10, out(SulfurAspect.FIXATIVE, 1));
-        this.sulfurTag("cobblestone", Tags.Items.COBBLESTONES, salAmmoniac, 10, out(SulfurAspect.FIXATIVE, 1));
-        this.sulfurTag("sandstone", Tags.Items.SANDSTONE_BLOCKS, salAmmoniac, 10, out(SulfurAspect.FIXATIVE, 1));
-        this.sulfurTag("dirt", ItemTags.DIRT, salAmmoniac, 10, out(SulfurAspect.FIXATIVE, 1));
-        this.sulfurTag("sand", Tags.Items.SANDS, salAmmoniac, 10, out(SulfurAspect.VITREOUS, 1));
-        this.sulfurTag("gravel", Tags.Items.GRAVELS, salAmmoniac, 10, out(SulfurAspect.FIXATIVE, 1));
-        this.sulfurItem(Items.CLAY_BALL, salAmmoniac, 10, out(SulfurAspect.FIXATIVE, 1));
-        this.sulfurItem(Items.CLAY, salAmmoniac, 15, out(SulfurAspect.FIXATIVE, 4));
+        // Cheap sulfur sources yield a quarter of their original output (4:1 or 1:1 on compressed blocks).
+        this.sulfurTag("stone", Tags.Items.STONES, 4, salAmmoniac, 10, out(SulfurAspect.FIXATIVE, 1));
+        this.sulfurTag("cobblestone", Tags.Items.COBBLESTONES, 4, salAmmoniac, 10, out(SulfurAspect.FIXATIVE, 1));
+        this.sulfurTag("sandstone", Tags.Items.SANDSTONE_BLOCKS, 4, salAmmoniac, 10, out(SulfurAspect.FIXATIVE, 1));
+        this.sulfurTag("dirt", ItemTags.DIRT, 4, salAmmoniac, 10, out(SulfurAspect.FIXATIVE, 1));
+        this.sulfurTag("sand", Tags.Items.SANDS, 4, salAmmoniac, 10, out(SulfurAspect.VITREOUS, 1));
+        this.sulfurTag("gravel", Tags.Items.GRAVELS, 4, salAmmoniac, 10, out(SulfurAspect.FIXATIVE, 1));
+        this.sulfurItem(Items.CLAY_BALL, 4, salAmmoniac, 10, out(SulfurAspect.FIXATIVE, 1));
+        this.sulfurItem(Items.CLAY, 1, salAmmoniac, 15, out(SulfurAspect.FIXATIVE, 1));
         this.sulfurTag("netherrack", Tags.Items.NETHERRACKS, salAmmoniac, 10, out(SulfurAspect.CALORIC, 1));
         this.sulfurItem(Items.SOUL_SAND, salAmmoniac, 10, out(SulfurAspect.UMBRAL, 1));
         this.sulfurItem(Items.SOUL_SOIL, salAmmoniac, 10, out(SulfurAspect.UMBRAL, 1));
@@ -111,13 +112,13 @@ public class SulfurExtractionRecipeProvider extends JsonRecipeProvider {
         this.sulfurItem(Items.ICE, salAmmoniac, 10, out(SulfurAspect.VITREOUS, 1));
         this.sulfurItem(Items.PACKED_ICE, salAmmoniac, 15, out(SulfurAspect.VITREOUS, 4));
         this.sulfurItem(Items.BLUE_ICE, salAmmoniac, 20, out(SulfurAspect.VITREOUS, 9));
-        this.sulfurTag("glass_blocks", Tags.Items.GLASS_BLOCKS, salAmmoniac, 10, out(SulfurAspect.VITREOUS, 1));
+        this.sulfurTag("glass_blocks", Tags.Items.GLASS_BLOCKS, 4, salAmmoniac, 10, out(SulfurAspect.VITREOUS, 1));
         this.sulfurTag("coals", ItemTags.COALS, salAmmoniac, 10, out(SulfurAspect.CALORIC, 1));
         this.sulfurTag("ores_coal", Tags.Items.ORES_COAL, salAmmoniac, 15, out(SulfurAspect.CALORIC, 2));
         this.sulfurTag("dusts_redstone", Tags.Items.DUSTS_REDSTONE, salAmmoniac, 10, out(SulfurAspect.CALORIC, 1));
         this.sulfurTag("ores_redstone", Tags.Items.ORES_REDSTONE, salAmmoniac, 15, out(SulfurAspect.CALORIC, 3));
-        this.sulfurItem(Items.GLOWSTONE_DUST, salAmmoniac, 10, out(SulfurAspect.SOLAR, 1));
-        this.sulfurItem(Items.GLOWSTONE, salAmmoniac, 20, out(SulfurAspect.SOLAR, 4));
+        this.sulfurItem(Items.GLOWSTONE_DUST, 4, salAmmoniac, 10, out(SulfurAspect.SOLAR, 1));
+        this.sulfurItem(Items.GLOWSTONE, 1, salAmmoniac, 20, out(SulfurAspect.SOLAR, 1));
 
         // --- Animal and Mob Drops ---
         this.sulfurItem(Items.BEEF, salAmmoniac, 10, out(SulfurAspect.FERMENTATIVE, 1));
@@ -179,23 +180,24 @@ public class SulfurExtractionRecipeProvider extends JsonRecipeProvider {
         this.sulfurTag("storage_blocks_brass", ItemTagRegistry.STORAGE_BLOCKS_BRASS, salAmmoniac, 60,
                 out(SulfurAspect.CALORIC, 9), out(SulfurAspect.SOLAR, 9), out(SulfurAspect.FIXATIVE, 9));
 
+        // One raw ore provides enough sulfur for 4 ingots at full incubation yield (2 basic / 3 +Pelican / 4 +Pelican+Mold).
         this.sulfurTag("raw_materials_copper", Tags.Items.RAW_MATERIALS_COPPER, salAmmoniac, 15,
-                out(SulfurAspect.FIXATIVE, 3));
+                out(SulfurAspect.FIXATIVE, 8));
         this.sulfurTag("raw_materials_iron", Tags.Items.RAW_MATERIALS_IRON, salAmmoniac, 15,
-                out(SulfurAspect.FIXATIVE, 6));
+                out(SulfurAspect.FIXATIVE, 12));
         this.sulfurTag("raw_materials_zinc", ItemTagRegistry.RAW_MATERIALS_ZINC, salAmmoniac, 15,
-                out(SulfurAspect.FIXATIVE, 3), out(SulfurAspect.VITREOUS, 3));
+                out(SulfurAspect.FIXATIVE, 4), out(SulfurAspect.VITREOUS, 4));
         this.sulfurTag("raw_materials_gold", Tags.Items.RAW_MATERIALS_GOLD, salAmmoniac, 20,
-                out(SulfurAspect.SOLAR, 3), out(SulfurAspect.FIXATIVE, 3));
+                out(SulfurAspect.SOLAR, 8), out(SulfurAspect.FIXATIVE, 4));
 
         this.sulfurTag("ores_copper", Tags.Items.ORES_COPPER, salAmmoniac, 20,
-                out(SulfurAspect.FIXATIVE, 4));
+                out(SulfurAspect.FIXATIVE, 10));
         this.sulfurTag("ores_iron", Tags.Items.ORES_IRON, salAmmoniac, 20,
-                out(SulfurAspect.FIXATIVE, 6));
+                out(SulfurAspect.FIXATIVE, 12));
         this.sulfurTag("ores_zinc", ItemTagRegistry.ORES_ZINC, salAmmoniac, 20,
-                out(SulfurAspect.FIXATIVE, 3), out(SulfurAspect.VITREOUS, 3));
+                out(SulfurAspect.FIXATIVE, 4), out(SulfurAspect.VITREOUS, 4));
         this.sulfurTag("ores_gold", Tags.Items.ORES_GOLD, salAmmoniac, 25,
-                out(SulfurAspect.SOLAR, 3), out(SulfurAspect.FIXATIVE, 3));
+                out(SulfurAspect.SOLAR, 8), out(SulfurAspect.FIXATIVE, 4));
         this.sulfurTag("ores_netherite_scrap", Tags.Items.ORES_NETHERITE_SCRAP, salAmmoniac, 40,
                 out(SulfurAspect.CALORIC, 1), out(SulfurAspect.UMBRAL, 2));
 

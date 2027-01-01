@@ -5,6 +5,8 @@
 package com.klikli_dev.theurgy.content.apparatus.multiblock.motion;
 
 import com.klikli_dev.theurgy.content.apparatus.multiblock.ApparatusNetwork;
+import com.klikli_dev.theurgy.content.apparatus.multiblock.handcrank.HandCrankBlock;
+import com.klikli_dev.theurgy.content.apparatus.multiblock.handcrank.HandCrankBlockEntity;
 import com.klikli_dev.theurgy.content.apparatus.multiblock.motion.belt.Belt;
 import com.klikli_dev.theurgy.content.apparatus.multiblock.motion.belt.BeltRules;
 import com.klikli_dev.theurgy.content.apparatus.multiblock.motion.belt.BeltSync;
@@ -18,6 +20,7 @@ import net.minecraft.world.level.ChunkPos;
 import net.minecraft.world.level.LevelReader;
 import net.minecraft.world.level.chunk.LevelChunk;
 import net.minecraft.world.level.block.entity.BlockEntity;
+import net.minecraft.world.level.block.state.BlockState;
 import net.neoforged.neoforge.event.tick.ServerTickEvent;
 import org.jetbrains.annotations.Nullable;
 
@@ -32,6 +35,7 @@ import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
+import java.util.TreeMap;
 import java.util.TreeSet;
 import java.util.WeakHashMap;
 
@@ -111,6 +115,10 @@ public final class MotionGroups {
          * Engines that ticked since the last motion tick. Only these are settled, so an engine in an unloaded chunk is not.
          */
         private final Set<BlockPos> ticked = new HashSet<>();
+        /**
+         * Hand cranks that ticked since the last motion tick, for direct mounting on a consumer's drive socket.
+         */
+        private final Set<BlockPos> cranks = new HashSet<>();
         private final Map<BlockPos, CachedBranchFlow> branchCache = new HashMap<>();
         private final Map<Belt, Integer> syncedBeltFlows = new HashMap<>();
         private final Map<BlockPos, Integer> syncedGearboxFlows = new HashMap<>();
@@ -189,10 +197,15 @@ public final class MotionGroups {
     }
 
     /**
-     * Called by a steam or mercurial engine every server tick it ticks. The motion tick settles the engines that ticked.
+     * Called by a steam, mercurial or hand crank engine every server tick it ticks. The motion tick settles the engines
+     * that ticked.
      */
     public static void engineTicked(LevelReader level, BlockPos pos) {
-        STATES.computeIfAbsent(level, l -> new State()).ticked.add(pos);
+        State state = STATES.computeIfAbsent(level, l -> new State());
+        state.ticked.add(pos);
+        if (level.getBlockEntity(pos) instanceof HandCrankBlockEntity) {
+            state.cranks.add(pos.immutable());
+        }
     }
 
     /**
@@ -219,6 +232,7 @@ public final class MotionGroups {
         }
 
         List<Group> groups = groups(level, state);
+        addDirectCrankGroups(level, state, groups);
 
         //connectivity is known before demand, so a part can ask about it while it computes its demand
         state.connected.clear();
@@ -361,6 +375,9 @@ public final class MotionGroups {
         for (EngineSource engine : engines) {
             results.put(engine.host(), result);
         }
+        for (ConsumerSource consumer : group.consumers()) {
+            results.putIfAbsent(consumer.host(), result);
+        }
         for (BlockPos endpoint : group.endpoints()) {
             results.put(endpoint, result);
         }
@@ -385,7 +402,7 @@ public final class MotionGroups {
         Set<Belt> activeBelts = Set.of();
         Set<BlockPos> activeEndpoints = Set.of();
         Set<BlockPos> activeRelays = Set.of();
-        if (visualSpeed > 0 && !visualConsumers.isEmpty()) {
+        if (visualSpeed > 0 && !visualConsumers.isEmpty() && !group.endpoints().isEmpty()) {
             Set<Object> sources = new HashSet<>();
             for (int i = 0; i < engines.size(); i++) {
                 boolean activeEngine = hasDemand
@@ -514,6 +531,7 @@ public final class MotionGroups {
         double[] capacity = new double[count];
         double[] max = new double[count];
         boolean[] runnable = new boolean[count];
+        boolean[] stored = new boolean[count];
         double[] motion = new double[count];
         Map<Object, Double> pools = new HashMap<>();
         Object[] poolOf = new Object[count];
@@ -523,6 +541,10 @@ public final class MotionGroups {
             EngineSource source = engines.get(i);
             MotionEngine engine = source.engine();
             capacity[i] = engine.getMotionCapacity();
+            stored[i] = engine.usesStoredWork();
+            if (stored[i]) {
+                continue;
+            }
             Object pool = engine.getFuelPool(source.context());
             if (pool == null || engine.isSwitchedOff()) {
                 continue;
@@ -542,11 +564,21 @@ public final class MotionGroups {
         //pass 2: share each pool's remaining fuel proportionally to variable rate across its runnable engines
         Map<Object, Double> variableNeed = new HashMap<>();
         for (int i = 0; i < count; i++) {
-            if (runnable[i]) {
+            if (runnable[i] && !stored[i]) {
                 variableNeed.merge(poolOf[i], fullRate[i] * (1 - MotionConstants.ENGINE_IDLE_FRACTION), Double::sum);
             }
         }
         for (int i = 0; i < count; i++) {
+            if (stored[i]) {
+                EngineSource source = engines.get(i);
+                if (source.engine().isSwitchedOff()) {
+                    continue;
+                }
+                double available = Math.min(capacity[i], Math.max(0, source.engine().getAvailableMotion(source.context())));
+                max[i] = available;
+                runnable[i] = available > 1e-9;
+                continue;
+            }
             if (runnable[i]) {
                 double need = variableNeed.get(poolOf[i]);
                 double load = need <= 0 ? 1 : Math.min(1, pools.get(poolOf[i]) / need);
@@ -555,10 +587,23 @@ public final class MotionGroups {
         }
 
         double left = Math.min(Math.max(0, demand), sum(max));
+        //fuel engines first, so a stored-work crank is not drained needlessly while an engine can cover the demand
+        left = allocate(count, capacity, max, runnable, stored, motion, left, false);
+        left = allocate(count, capacity, max, runnable, stored, motion, left, true);
+
+        double supply = 0;
+        for (int i = 0; i < count; i++) {
+            supply += motion[i];
+        }
+        return new Distribution(supply, motion, runnable);
+    }
+
+    private static double allocate(int count, double[] capacity, double[] max, boolean[] runnable, boolean[] stored,
+                                   double[] motion, double left, boolean storedPass) {
         for (int round = 0; round < SHARE_ROUNDS && left > 1e-9; round++) {
             double weight = 0;
             for (int i = 0; i < count; i++) {
-                if (runnable[i] && motion[i] < max[i] - 1e-9) {
+                if (runnable[i] && stored[i] == storedPass && motion[i] < max[i] - 1e-9) {
                     weight += capacity[i];
                 }
             }
@@ -567,7 +612,7 @@ public final class MotionGroups {
             }
             double spent = 0;
             for (int i = 0; i < count; i++) {
-                if (runnable[i] && motion[i] < max[i] - 1e-9) {
+                if (runnable[i] && stored[i] == storedPass && motion[i] < max[i] - 1e-9) {
                     double add = Math.min(left * capacity[i] / weight, max[i] - motion[i]);
                     motion[i] += add;
                     spent += add;
@@ -578,12 +623,7 @@ public final class MotionGroups {
                 break;
             }
         }
-
-        double supply = 0;
-        for (int i = 0; i < count; i++) {
-            supply += motion[i];
-        }
-        return new Distribution(supply, motion, runnable);
+        return left;
     }
 
     /**
@@ -745,6 +785,98 @@ public final class MotionGroups {
         return groups;
     }
 
+    /**
+     * Adds groups for Hand Cranks mounted directly on a consumer's drive socket (no pulley). If the crank already
+     * belongs to a belt group through a pulley on its back, the directly driven consumer is added to that group instead,
+     * so one crank's stored work is shared by all the work in that group.
+     */
+    private static void addDirectCrankGroups(ServerLevel level, State state, List<Group> groups) {
+        if (state.cranks.isEmpty()) {
+            return;
+        }
+        Map<BlockPos, List<BlockPos>> cranksByConsumer = new TreeMap<>();
+        state.cranks.removeIf(crankPos -> {
+            if (!level.hasChunkAt(crankPos)) {
+                return true;
+            }
+            if (!(level.getBlockEntity(crankPos) instanceof HandCrankBlockEntity)) {
+                return true;
+            }
+            BlockState crankState = level.getBlockState(crankPos);
+            if (!(crankState.getBlock() instanceof HandCrankBlock)) {
+                return true;
+            }
+            BlockPos hostPos = crankPos.relative(crankState.getValue(HandCrankBlock.FACING));
+            if (!level.hasChunkAt(hostPos) || !(level.getBlockEntity(hostPos) instanceof MotionConsumer)) {
+                return false;
+            }
+            cranksByConsumer.computeIfAbsent(hostPos, key -> new ArrayList<>()).add(crankPos);
+            return false;
+        });
+
+        for (Map.Entry<BlockPos, List<BlockPos>> entry : cranksByConsumer.entrySet()) {
+            BlockPos consumerPos = entry.getKey();
+            List<BlockPos> crankPositions = entry.getValue();
+            crankPositions.sort(Comparator.naturalOrder());
+            if (!(level.getBlockEntity(consumerPos) instanceof MotionConsumer consumer)) {
+                continue;
+            }
+            ApparatusNetwork consumerNetwork = MotionPlants.of(level, consumerPos);
+            if (!consumerNetwork.isComplete()) {
+                continue;
+            }
+            MotionContext consumerContext = new MotionContext(level, consumerNetwork);
+            List<EngineSource> engines = new ArrayList<>();
+            for (BlockPos crankPos : crankPositions) {
+                if (!(level.getBlockEntity(crankPos) instanceof HandCrankBlockEntity crank)) {
+                    continue;
+                }
+                ApparatusNetwork crankNetwork = MotionPlants.of(level, crankPos);
+                if (!crankNetwork.isComplete()) {
+                    continue;
+                }
+                BlockPos crankKey = plantKey(crankNetwork);
+                if (crankKey == null) {
+                    continue;
+                }
+                engines.add(new EngineSource(crankPos, crankKey, crank, new MotionContext(level, crankNetwork)));
+            }
+            if (engines.isEmpty()) {
+                continue;
+            }
+
+            int target = -1;
+            for (int i = 0; i < groups.size(); i++) {
+                Group group = groups.get(i);
+                boolean hasCrank = group.engines().stream().anyMatch(engine -> crankPositions.contains(engine.host()));
+                boolean drivesConsumer = group.consumers().stream().anyMatch(c -> c.host().equals(consumerPos));
+                if (hasCrank || drivesConsumer) {
+                    target = i;
+                    break;
+                }
+            }
+            if (target < 0) {
+                groups.add(new Group(List.of(), List.of(), engines,
+                        List.of(new ConsumerSource(consumerPos, consumer, consumerContext)), Map.of()));
+                continue;
+            }
+
+            Group existing = groups.get(target);
+            List<EngineSource> newEngines = new ArrayList<>(existing.engines());
+            for (EngineSource engine : engines) {
+                if (newEngines.stream().noneMatch(e -> e.host().equals(engine.host()))) {
+                    newEngines.add(engine);
+                }
+            }
+            List<ConsumerSource> newConsumers = new ArrayList<>(existing.consumers());
+            if (newConsumers.stream().noneMatch(c -> c.host().equals(consumerPos))) {
+                newConsumers.add(new ConsumerSource(consumerPos, consumer, consumerContext));
+            }
+            groups.set(target, new Group(existing.endpoints(), existing.gearboxes(), newEngines, newConsumers,
+                    existing.endpointNodes()));
+        }
+    }
+
     private static CachedBranchFlow resolveActiveBranch(ServerLevel level, State state, Group group,
                                                         Set<Object> sources, Set<Object> sinks) {
         BlockPos cacheKey = group.endpoints().getFirst();
@@ -838,14 +970,19 @@ public final class MotionGroups {
     }
 
     /**
-     * @return the saved host of each belt endpoint
+     * @return the saved host of each belt endpoint and of the pulleys in its stack
      */
     private static Map<BlockPos, BlockPos> hosts(Belts belts, Set<BlockPos> endpoints) {
         Map<BlockPos, BlockPos> hosts = new HashMap<>();
         for (BlockPos endpoint : endpoints) {
-            BlockPos host = belts.hostOf(endpoint);
-            if (host != null) {
-                hosts.put(endpoint, host);
+            BlockPos current = endpoint;
+            for (int depth = 0; depth < 8; depth++) {
+                BlockPos host = belts.hostOf(current);
+                if (host == null) {
+                    break;
+                }
+                hosts.put(current, host);
+                current = belts.hostOf(host) != null ? host : null;
             }
         }
         return hosts;
@@ -895,11 +1032,22 @@ public final class MotionGroups {
     }
 
     /**
-     * @return the relay of the gearbox that hosts the endpoint, or null if the endpoint is not on a gearbox
+     * @return the relay of the gearbox that hosts the endpoint or its pulley stack, or null if the endpoint is not on a
+     * gearbox
      */
     private static @Nullable BlockPos relayOf(State state, BlockPos endpoint) {
-        BlockPos host = state.hosts.get(endpoint);
-        return host == null ? null : state.relays.get(host);
+        BlockPos current = state.hosts.get(endpoint);
+        for (int depth = 0; current != null && depth < 8; depth++) {
+            BlockPos relay = state.relays.get(current);
+            if (relay != null) {
+                return relay;
+            }
+            if (!state.hosts.containsKey(current)) {
+                return null;
+            }
+            current = state.hosts.get(current);
+        }
+        return null;
     }
 
     /**

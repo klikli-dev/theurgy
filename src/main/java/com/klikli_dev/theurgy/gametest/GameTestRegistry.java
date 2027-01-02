@@ -29,11 +29,11 @@ public class GameTestRegistry {
     public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> PLACEMENT_AND_DEFAULT_STATE =
             TEST_FUNCTIONS.register("mercury_catalyst_placement", () -> MercuryCatalystGameTests::placementAndDefaultState);
 
-    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> MERCURY_SHARD_GENERATES_FLUX =
-            TEST_FUNCTIONS.register("mercury_catalyst_shard_generates_flux", () -> MercuryCatalystGameTests::mercuryShardGeneratesFlux);
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> MERCURY_CRUDE_GENERATES_FLUX =
+            TEST_FUNCTIONS.register("mercury_catalyst_crude_mercury_generates_flux", () -> MercuryCatalystGameTests::crudeMercuryGeneratesFlux);
 
-    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> MERCURY_SHARD_IS_CONSUMED =
-            TEST_FUNCTIONS.register("mercury_catalyst_shard_is_consumed", () -> MercuryCatalystGameTests::mercuryShardIsConsumed);
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> MERCURY_CRUDE_IS_CONSUMED =
+            TEST_FUNCTIONS.register("mercury_catalyst_crude_mercury_is_consumed", () -> MercuryCatalystGameTests::crudeMercuryIsConsumed);
 
     public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> MERCURY_CATALYST_REJECTED_PLACEABLE_DONT_DUPLICATE =
             TEST_FUNCTIONS.register("mercury_catalyst_rejected_placeable_dont_duplicate", () -> MercuryCatalystGameTests::rejectedPlaceableBlockDoesNotDuplicate);
@@ -153,8 +153,12 @@ public class GameTestRegistry {
 
     public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> EC_MINIMAL =
             TEST_FUNCTIONS.register("excitation_coil_minimal", () -> ExcitationCoilGameTests::minimalBuildAndMissingBattery);
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> EC_CRUDE =
+            TEST_FUNCTIONS.register("excitation_coil_crude_mercury", () -> ExcitationCoilGameTests::crudeMercuryProducesFlux);
     public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> EC_RATE =
             TEST_FUNCTIONS.register("excitation_coil_rate", () -> ExcitationCoilGameTests::baseRateAndConservation);
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> EC_NO_LEGACY_CRAFTING =
+            TEST_FUNCTIONS.register("excitation_coil_no_legacy_mercury_crafting", () -> ExcitationCoilGameTests::noCraftingRecipeNeedsLegacyMercury);
     public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> EC_GRINDER =
             TEST_FUNCTIONS.register("excitation_coil_grinder", () -> ExcitationCoilGameTests::grinderMotionRateAndBonus);
     public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> EC_PARALLEL =
@@ -326,23 +330,11 @@ public class GameTestRegistry {
     public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> DISTILLER_BREAK_UPPER_DESTROYS_LOWER =
             TEST_FUNCTIONS.register("distiller_break_upper_destroys_lower", () -> DistillerGameTests::breakingUpperDestroysLower);
 
-    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> DISTILLER_INSERT_INPUT =
-            TEST_FUNCTIONS.register("distiller_insert_input", () -> DistillerGameTests::insertInputItem);
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> DISTILLER_NO_RECIPES =
+            TEST_FUNCTIONS.register("distiller_no_recipes", () -> DistillerGameTests::hasNoRecipes);
 
     public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> DISTILLER_EXTRACT_OUTPUT =
             TEST_FUNCTIONS.register("distiller_extract_output", () -> DistillerGameTests::extractOutputItem);
-
-    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> DISTILLER_PROCESSING_STARTS =
-            TEST_FUNCTIONS.register("distiller_processing_starts", () -> DistillerGameTests::processingStartsWithHeatAndInput);
-
-    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> DISTILLER_LIT_DURING_PROCESSING =
-            TEST_FUNCTIONS.register("distiller_lit_during_processing", () -> DistillerGameTests::litStateTrueDuringProcessing);
-
-    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> DISTILLER_INPUT_CONSUMED_OUTPUT_PRODUCED =
-            TEST_FUNCTIONS.register("distiller_input_consumed_output_produced", () -> DistillerGameTests::inputConsumedAndOutputProduced);
-
-    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> DISTILLER_STOPS_WITHOUT_HEAT =
-            TEST_FUNCTIONS.register("distiller_stops_without_heat", () -> DistillerGameTests::processingStopsWhenHeatRemoved);
 
     public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> DISTILLER_DROPS_ITEMS_WHEN_BROKEN =
             TEST_FUNCTIONS.register("distiller_drops_items_when_broken", () -> DistillerGameTests::dropsItemsWhenBroken);
@@ -605,6 +597,12 @@ public class GameTestRegistry {
     public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> BP_FLOWING_WATER_DOES_NOT_BREAK_PIPE =
             TEST_FUNCTIONS.register("brass_pipe_flowing_water_does_not_break_pipe", () -> BrassPipeGameTests::flowingWaterDoesNotBreakPipe);
 
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> BP_HEATER_NO_PORTS =
+            TEST_FUNCTIONS.register("brass_pipe_heater_has_no_connections", () -> BrassPipeGameTests::heaterHasNoPipeConnections);
+
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> BP_OLD_HEATER_CONNECTION =
+            TEST_FUNCTIONS.register("brass_pipe_old_connection_to_heater_drops", () -> BrassPipeGameTests::oldPipeConnectionToHeaterDrops);
+
     // --- Apparatus pipe alignment ---
 
     public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> AP_FLANGES_MATCH_ANCHORS =
@@ -728,8 +726,11 @@ public class GameTestRegistry {
     public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> DA_UNPIPED_MOTOR =
             TEST_FUNCTIONS.register("distillation_apparatus_unpiped_motor", () -> DistillationApparatusGameTests::unpipedCentrifugeMotorReportsNeedsPipe);
 
-    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> DA_PRODUCES_SHARD =
-            TEST_FUNCTIONS.register("distillation_apparatus_produces_shard", () -> DistillationApparatusGameTests::distillationProducesMercuryShardInCollector);
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> DA_PRODUCES_CRUDE_MERCURY =
+            TEST_FUNCTIONS.register("distillation_apparatus_produces_crude_mercury", () -> DistillationApparatusGameTests::distillationProducesCrudeMercuryInCollector);
+
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> DA_END_TO_END_FLUX =
+            TEST_FUNCTIONS.register("distillation_apparatus_to_flux", () -> DistillationApparatusGameTests::distillationOutputProducesFluxWithoutLegacyMercury);
 
     public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> DA_GRINDER_MERGES =
             TEST_FUNCTIONS.register("distillation_apparatus_grinder_merges", () -> DistillationApparatusGameTests::grinderMergesIncrementalDistillationInputs);
@@ -1148,6 +1149,9 @@ public class GameTestRegistry {
     public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> MFREC_UNSUITABLE_SIDE =
             TEST_FUNCTIONS.register("mercury_flux_receiver_unsuitable_side", () -> MercuryFluxReceiverGameTests::unsuitableSide);
 
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> MFREC_NORMAL_HEATER_REJECTED =
+            TEST_FUNCTIONS.register("mercury_flux_receiver_normal_heater_rejected", () -> MercuryFluxReceiverGameTests::normalHeaterRejectsReceiver);
+
     public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> MFREC_SIDE_MODES =
             TEST_FUNCTIONS.register("mercury_flux_receiver_side_modes", () -> MercuryFluxReceiverGameTests::sideModes);
 
@@ -1214,6 +1218,33 @@ public class GameTestRegistry {
 
     public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> LOG_NODE_PLACEMENT =
             TEST_FUNCTIONS.register("logistics_node_placement", () -> LogisticsGameTests::connectionNodePlacement);
+
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> LOG_NODE_LIGHT_AND_ORB =
+            TEST_FUNCTIONS.register("logistics_node_light_and_orb", () -> LogisticsGameTests::connectionNodeLightLevelAndOrbCenter);
+
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> LOG_NODE_WIRE_CONNECT_DISCONNECT =
+            TEST_FUNCTIONS.register("logistics_node_wire_connect_disconnect", () -> LogisticsGameTests::connectionNodeWireConnectAndDisconnect);
+
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> LOG_NODE_BREAK_END_DARKENS_OTHER =
+            TEST_FUNCTIONS.register("logistics_node_break_end_darkens_other", () -> LogisticsGameTests::connectionNodeBreakOneEndDarkensOther);
+
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> LOG_NODE_TWO_WIRES_STAYS_LIT =
+            TEST_FUNCTIONS.register("logistics_node_two_wires_stays_lit", () -> LogisticsGameTests::connectionNodeTwoWiresStaysLitWhenOneRemoved);
+
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> LOG_NODE_NEXUS_ATTACH_AND_REMOVE =
+            TEST_FUNCTIONS.register("logistics_node_nexus_attach_and_remove", () -> LogisticsGameTests::connectionNodeNexusAttachAndRemove);
+
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> LOG_NODE_RECONCILE_STALE_STATES =
+            TEST_FUNCTIONS.register("logistics_node_reconcile_stale_states", () -> LogisticsGameTests::connectionNodeReconcileUpdatesStaleStates);
+
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> LOG_NODE_STATE_CHANGE_PRESERVES =
+            TEST_FUNCTIONS.register("logistics_node_state_change_preserves", () -> LogisticsGameTests::connectionNodeStateChangePreservesWiresAndNetwork);
+
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> LOG_NODE_HAS_BLOCK_ENTITY =
+            TEST_FUNCTIONS.register("logistics_node_has_block_entity", () -> LogisticsGameTests::connectionNodeHasBlockEntityAfterPlacement);
+
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> LOG_NODE_RECONCILE_CREATES_MISSING_BE =
+            TEST_FUNCTIONS.register("logistics_node_reconcile_creates_missing_be", () -> LogisticsGameTests::connectionNodeReconcileCreatesMissingBlockEntity);
 
     public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> LOG_ITEM_CONNECTOR_PLACEMENT =
             TEST_FUNCTIONS.register("logistics_item_connector_placement", () -> LogisticsGameTests::itemConnectorPlacement);
@@ -1418,11 +1449,62 @@ public class GameTestRegistry {
     public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> DR_CRAFT_T1 =
             TEST_FUNCTIONS.register("divination_rod_craft_t1", () -> DivinationRodGameTests::craftNormalT1Rod);
 
-    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> DR_CRAFT_ABUNDANT_DIRT_SULFUR =
-            TEST_FUNCTIONS.register("divination_rod_craft_abundant_dirt_sulfur", () -> DivinationRodGameTests::craftSulfurAttunedAbundantRodWithDirt);
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> DR_SULFUR_ATTUNED_RECIPES_REMOVED =
+            TEST_FUNCTIONS.register("divination_rod_sulfur_attuned_recipes_removed", () -> DivinationRodGameTests::sulfurAttunedRodRecipesRemoved);
 
-    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> DR_CRAFT_ABUNDANT_COPPER_SULFUR =
-            TEST_FUNCTIONS.register("divination_rod_craft_abundant_copper_sulfur", () -> DivinationRodGameTests::craftSulfurAttunedAbundantRodWithCopper);
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> DC_ATTUNES_TAG =
+            TEST_FUNCTIONS.register("divination_cradle_attunes_to_tag_target", () -> DivinationCradleGameTests::attunesToTagTarget);
+
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> DC_ATTUNES_BLOCK =
+            TEST_FUNCTIONS.register("divination_cradle_attunes_to_block_target", () -> DivinationCradleGameTests::attunesToBlockTarget);
+
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> DC_CONSUMES_NOTHING =
+            TEST_FUNCTIONS.register("divination_cradle_attunement_consumes_nothing", () -> DivinationCradleGameTests::attunementConsumesNothing);
+
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> DC_MISSING_MATERIAL =
+            TEST_FUNCTIONS.register("divination_cradle_empty_vessels", () -> DivinationCradleGameTests::missingMaterialBlocksAttunement);
+
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> DC_NOTHING_TO_FIND =
+            TEST_FUNCTIONS.register("divination_cradle_nothing_to_find", () -> DivinationCradleGameTests::nothingToFindMessage);
+
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> DC_UNKNOWN_SIGNATURE =
+            TEST_FUNCTIONS.register("divination_cradle_unknown_signature", () -> DivinationCradleGameTests::unknownSignatureMessage);
+
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> DC_TIER_GATE =
+            TEST_FUNCTIONS.register("divination_cradle_tier_gate_per_rod", () -> DivinationCradleGameTests::tierGatePerRod);
+
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> DC_NON_ATTUNABLE_ROD =
+            TEST_FUNCTIONS.register("divination_cradle_non_attunable_rod_rejected", () -> DivinationCradleGameTests::nonAttunableRodRejected);
+
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> DC_SIGNATURE_CHANGE =
+            TEST_FUNCTIONS.register("divination_cradle_signature_change_reattunes", () -> DivinationCradleGameTests::signatureChangeReattunesAndDoesNotLoop);
+
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> DC_CANCEL_DURING_RESONANCE =
+            TEST_FUNCTIONS.register("divination_cradle_cancel_during_resonance", () -> DivinationCradleGameTests::cancelDuringResonanceAndAutomationExtract);
+
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> DC_CANCEL_RESTARTS =
+            TEST_FUNCTIONS.register("divination_cradle_cancel_restarts_progress", () -> DivinationCradleGameTests::cancelRestartsProgressOnSignatureChange);
+
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> DC_BREAK_DROPS_ROD =
+            TEST_FUNCTIONS.register("divination_cradle_break_drops_rod", () -> DivinationCradleGameTests::breakDropsRod);
+
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> DC_SAVE_LOAD_RESONANCE =
+            TEST_FUNCTIONS.register("divination_cradle_save_load_during_resonance", () -> DivinationCradleGameTests::saveLoadDuringResonance);
+
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> DC_LAMPS_AND_KNOBS =
+            TEST_FUNCTIONS.register("divination_cradle_lamps_and_knobs", () -> DivinationCradleGameTests::lampsAndKnobsPerPrinciple);
+
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> DC_HAND_INSERT_EXTRACT =
+            TEST_FUNCTIONS.register("divination_cradle_hand_insert_extract", () -> DivinationCradleGameTests::handInsertExtract);
+
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> DC_MIXED_MACHINES =
+            TEST_FUNCTIONS.register("divination_cradle_mixed_machines_rejected", () -> DivinationCradleGameTests::mixedMachinesRejected);
+
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> DC_SHARED_PARTS_INCUBATOR =
+            TEST_FUNCTIONS.register("divination_cradle_shared_parts_incubator", () -> DivinationCradleGameTests::vesselsAndRegulatorsWorkWithIncubator);
+
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> DC_ATTUNED_ROD_SCANS =
+            TEST_FUNCTIONS.register("divination_cradle_attuned_rod_scans", () -> DivinationCradleGameTests::attunedRodScansForTarget);
 
     private static GameTestFilter gameTestFilter = GameTestFilter.inactive();
 
@@ -1455,6 +1537,7 @@ public class GameTestRegistry {
         registerMotionTests(event);
         registerMotionConsumerTests(event);
         registerMotionBeltTests(event);
+        registerAxleTests(event);
         registerCaloricFluxEmitterTests(event);
         registerSulfuricFluxEmitterTests(event);
         registerMercuryFluxTransmitterTests(event);
@@ -1465,8 +1548,10 @@ public class GameTestRegistry {
         registerLogisticsTests(event);
         registerMercuryFluxConnectorTests(event);
         registerDivinationRodTests(event);
+        registerDivinationCradleTests(event);
         registerBlockBreakPropertiesTests(event);
         registerCrucibleTests(event);
+        registerTankTests(event);
         gameTestFilter.finish();
     }
 
@@ -1475,8 +1560,8 @@ public class GameTestRegistry {
         var structure = Theurgy.loc("mercury_catalyst_test");
 
         registerTest(event, PLACEMENT_AND_DEFAULT_STATE, environment, structure, 40, 0);
-        registerTest(event, MERCURY_SHARD_GENERATES_FLUX, environment, structure, 200, 0);
-        registerTest(event, MERCURY_SHARD_IS_CONSUMED, environment, structure, 200, 0);
+        registerTest(event, MERCURY_CRUDE_GENERATES_FLUX, environment, structure, 200, 0);
+        registerTest(event, MERCURY_CRUDE_IS_CONSUMED, environment, structure, 200, 0);
         registerTest(event, MERCURY_CATALYST_REJECTED_PLACEABLE_DONT_DUPLICATE, environment, structure, 40, 0);
         registerTest(event, DISABLED_CATALYST_STILL_GENERATES_FLUX, environment, structure, 100, 0);
     }
@@ -1590,12 +1675,8 @@ public class GameTestRegistry {
         registerTest(event, DISTILLER_BE_ONLY_LOWER, environment, structure, 40, 0);
         registerTest(event, DISTILLER_BREAK_LOWER_DESTROYS_UPPER, environment, structure, 40, 0);
         registerTest(event, DISTILLER_BREAK_UPPER_DESTROYS_LOWER, environment, structure, 40, 0);
-        registerTest(event, DISTILLER_INSERT_INPUT, environment, structure, 100, 0);
+        registerTest(event, DISTILLER_NO_RECIPES, environment, structure, 40, 0);
         registerTest(event, DISTILLER_EXTRACT_OUTPUT, environment, structure, 100, 0);
-        registerTest(event, DISTILLER_PROCESSING_STARTS, environment, structure, 200, 0);
-        registerTest(event, DISTILLER_LIT_DURING_PROCESSING, environment, structure, 200, 0);
-        registerTest(event, DISTILLER_INPUT_CONSUMED_OUTPUT_PRODUCED, environment, structure, 300, 0);
-        registerTest(event, DISTILLER_STOPS_WITHOUT_HEAT, environment, structure, 400, 0);
         registerTest(event, DISTILLER_DROPS_ITEMS_WHEN_BROKEN, environment, structure, 40, 0);
     }
 
@@ -1697,7 +1778,8 @@ public class GameTestRegistry {
         registerTest(event, DA_MISSING_HEATER, environment, structure, 40, 0);
         registerTest(event, DA_INCOMPLETE_CENTRIFUGE, environment, structure, 40, 0);
         registerTest(event, DA_UNPIPED_MOTOR, environment, structure, 40, 0);
-        registerTest(event, DA_PRODUCES_SHARD, environment, structure, 500, 0);
+        registerTest(event, DA_PRODUCES_CRUDE_MERCURY, environment, structure, 500, 0);
+        registerTest(event, DA_END_TO_END_FLUX, environment, structure, 700, 0);
         registerTest(event, DA_GRINDER_MERGES, environment, structure, 500, 0);
         registerTest(event, DA_DISTILLATION_ONLY, environment, structure, 500, 0);
         registerTest(event, DA_NO_MOTION, environment, structure, 100, 0);
@@ -2218,6 +2300,9 @@ public class GameTestRegistry {
     public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> MB_HAND_CRANK_BACK_STACK =
             TEST_FUNCTIONS.register("motion_hand_crank_back_pulley_stack_drives_consumer", () -> MotionBeltGameTests::handCrankBackPulleyStackDrivesConsumer);
 
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> MB_HAND_CRANK_NO_CONSUMER =
+            TEST_FUNCTIONS.register("motion_hand_crank_pulley_without_consumer", () -> MotionBeltGameTests::handCrankPulleyStaysStillWithoutConsumer);
+
     public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> MB_PULLEY_BOUNDS_HOST_EXTENSION =
             TEST_FUNCTIONS.register("motion_pulley_render_bounds_extend_towards_axle_host", () -> MotionBeltGameTests::pulleyRenderBoundsExtendTowardsAxleHost);
 
@@ -2361,6 +2446,7 @@ public class GameTestRegistry {
         registerTest(event, MB_PULLEY_STACK_SAVE_LOAD, environment, structure, 60, 0);
         registerTest(event, MB_PULLEY_STACK_RULES, environment, structure, 60, 0);
         registerTest(event, MB_HAND_CRANK_BACK_STACK, environment, structure, 120, 0);
+        registerTest(event, MB_HAND_CRANK_NO_CONSUMER, environment, structure, 120, 0);
         registerTest(event, MB_PULLEY_BOUNDS_HOST_EXTENSION, environment, structure, 40, 0);
         registerTest(event, MB_PULLEY_REFUSAL, environment, structure, 40, 0);
         registerTest(event, MB_OLD_PULLEY_DROP, environment, structure, 60, 0);
@@ -2474,6 +2560,8 @@ public class GameTestRegistry {
         registerTest(event, BP_SCAN_CAP, environment, structure, 40, 0);
         registerTest(event, BP_PLACEMENT_CONNECTS_PORTS, environment, structure, 40, 0);
         registerTest(event, BP_FLOWING_WATER_DOES_NOT_BREAK_PIPE, environment, structure, 40, 0);
+        registerTest(event, BP_HEATER_NO_PORTS, environment, structure, 40, 0);
+        registerTest(event, BP_OLD_HEATER_CONNECTION, environment, structure, 40, 0);
     }
 
     private static void registerApparatusPipeAlignmentTests(RegisterGameTestsEvent event) {
@@ -2578,6 +2666,7 @@ public class GameTestRegistry {
         registerTest(event, MFREC_MACHINES, environment, structure, 80, 0);
         registerTest(event, MFREC_BACK_PRESSURE, environment, structure, 120, 0);
         registerTest(event, MFREC_UNSUITABLE_SIDE, environment, structure, 80, 0);
+        registerTest(event, MFREC_NORMAL_HEATER_REJECTED, environment, structure, 60, 0);
         registerTest(event, MFREC_SIDE_MODES, environment, structure, 100, 0);
         registerTest(event, MFREC_NO_BACKFLOW, environment, structure, 140, 0);
         registerTest(event, MFREC_REDSTONE, environment, structure, 160, 0);
@@ -2611,6 +2700,15 @@ public class GameTestRegistry {
         var structure = Theurgy.loc("logistics_test");
 
         registerTest(event, LOG_NODE_PLACEMENT, environment, structure, 40, 0);
+        registerTest(event, LOG_NODE_LIGHT_AND_ORB, environment, structure, 40, 0);
+        registerTest(event, LOG_NODE_WIRE_CONNECT_DISCONNECT, environment, structure, 40, 0);
+        registerTest(event, LOG_NODE_BREAK_END_DARKENS_OTHER, environment, structure, 40, 0);
+        registerTest(event, LOG_NODE_TWO_WIRES_STAYS_LIT, environment, structure, 40, 0);
+        registerTest(event, LOG_NODE_NEXUS_ATTACH_AND_REMOVE, environment, structure, 40, 0);
+        registerTest(event, LOG_NODE_RECONCILE_STALE_STATES, environment, structure, 40, 0);
+        registerTest(event, LOG_NODE_STATE_CHANGE_PRESERVES, environment, structure, 40, 0);
+        registerTest(event, LOG_NODE_HAS_BLOCK_ENTITY, environment, structure, 40, 0);
+        registerTest(event, LOG_NODE_RECONCILE_CREATES_MISSING_BE, environment, structure, 40, 0);
         registerTest(event, LOG_ITEM_CONNECTOR_PLACEMENT, environment, structure, 40, 0);
         registerTest(event, LOG_ITEM_CONNECTOR_TAKES_OUT_PLACEMENT, environment, structure, 40, 0);
         registerTest(event, LOG_FLUID_EXTRACTS_WORLD_SOURCE, environment, structure, 100, 0);
@@ -2831,6 +2929,27 @@ public class GameTestRegistry {
     public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> INC_MISSING_VESSEL =
             TEST_FUNCTIONS.register("incubation_apparatus_missing_vessel", () -> IncubationApparatusGameTests::missingSulfurVesselMessage);
 
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> INC_SALT_SELECTOR =
+            TEST_FUNCTIONS.register("incubation_apparatus_salt_selector", () -> IncubationApparatusGameTests::saltSelectorInteractionsAndPersistence);
+
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> INC_MERCURY_SELECTOR =
+            TEST_FUNCTIONS.register("incubation_apparatus_mercury_selector", () -> IncubationApparatusGameTests::mercurySelectorInteractionsAndPersistence);
+
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> INC_REGULATOR_MESSAGES =
+            TEST_FUNCTIONS.register("incubation_apparatus_regulator_messages", () -> IncubationApparatusGameTests::missingUnsetDuplicateRegulatorMessages);
+
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> INC_MULTIPLE_VESSELS =
+            TEST_FUNCTIONS.register("incubation_apparatus_multiple_vessels", () -> IncubationApparatusGameTests::multipleVesselsSelectedByRegulators);
+
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> INC_RECIPE_SWITCH =
+            TEST_FUNCTIONS.register("incubation_apparatus_recipe_switch", () -> IncubationApparatusGameTests::switchingRecipeByRegulatorOnly);
+
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> INC_NO_SALT_VESSEL =
+            TEST_FUNCTIONS.register("incubation_apparatus_no_salt_vessel", () -> IncubationApparatusGameTests::noSaltVesselOfChosenType);
+
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> INC_NO_MERCURY_VESSEL =
+            TEST_FUNCTIONS.register("incubation_apparatus_no_mercury_vessel", () -> IncubationApparatusGameTests::noMercuryVesselOfChosenType);
+
     public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> INC_OKLAB_MIX =
             TEST_FUNCTIONS.register("incubation_apparatus_oklab_mix", () -> IncubationApparatusGameTests::oklabColorMixProperties);
 
@@ -2861,11 +2980,53 @@ public class GameTestRegistry {
     public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> INC_COLD_HEATER_INACTIVE =
             TEST_FUNCTIONS.register("incubation_apparatus_non_master_cold_heater_inactive", () -> IncubationApparatusGameTests::nonMasterColdHeaterGoesInactive);
 
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> INC_MOLD_CRUDE_87_5 =
+            TEST_FUNCTIONS.register("incubation_apparatus_mold_crude_87_5", () -> IncubationApparatusGameTests::moldCrudeHeatYields87Point5Percent);
+
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> INC_MOLD_REFINED_100 =
+            TEST_FUNCTIONS.register("incubation_apparatus_mold_refined_100", () -> IncubationApparatusGameTests::moldRefinedHeatYields100Percent);
+
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> INC_TOTALS_3X =
+            TEST_FUNCTIONS.register("incubation_apparatus_totals_3x", () -> IncubationApparatusGameTests::exactTotalsThreeXIron);
+
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> INC_MOLD_CRUDE_NO_PELICAN =
+            TEST_FUNCTIONS.register("incubation_apparatus_mold_crude_no_pelican", () -> IncubationApparatusGameTests::moldWithoutPelicanCrudeYields62Point5Percent);
+
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> INC_TOTALS_GOLD_4X =
+            TEST_FUNCTIONS.register("incubation_apparatus_totals_gold_4x", () -> IncubationApparatusGameTests::exactTotalsGoldFourXOnRefinedHeat);
+
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> INC_HEAT_DROP_DEGRADES =
+            TEST_FUNCTIONS.register("incubation_apparatus_heat_drop_degrades", () -> IncubationApparatusGameTests::heatDropBelowRefinedDegradesBatch);
+
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> INC_HEAT_LATE_REFINED =
+            TEST_FUNCTIONS.register("incubation_apparatus_heat_late_refined", () -> IncubationApparatusGameTests::heatBecomingRefinedMidBatchStillDegrades);
+
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> INC_HEAT_SAVE_CONVERSION =
+            TEST_FUNCTIONS.register("incubation_apparatus_heat_save_conversion", () -> IncubationApparatusGameTests::heatStateSaveLoadAndOldSaveConversion);
+
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> INC_SIMPLE_PLANT_KILN =
+            TEST_FUNCTIONS.register("incubation_apparatus_simple_plant_kiln", () -> IncubationApparatusGameTests::simplePlantIncubationFromKilnSalt);
+
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> INC_SIMPLE_STONE_KILN =
+            TEST_FUNCTIONS.register("incubation_apparatus_simple_stone_kiln", () -> IncubationApparatusGameTests::simpleStoneIncubationFromKilnSalt);
+
     public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> EXTRACTION_ECONOMY =
             TEST_FUNCTIONS.register("extraction_economy_no_positive_loop", () -> ExtractionEconomyGameTests::economyNoPositiveLoop);
 
     public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> EXTRACTION_RAW_IRON_E2E =
             TEST_FUNCTIONS.register("extraction_raw_iron_end_to_end", () -> ExtractionEconomyGameTests::rawIronEndToEndIncubation);
+
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> EXTRACTION_NO_LEGACY_ONLY_RECIPES =
+            TEST_FUNCTIONS.register("extraction_no_legacy_only_recipes", () -> ExtractionEconomyGameTests::noRecipeRequiresOnlyLegacyContent);
+
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> EXTRACTION_CRYSTALLIZED_WATER_SALT =
+            TEST_FUNCTIONS.register("extraction_crystallized_water_salt_not_above_crafting", () -> ExtractionEconomyGameTests::crystallizedWaterKilnSaltNotAboveCrafting);
+
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> EXTRACTION_CRYSTALLIZED_LAVA_SALT =
+            TEST_FUNCTIONS.register("extraction_crystallized_lava_salt_not_above_signature", () -> ExtractionEconomyGameTests::crystallizedLavaKilnSaltNotAboveSignature);
+
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> INC_CRYSTALLIZED_LAVA =
+            TEST_FUNCTIONS.register("incubation_apparatus_crystallized_lava", () -> IncubationApparatusGameTests::crystallizedLavaSignatureResolvesAndProduces);
 
     private static void registerIncubationApparatusTests(RegisterGameTestsEvent event) {
         var environment = event.registerEnvironment(Theurgy.loc("incubation_apparatus"));
@@ -2913,6 +3074,13 @@ public class GameTestRegistry {
         registerTest(event, INC_SULFUR_SPLIT, environment, structure, 40, 0);
         registerTest(event, INC_SIX_VESSELS, environment, structure, 40, 0);
         registerTest(event, INC_MISSING_VESSEL, environment, structure, 40, 0);
+        registerTest(event, INC_SALT_SELECTOR, environment, structure, 40, 0);
+        registerTest(event, INC_MERCURY_SELECTOR, environment, structure, 40, 0);
+        registerTest(event, INC_REGULATOR_MESSAGES, environment, structure, 40, 0);
+        registerTest(event, INC_MULTIPLE_VESSELS, environment, structure, 40, 0);
+        registerTest(event, INC_RECIPE_SWITCH, environment, structure, 40, 0);
+        registerTest(event, INC_NO_SALT_VESSEL, environment, structure, 40, 0);
+        registerTest(event, INC_NO_MERCURY_VESSEL, environment, structure, 40, 0);
         registerTest(event, INC_OKLAB_MIX, environment, structure, 40, 0);
         registerTest(event, INC_PELICAN_COLOR, environment, structure, 40, 0);
         registerTest(event, INC_LEGACY_NBT, environment, structure, 40, 0);
@@ -2923,8 +3091,22 @@ public class GameTestRegistry {
         registerTest(event, INC_DISCONNECTED_INACTIVE, environment, structure, 40, 0);
         registerTest(event, INC_HEATER_REMOVED_INACTIVE, environment, structure, 40, 0);
         registerTest(event, INC_COLD_HEATER_INACTIVE, environment, structure, 40, 0);
+        registerTest(event, INC_MOLD_CRUDE_87_5, environment, structure, 40, 0);
+        registerTest(event, INC_MOLD_REFINED_100, environment, structure, 40, 0);
+        registerTest(event, INC_TOTALS_3X, environment, structure, 40, 0);
+        registerTest(event, INC_MOLD_CRUDE_NO_PELICAN, environment, structure, 40, 0);
+        registerTest(event, INC_TOTALS_GOLD_4X, environment, structure, 40, 0);
+        registerTest(event, INC_HEAT_DROP_DEGRADES, environment, structure, 40, 0);
+        registerTest(event, INC_HEAT_LATE_REFINED, environment, structure, 40, 0);
+        registerTest(event, INC_HEAT_SAVE_CONVERSION, environment, structure, 40, 0);
+        registerTest(event, INC_SIMPLE_PLANT_KILN, environment, structure, 40, 0);
+        registerTest(event, INC_SIMPLE_STONE_KILN, environment, structure, 40, 0);
         registerTest(event, EXTRACTION_ECONOMY, environment, structure, 40, 0);
         registerTest(event, EXTRACTION_RAW_IRON_E2E, environment, structure, 100, 0);
+        registerTest(event, EXTRACTION_NO_LEGACY_ONLY_RECIPES, environment, structure, 100, 0);
+        registerTest(event, EXTRACTION_CRYSTALLIZED_WATER_SALT, environment, structure, 40, 0);
+        registerTest(event, EXTRACTION_CRYSTALLIZED_LAVA_SALT, environment, structure, 40, 0);
+        registerTest(event, INC_CRYSTALLIZED_LAVA, environment, structure, 40, 0);
     }
 
     // --- Digestion Vessel ---
@@ -2975,6 +3157,8 @@ public class GameTestRegistry {
             TEST_FUNCTIONS.register("digestion_vessel_preview_layout_valid", () -> DigestionVesselGameTests::previewLayoutValidAndWaterBathHud);
     public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> DIG_TARGET_CYCLING =
             TEST_FUNCTIONS.register("digestion_vessel_target_cycling", () -> DigestionVesselGameTests::targetCyclingAndFrontSaltInsert);
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> DIG_TARGET_HUD =
+            TEST_FUNCTIONS.register("digestion_vessel_target_hud", () -> DigestionVesselGameTests::targetSaltAlwaysInHud);
 
     private static void registerDigestionVesselTests(RegisterGameTestsEvent event) {
         var environment = event.registerEnvironment(Theurgy.loc("digestion_vessel"));
@@ -3003,6 +3187,7 @@ public class GameTestRegistry {
         registerTest(event, DIG_DISCONNECTED_INACTIVE, environment, structure, 40, 0);
         registerTest(event, DIG_PREVIEW_VALID, environment, structure, 40, 0);
         registerTest(event, DIG_TARGET_CYCLING, environment, structure, 40, 0);
+        registerTest(event, DIG_TARGET_HUD, environment, structure, 40, 0);
     }
 
     // --- Fermenter ---
@@ -3099,7 +3284,9 @@ public class GameTestRegistry {
         var structure = Theurgy.loc("motion_belt_test");
 
         registerTest(event, EC_MINIMAL, environment, structure, 60, 0);
-        registerTest(event, EC_RATE, environment, structure, 200, 0);
+        registerTest(event, EC_CRUDE, environment, structure, 100, 0);
+        registerTest(event, EC_RATE, environment, structure, 500, 0);
+        registerTest(event, EC_NO_LEGACY_CRAFTING, environment, structure, 40, 0);
         registerTest(event, EC_GRINDER, environment, structure, 200, 0);
         registerTest(event, EC_PARALLEL, environment, structure, 80, 0);
         registerTest(event, EC_BANK_FULL, environment, structure, 120, 0);
@@ -3230,8 +3417,31 @@ public class GameTestRegistry {
         var structure = Theurgy.loc("reformation_pedestal_test");
 
         registerTest(event, DR_CRAFT_T1, environment, structure, 40, 0);
-        registerTest(event, DR_CRAFT_ABUNDANT_DIRT_SULFUR, environment, structure, 40, 0);
-        registerTest(event, DR_CRAFT_ABUNDANT_COPPER_SULFUR, environment, structure, 40, 0);
+        registerTest(event, DR_SULFUR_ATTUNED_RECIPES_REMOVED, environment, structure, 40, 0);
+    }
+
+    private static void registerDivinationCradleTests(RegisterGameTestsEvent event) {
+        var environment = event.registerEnvironment(Theurgy.loc("divination_cradle"));
+        var structure = Theurgy.loc("incubation_apparatus_test");
+
+        registerTest(event, DC_ATTUNES_TAG, environment, structure, 40, 0);
+        registerTest(event, DC_ATTUNES_BLOCK, environment, structure, 40, 0);
+        registerTest(event, DC_CONSUMES_NOTHING, environment, structure, 40, 0);
+        registerTest(event, DC_MISSING_MATERIAL, environment, structure, 40, 0);
+        registerTest(event, DC_NOTHING_TO_FIND, environment, structure, 40, 0);
+        registerTest(event, DC_UNKNOWN_SIGNATURE, environment, structure, 40, 0);
+        registerTest(event, DC_TIER_GATE, environment, structure, 40, 0);
+        registerTest(event, DC_NON_ATTUNABLE_ROD, environment, structure, 40, 0);
+        registerTest(event, DC_SIGNATURE_CHANGE, environment, structure, 40, 0);
+        registerTest(event, DC_CANCEL_DURING_RESONANCE, environment, structure, 40, 0);
+        registerTest(event, DC_CANCEL_RESTARTS, environment, structure, 40, 0);
+        registerTest(event, DC_BREAK_DROPS_ROD, environment, structure, 40, 0);
+        registerTest(event, DC_SAVE_LOAD_RESONANCE, environment, structure, 40, 0);
+        registerTest(event, DC_LAMPS_AND_KNOBS, environment, structure, 40, 0);
+        registerTest(event, DC_HAND_INSERT_EXTRACT, environment, structure, 40, 0);
+        registerTest(event, DC_MIXED_MACHINES, environment, structure, 40, 0);
+        registerTest(event, DC_SHARED_PARTS_INCUBATOR, environment, structure, 40, 0);
+        registerTest(event, DC_ATTUNED_ROD_SCANS, environment, structure, 40, 0);
     }
 
     // --- Block Break Properties ---
@@ -3245,6 +3455,39 @@ public class GameTestRegistry {
         var structure = Theurgy.loc("reformation_pedestal_test");
 
         registerTest(event, BLOCK_BREAK_PROPERTIES, environment, structure, 20, 0);
+    }
+
+    // --- Tank ---
+
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> TANK_BY_HAND_WATER_LAVA =
+            TEST_FUNCTIONS.register("tank_by_hand_water_and_lava", () -> TankGameTests::byHandLiquefiesWaterAndLava);
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> TANK_CREATIVE =
+            TEST_FUNCTIONS.register("tank_creative_does_not_consume_item", () -> TankGameTests::creativeDoesNotConsumeItem);
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> TANK_NOT_ENOUGH_ROOM =
+            TEST_FUNCTIONS.register("tank_rejects_not_enough_room", () -> TankGameTests::rejectsWhenNotEnoughRoom);
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> TANK_OTHER_FLUID =
+            TEST_FUNCTIONS.register("tank_rejects_other_fluid_and_accepts_same", () -> TankGameTests::rejectsOtherFluidAndAcceptsSameFluid);
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> TANK_HOPPER =
+            TEST_FUNCTIONS.register("tank_hopper_insertion_and_any_side", () -> TankGameTests::hopperInsertionAndAnySide);
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> TANK_TRANSACTIONS =
+            TEST_FUNCTIONS.register("tank_simulated_and_aborted_inserts", () -> TankGameTests::simulatedAndAbortedInsertsChangeNothing);
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> TANK_FLUID_EXTRACTION =
+            TEST_FUNCTIONS.register("tank_fluid_extraction_and_no_item_extraction", () -> TankGameTests::fluidCapabilityExtractionAndNoItemExtraction);
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> TANK_ROUND_TRIP =
+            TEST_FUNCTIONS.register("tank_round_trip_bucket_crystal_bucket", () -> TankGameTests::roundTripBucketToCrystalToBucket);
+
+    private static void registerTankTests(RegisterGameTestsEvent event) {
+        var environment = event.registerEnvironment(Theurgy.loc("tank"));
+        var structure = Theurgy.loc("motion_belt_test");
+
+        registerTest(event, TANK_BY_HAND_WATER_LAVA, environment, structure, 40, 0);
+        registerTest(event, TANK_CREATIVE, environment, structure, 40, 0);
+        registerTest(event, TANK_NOT_ENOUGH_ROOM, environment, structure, 40, 0);
+        registerTest(event, TANK_OTHER_FLUID, environment, structure, 40, 0);
+        registerTest(event, TANK_HOPPER, environment, structure, 80, 0);
+        registerTest(event, TANK_TRANSACTIONS, environment, structure, 40, 0);
+        registerTest(event, TANK_FLUID_EXTRACTION, environment, structure, 40, 0);
+        registerTest(event, TANK_ROUND_TRIP, environment, structure, 40, 0);
     }
 
     // --- Crucible & Hand Crank ---
@@ -3336,6 +3579,66 @@ public class GameTestRegistry {
     public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> CRUCIBLE_MACHINES_REQUIRE_ALCHEMICAL_BRASS =
             TEST_FUNCTIONS.register("crucible_machines_require_alchemical_brass",
                     () -> CrucibleGameTests::machineRecipesRequireTheurgyAlchemicalBrass);
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> CRUCIBLE_AID_YIELDS =
+            TEST_FUNCTIONS.register("crucible_aid_yields_stack",
+                    () -> CrucibleGameTests::crucibleAidYieldsStackOnGroundOre);
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> CRUCIBLE_AIDS_UNGROUND_AND_BRASS =
+            TEST_FUNCTIONS.register("crucible_aids_do_not_affect_unground_or_brass",
+                    () -> CrucibleGameTests::crucibleAidsDoNotAffectUngroundOreOrBrass);
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> CRUCIBLE_AID_RUNS_OUT =
+            TEST_FUNCTIONS.register("crucible_aid_runs_out_mid_series",
+                    () -> CrucibleGameTests::crucibleAidRunsOutMidSeries);
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> CRUCIBLE_AID_STORAGE =
+            TEST_FUNCTIONS.register("crucible_aid_storage_hand_and_automation",
+                    () -> CrucibleGameTests::crucibleAidStorageHandAndAutomation);
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> CRUCIBLE_AIDS_SHARED_GRINDER =
+            TEST_FUNCTIONS.register("crucible_aids_shared_grinder_two_crucibles",
+                    () -> CrucibleGameTests::crucibleAidsSharedGrinderTwoCrucibles);
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> CRUCIBLE_LEFTOVERS =
+            TEST_FUNCTIONS.register("crucible_leftovers_survive_break_and_place",
+                    () -> CrucibleGameTests::crucibleLeftoversSurviveBreakAndPlace);
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> CRUCIBLE_AIDS_DROP =
+            TEST_FUNCTIONS.register("crucible_aids_drop_on_break",
+                    () -> CrucibleGameTests::crucibleAidsDropOnBreak);
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> CRUCIBLE_AIDS_SAVE_LOAD =
+            TEST_FUNCTIONS.register("crucible_aids_save_load",
+                    () -> CrucibleGameTests::crucibleAidsSaveLoad);
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> CRUCIBLE_AID_HUD =
+            TEST_FUNCTIONS.register("crucible_aid_hud_stored_aids_and_yield",
+                    () -> CrucibleGameTests::crucibleAidHudShowsStoredAidsAndYield);
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> CRUCIBLE_HEAT_LEVELS_ALONE =
+            TEST_FUNCTIONS.register("crucible_heat_levels_alone",
+                    () -> CrucibleGameTests::crucibleHeatLevelsAlone);
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> CRUCIBLE_GRINDER_BONUS_HEAT =
+            TEST_FUNCTIONS.register("crucible_grinder_bonus_every_heat_level",
+                    () -> CrucibleGameTests::crucibleGrinderBonusEveryHeatLevel);
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> CRUCIBLE_AID_YIELDS_HEAT =
+            TEST_FUNCTIONS.register("crucible_aid_yields_by_heat_level",
+                    () -> CrucibleGameTests::crucibleAidYieldsByHeatLevel);
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> CRUCIBLE_AIDS_USELESS =
+            TEST_FUNCTIONS.register("crucible_aids_not_used_when_useless",
+                    () -> CrucibleGameTests::crucibleAidsNotUsedWhenUseless);
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> CRUCIBLE_EXACT_TOTALS =
+            TEST_FUNCTIONS.register("crucible_exact_totals_125_140_175",
+                    () -> CrucibleGameTests::crucibleExactTotalsForHeat125_140_175);
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> CRUCIBLE_HEAT_DROP_GAIN =
+            TEST_FUNCTIONS.register("crucible_heat_drop_and_gain_mid_smelt",
+                    () -> CrucibleGameTests::crucibleHeatDropAndGainMidSmelt);
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> CRUCIBLE_FLUX_RUNS_OUT =
+            TEST_FUNCTIONS.register("crucible_flux_runs_out_and_stops_spending",
+                    () -> CrucibleGameTests::crucibleFluxRunsOutAndStopsSpending);
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> CRUCIBLE_ALLOY_UNAFFECTED =
+            TEST_FUNCTIONS.register("crucible_alloy_unaffected_by_heat_and_flux",
+                    () -> CrucibleGameTests::crucibleAlloyUnaffectedByHeatAndFlux);
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> CRUCIBLE_REFINED_MERCURY_IGNORED =
+            TEST_FUNCTIONS.register("crucible_refined_mercury_vessel_ignored",
+                    () -> CrucibleGameTests::crucibleRefinedMercuryVesselIgnored);
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> CRUCIBLE_OLD_SAVE =
+            TEST_FUNCTIONS.register("crucible_old_save_stored_aids_and_running_job",
+                    () -> CrucibleGameTests::crucibleOldSaveStoredAidsAndRunningJob);
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> CRUCIBLE_HEATER_MULTIBLOCK =
+            TEST_FUNCTIONS.register("crucible_heater_joins_multiblock",
+                    () -> CrucibleGameTests::crucibleHeaterJoinsMultiblock);
 
     private static void registerCrucibleTests(RegisterGameTestsEvent event) {
         var environment = event.registerEnvironment(Theurgy.loc("crucible"));
@@ -3370,6 +3673,89 @@ public class GameTestRegistry {
         registerTest(event, TWO_CRUCIBLES_SHARE_GRINDER_FAIRLY, environment, structure, 1000, 0);
         registerTest(event, CRUCIBLE_YIELD_TABLE_AND_CHEAP_SULFUR, environment, structure, 40, 0);
         registerTest(event, CRUCIBLE_MACHINES_REQUIRE_ALCHEMICAL_BRASS, environment, structure, 40, 0);
+        registerTest(event, CRUCIBLE_AID_YIELDS, environment, structure, 100, 0);
+        registerTest(event, CRUCIBLE_AIDS_UNGROUND_AND_BRASS, environment, structure, 100, 0);
+        registerTest(event, CRUCIBLE_AID_RUNS_OUT, environment, structure, 100, 0);
+        registerTest(event, CRUCIBLE_AID_STORAGE, environment, structure, 100, 0);
+        registerTest(event, CRUCIBLE_AIDS_SHARED_GRINDER, environment, structure, 100, 0);
+        registerTest(event, CRUCIBLE_LEFTOVERS, environment, structure, 100, 0);
+        registerTest(event, CRUCIBLE_AIDS_DROP, environment, structure, 100, 0);
+        registerTest(event, CRUCIBLE_AIDS_SAVE_LOAD, environment, structure, 100, 0);
+        registerTest(event, CRUCIBLE_AID_HUD, environment, structure, 100, 0);
+        registerTest(event, CRUCIBLE_HEAT_LEVELS_ALONE, environment, structure, 100, 0);
+        registerTest(event, CRUCIBLE_GRINDER_BONUS_HEAT, environment, structure, 100, 0);
+        registerTest(event, CRUCIBLE_AID_YIELDS_HEAT, environment, structure, 100, 0);
+        registerTest(event, CRUCIBLE_AIDS_USELESS, environment, structure, 100, 0);
+        registerTest(event, CRUCIBLE_EXACT_TOTALS, environment, structure, 100, 0);
+        registerTest(event, CRUCIBLE_HEAT_DROP_GAIN, environment, structure, 100, 0);
+        registerTest(event, CRUCIBLE_FLUX_RUNS_OUT, environment, structure, 100, 0);
+        registerTest(event, CRUCIBLE_ALLOY_UNAFFECTED, environment, structure, 100, 0);
+        registerTest(event, CRUCIBLE_REFINED_MERCURY_IGNORED, environment, structure, 100, 0);
+        registerTest(event, CRUCIBLE_OLD_SAVE, environment, structure, 100, 0);
+        registerTest(event, CRUCIBLE_HEATER_MULTIBLOCK, environment, structure, 100, 0);
+    }
+
+    // --- Axle ---
+
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> AXLE_BELT_BELT_X =
+            TEST_FUNCTIONS.register("axle_belt_to_belt_one_x", () -> AxleGameTests::beltToBeltOneAxleX);
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> AXLE_BELT_BELT_Y =
+            TEST_FUNCTIONS.register("axle_belt_to_belt_one_y", () -> AxleGameTests::beltToBeltOneAxleY);
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> AXLE_BELT_BELT_Z =
+            TEST_FUNCTIONS.register("axle_belt_to_belt_one_z", () -> AxleGameTests::beltToBeltOneAxleZ);
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> AXLE_BELT_BELT_THREE_X =
+            TEST_FUNCTIONS.register("axle_belt_to_belt_three_x", () -> AxleGameTests::beltToBeltThreeAxlesX);
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> AXLE_BELT_BELT_THREE_Y =
+            TEST_FUNCTIONS.register("axle_belt_to_belt_three_y", () -> AxleGameTests::beltToBeltThreeAxlesY);
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> AXLE_BELT_BELT_THREE_Z =
+            TEST_FUNCTIONS.register("axle_belt_to_belt_three_z", () -> AxleGameTests::beltToBeltThreeAxlesZ);
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> AXLE_REMOVE_MIDDLE =
+            TEST_FUNCTIONS.register("axle_remove_middle_splits", () -> AxleGameTests::removingMiddleAxleSplitsLine);
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> AXLE_RIGHT_ANGLE =
+            TEST_FUNCTIONS.register("axle_right_angle_no_connect", () -> AxleGameTests::rightAngleAxlesDoNotConnect);
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> AXLE_SIDE_BY_SIDE =
+            TEST_FUNCTIONS.register("axle_side_by_side_no_connect", () -> AxleGameTests::sideBySideAxlesDoNotConnect);
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> AXLE_MACHINE_END =
+            TEST_FUNCTIONS.register("axle_machine_at_end_no_connect", () -> AxleGameTests::machineAtEndWithoutPulleyDoesNotConnect);
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> AXLE_MACHINE_SUPPORT =
+            TEST_FUNCTIONS.register("axle_machine_behind_holder_no_connect", () -> AxleGameTests::machineBehindHolderDoesNotConnect);
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> AXLE_GEARBOX =
+            TEST_FUNCTIONS.register("axle_connects_through_gearbox", () -> AxleGameTests::connectsThroughGearbox);
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> AXLE_NO_CONSUMER =
+            TEST_FUNCTIONS.register("axle_no_flow_without_consumer", () -> AxleGameTests::noFlowWithoutConsumer);
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> AXLE_TURN =
+            TEST_FUNCTIONS.register("axle_turning_and_refusal", () -> AxleGameTests::turningTogglesAxisAndRefusesWithPulley);
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> AXLE_PULLEY_ENDS =
+            TEST_FUNCTIONS.register("axle_pulley_only_at_ends_one_per_end", () -> AxleGameTests::pulleyOnlyAtEndsAndOnePerEnd);
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> AXLE_SAME_AXLE_BELT =
+            TEST_FUNCTIONS.register("axle_belt_same_axle_refused", () -> AxleGameTests::beltBetweenPulleysOfSameAxleRefused);
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> AXLE_DROP_SUPPORT =
+            TEST_FUNCTIONS.register("axle_break_support_drops_once", () -> AxleGameTests::breakingSupportDropsAxlePulleysAndBeltsOnce);
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> AXLE_SAVE_LOAD =
+            TEST_FUNCTIONS.register("axle_save_load_and_old_gearbox_saves", () -> AxleGameTests::saveLoadKeepsRelaysAndOldGearboxSavesLoad);
+
+    private static void registerAxleTests(RegisterGameTestsEvent event) {
+        var environment = event.registerEnvironment(Theurgy.loc("axle"));
+        var structure = MotionTestSupport.MOTION_STRUCTURE;
+
+        registerTest(event, AXLE_BELT_BELT_X, environment, structure, 120, 0);
+        registerTest(event, AXLE_BELT_BELT_Y, environment, structure, 120, 0);
+        registerTest(event, AXLE_BELT_BELT_Z, environment, structure, 120, 0);
+        registerTest(event, AXLE_BELT_BELT_THREE_X, environment, structure, 120, 0);
+        registerTest(event, AXLE_BELT_BELT_THREE_Y, environment, structure, 120, 0);
+        registerTest(event, AXLE_BELT_BELT_THREE_Z, environment, structure, 120, 0);
+        registerTest(event, AXLE_REMOVE_MIDDLE, environment, structure, 160, 0);
+        registerTest(event, AXLE_RIGHT_ANGLE, environment, structure, 120, 0);
+        registerTest(event, AXLE_SIDE_BY_SIDE, environment, structure, 120, 0);
+        registerTest(event, AXLE_MACHINE_END, environment, structure, 120, 0);
+        registerTest(event, AXLE_MACHINE_SUPPORT, environment, structure, 120, 0);
+        registerTest(event, AXLE_GEARBOX, environment, structure, 120, 0);
+        registerTest(event, AXLE_NO_CONSUMER, environment, structure, 80, 0);
+        registerTest(event, AXLE_TURN, environment, structure, 80, 0);
+        registerTest(event, AXLE_PULLEY_ENDS, environment, structure, 80, 0);
+        registerTest(event, AXLE_SAME_AXLE_BELT, environment, structure, 80, 0);
+        registerTest(event, AXLE_DROP_SUPPORT, environment, structure, 100, 0);
+        registerTest(event, AXLE_SAVE_LOAD, environment, structure, 80, 0);
     }
 
     private static void registerTest(

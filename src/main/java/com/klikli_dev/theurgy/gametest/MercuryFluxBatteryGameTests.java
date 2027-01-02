@@ -511,11 +511,11 @@ public final class MercuryFluxBatteryGameTests {
         coil.setBeamTarget(helper.absolutePos(receiverPos));
         helper.assertTrue(coil.evaluate(coil.getLastScan()).valid(),
                 "Standalone excitation coil must form a valid machine: " + coil.evaluate(coil.getLastScan()).problems());
-        master(coil).input.set(0, ItemResource.of(new ItemStack(ItemRegistry.MERCURY_SHARD.get(), 1)), 1);
+        master(coil).input.set(0, ItemResource.of(new ItemStack(ItemRegistry.CRUDE_MERCURY.get(), 1)), 1);
         MercuryFluxBatteryBank batteryBank = MercuryFluxBatteryBank.find(helper.getLevel(), helper.absolutePos(batteryPos));
         helper.assertTrue(batteryBank != null, "Battery bank must be discoverable");
         helper.succeedWhen(() -> helper.assertTrue(batteryBank.getAmountAsLong() == 800,
-                "One shard must fill the battery bank with 800 flux via receiver, got " + batteryBank.getAmountAsLong()));
+                "One crude mercury must fill the battery bank with 800 flux via receiver, got " + batteryBank.getAmountAsLong()));
     }
 
     private static ExcitationCoilBlockEntity master(ExcitationCoilBlockEntity coil) {
@@ -758,6 +758,9 @@ public final class MercuryFluxBatteryGameTests {
             for (ItemStack forbidden : List.of(
                     new ItemStack(ItemRegistry.MERCURY_SHARD.get()),
                     new ItemStack(ItemRegistry.MERCURY_CRYSTAL.get()),
+                    new ItemStack(ItemRegistry.CRUDE_MERCURY.get()),
+                    new ItemStack(ItemRegistry.REFINED_MERCURY.get()),
+                    new ItemStack(ItemRegistry.SUBLIMATED_MERCURY.get()),
                     new ItemStack(ItemRegistry.MERCURY_CATALYST.get()),
                     new ItemStack(BlockRegistry.MERCURY_CATALYST.get().asItem()),
                     new ItemStack(ItemRegistry.MERCURY_CAPACITOR.get()),

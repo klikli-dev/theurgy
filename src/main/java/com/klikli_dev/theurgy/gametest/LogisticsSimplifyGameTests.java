@@ -5,6 +5,7 @@
 package com.klikli_dev.theurgy.gametest;
 
 import com.klikli_dev.theurgy.content.apparatus.logistics.LogisticsConnectorKind;
+import com.klikli_dev.theurgy.content.apparatus.logisticsconnectionnode.LogisticsConnectionNodeBlockEntity;
 import com.klikli_dev.theurgy.content.apparatus.logisticsfluidconnector.LogisticsFluidConnectorBlockEntity;
 import com.klikli_dev.theurgy.content.apparatus.logisticsitemconnector.LogisticsItemConnectorBlockEntity;
 import com.klikli_dev.theurgy.content.apparatus.logisticsmercuryfluxconnector.LogisticsMercuryFluxConnectorBlockEntity;
@@ -494,7 +495,8 @@ public class LogisticsSimplifyGameTests {
                 BlockPos absNodeA = helper.absolutePos(nodeA);
                 var nodeBlock = BlockRegistry.LOGISTICS_CONNECTION_NODE.get();
                 var blockName = level.getBlockState(absNodeA).getBlock().getName();
-                helper.assertTrue(level.getBlockEntity(absNodeA) == null, "Connection node has no block entity");
+                helper.assertTrue(level.getBlockEntity(absNodeA) instanceof LogisticsConnectionNodeBlockEntity,
+                        "Connection node should have its render block entity");
                 helper.assertTrue(ApparatusHud.isApparatusTarget(nodeBlock),
                         "Connection node must be a crosshair ApparatusHud target");
                 ApparatusHudSnapshot snapshot = ApparatusHudSnapshot.gather(level, absNodeA);

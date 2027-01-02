@@ -13,7 +13,12 @@ import com.klikli_dev.theurgy.content.behaviour.fluidhandler.OneTankFluidHandler
 import com.klikli_dev.theurgy.registry.BlockEntityRegistry;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
+import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerLevel;
+import net.minecraft.sounds.SoundEvent;
+import net.minecraft.sounds.SoundEvents;
+import net.minecraft.sounds.SoundSource;
+import net.minecraft.tags.FluidTags;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
 import net.minecraft.world.entity.player.Player;
@@ -25,6 +30,7 @@ import net.minecraft.world.level.block.RenderShape;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.BlockHitResult;
+import net.neoforged.neoforge.fluids.FluidStack;
 import org.jetbrains.annotations.Nullable;
 
 import java.util.Set;
@@ -61,7 +67,36 @@ public class TankBlock extends Block implements EntityBlock, ApparatusBlock {
         if (this.fluidHandlerBehaviour.useItemOn(stack, state, level, pos, player, hand, hit) == InteractionResult.SUCCESS) {
             return InteractionResult.SUCCESS;
         }
-        return InteractionResult.PASS;
+        if (!(level.getBlockEntity(pos) instanceof TankBlockEntity tank)) {
+            return InteractionResult.PASS;
+        }
+
+        FluidStack fluid = tank.getLiquefiedFluid(stack);
+        if (fluid.isEmpty()) {
+            return InteractionResult.PASS;
+        }
+
+        Component rejection = tank.describeRejection(stack);
+        if (rejection != null) {
+            if (!level.isClientSide()) {
+                player.sendOverlayMessage(rejection);
+            }
+            return InteractionResult.CONSUME;
+        }
+
+        if (!level.isClientSide()) {
+            if (!tank.liquefyOne(stack)) {
+                return InteractionResult.PASS;
+            }
+            if (!player.getAbilities().instabuild) {
+                player.setItemInHand(hand, stack.copyWithCount(stack.getCount() - 1));
+            }
+            SoundEvent sound = fluid.getFluid().builtInRegistryHolder().is(FluidTags.LAVA)
+                    ? SoundEvents.BUCKET_EMPTY_LAVA
+                    : SoundEvents.BUCKET_EMPTY;
+            level.playSound(null, pos, sound, SoundSource.BLOCKS, 0.35F, 0.95F + level.getRandom().nextFloat() * 0.1F);
+        }
+        return InteractionResult.SUCCESS;
     }
 
     @Override

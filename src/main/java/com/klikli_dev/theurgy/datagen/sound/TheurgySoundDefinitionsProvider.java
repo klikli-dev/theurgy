@@ -24,6 +24,10 @@ public class TheurgySoundDefinitionsProvider extends SoundDefinitionsProvider {
                 .subtitle("theurgy.subtitle.tuning_fork")
                 .with(sound(Theurgy.loc("tuning_fork"))));
 
+        this.add(SoundRegistry.DIVINATION_CRADLE_RESONATE.get(), definition()
+                .subtitle("theurgy.subtitle.divination_cradle_resonate")
+                .with(sound(Theurgy.loc("tuning_fork")).volume(0.35F)));
+
         this.addApparatusLoop(SoundRegistry.APPARATUS_HEATER_WORK, "heater_work", 0.30F);
         this.addApparatusLoop(SoundRegistry.APPARATUS_MERCURIAL_HEATER_WORK, "mercurial_heater_work", 0.28F);
         this.addApparatusLoop(SoundRegistry.APPARATUS_CALCINATION_KILN_WORK, "calcination_kiln_work", 0.35F);

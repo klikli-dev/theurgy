@@ -120,7 +120,7 @@ public record CatalysationRecipe(Ingredient ingredient, int totalMercuryFlux,
                 this.ingredient,
                 this.totalMercuryFlux,
                 this.mercuryFluxPerTick,
-                new SlotDisplay.ItemSlotDisplay(BlockRegistry.MERCURY_CATALYST.get().asItem())
+                new SlotDisplay.ItemSlotDisplay(BlockRegistry.EXCITATION_COIL.get().asItem())
         ));
     }
 

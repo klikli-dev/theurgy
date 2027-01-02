@@ -109,10 +109,10 @@ public class MercuryFluxEmitterGameTests {
             );
         });
 
-        // Insert mercury shard into catalyst to generate flux
+        // Insert crude mercury into catalyst to generate flux
         helper.runAtTickTime(2, () -> {
             var catalyst = helper.getBlockEntity(CATALYST_POS, MercuryCatalystBlockEntity.class);
-            catalyst.inventory.set(0, ItemResource.of(new ItemStack(ItemRegistry.MERCURY_SHARD.get(), 1)), new ItemStack(ItemRegistry.MERCURY_SHARD.get(), 1).getCount());
+            catalyst.inventory.set(0, ItemResource.of(new ItemStack(ItemRegistry.CRUDE_MERCURY.get(), 1)), new ItemStack(ItemRegistry.CRUDE_MERCURY.get(), 1).getCount());
         });
 
         // Wait for flux to be transferred from catalyst -> emitter -> capacitor

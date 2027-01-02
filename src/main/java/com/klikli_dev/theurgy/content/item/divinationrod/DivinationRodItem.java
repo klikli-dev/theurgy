@@ -8,6 +8,7 @@ import com.klikli_dev.theurgy.TheurgyConstants;
 import com.klikli_dev.magicparticleslib.premade.projectile.VisualEntitySpawner;
 import com.klikli_dev.magicparticleslib.premade.projectile.glowtrail.GlowTrailProjectile;
 import com.klikli_dev.theurgy.network.Networking;
+import com.klikli_dev.theurgy.content.recipe.FindTarget;
 import com.klikli_dev.theurgy.network.messages.MessageSetDivinationResult;
 import com.klikli_dev.theurgy.recipe.TheurgyRecipeManager;
 import com.klikli_dev.theurgy.registry.DataComponentRegistry;
@@ -184,6 +185,87 @@ public class DivinationRodItem extends Item {
         return stack.getOrDefault(DataComponentRegistry.DIVINATION_SETTINGS_MAX_DAMAGE, 1);
     }
 
+    /**
+     * Result of the shared block/target attunement check: whether a rod may be attuned to a block, and if not, why.
+     */
+    public enum AttunementResult {
+        ALLOWED,
+        TIER_TOO_LOW,
+        NOT_ALLOWED,
+        DISALLOWED
+    }
+
+    public record AttunementCheck(AttunementResult result) {
+        public boolean allowed() {
+            return this.result == AttunementResult.ALLOWED;
+        }
+    }
+
+    /**
+     * Shared attunement rule used both by shift-clicking a block and by the divination cradle: the block must be
+     * minable by a tool of the rod's tier, allowed by the rod's allowed-blocks tag, and not in its disallowed tag.
+     */
+    public AttunementCheck checkBlockAttunement(ItemStack stack, BlockState state) {
+        var tier = this.getMiningTier(stack);
+        var allowedBlocksTag = this.getAllowedBlocksTag(stack);
+        var disallowedBlocksTag = this.getDisallowedBlocksTag(stack);
+        if (state.is(tier.incorrectBlocksForDrops())) {
+            return new AttunementCheck(AttunementResult.TIER_TOO_LOW);
+        }
+        if (!state.is(allowedBlocksTag)) {
+            return new AttunementCheck(AttunementResult.NOT_ALLOWED);
+        }
+        if (state.is(disallowedBlocksTag)) {
+            return new AttunementCheck(AttunementResult.DISALLOWED);
+        }
+        return new AttunementCheck(AttunementResult.ALLOWED);
+    }
+
+    /**
+     * Applies the shared attunement rule to a recipe target. A block target is checked as that block. A tag target
+     * counts as minable only when the tag is non-empty and every block in the tag passes the same per-block rule
+     * (minable by the rod's tier, allowed and not disallowed), so a rod can never be attuned to a tag that contains
+     * blocks it could not mine.
+     */
+    public AttunementCheck checkTargetAttunement(ItemStack stack, FindTarget target) {
+        if (target.block().isPresent()) {
+            return this.checkBlockAttunement(stack, target.block().get().value().defaultBlockState());
+        }
+        TagKey<Block> tag = target.tag().orElseThrow();
+        var holders = BuiltInRegistries.BLOCK.get(tag);
+        if (holders.isEmpty()) {
+            return new AttunementCheck(AttunementResult.NOT_ALLOWED);
+        }
+        boolean any = false;
+        AttunementResult failure = AttunementResult.ALLOWED;
+        for (Holder<Block> holder : holders.get()) {
+            any = true;
+            AttunementCheck check = this.checkBlockAttunement(stack, holder.value().defaultBlockState());
+            if (check.result() == AttunementResult.TIER_TOO_LOW) {
+                return check;
+            }
+            if (check.result() != AttunementResult.ALLOWED && failure == AttunementResult.ALLOWED) {
+                failure = check.result();
+            }
+        }
+        return new AttunementCheck(any ? failure : AttunementResult.NOT_ALLOWED);
+    }
+
+    /**
+     * Attunes the rod to the given target, replacing any previous link and clearing a stale scan result.
+     */
+    public void attuneTo(ItemStack stack, FindTarget target) {
+        stack.remove(DataComponentRegistry.DIVINATION_LINKED_BLOCK.get());
+        stack.remove(DataComponentRegistry.DIVINATION_LINKED_TAG.get());
+        stack.remove(DataComponentRegistry.DIVINATION_POS.get());
+        if (target.block().isPresent()) {
+            stack.set(DataComponentRegistry.DIVINATION_LINKED_BLOCK, target.block().get());
+        } else {
+            stack.set(DataComponentRegistry.DIVINATION_LINKED_TAG, target.tag().orElseThrow());
+        }
+        stack.set(DataComponentRegistry.DIVINATION_DISTANCE, NOT_FOUND);
+    }
+
     @Override
     public void onUseTick(Level pLevel, LivingEntity pLivingEntity, ItemStack pStack, int pRemainingUseDuration) {
         if (pLivingEntity.level().isClientSide() && pLivingEntity instanceof Player player) {
@@ -198,10 +280,6 @@ public class DivinationRodItem extends Item {
         BlockPos pos = context.getClickedPos();
         ItemStack stack = context.getItemInHand();
 
-        var tier = this.getMiningTier(stack);
-        var allowedBlocksTag = this.getAllowedBlocksTag(stack);
-        var disallowedBlocksTag = this.getDisallowedBlocksTag(stack);
-
         if (player.isShiftKeyDown()) {
 
             if (!stack.getOrDefault(DataComponentRegistry.DIVINATION_SETTINGS_ALLOW_ATTUNING, false)) {
@@ -215,54 +293,37 @@ public class DivinationRodItem extends Item {
 
             BlockState state = level.getBlockState(pos);
             if (!state.isAir()) {
-                if (state.is(tier.incorrectBlocksForDrops())) {
+                AttunementCheck check = this.checkBlockAttunement(stack, state);
+                if (!check.allowed()) {
                     if (!level.isClientSide()) {
+                        String messageKey = switch (check.result()) {
+                            case TIER_TOO_LOW -> TheurgyConstants.I18n.Message.DIVINATION_ROD_TIER_TOO_LOW;
+                            case NOT_ALLOWED -> TheurgyConstants.I18n.Message.DIVINATION_ROD_BLOCK_NOT_ALLOWED;
+                            case DISALLOWED -> TheurgyConstants.I18n.Message.DIVINATION_ROD_BLOCK_DISALLOWED;
+                            default -> TheurgyConstants.I18n.Message.DIVINATION_ROD_BLOCK_NOT_ALLOWED;
+                        };
                         player.sendOverlayMessage(
-                                Component.translatable(
-                                        TheurgyConstants.I18n.Message.DIVINATION_ROD_TIER_TOO_LOW,
-                                        this.getBlockDisplayComponent(state.getBlock())
-                                )
+                                Component.translatable(messageKey, this.getBlockDisplayComponent(state.getBlock()))
                         );
                     }
                     return InteractionResult.FAIL;
-                } else if (!state.is(allowedBlocksTag)) {
-                    if (!level.isClientSide()) {
-                        player.sendOverlayMessage(
-                                Component.translatable(
-                                        TheurgyConstants.I18n.Message.DIVINATION_ROD_BLOCK_NOT_ALLOWED,
-                                        this.getBlockDisplayComponent(state.getBlock())
-                                )
-                        );
-                    }
-                    return InteractionResult.FAIL;
-                } else if (state.is(disallowedBlocksTag)) {
-                    if (!level.isClientSide()) {
-                        player.sendOverlayMessage(
-                                Component.translatable(
-                                        TheurgyConstants.I18n.Message.DIVINATION_ROD_BLOCK_DISALLOWED,
-                                        this.getBlockDisplayComponent(state.getBlock())
-                                )
-                        );
-                    }
-                    return InteractionResult.FAIL;
-                } else {
-                    if (!level.isClientSide()) {
-                        stack.set(DataComponentRegistry.DIVINATION_LINKED_BLOCK, BuiltInRegistries.BLOCK.wrapAsHolder(state.getBlock()));
-
-                        player.sendOverlayMessage(
-                                Component.translatable(
-                                        TheurgyConstants.I18n.Message.DIVINATION_ROD_LINKED,
-                                        this.getBlockDisplayComponent(state.getBlock())
-                                )
-                        );
-                    }
-
-                    level.playSound(player, player.blockPosition(), SoundRegistry.TUNING_FORK.get(),
-                            SoundSource.PLAYERS,
-                            1, 1);
-
-                    return InteractionResult.SUCCESS;
                 }
+                if (!level.isClientSide()) {
+                    stack.set(DataComponentRegistry.DIVINATION_LINKED_BLOCK, BuiltInRegistries.BLOCK.wrapAsHolder(state.getBlock()));
+
+                    player.sendOverlayMessage(
+                            Component.translatable(
+                                    TheurgyConstants.I18n.Message.DIVINATION_ROD_LINKED,
+                                    this.getBlockDisplayComponent(state.getBlock())
+                            )
+                    );
+                }
+
+                level.playSound(player, player.blockPosition(), SoundRegistry.TUNING_FORK.get(),
+                        SoundSource.PLAYERS,
+                        1, 1);
+
+                return InteractionResult.SUCCESS;
             }
         }
         return InteractionResult.PASS;

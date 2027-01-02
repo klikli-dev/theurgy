@@ -14,5 +14,8 @@
     "mercury": "sublimated",
     "salt": "aetheric"
   },
+  "target": {
+    "tag": "c:ores/netherite_scrap"
+  },
   "time": 240
 }

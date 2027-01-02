@@ -5,6 +5,7 @@
 package com.klikli_dev.theurgy.datagen.tag;
 
 import com.klikli_dev.theurgy.Theurgy;
+import com.klikli_dev.theurgy.content.legacy.LegacyContent;
 import com.klikli_dev.theurgy.datagen.SulfurMappings;
 import com.klikli_dev.theurgy.registry.*;
 import net.minecraft.core.HolderLookup;
@@ -91,12 +92,12 @@ public class TheurgyItemTagsProvider extends IntrinsicHolderTagsProvider<Item> {
                 .addTag(ItemTagRegistry.STORAGE_BLOCKS_RAW_ZINC)
                 .addTag(ItemTagRegistry.STORAGE_BLOCKS_BRASS);
 
-        var mercuriesTag = this.tag(ItemTagRegistry.ALCHEMICAL_MERCURIES);
-        ItemRegistry.ITEMS.getEntries().forEach(item -> {
-            //theoretically this loop is unnecessary, but allows us to apply additional logic in the future
-            if (item.get() == ItemRegistry.MERCURY_SHARD.get() || item.get() == ItemRegistry.MERCURY_CRYSTAL.get())
-                mercuriesTag.add(item.get());
-        });
+        // Legacy tag: only used by the legacy Incubator Mercury Vessel, which still accepts the legacy mercury items
+        // so existing shard stock can be consumed by the kept legacy Incubation recipes. New crafting recipes use
+        // PRINCIPLE_MERCURIES instead.
+        this.tag(ItemTagRegistry.ALCHEMICAL_MERCURIES)
+                .add(ItemRegistry.MERCURY_SHARD.get())
+                .add(ItemRegistry.MERCURY_CRYSTAL.get());
 
         this.tag(ItemTagRegistry.PRINCIPLE_SALTS)
                 .add(ItemRegistry.VEGETAL_SALT.get())
@@ -118,6 +119,10 @@ public class TheurgyItemTagsProvider extends IntrinsicHolderTagsProvider<Item> {
                 .add(ItemRegistry.CRUDE_MERCURY.get())
                 .add(ItemRegistry.REFINED_MERCURY.get())
                 .add(ItemRegistry.SUBLIMATED_MERCURY.get());
+
+        // Legacy content kept for existing worlds only; JEI and EMI hide everything in this tag.
+        var legacyTag = this.tag(ItemTagRegistry.LEGACY);
+        LegacyContent.items().forEach(legacyTag::add);
 
         var saltsTag = this.tag(ItemTagRegistry.ALCHEMICAL_SALTS);
         SaltRegistry.SALTS.getEntries().forEach(salt -> {

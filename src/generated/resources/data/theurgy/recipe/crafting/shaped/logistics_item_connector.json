@@ -3,7 +3,7 @@
   "category": "misc",
   "key": {
     "c": "#c:ingots/copper",
-    "m": "theurgy:mercury_shard"
+    "m": "theurgy:crude_mercury"
   },
   "pattern": [
     "m",

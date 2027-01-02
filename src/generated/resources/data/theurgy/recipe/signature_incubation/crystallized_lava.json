@@ -1,0 +1,17 @@
+{
+  "type": "theurgy:signature_incubation",
+  "category": "misc",
+  "result": {
+    "type": "theurgy:item",
+    "id": "theurgy:crystallized_lava"
+  },
+  "signature": {
+    "aspects": {
+      "caloric": 2,
+      "fixative": 1
+    },
+    "mercury": "crude",
+    "salt": "strata"
+  },
+  "time": 120
+}

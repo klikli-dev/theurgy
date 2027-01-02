@@ -1,0 +1,18 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "key": {
+    "B": "theurgy:brass_nugget",
+    "I": "#c:ingots/iron",
+    "P": "#minecraft:planks"
+  },
+  "pattern": [
+    " P ",
+    " I ",
+    " B "
+  ],
+  "result": {
+    "count": 2,
+    "id": "theurgy:axle"
+  }
+}

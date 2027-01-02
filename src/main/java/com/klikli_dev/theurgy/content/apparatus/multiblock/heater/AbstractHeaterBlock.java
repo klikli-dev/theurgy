@@ -11,6 +11,7 @@ import com.klikli_dev.theurgy.content.apparatus.multiblock.bellows.BellowsBlock;
 import com.klikli_dev.theurgy.content.apparatus.multiblock.boiler.BoilerBlock;
 import com.klikli_dev.theurgy.content.apparatus.multiblock.calcinationkiln.CalcinationKilnBlock;
 import com.klikli_dev.theurgy.content.apparatus.multiblock.client.ApparatusWorkingSound;
+import com.klikli_dev.theurgy.content.apparatus.multiblock.crucible.CrucibleBlock;
 import com.klikli_dev.theurgy.content.apparatus.multiblock.macerationvessel.MacerationVesselBlock;
 import com.klikli_dev.theurgy.content.apparatus.multiblock.distillationchamber.DistillationChamberBlock;
 import com.klikli_dev.theurgy.content.apparatus.multiblock.exaltation.AludelBlock;
@@ -74,7 +75,8 @@ public abstract class AbstractHeaterBlock extends Block implements EntityBlock, 
                     || neighbourState.getBlock() instanceof DistillationChamberBlock
                     || neighbourState.getBlock() instanceof MacerationVesselBlock
                     || neighbourState.getBlock() instanceof IncubationPedestalBlock
-                    || neighbourState.getBlock() instanceof AludelBlock;
+                    || neighbourState.getBlock() instanceof AludelBlock
+                    || neighbourState.getBlock() instanceof CrucibleBlock;
         }
         return direction.getAxis().isHorizontal()
                 && neighbourState.getBlock() instanceof BellowsBlock

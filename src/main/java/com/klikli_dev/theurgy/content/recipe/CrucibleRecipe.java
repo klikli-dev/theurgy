@@ -36,13 +36,19 @@ import java.util.ArrayList;
 import java.util.List;
 
 /**
- * Recipe for the early-tier Crucible: refines raw ore directly into ingots (150% unground, 200% ground)
- * or alloys two inputs (such as copper + zinc -> brass).
+ * Recipe for the early-tier Crucible: refines raw ore into ingots or alloys two inputs (such as copper + zinc -> brass).
+ * <p>
+ * For grindable ore recipes, {@code yield_percent} and {@code ground_yield_percent} are the CRUDE-heater reference
+ * yields: unground ore yield and ground ore yield (including the Grinder bonus). Other heat levels add their offsets
+ * from {@code CrucibleConstants}, aids add +25 each on ground ore, and the total is capped at 250%. Non-grindable
+ * recipes keep their fixed {@code yield_percent} regardless of heat, Grinder or aids.
  */
 public class CrucibleRecipe implements Recipe<CrucibleRecipeInput> {
 
     public static final int DEFAULT_TIME = 400;
+    /** CRUDE-heater reference yield of raw ore, unground. */
     public static final int DEFAULT_YIELD_PERCENT = 150;
+    /** CRUDE-heater reference yield of raw ore, ground by a Grinder. */
     public static final int DEFAULT_GROUND_YIELD_PERCENT = 200;
 
     public static final MapCodec<CrucibleRecipe> CODEC = RecordCodecBuilder.mapCodec(instance -> instance.group(

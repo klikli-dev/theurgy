@@ -16,7 +16,9 @@ import net.minecraft.client.renderer.block.dispatch.Variant;
 import net.minecraft.core.Direction;
 import net.minecraft.resources.Identifier;
 import net.minecraft.world.level.block.Block;
+import org.jetbrains.annotations.Nullable;
 
+import java.util.EnumMap;
 import java.util.Map;
 import java.util.function.BiConsumer;
 
@@ -31,8 +33,16 @@ public final class BrassPipeModels {
 
     private static final int TEX_SIZE = 64;
 
-    private static final double[] UV_COLLAR_SIDE = uv(24, 12, 26, 17);
-    private static final double[] UV_COLLAR_BORE = uv(28, 12, 33, 17);
+    private static final double[] UV_TUBE = uv(2, 0, 14, 4);
+    private static final double[] UV_COUPLING_H = uv(5, 12, 6, 17);
+    private static final double[] UV_COUPLING_FACE = uv(5, 18, 10, 23);
+    private static final double[] UV_BORE = uv(11, 18, 16, 23);
+    private static final double[] UV_HOUSING = uv(5, 5, 10, 10);
+    private static final double[] UV_FLANGE_H = uv(13, 12, 14, 17);
+    private static final double[] UV_FLANGE_FACE = uv(17, 18, 22, 23);
+    private static final double[] UV_BOSS = uv(5, 24, 8, 27);
+    private static final double[] UV_BOSS_H = uv(9, 24, 10, 27);
+    private static final double[] UV_BOSS_V = uv(11, 24, 14, 25);
 
     private BrassPipeModels() {
     }
@@ -59,32 +69,44 @@ public final class BrassPipeModels {
     }
 
     /**
-     * Item model: a single horizontal pipe segment along X with antique-copper end collars and open bores, viewed
-     * from the side in inventory/hands.
+     * Item model: a horizontal pipe along X with a coupling at each end and a joint in the middle, viewed from the side
+     * in inventory/hands.
      */
     private static JsonArray itemElements() {
         JsonArray elements = new JsonArray();
-        double[] hUv = uv(0, 0, 6, 4);
-        Map<Direction, double[]> tubeFaces = Map.of(
-                Direction.NORTH, hUv,
-                Direction.SOUTH, hUv,
-                Direction.UP, hUv,
-                Direction.DOWN, hUv
-        );
-        elements.add(box(new double[]{2, 6, 6, 8, 10, 10}, tubeFaces));
-        elements.add(box(new double[]{8, 6, 6, 14, 10, 10}, tubeFaces));
-
-        Map<Direction, double[]> collarFaces = Map.of(
-                Direction.NORTH, UV_COLLAR_SIDE,
-                Direction.SOUTH, UV_COLLAR_SIDE,
-                Direction.UP, UV_COLLAR_SIDE,
-                Direction.DOWN, UV_COLLAR_SIDE,
-                Direction.WEST, UV_COLLAR_BORE,
-                Direction.EAST, UV_COLLAR_BORE
-        );
-        elements.add(box(new double[]{1, 5.5, 5.5, 2, 10.5, 10.5}, collarFaces));
-        elements.add(box(new double[]{14, 5.5, 5.5, 15, 10.5, 10.5}, collarFaces));
+        elements.add(box(new double[]{2, 6, 6, 14, 10, 10}, sides(UV_TUBE)));
+        elements.add(box(new double[]{1, 5.4, 5.4, 2, 10.6, 10.6}, ends(UV_FLANGE_H, UV_BORE, UV_FLANGE_FACE)));
+        elements.add(box(new double[]{2, 5.7, 5.7, 3, 10.3, 10.3}, ends(UV_COUPLING_H, null, UV_COUPLING_FACE)));
+        elements.add(box(new double[]{13, 5.7, 5.7, 14, 10.3, 10.3}, ends(UV_COUPLING_H, UV_COUPLING_FACE, null)));
+        elements.add(box(new double[]{14, 5.4, 5.4, 15, 10.6, 10.6}, ends(UV_FLANGE_H, UV_FLANGE_FACE, UV_BORE)));
+        elements.add(box(new double[]{5.5, 5.5, 5.5, 10.5, 10.5, 10.5}, ends(UV_HOUSING, UV_HOUSING, UV_HOUSING)));
+        elements.add(box(new double[]{6.5, 6.5, 10.5, 9.5, 9.5, 10.9}, Map.of(Direction.SOUTH, UV_BOSS,
+                Direction.UP, UV_BOSS_V, Direction.DOWN, UV_BOSS_V, Direction.WEST, UV_BOSS_H, Direction.EAST, UV_BOSS_H)));
+        elements.add(box(new double[]{6.5, 10.5, 6.5, 9.5, 10.9, 9.5}, Map.of(Direction.UP, UV_BOSS,
+                Direction.NORTH, UV_BOSS_V, Direction.SOUTH, UV_BOSS_V, Direction.WEST, UV_BOSS_V, Direction.EAST, UV_BOSS_V)));
         return elements;
+    }
+
+    private static Map<Direction, double[]> sides(double[] uv) {
+        return ends(uv, null, null);
+    }
+
+    /**
+     * Faces of a piece along X. End faces that are null are left out.
+     */
+    private static Map<Direction, double[]> ends(double[] side, double @Nullable [] west, double @Nullable [] east) {
+        Map<Direction, double[]> faces = new EnumMap<>(Direction.class);
+        for (Direction direction : Direction.values()) {
+            double[] uv = switch (direction) {
+                case WEST -> west;
+                case EAST -> east;
+                default -> side;
+            };
+            if (uv != null) {
+                faces.put(direction, uv);
+            }
+        }
+        return faces;
     }
 
     private static JsonObject itemDisplay() {

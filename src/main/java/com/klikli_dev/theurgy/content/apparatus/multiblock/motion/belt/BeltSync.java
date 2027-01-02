@@ -83,10 +83,10 @@ public class BeltSync {
     }
 
     /**
-     * Sends a single batched flow update per player containing only the changed belts and gearboxes they are watching.
+     * Sends a single batched flow update per player containing only the changed belts and relays they are watching.
      */
-    public void sendMotionFlows(ServerLevel level, Map<Belt, Integer> changedBelts, Map<BlockPos, Integer> changedGearboxes) {
-        if (changedBelts.isEmpty() && changedGearboxes.isEmpty()) {
+    public void sendMotionFlows(ServerLevel level, Map<Belt, Integer> changedBelts, Map<BlockPos, Integer> changedRelays) {
+        if (changedBelts.isEmpty() && changedRelays.isEmpty()) {
             return;
         }
         for (Map.Entry<UUID, PlayerBeltState> entry : this.playerStates.entrySet()) {
@@ -104,20 +104,20 @@ public class BeltSync {
                     beltsToSend.add(new MessageSyncMotionFlow.BeltFlow(beltEntry.getKey(), beltEntry.getValue().byteValue()));
                 }
             }
-            List<MessageSyncMotionFlow.GearboxFlow> gearboxesToSend = null;
-            for (Map.Entry<BlockPos, Integer> gearboxEntry : changedGearboxes.entrySet()) {
-                BlockPos pos = gearboxEntry.getKey();
+            List<MessageSyncMotionFlow.RelayFlow> relaysToSend = null;
+            for (Map.Entry<BlockPos, Integer> relayEntry : changedRelays.entrySet()) {
+                BlockPos pos = relayEntry.getKey();
                 if (state.watchedChunks.contains(new ChunkPos(pos.getX() >> 4, pos.getZ() >> 4))) {
-                    if (gearboxesToSend == null) {
-                        gearboxesToSend = new ArrayList<>();
+                    if (relaysToSend == null) {
+                        relaysToSend = new ArrayList<>();
                     }
-                    gearboxesToSend.add(new MessageSyncMotionFlow.GearboxFlow(gearboxEntry.getKey(), gearboxEntry.getValue().byteValue()));
+                    relaysToSend.add(new MessageSyncMotionFlow.RelayFlow(relayEntry.getKey(), relayEntry.getValue().byteValue()));
                 }
             }
-            if (beltsToSend != null || gearboxesToSend != null) {
+            if (beltsToSend != null || relaysToSend != null) {
                 Networking.sendTo(player, new MessageSyncMotionFlow(
                         beltsToSend == null ? List.of() : beltsToSend,
-                        gearboxesToSend == null ? List.of() : gearboxesToSend));
+                        relaysToSend == null ? List.of() : relaysToSend));
             }
         }
     }
@@ -167,18 +167,18 @@ public class BeltSync {
                 initialBelts.add(new MessageSyncMotionFlow.BeltFlow(belt, (byte) flow));
             }
         }
-        Map<BlockPos, Integer> chunkGearboxes = MotionGroups.gearboxFlowsInChunk(player.level(), chunkPos);
-        List<MessageSyncMotionFlow.GearboxFlow> initialGearboxes = null;
-        if (!chunkGearboxes.isEmpty()) {
-            initialGearboxes = new ArrayList<>(chunkGearboxes.size());
-            for (Map.Entry<BlockPos, Integer> entry : chunkGearboxes.entrySet()) {
-                initialGearboxes.add(new MessageSyncMotionFlow.GearboxFlow(entry.getKey(), entry.getValue().byteValue()));
+        Map<BlockPos, Integer> chunkRelays = MotionGroups.relayFlowsInChunk(player.level(), chunkPos);
+        List<MessageSyncMotionFlow.RelayFlow> initialRelays = null;
+        if (!chunkRelays.isEmpty()) {
+            initialRelays = new ArrayList<>(chunkRelays.size());
+            for (Map.Entry<BlockPos, Integer> entry : chunkRelays.entrySet()) {
+                initialRelays.add(new MessageSyncMotionFlow.RelayFlow(entry.getKey(), entry.getValue().byteValue()));
             }
         }
-        if (initialBelts != null || initialGearboxes != null) {
+        if (initialBelts != null || initialRelays != null) {
             Networking.sendTo(player, new MessageSyncMotionFlow(
                     initialBelts == null ? List.of() : initialBelts,
-                    initialGearboxes == null ? List.of() : initialGearboxes));
+                    initialRelays == null ? List.of() : initialRelays));
         }
     }
 

@@ -5,7 +5,7 @@
     "Q": "minecraft:quartz_block",
     "c": "theurgy:mercury_catalyst",
     "g": "#c:ingots/gold",
-    "m": "#theurgy:alchemical_mercuries"
+    "m": "#theurgy:principle_mercuries"
   },
   "pattern": [
     "gmg",

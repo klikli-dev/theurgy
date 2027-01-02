@@ -13,5 +13,8 @@
     "mercury": "crude",
     "salt": "strata"
   },
+  "target": {
+    "tag": "c:ores/coal"
+  },
   "time": 100
 }

@@ -1,0 +1,17 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "key": {
+    "A": "#c:gems/amethyst",
+    "B": "theurgy:brass_ingot",
+    "G": "#c:glass_blocks"
+  },
+  "pattern": [
+    " B ",
+    "BGB",
+    "GAG"
+  ],
+  "result": {
+    "id": "theurgy:divination_cradle"
+  }
+}

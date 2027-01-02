@@ -17,4 +17,18 @@ public class BrassPipeBlockEntity extends BlockEntity {
     public BrassPipeBlockEntity(BlockPos pos, BlockState state) {
         super(BlockEntityRegistry.BRASS_PIPE.get(), pos, state);
     }
+
+    /**
+     * Re-checks the pipe's connection bits on the next tick after loading an existing world, so stale connections to
+     * blocks whose ports changed (for example the Heater without pipe ports) drop cleanly instead of leaving a
+     * dangling arm. The connection shape is derived from the current anchors, the only state that can age.
+     */
+    @Override
+    public void onLoad() {
+        super.onLoad();
+        if (this.level != null && !this.level.isClientSide()
+                && !this.getBlockState().equals(ApparatusPipe.computeConnections(this.getBlockState(), this.level, this.getBlockPos()))) {
+            this.level.scheduleTick(this.getBlockPos(), this.getBlockState().getBlock(), 1);
+        }
+    }
 }

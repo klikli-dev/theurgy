@@ -7,6 +7,7 @@ package com.klikli_dev.theurgy.gametest;
 import com.klikli_dev.theurgy.content.apparatus.multiblock.ApparatusNetwork;
 import com.klikli_dev.theurgy.content.apparatus.multiblock.ApparatusRole;
 import com.klikli_dev.theurgy.content.apparatus.multiblock.pipe.BrassPipeBlock;
+import com.klikli_dev.theurgy.content.apparatus.multiblock.pipe.BrassPipeBlockEntity;
 import com.klikli_dev.theurgy.content.apparatus.multiblock.pipe.BrassPipeGeometry;
 import com.klikli_dev.theurgy.content.apparatus.multiblock.pipe.PipeLane;
 import com.klikli_dev.theurgy.content.apparatus.multiblock.pipe.PipeLaneOffset;
@@ -99,19 +100,19 @@ public class BrassPipeGameTests {
         helper.setBlock(tankPos, BlockRegistry.TANK.get());
         helper.setBlock(pipeTankPos, centerPipe());
         helper.setBlock(pipeHeaterPos, centerPipe());
-        helper.setBlock(heaterPos, BlockRegistry.HEATER.get());
+        helper.setBlock(heaterPos, BlockRegistry.MERCURIAL_HEATER.get());
 
         helper.runAfterDelay(1, () -> {
             helper.assertTrue(connected(helper, pipeTankPos, Direction.WEST), "Pipe should connect west to tank's lower port");
             helper.assertTrue(connected(helper, pipeTankPos, Direction.EAST), "Tank-adjacent pipe should connect east to next pipe");
             helper.assertTrue(connected(helper, pipeHeaterPos, Direction.WEST), "Heater-adjacent pipe should connect west to previous pipe");
-            helper.assertTrue(connected(helper, pipeHeaterPos, Direction.EAST), "Pipe should connect east to heater's centered port");
+            helper.assertTrue(connected(helper, pipeHeaterPos, Direction.EAST), "Pipe should connect east to the Mercurial Heater's centered port");
 
             ApparatusNetwork network = ApparatusNetwork.scan(helper.getLevel(), helper.absolutePos(tankPos));
             helper.assertTrue(network.isComplete(), "Network bridging lower and centered ports should be complete");
             helper.assertTrue(network.getPipes().size() == 2, "Expected 2 pipes in network, got " + network.getPipes().size());
             helper.assertTrue(!network.getPartsWithRole(ApparatusRole.HEATER).isEmpty(),
-                    "Heater should be reachable from tank across centered pipes");
+                    "Mercurial Heater should be reachable from tank across centered pipes");
             helper.succeed();
         });
     }
@@ -187,8 +188,14 @@ public class BrassPipeGameTests {
         //the pedestal takes no brass pipes: flux comes through its capability, the engine joins the network directly above it
         assertPortConnection(helper, BlockRegistry.MERCURIAL_ENGINE_PEDESTAL.get(), Direction.NORTH, Direction.SOUTH, false);
 
-        // Centered ports
-        assertPortConnection(helper, BlockRegistry.HEATER.get(), Direction.NORTH, Direction.SOUTH, true);
+        // Centered ports (the Mercurial Heater keeps its flanges; the normal Heater has no pipe ports)
+        assertPortConnection(helper, BlockRegistry.MERCURIAL_HEATER.get(), Direction.NORTH, Direction.EAST, true);
+        assertPortConnection(helper, BlockRegistry.MERCURIAL_HEATER.get(), Direction.NORTH, Direction.WEST, true);
+        assertPortConnection(helper, BlockRegistry.MERCURIAL_HEATER.get(), Direction.NORTH, Direction.SOUTH, true);
+        assertPortConnection(helper, BlockRegistry.MERCURIAL_HEATER.get(), Direction.NORTH, Direction.NORTH, false);
+        for (Direction side : Direction.values()) {
+            assertPortConnection(helper, BlockRegistry.HEATER.get(), Direction.NORTH, side, false);
+        }
         assertPortConnection(helper, BlockRegistry.STEAM_ENGINE.get(), Direction.NORTH, Direction.WEST, true);
         assertPortConnection(helper, BlockRegistry.DISTILLATION_CHAMBER.get(), Direction.NORTH, Direction.EAST, true);
         assertPortConnection(helper, BlockRegistry.DISTILLATION_CHAMBER.get(), Direction.NORTH, Direction.WEST, true);
@@ -204,9 +211,18 @@ public class BrassPipeGameTests {
         assertPortConnection(helper, BlockRegistry.SAL_AMMONIAC_ACCUMULATOR.get(), Direction.NORTH, Direction.EAST, true);
         assertPortConnection(helper, BlockRegistry.SAL_AMMONIAC_ACCUMULATOR.get(), Direction.NORTH, Direction.WEST, true);
         assertPortConnection(helper, BlockRegistry.SAL_AMMONIAC_ACCUMULATOR.get(), Direction.NORTH, Direction.SOUTH, true);
+        assertPortConnection(helper, BlockRegistry.DIVINATION_CRADLE.get(), Direction.NORTH, Direction.EAST, true);
+        assertPortConnection(helper, BlockRegistry.DIVINATION_CRADLE.get(), Direction.NORTH, Direction.WEST, true);
+        assertPortConnection(helper, BlockRegistry.DIVINATION_CRADLE.get(), Direction.NORTH, Direction.SOUTH, true);
+
+        // Anchorless blocks must not connect on any face
+        for (Direction facing : List.of(Direction.NORTH, Direction.EAST, Direction.SOUTH, Direction.WEST)) {
+            for (Direction side : Direction.values()) {
+                assertPortConnection(helper, BlockRegistry.HAND_CRANK.get(), facing, side, false);
+            }
+        }
 
         // Anchorless faces must not connect
-        assertPortConnection(helper, BlockRegistry.HEATER.get(), Direction.NORTH, Direction.NORTH, false);
         assertPortConnection(helper, BlockRegistry.BELLOWS.get(), Direction.NORTH, Direction.EAST, false);
         assertPortConnection(helper, BlockRegistry.DISTILLATION_CHAMBER.get(), Direction.NORTH, Direction.NORTH, false);
         assertPortConnection(helper, BlockRegistry.MACERATION_VESSEL.get(), Direction.NORTH, Direction.NORTH, false);
@@ -222,6 +238,9 @@ public class BrassPipeGameTests {
         assertPortConnection(helper, BlockRegistry.SAL_AMMONIAC_ACCUMULATOR.get(), Direction.NORTH, Direction.NORTH, false);
         assertPortConnection(helper, BlockRegistry.SAL_AMMONIAC_CONDENSER.get(), Direction.NORTH, Direction.NORTH, false);
         assertPortConnection(helper, BlockRegistry.SAL_AMMONIAC_CONDENSER.get(), Direction.NORTH, Direction.EAST, false);
+        assertPortConnection(helper, BlockRegistry.DIVINATION_CRADLE.get(), Direction.NORTH, Direction.NORTH, false);
+        assertPortConnection(helper, BlockRegistry.DIVINATION_CRADLE.get(), Direction.NORTH, Direction.UP, false);
+        assertPortConnection(helper, BlockRegistry.DIVINATION_CRADLE.get(), Direction.NORTH, Direction.DOWN, false);
 
         helper.succeed();
     }
@@ -233,6 +252,56 @@ public class BrassPipeGameTests {
 
         helper.runAfterDelay(20, () -> {
             helper.assertBlockPresent(BlockRegistry.BRASS_PIPE.get(), B);
+            helper.succeed();
+        });
+    }
+
+    public static void heaterHasNoPipeConnections(GameTestHelper helper) {
+        BlockPos heaterPos = new BlockPos(2, 2, 2);
+        BlockPos westPipe = heaterPos.west();
+        BlockPos eastPipe = heaterPos.east();
+        helper.setBlock(heaterPos, BlockRegistry.HEATER.get());
+        helper.setBlock(westPipe, centerPipe());
+        helper.setBlock(eastPipe, centerPipe());
+        helper.runAfterDelay(1, () -> {
+            helper.assertTrue(!connected(helper, westPipe, Direction.EAST), "Pipe west of the Heater must not connect to it");
+            helper.assertTrue(!connected(helper, eastPipe, Direction.WEST), "Pipe east of the Heater must not connect to it");
+            BlockState heaterState = BlockRegistry.HEATER.get().defaultBlockState();
+            for (Direction face : Direction.values()) {
+                helper.assertTrue(BlockRegistry.HEATER.get().getPipeAnchors(heaterState, face).isEmpty(),
+                        "Heater must declare no pipe anchors on " + face);
+            }
+            ApparatusNetwork network = ApparatusNetwork.scan(helper.getLevel(), helper.absolutePos(westPipe));
+            helper.assertTrue(network.getPartsWithRole(ApparatusRole.HEATER).isEmpty(),
+                    "Heater must not be part of a pipe network");
+            helper.assertTrue(network.getPipes().size() == 1,
+                    "Pipes around a Heater must not connect through it, found " + network.getPipes().size());
+            helper.succeed();
+        });
+    }
+
+    public static void oldPipeConnectionToHeaterDrops(GameTestHelper helper) {
+        BlockPos heaterPos = new BlockPos(3, 2, 2);
+        BlockPos pipePos = new BlockPos(2, 2, 2);
+        helper.setBlock(heaterPos, BlockRegistry.HEATER.get());
+        helper.setBlock(pipePos, centerPipe());
+        helper.runAfterDelay(1, () -> {
+            // Simulate an old save: the pipe still has the east connection bit towards the Heater.
+            BlockState stale = helper.getBlockState(pipePos).setValue(BlockStateProperties.EAST, true);
+            helper.getLevel().setBlock(helper.absolutePos(pipePos), stale, Block.UPDATE_CLIENTS);
+            ApparatusNetwork scan = ApparatusNetwork.scan(helper.getLevel(), helper.absolutePos(pipePos));
+            helper.assertTrue(scan.getPartsWithRole(ApparatusRole.HEATER).isEmpty(),
+                    "A stale pipe bit to a Heater without anchors must not pull the Heater into the network");
+            if (helper.getLevel().getBlockEntity(helper.absolutePos(pipePos)) instanceof BrassPipeBlockEntity pipe) {
+                pipe.onLoad();
+            }
+        });
+        helper.runAfterDelay(4, () -> {
+            helper.assertTrue(!connected(helper, pipePos, Direction.EAST),
+                    "Old pipe connection to a Heater must drop after load/neighbour update, state=" + helper.getBlockState(pipePos));
+            ApparatusNetwork scan = ApparatusNetwork.scan(helper.getLevel(), helper.absolutePos(pipePos));
+            helper.assertTrue(scan.getPartsWithRole(ApparatusRole.HEATER).isEmpty(),
+                    "Heater must stay outside the pipe network after the stale connection drops");
             helper.succeed();
         });
     }

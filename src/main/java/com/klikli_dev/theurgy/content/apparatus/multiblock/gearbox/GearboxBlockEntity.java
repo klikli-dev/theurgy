@@ -10,6 +10,7 @@ import com.geckolib.animatable.manager.AnimatableManager;
 import com.geckolib.animation.AnimationController;
 import com.geckolib.util.GeckoLibUtil;
 import com.klikli_dev.theurgy.content.apparatus.multiblock.motion.MotionConstants;
+import com.klikli_dev.theurgy.content.apparatus.multiblock.motion.relay.MotionRelayBlockEntity;
 import com.klikli_dev.theurgy.content.apparatus.multiblock.render.ApparatusAnimationHelper;
 import com.klikli_dev.theurgy.registry.BlockEntityRegistry;
 import net.minecraft.core.BlockPos;
@@ -31,7 +32,7 @@ import org.jetbrains.annotations.NotNull;
  * The flow is not saved. A gearbox loads with zero flow, and the next motion tick sets the flow of its relay again. It is
  * synced to clients only when it changes, in steps of {@link MotionConstants#LOAD_SYNC_STEP_PERCENT}.
  */
-public class GearboxBlockEntity extends BlockEntity implements GeoBlockEntity {
+public class GearboxBlockEntity extends BlockEntity implements GeoBlockEntity, MotionRelayBlockEntity {
 
     private final AnimatableInstanceCache cache = GeckoLibUtil.createInstanceCache(this);
     private final ApparatusAnimationHelper.LoadDriver<GearboxBlockEntity> animDriver =

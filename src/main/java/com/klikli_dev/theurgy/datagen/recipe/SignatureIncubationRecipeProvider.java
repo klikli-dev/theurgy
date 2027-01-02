@@ -10,7 +10,9 @@ import com.klikli_dev.theurgy.content.principle.IncubationSignature;
 import com.klikli_dev.theurgy.content.principle.MercuryTier;
 import com.klikli_dev.theurgy.content.principle.SaltDomain;
 import com.klikli_dev.theurgy.content.principle.SulfurAspect;
+import com.klikli_dev.theurgy.content.recipe.FindTarget;
 import com.klikli_dev.theurgy.content.recipe.result.RecipeResult;
+import com.klikli_dev.theurgy.registry.BlockTagRegistry;
 import com.klikli_dev.theurgy.registry.ItemRegistry;
 import com.klikli_dev.theurgy.registry.RecipeTypeRegistry;
 import com.mojang.serialization.JsonOps;
@@ -20,6 +22,8 @@ import net.minecraft.resources.Identifier;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStackTemplate;
 import net.minecraft.world.item.Items;
+import net.minecraft.world.level.block.Blocks;
+import net.neoforged.neoforge.common.Tags;
 
 import java.util.HashMap;
 import java.util.Map;
@@ -93,11 +97,15 @@ public class SignatureIncubationRecipeProvider extends JsonRecipeProvider {
         this.makeRecipe(Items.COAL,
                 IncubationSignature.of(SaltDomain.STRATA, MercuryTier.CRUDE,
                         SulfurAspect.CALORIC, 1, SulfurAspect.FIXATIVE, 1),
-                100);
+                100, FindTarget.ofTag(Tags.Blocks.ORES_COAL));
         this.makeRecipe(Items.REDSTONE,
                 IncubationSignature.of(SaltDomain.STRATA, MercuryTier.CRUDE,
                         SulfurAspect.CALORIC, 2),
-                100);
+                100, FindTarget.ofTag(Tags.Blocks.ORES_REDSTONE));
+        this.makeRecipe(ItemRegistry.CRYSTALLIZED_LAVA.get(),
+                IncubationSignature.of(SaltDomain.STRATA, MercuryTier.CRUDE,
+                        SulfurAspect.CALORIC, 2, SulfurAspect.FIXATIVE, 1),
+                120);
         this.makeRecipe(Items.GLOWSTONE_DUST,
                 IncubationSignature.of(SaltDomain.STRATA, MercuryTier.REFINED,
                         SulfurAspect.CALORIC, 1, SulfurAspect.SOLAR, 2),
@@ -111,19 +119,19 @@ public class SignatureIncubationRecipeProvider extends JsonRecipeProvider {
         this.makeRecipe(Items.COPPER_INGOT,
                 IncubationSignature.of(SaltDomain.METALLIC, MercuryTier.CRUDE,
                         SulfurAspect.FIXATIVE, 2),
-                100);
+                100, FindTarget.ofTag(Tags.Blocks.ORES_COPPER));
         this.makeRecipe(Items.IRON_INGOT,
                 IncubationSignature.of(SaltDomain.METALLIC, MercuryTier.CRUDE,
                         SulfurAspect.FIXATIVE, 3),
-                120);
+                120, FindTarget.ofTag(Tags.Blocks.ORES_IRON));
         this.makeRecipe(ItemRegistry.ZINC_INGOT.get(),
                 IncubationSignature.of(SaltDomain.METALLIC, MercuryTier.CRUDE,
                         SulfurAspect.FIXATIVE, 1, SulfurAspect.VITREOUS, 1),
-                100);
+                100, FindTarget.ofTag(BlockTagRegistry.ZINC_ORES));
         this.makeRecipe(Items.GOLD_INGOT,
                 IncubationSignature.of(SaltDomain.METALLIC, MercuryTier.REFINED,
                         SulfurAspect.SOLAR, 2, SulfurAspect.FIXATIVE, 1),
-                140);
+                140, FindTarget.ofTag(Tags.Blocks.ORES_GOLD));
         this.makeRecipe(ItemRegistry.BRASS_INGOT.get(),
                 IncubationSignature.of(SaltDomain.METALLIC, MercuryTier.REFINED,
                         SulfurAspect.CALORIC, 1, SulfurAspect.SOLAR, 1, SulfurAspect.FIXATIVE, 1),
@@ -133,32 +141,36 @@ public class SignatureIncubationRecipeProvider extends JsonRecipeProvider {
         this.makeRecipe(Items.QUARTZ,
                 IncubationSignature.of(SaltDomain.CRYSTALLINE, MercuryTier.CRUDE,
                         SulfurAspect.VITREOUS, 1),
-                100);
+                100, FindTarget.ofBlock(Blocks.NETHER_QUARTZ_ORE));
         this.makeRecipe(Items.LAPIS_LAZULI,
                 IncubationSignature.of(SaltDomain.CRYSTALLINE, MercuryTier.CRUDE,
                         SulfurAspect.VITREOUS, 2),
-                100);
+                100, FindTarget.ofTag(Tags.Blocks.ORES_LAPIS));
         this.makeRecipe(Items.EMERALD,
                 IncubationSignature.of(SaltDomain.CRYSTALLINE, MercuryTier.REFINED,
                         SulfurAspect.FERMENTATIVE, 1, SulfurAspect.VITREOUS, 2),
-                140);
+                140, FindTarget.ofTag(Tags.Blocks.ORES_EMERALD));
         this.makeRecipe(Items.DIAMOND,
                 IncubationSignature.of(SaltDomain.CRYSTALLINE, MercuryTier.SUBLIMATED,
                         SulfurAspect.FIXATIVE, 2, SulfurAspect.VITREOUS, 3),
-                200);
+                200, FindTarget.ofTag(Tags.Blocks.ORES_DIAMOND));
 
         // Aetheric (tier 4) — netherite
         this.makeRecipe(Items.NETHERITE_INGOT,
                 IncubationSignature.of(SaltDomain.AETHERIC, MercuryTier.SUBLIMATED,
                         SulfurAspect.CALORIC, 2, SulfurAspect.FIXATIVE, 2, SulfurAspect.UMBRAL, 3),
-                240);
+                240, FindTarget.ofTag(Tags.Blocks.ORES_NETHERITE_SCRAP));
     }
 
     private void makeRecipe(Item result, IncubationSignature signature, int time) {
-        this.makeRecipe(result, 1, signature, time);
+        this.makeRecipe(result, 1, signature, time, null);
     }
 
-    private void makeRecipe(Item result, int count, IncubationSignature signature, int time) {
+    private void makeRecipe(Item result, IncubationSignature signature, int time, FindTarget target) {
+        this.makeRecipe(result, 1, signature, time, target);
+    }
+
+    private void makeRecipe(Item result, int count, IncubationSignature signature, int time, FindTarget target) {
         Identifier id = this.modLoc(this.name(result));
         Identifier previous = this.seenSignatures.putIfAbsent(signature, id);
         if (previous != null) {
@@ -168,10 +180,13 @@ public class SignatureIncubationRecipeProvider extends JsonRecipeProvider {
             );
         }
 
-        var recipe = new Builder(RecipeResult.of(new ItemStackTemplate(result, count)))
+        var builder = new Builder(RecipeResult.of(new ItemStackTemplate(result, count)))
                 .signature(signature)
-                .time(time)
-                .build();
+                .time(time);
+        if (target != null) {
+            builder.target(target);
+        }
+        var recipe = builder.build();
 
         this.recipeConsumer.accept(id, recipe);
     }
@@ -184,6 +199,11 @@ public class SignatureIncubationRecipeProvider extends JsonRecipeProvider {
 
         public Builder signature(IncubationSignature signature) {
             this.recipe.add("signature", IncubationSignature.CODEC.encodeStart(JsonOps.INSTANCE, signature).getOrThrow());
+            return this.getThis();
+        }
+
+        public Builder target(FindTarget target) {
+            this.recipe.add("target", FindTarget.CODEC.encodeStart(JsonOps.INSTANCE, target).getOrThrow());
             return this.getThis();
         }
     }

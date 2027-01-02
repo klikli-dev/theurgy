@@ -7,9 +7,10 @@ package com.klikli_dev.theurgy.content.apparatus.multiblock.hud;
 import com.klikli_dev.theurgy.config.ClientConfig;
 import com.klikli_dev.theurgy.content.apparatus.multiblock.ApparatusBlock;
 import com.klikli_dev.theurgy.content.apparatus.multiblock.crucible.CrucibleBlock;
+import com.klikli_dev.theurgy.content.apparatus.multiblock.axle.AxleBlock;
 import com.klikli_dev.theurgy.content.apparatus.multiblock.gearbox.GearboxBlock;
 import com.klikli_dev.theurgy.content.apparatus.multiblock.handcrank.HandCrankBlock;
-import com.klikli_dev.theurgy.content.apparatus.multiblock.incubation.SulfurRegulatorBlock;
+import com.klikli_dev.theurgy.content.apparatus.multiblock.incubation.RegulatorBlock;
 import com.klikli_dev.theurgy.content.apparatus.multiblock.pipe.ApparatusPipe;
 import com.klikli_dev.theurgy.content.behaviour.logistics.HasWireEndPoint;
 import com.klikli_dev.theurgy.content.apparatus.mercuryflux.MercuryFluxTransporterBlock;
@@ -61,7 +62,7 @@ public class ApparatusHud implements GuiLayer {
 
     public static boolean isApparatusTarget(Block block) {
         return block instanceof ApparatusBlock || block instanceof ApparatusPipe
-                || block instanceof PulleyBlock || block instanceof GearboxBlock
+                || block instanceof PulleyBlock || block instanceof AxleBlock || block instanceof GearboxBlock
                 || block instanceof CrucibleBlock || block instanceof HandCrankBlock
                 || block instanceof MercuryFluxTransporterBlock || block instanceof MercuryFluxReceiverBlock
                 || block instanceof HasWireEndPoint;
@@ -134,7 +135,7 @@ public class ApparatusHud implements GuiLayer {
             snapshot.blocker().ifPresent(blocker ->
                     rows.add(ApparatusInfoRow.colored(blocker, ApparatusInfoRow.WARNING_COLOR)));
             if (isRegulator) {
-                addRegulatorStatusAndHints(rows, snapshot, true);
+                addRegulatorStatusAndHints(rows, snapshot, true, level, pos);
             } else {
                 rows.add(ApparatusInfoRow.colored(Component.translatable("theurgy.apparatus.hud.debug_hint"), ApparatusInfoRow.NEUTRAL_COLOR));
             }
@@ -144,10 +145,12 @@ public class ApparatusHud implements GuiLayer {
             snapshot.blocker().ifPresent(blocker ->
                     rows.add(ApparatusInfoRow.colored(blocker, ApparatusInfoRow.PROBLEM_COLOR)));
             if (isRegulator) {
-                addRegulatorStatusAndHints(rows, snapshot, true);
+                addRegulatorStatusAndHints(rows, snapshot, true, level, pos);
             } else {
                 snapshot.part().status().ifPresent(status ->
                         rows.add(ApparatusInfoRow.colored(status, ApparatusInfoRow.NEUTRAL_COLOR)));
+                snapshot.part().extra().ifPresent(extra ->
+                        rows.add(ApparatusInfoRow.colored(extra, ApparatusInfoRow.NEUTRAL_COLOR)));
                 rows.add(ApparatusInfoRow.colored(Component.translatable("theurgy.apparatus.hud.debug_hint"), ApparatusInfoRow.NEUTRAL_COLOR));
             }
         } else {
@@ -162,10 +165,14 @@ public class ApparatusHud implements GuiLayer {
                 ));
             }
             if (isRegulator) {
-                addRegulatorStatusAndHints(rows, snapshot, false);
+                addRegulatorStatusAndHints(rows, snapshot, false, level, pos);
             } else {
                 snapshot.part().status().ifPresent(status ->
                         rows.add(ApparatusInfoRow.colored(status, ApparatusInfoRow.NEUTRAL_COLOR)));
+                snapshot.part().extra().ifPresent(extra ->
+                        rows.add(ApparatusInfoRow.colored(extra, ApparatusInfoRow.NEUTRAL_COLOR)));
+                snapshot.part().rows().forEach(row ->
+                        rows.add(ApparatusInfoRow.colored(row.text(), row.color())));
             }
             snapshot.blocker().ifPresent(blocker ->
                     rows.add(ApparatusInfoRow.colored(blocker, ApparatusInfoRow.WARNING_COLOR)));
@@ -216,24 +223,27 @@ public class ApparatusHud implements GuiLayer {
     }
 
     private static boolean isRegulator(@Nullable Level level, @Nullable BlockPos pos) {
-        return level != null && pos != null && level.getBlockState(pos).getBlock() instanceof SulfurRegulatorBlock;
+        return level != null && pos != null && level.getBlockState(pos).getBlock() instanceof RegulatorBlock;
     }
 
-    private static void addRegulatorStatusAndHints(List<ApparatusInfoRow> rows, ApparatusHudSnapshot snapshot, boolean includeDebugHint) {
+    private static void addRegulatorStatusAndHints(List<ApparatusInfoRow> rows, ApparatusHudSnapshot snapshot,
+                                                   boolean includeDebugHint, @Nullable Level level, @Nullable BlockPos pos) {
         snapshot.part().status().ifPresent(status ->
                 rows.add(ApparatusInfoRow.colored(status, ApparatusInfoRow.TEXT_COLOR)));
-        rows.add(ApparatusInfoRow.colored(
-                Component.translatable("theurgy.apparatus.incubation.hud.regulator_hint.set"),
-                ApparatusInfoRow.HINT_COLOR));
-        rows.add(ApparatusInfoRow.colored(
-                Component.translatable("theurgy.apparatus.incubation.hud.regulator_hint.dial"),
-                ApparatusInfoRow.HINT_COLOR));
-        rows.add(ApparatusInfoRow.colored(
-                Component.translatable("theurgy.apparatus.incubation.hud.regulator_hint.clear"),
-                ApparatusInfoRow.HINT_COLOR));
+        String prefix = "theurgy.apparatus.incubation.hud.regulator_hint";
+        List<String> suffixes = List.of("set", "dial", "clear");
+        if (level != null && pos != null && level.getBlockState(pos).getBlock() instanceof RegulatorBlock regulator) {
+            prefix = regulator.hudHintPrefix();
+            suffixes = regulator.hudHintSuffixes();
+        }
+        for (String suffix : suffixes) {
+            rows.add(ApparatusInfoRow.colored(
+                    Component.translatable(prefix + "." + suffix),
+                    ApparatusInfoRow.HINT_COLOR));
+        }
         if (includeDebugHint) {
             rows.add(ApparatusInfoRow.colored(
-                    Component.translatable("theurgy.apparatus.incubation.hud.regulator_hint.debug"),
+                    Component.translatable(prefix + ".debug"),
                     ApparatusInfoRow.HINT_COLOR));
         }
     }

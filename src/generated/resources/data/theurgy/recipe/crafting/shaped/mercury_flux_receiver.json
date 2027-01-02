@@ -3,7 +3,7 @@
   "category": "misc",
   "key": {
     "g": "#c:ingots/gold",
-    "m": "#theurgy:alchemical_mercuries",
+    "m": "#theurgy:principle_mercuries",
     "s": "#c:stones"
   },
   "pattern": [

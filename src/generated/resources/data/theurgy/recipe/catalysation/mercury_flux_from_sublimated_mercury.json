@@ -1,0 +1,7 @@
+{
+  "type": "theurgy:catalysation",
+  "category": "misc",
+  "ingredient": "theurgy:sublimated_mercury",
+  "mercuryFluxPerTick": 20,
+  "totalMercuryFlux": 12800
+}

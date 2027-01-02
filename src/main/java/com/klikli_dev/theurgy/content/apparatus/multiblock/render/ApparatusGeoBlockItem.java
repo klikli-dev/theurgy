@@ -16,14 +16,17 @@ import com.geckolib.renderer.base.RenderPassInfo;
 import com.geckolib.renderer.layer.builtin.AutoGlowingGeoLayer;
 import com.geckolib.util.GeckoLibUtil;
 import com.google.common.base.Suppliers;
+import com.klikli_dev.theurgy.content.apparatus.multiblock.incubation.SelectorItemIconLayer;
 import net.minecraft.client.renderer.rendertype.RenderType;
 import net.minecraft.client.renderer.rendertype.RenderTypes;
 import net.minecraft.resources.Identifier;
 import net.minecraft.world.item.BlockItem;
+import net.minecraft.world.item.Item;
 import net.minecraft.world.level.block.Block;
 import org.jspecify.annotations.NonNull;
 import org.jspecify.annotations.Nullable;
 
+import java.util.Map;
 import java.util.Set;
 import java.util.function.Consumer;
 import java.util.function.Supplier;
@@ -39,6 +42,7 @@ public class ApparatusGeoBlockItem extends BlockItem implements GeoItem {
     private final boolean translucent;
     private final float scale;
     private final Set<String> hiddenBones;
+    private final Map<String, Float> boneRotations;
     private final @Nullable Consumer<GeoItemRenderer<ApparatusGeoBlockItem>> rendererCustomizer;
 
     public ApparatusGeoBlockItem(
@@ -73,17 +77,42 @@ public class ApparatusGeoBlockItem extends BlockItem implements GeoItem {
             Set<String> hiddenBones,
             @Nullable Consumer<GeoItemRenderer<ApparatusGeoBlockItem>> rendererCustomizer
     ) {
+        this(block, properties, modelSupplier, alwaysGlowing, translucent, scale, hiddenBones, Map.of(), rendererCustomizer);
+    }
+
+    public ApparatusGeoBlockItem(
+            Block block,
+            Properties properties,
+            Supplier<GeoModel<ApparatusGeoBlockItem>> modelSupplier,
+            boolean alwaysGlowing,
+            boolean translucent,
+            float scale,
+            Set<String> hiddenBones,
+            Map<String, Float> boneRotations,
+            @Nullable Consumer<GeoItemRenderer<ApparatusGeoBlockItem>> rendererCustomizer
+    ) {
         super(block, properties);
         this.modelSupplier = modelSupplier;
         this.alwaysGlowing = alwaysGlowing;
         this.translucent = translucent;
         this.scale = scale;
         this.hiddenBones = hiddenBones;
+        this.boneRotations = boneRotations;
         this.rendererCustomizer = rendererCustomizer;
     }
 
     public static ApparatusGeoBlockItem simple(Block block, Properties properties, String name) {
         return new ApparatusGeoBlockItem(block, properties, () -> ApparatusGeoModel.single(name), false, false);
+    }
+
+    /**
+     * Selector item: shows a sample principle icon on the icon panel of the item model, so the salt and mercury
+     * selectors can be told apart in the inventory.
+     */
+    public static ApparatusGeoBlockItem selector(Block block, Properties properties, String name, Item sampleIconItem) {
+        return new ApparatusGeoBlockItem(block, properties, () -> ApparatusGeoModel.single(name), false, false, 1.0F,
+                Set.of(), Map.of(),
+                r -> r.withRenderLayer(new SelectorItemIconLayer<>(r, sampleIconItem)));
     }
 
     public static ApparatusGeoBlockItem glowing(Block block, Properties properties, String name) {
@@ -129,7 +158,8 @@ public class ApparatusGeoBlockItem extends BlockItem implements GeoItem {
                         ApparatusGeoBlockItem.this.alwaysGlowing,
                         ApparatusGeoBlockItem.this.translucent,
                         ApparatusGeoBlockItem.this.scale,
-                        ApparatusGeoBlockItem.this.hiddenBones
+                        ApparatusGeoBlockItem.this.hiddenBones,
+                        ApparatusGeoBlockItem.this.boneRotations
                 );
                 if (ApparatusGeoBlockItem.this.rendererCustomizer != null) {
                     ApparatusGeoBlockItem.this.rendererCustomizer.accept(r);
@@ -147,12 +177,14 @@ public class ApparatusGeoBlockItem extends BlockItem implements GeoItem {
     private static class ApparatusGeoItemRenderer extends GeoItemRenderer<ApparatusGeoBlockItem> {
         private final boolean translucent;
         private final Set<String> hiddenBones;
+        private final Map<String, Float> boneRotations;
 
         private ApparatusGeoItemRenderer(GeoModel<ApparatusGeoBlockItem> model, boolean alwaysGlowing, boolean translucent,
-                                         float scale, Set<String> hiddenBones) {
+                                         float scale, Set<String> hiddenBones, Map<String, Float> boneRotations) {
             super(model);
             this.translucent = translucent;
             this.hiddenBones = hiddenBones;
+            this.boneRotations = boneRotations;
             if (scale != 1.0F) {
                 this.withScale(scale);
             }
@@ -167,6 +199,8 @@ public class ApparatusGeoBlockItem extends BlockItem implements GeoItem {
             for (String bone : this.hiddenBones) {
                 snapshots.ifPresent(bone, snapshot -> snapshot.skipRender(true));
             }
+            this.boneRotations.forEach((bone, rotationRad) ->
+                    snapshots.ifPresent(bone, snapshot -> snapshot.setRotZ(rotationRad)));
         }
 
         @Override

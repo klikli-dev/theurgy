@@ -5,6 +5,7 @@
 package com.klikli_dev.theurgy.content.apparatus.multiblock.gearbox;
 
 import com.klikli_dev.theurgy.content.apparatus.multiblock.motion.belt.Belts;
+import com.klikli_dev.theurgy.content.apparatus.multiblock.motion.relay.MotionRelayBlock;
 import com.klikli_dev.theurgy.content.apparatus.multiblock.pulley.PulleyBlock;
 import com.klikli_dev.theurgy.content.apparatus.multiblock.pulley.PulleyDiagnostics;
 import com.klikli_dev.theurgy.content.apparatus.multiblock.pulley.PulleyHost;
@@ -33,10 +34,15 @@ import org.jetbrains.annotations.Nullable;
  * A gearbox is not an apparatus part: it never joins a pipe network. Touching an engine or a machine without a pulley
  * transfers nothing. Its pulleys drop with it, and each of their belts drops once, see {@link #affectNeighborsAfterRemoval}.
  */
-public class GearboxBlock extends Block implements EntityBlock, PulleyHost {
+public class GearboxBlock extends Block implements EntityBlock, PulleyHost, MotionRelayBlock {
 
     public GearboxBlock(Properties properties) {
         super(properties);
+    }
+
+    @Override
+    public int openFaceMask(BlockState state) {
+        return ALL_FACES;
     }
 
     @Override

@@ -13,5 +13,8 @@
     "mercury": "refined",
     "salt": "crystalline"
   },
+  "target": {
+    "tag": "c:ores/emerald"
+  },
   "time": 140
 }

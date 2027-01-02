@@ -1,0 +1,25 @@
+{
+  "format_version": "1.8.0",
+  "animations": {
+    "animation.selector.off": {
+      "loop": true,
+      "animation_length": 1.0,
+      "bones": {}
+    },
+    "animation.selector.start": {
+      "loop": "hold_on_last_frame",
+      "animation_length": 0.4,
+      "bones": {}
+    },
+    "animation.selector.on": {
+      "loop": true,
+      "animation_length": 2.0,
+      "bones": {}
+    },
+    "animation.selector.stop": {
+      "loop": "hold_on_last_frame",
+      "animation_length": 0.4,
+      "bones": {}
+    }
+  }
+}

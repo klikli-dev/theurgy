@@ -12,5 +12,8 @@
     "mercury": "crude",
     "salt": "metallic"
   },
+  "target": {
+    "tag": "c:ores/copper"
+  },
   "time": 100
 }

@@ -18,6 +18,7 @@ import com.klikli_dev.theurgy.content.apparatus.multiblock.crucible.CrucibleBloc
 import com.klikli_dev.theurgy.content.apparatus.multiblock.crucible.CrucibleBlockEntity;
 import com.klikli_dev.theurgy.content.apparatus.multiblock.crystallizer.CrystallizerRenderer;
 import com.klikli_dev.theurgy.content.apparatus.multiblock.digestionvessel.DigestionVesselRenderer;
+import com.klikli_dev.theurgy.content.apparatus.multiblock.divination.DivinationCradleRenderer;
 import com.klikli_dev.theurgy.content.apparatus.multiblock.catalysation.ExcitationCoilRenderer;
 import com.klikli_dev.theurgy.content.apparatus.multiblock.exaltation.AludelRenderer;
 import com.klikli_dev.theurgy.content.apparatus.multiblock.fermenter.FermenterRenderer;
@@ -39,8 +40,12 @@ import com.klikli_dev.theurgy.content.apparatus.multiblock.incubation.MercuryVes
 import com.klikli_dev.theurgy.content.apparatus.multiblock.incubation.SulfurVesselRenderer;
 import com.klikli_dev.theurgy.content.apparatus.multiblock.incubation.SaltVesselRenderer;
 import com.klikli_dev.theurgy.content.apparatus.multiblock.incubation.SulfurRegulatorRenderer;
+import com.klikli_dev.theurgy.content.apparatus.multiblock.incubation.SaltSelectorRenderer;
+import com.klikli_dev.theurgy.content.apparatus.multiblock.incubation.MercurySelectorRenderer;
+import com.klikli_dev.theurgy.content.apparatus.multiblock.incubation.RegulatorBlock;
 import com.klikli_dev.theurgy.content.apparatus.multiblock.pelican.PelicanVesselRenderer;
 import com.klikli_dev.theurgy.content.apparatus.multiblock.pipe.render.BrassPipeRenderer;
+import com.klikli_dev.theurgy.content.apparatus.multiblock.axle.AxleRenderer;
 import com.klikli_dev.theurgy.content.apparatus.multiblock.pulley.PulleyRenderer;
 import com.klikli_dev.theurgy.content.apparatus.multiblock.reformation.ReformationStillRenderer;
 import com.klikli_dev.theurgy.content.apparatus.multiblock.render.ApparatusGeoBlockRenderer;
@@ -58,6 +63,9 @@ import com.klikli_dev.theurgy.content.apparatus.incubator.render.IncubatorSulfur
 import com.klikli_dev.theurgy.content.apparatus.liquefactioncauldron.render.LiquefactionCauldronRenderer;
 import com.klikli_dev.theurgy.content.apparatus.logistics.LogisticsConnectorKind;
 import com.klikli_dev.theurgy.content.apparatus.logistics.render.LogisticsConnectorRenderer;
+import com.klikli_dev.theurgy.content.apparatus.logisticsconnectionnode.render.LogisticsConnectionNodeRenderer;
+import com.klikli_dev.theurgy.content.apparatus.logisticsmercuryfluxconnector.render.LogisticsMercuryFluxConnectorRenderer;
+import com.klikli_dev.theurgy.content.apparatus.logisticsconnectionnode.LogisticsConnectionNodeBlock;
 import com.klikli_dev.theurgy.content.apparatus.logisticsnexus.render.LogisticsNexusRenderer;
 import com.klikli_dev.theurgy.content.apparatus.mercurycapacitor.MercuryCapacitorBlock;
 import com.klikli_dev.theurgy.content.apparatus.mercurycapacitor.render.MercuryCapacitorRenderer;
@@ -186,6 +194,9 @@ public class Theurgy {
         NeoForge.EVENT_BUS.addListener(TooltipHandler::onItemTooltipEvent);
         NeoForge.EVENT_BUS.addListener(Logistics::onLevelUnload);
         NeoForge.EVENT_BUS.addListener(Wires::onLevelUnload);
+        NeoForge.EVENT_BUS.addListener(LogisticsConnectionNodeBlock::onChunkLoad);
+        NeoForge.EVENT_BUS.addListener(LogisticsConnectionNodeBlock::onServerTick);
+        NeoForge.EVENT_BUS.addListener(LogisticsConnectionNodeBlock::onServerStopped);
         NeoForge.EVENT_BUS.addListener(WireSync.get()::onChunkWatch);
         NeoForge.EVENT_BUS.addListener(WireSync.get()::onChunkUnWatch);
         NeoForge.EVENT_BUS.addListener(WireSync.get()::onServerTick);
@@ -203,6 +214,7 @@ public class Theurgy {
         NeoForge.EVENT_BUS.addListener(EventPriority.NORMAL, true, BlockEvent.NeighborNotifyEvent.class, BeltRules::onNeighborNotify);
         NeoForge.EVENT_BUS.addListener(TheurgyRecipeManager.get()::onDatapackSync);
         NeoForge.EVENT_BUS.addListener(PyromanticBrazierBlock::onRightClickBlock);
+        NeoForge.EVENT_BUS.addListener(RegulatorBlock::onRightClickBlock);
 
         if (FMLEnvironment.getDist() == Dist.CLIENT) {
             PolyMeshGeoLoader.register();
@@ -386,8 +398,8 @@ public class Theurgy {
                     context -> new LogisticsConnectorRenderer<>(LogisticsConnectorKind.ITEM));
             event.registerBlockEntityRenderer(BlockEntityRegistry.LOGISTICS_FLUID_CONNECTOR.get(),
                     context -> new LogisticsConnectorRenderer<>(LogisticsConnectorKind.FLUID));
-            event.registerBlockEntityRenderer(BlockEntityRegistry.LOGISTICS_MERCURY_FLUX_CONNECTOR.get(),
-                    context -> new LogisticsConnectorRenderer<>(LogisticsConnectorKind.FLUX));
+            event.registerBlockEntityRenderer(BlockEntityRegistry.LOGISTICS_CONNECTION_NODE.get(), LogisticsConnectionNodeRenderer::new);
+            event.registerBlockEntityRenderer(BlockEntityRegistry.LOGISTICS_MERCURY_FLUX_CONNECTOR.get(), LogisticsMercuryFluxConnectorRenderer::new);
             event.registerBlockEntityRenderer(BlockEntityRegistry.DIGESTION_VAT.get(), DigestionVatRenderer::new);
             event.registerBlockEntityRenderer(BlockEntityRegistry.MERCURY_CAPACITOR.get(), MercuryCapacitorRenderer::new);
             event.registerBlockEntityRenderer(BlockEntityRegistry.MERCURY_FLUX_BATTERY.get(), MercuryFluxBatteryRenderer::new);
@@ -416,6 +428,7 @@ public class Theurgy {
             event.registerBlockEntityRenderer(BlockEntityRegistry.SAL_AMMONIAC_CONDENSER.get(), SalAmmoniacCondenserRenderer::new);
             event.registerBlockEntityRenderer(BlockEntityRegistry.INCUBATION_PEDESTAL.get(), IncubationPedestalRenderer::new);
             event.registerBlockEntityRenderer(BlockEntityRegistry.INCUBATION_CHAMBER.get(), IncubationChamberRenderer::new);
+            event.registerBlockEntityRenderer(BlockEntityRegistry.DIVINATION_CRADLE.get(), DivinationCradleRenderer::new);
             event.registerBlockEntityRenderer(BlockEntityRegistry.DIGESTION_VESSEL.get(), DigestionVesselRenderer::new);
             event.registerBlockEntityRenderer(BlockEntityRegistry.FERMENTER.get(), FermenterRenderer::new);
             event.registerBlockEntityRenderer(BlockEntityRegistry.ALUDEL.get(), AludelRenderer::new);
@@ -425,6 +438,8 @@ public class Theurgy {
             event.registerBlockEntityRenderer(BlockEntityRegistry.MERCURY_VESSEL.get(), MercuryVesselRenderer::new);
             event.registerBlockEntityRenderer(BlockEntityRegistry.SULFUR_VESSEL.get(), SulfurVesselRenderer::new);
             event.registerBlockEntityRenderer(BlockEntityRegistry.SULFUR_REGULATOR.get(), SulfurRegulatorRenderer::new);
+            event.registerBlockEntityRenderer(BlockEntityRegistry.SALT_SELECTOR.get(), SaltSelectorRenderer::new);
+            event.registerBlockEntityRenderer(BlockEntityRegistry.MERCURY_SELECTOR.get(), MercurySelectorRenderer::new);
             event.registerBlockEntityRenderer(BlockEntityRegistry.COAGULATION_MOLD.get(), ctx -> new ApparatusGeoBlockRenderer<CoagulationMoldBlockEntity>(
                     ctx, ApparatusGeoModel.single("coagulation_mold"),
                     be -> be.getBlockState().getValue(CoagulationMoldBlock.ACTIVE), false, false, false));
@@ -433,6 +448,7 @@ public class Theurgy {
             event.registerBlockEntityRenderer(BlockEntityRegistry.CENTRIFUGE_CHAMBER.get(), ctx -> ApparatusGeoBlockRenderer.simple(ctx, "centrifuge_chamber"));
             event.registerBlockEntityRenderer(BlockEntityRegistry.CENTRIFUGE_CAP.get(), ctx -> ApparatusGeoBlockRenderer.simple(ctx, "centrifuge_cap"));
             event.registerBlockEntityRenderer(BlockEntityRegistry.PULLEY.get(), ctx -> new PulleyRenderer<>(ctx, "pulley", true));
+        event.registerBlockEntityRenderer(BlockEntityRegistry.AXLE.get(), AxleRenderer::new);
         event.registerBlockEntityRenderer(BlockEntityRegistry.GEARBOX.get(), ctx -> ApparatusGeoBlockRenderer.simple(ctx, "gearbox_axles"));
                 event.registerBlockEntityRenderer(BlockEntityRegistry.BRASS_PIPE.get(), BrassPipeRenderer::new);
         }

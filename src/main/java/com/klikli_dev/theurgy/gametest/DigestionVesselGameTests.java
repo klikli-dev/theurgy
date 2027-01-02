@@ -38,6 +38,7 @@ import net.minecraft.world.item.Items;
 import net.minecraft.world.item.crafting.RecipeHolder;
 import net.minecraft.world.level.GameType;
 import net.minecraft.world.level.block.Blocks;
+import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.material.Fluids;
 import net.minecraft.world.level.storage.TagValueInput;
 import net.minecraft.world.level.storage.TagValueOutput;
@@ -842,6 +843,70 @@ public class DigestionVesselGameTests {
         state.useWithoutItem(helper.getLevel(), player, frontHit);
         helper.assertTrue(t1.getTargetDomain() == null && t2.getTargetDomain() == null,
                 "Sneak + empty-hand front click must clear target on all towers");
+        helper.succeed();
+    }
+
+    private static Component vesselHudStatus(GameTestHelper helper) {
+        ApparatusHudSnapshot hud = ApparatusHudSnapshot.gather(helper.getLevel(), helper.absolutePos(VESSEL_POS));
+        return hud.part().status().orElse(Component.empty());
+    }
+
+    /** 24. The HUD always shows the digestion target salt (or none), on valid, blocked, invalid and incomplete vessels. */
+    public static void targetSaltAlwaysInHud(GameTestHelper helper) {
+        buildRig(helper, false, false);
+        DigestionVesselBlockEntity vessel = helper.getBlockEntity(VESSEL_POS, DigestionVesselBlockEntity.class);
+        vessel.rescan();
+        ApparatusNetwork scan = vessel.getLastScan();
+        helper.assertTrue(vessel.evaluate(scan).valid(), "Setup rig must be a valid digestion vessel");
+
+        // Unset target is shown too.
+        Component noneStatus = vesselHudStatus(helper);
+        helper.assertTrue(noneStatus.getString().equals("No target salt set"),
+                "HUD must say that no target salt is set, got: " + noneStatus.getString());
+
+        // Valid vessel: target salt is shown.
+        vessel.setTargetDomain(SaltDomain.STRATA);
+        vessel.rescan();
+        ApparatusHudSnapshot validHud = ApparatusHudSnapshot.gather(helper.getLevel(), helper.absolutePos(VESSEL_POS));
+        helper.assertTrue(validHud.valid(), "Setup rig must have a valid HUD");
+        String strataName = Component.translatable(SaltDomain.STRATA.translationKey()).getString();
+        helper.assertTrue(validHud.part().status().isPresent()
+                        && validHud.part().status().get().getString().contains(strataName),
+                "Valid vessel HUD must show the target salt, got: " + validHud.part().status());
+
+        // Blocked (valid but no water) still shows the target salt plus the blocker.
+        ApparatusHudSnapshot blockedHud = ApparatusHudSnapshot.gather(helper.getLevel(), helper.absolutePos(VESSEL_POS));
+        helper.assertTrue(blockedHud.valid() && blockedHud.blocker().isPresent(),
+                "Dry vessel must be valid but blocked");
+        helper.assertTrue(blockedHud.part().status().isPresent()
+                        && blockedHud.part().status().get().getString().contains(strataName),
+                "Blocked vessel HUD must still show the target salt, got: " + blockedHud.part().status());
+
+        // Invalid (missing collector) still shows the target salt.
+        BlockState collectorState = helper.getBlockState(COLLECTOR_POS);
+        helper.setBlock(COLLECTOR_POS, Blocks.AIR);
+        vessel.rescan();
+        ApparatusNetwork invalidScan = vessel.getLastScan();
+        helper.assertTrue(!vessel.evaluate(invalidScan).valid(), "Missing collector must make the vessel invalid");
+        ApparatusHudSnapshot invalidHud = ApparatusHudSnapshot.gather(helper.getLevel(), helper.absolutePos(VESSEL_POS));
+        helper.assertTrue(!invalidHud.valid(), "Invalid vessel HUD must report invalid");
+        helper.assertTrue(invalidHud.part().status().isPresent()
+                        && invalidHud.part().status().get().getString().contains(strataName),
+                "Invalid vessel HUD must still show the target salt, got: " + invalidHud.part().status());
+        helper.setBlock(COLLECTOR_POS, collectorState);
+
+        // Incomplete (only the vessel remains) still shows the target salt.
+        for (BlockPos pos : List.of(PIPE_1, PIPE_2, PIPE_3, HEATER_POS, BOILER_POS, TANK_POS,
+                PELICAN_VESSEL_POS, PELICAN_SIPHON_POS)) {
+            helper.setBlock(pos, Blocks.AIR);
+        }
+        helper.setBlock(PIPE_1.above(), Blocks.AIR);
+        vessel.rescan();
+        ApparatusHudSnapshot incompleteHud = ApparatusHudSnapshot.gather(helper.getLevel(), helper.absolutePos(VESSEL_POS));
+        helper.assertTrue(!incompleteHud.valid(), "Incomplete vessel HUD must report invalid");
+        helper.assertTrue(incompleteHud.part().status().isPresent()
+                        && incompleteHud.part().status().get().getString().contains(strataName),
+                "Incomplete vessel HUD must still show the target salt, got: " + incompleteHud.part().status());
         helper.succeed();
     }
 }

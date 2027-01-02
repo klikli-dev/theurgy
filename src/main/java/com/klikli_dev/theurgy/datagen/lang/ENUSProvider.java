@@ -183,7 +183,7 @@ public class ENUSProvider extends AbstractModonomiconLanguageProvider implements
         this.add(TheurgyConstants.I18n.JEI.SIGNATURE_INCUBATION_HEAT_CRUDE, "Heat: any heater");
         this.add(TheurgyConstants.I18n.JEI.SIGNATURE_INCUBATION_HEAT_REFINED, "Heat: bellows or Mercurial Heater");
         this.add(TheurgyConstants.I18n.JEI.SIGNATURE_INCUBATION_HEAT_SUBLIMATED, "Heat: Mercurial Heater + Flux Coil");
-        this.add(TheurgyConstants.I18n.JEI.SIGNATURE_INCUBATION_YIELD, "%s%% base, +%s%% Pelican, +%s%% Mold");
+        this.add(TheurgyConstants.I18n.JEI.SIGNATURE_INCUBATION_YIELD, "%s%% base, +%s%% Pelican, +%s%% Mold with REFINED heat (half on crude)");
         this.add(TheurgyConstants.I18n.JEI.SIGNATURE_INCUBATION_SLOT_SALT, "Salt Vessel");
         this.add(TheurgyConstants.I18n.JEI.SIGNATURE_INCUBATION_SLOT_MERCURY, "Mercury Vessel");
         this.add(TheurgyConstants.I18n.JEI.SIGNATURE_INCUBATION_SLOT_REGULATOR, "Regulator: %s, dial %s (sulfur goes in a Sulfur Vessel)");
@@ -193,6 +193,15 @@ public class ENUSProvider extends AbstractModonomiconLanguageProvider implements
         this.add(TheurgyConstants.I18n.JEI.SULFUR_REFORMATION_STEPS, "Steps: %s");
         this.add(TheurgyConstants.I18n.JEI.SULFUR_REFORMATION_TIME, "Time: %ss");
         this.add(TheurgyConstants.I18n.JEI.SULFUR_REFORMATION_FLUX, "Flux: %s");
+        this.add(TheurgyConstants.I18n.JEI.CRUCIBLE_CATEGORY, "Crucible");
+        this.add(TheurgyConstants.I18n.JEI.CRUCIBLE_HEAT_HEADER, "Yield by heat (unground):");
+        this.add(TheurgyConstants.I18n.JEI.CRUCIBLE_HEAT_FIRE_LAVA, "Fire/Campfire %s%% \u00b7 Lava %s%%");
+        this.add(TheurgyConstants.I18n.JEI.CRUCIBLE_HEAT_HEATER_REFINED, "Heater %s%% \u00b7 Refined %s%%");
+        this.add(TheurgyConstants.I18n.JEI.CRUCIBLE_HEAT_SUBLIMATED, "Sublimated %s%%");
+        this.add(TheurgyConstants.I18n.JEI.CRUCIBLE_GRINDER_BONUS, "Grinder (ground ore only): +%s%%");
+        this.add(TheurgyConstants.I18n.JEI.CRUCIBLE_AIDS, "Aids (ground ore only): +%s%% Salt, +%s%% Crude Mercury");
+        this.add(TheurgyConstants.I18n.JEI.CRUCIBLE_CAP, "Hard cap: %s%%");
+        this.add(TheurgyConstants.I18n.JEI.CRUCIBLE_FIXED_YIELD, "Fixed yield: %s%% (unaffected by heat, Grinder or aids)");
 
         this.add("config.jade.plugin_theurgy.mercury_flux", "Theurgy Mercury Flux");
 
@@ -274,6 +283,7 @@ public class ENUSProvider extends AbstractModonomiconLanguageProvider implements
         this.add("theurgy.apparatus.role.sal_ammoniac_condenser", "Sal Ammoniac Condenser");
         this.add("theurgy.apparatus.role.incubation_chamber", "Incubation Chamber");
         this.add("theurgy.apparatus.role.incubation_pedestal", "Incubation Pedestal");
+        this.add("theurgy.apparatus.role.divination_cradle", "Divination Cradle");
         this.add("theurgy.apparatus.role.digestion_vessel", "Digestion Vessel");
         this.add("theurgy.apparatus.role.fermenter", "Fermenter");
         this.add("theurgy.apparatus.role.aludel", "Aludel");
@@ -282,6 +292,8 @@ public class ENUSProvider extends AbstractModonomiconLanguageProvider implements
         this.add("theurgy.apparatus.role.mercury_vessel", "Mercury Vessel");
         this.add("theurgy.apparatus.role.sulfur_vessel", "Sulfur Vessel");
         this.add("theurgy.apparatus.role.sulfur_regulator", "Sulfur Regulator");
+        this.add("theurgy.apparatus.role.salt_selector", "Salt Selector");
+        this.add("theurgy.apparatus.role.mercury_selector", "Mercury Selector");
         this.add("theurgy.apparatus.role.coagulation_mold", "Coagulation Mold");
         this.add("theurgy.apparatus.role.flux_coil", "Flux Coil");
         this.add("theurgy.apparatus.role.mercury_flux_battery", "Mercury Flux Battery");
@@ -298,9 +310,18 @@ public class ENUSProvider extends AbstractModonomiconLanguageProvider implements
         this.add("theurgy.apparatus.catalysation.hint.ground_bonus", "A powered grinder pre-grinds items for more speed and +%s%% mercury flux.");
         this.add("theurgy.apparatus.machine.sal_ammoniac_accumulator", "Sal Ammoniac Apparatus");
         this.add("theurgy.apparatus.machine.incubation_chamber", "Incubation Apparatus");
+        this.add("theurgy.apparatus.machine.divination_cradle", "Divination Cradle");
+        this.add("theurgy.apparatus.divination_cradle.status.no_rod", "Insert a divination rod.");
+        this.add("theurgy.apparatus.divination_cradle.status.unknown_signature", "No recipe has this signature.");
+        this.add("theurgy.apparatus.divination_cradle.status.nothing_to_find", "Nothing to find for this signature.");
+        this.add("theurgy.apparatus.divination_cradle.status.tier_too_low", "The rod tier is too low to attune to %s.");
+        this.add("theurgy.apparatus.divination_cradle.status.not_allowed", "The rod cannot be attuned to %s.");
+        this.add("theurgy.apparatus.divination_cradle.status.attuning", "Attuning to %s (%s%%)");
+        this.add("theurgy.apparatus.divination_cradle.status.attuned", "Attuned to %s");
         this.add("theurgy.apparatus.machine.digestion_vessel", "Digestion Apparatus");
         this.add("theurgy.apparatus.digestion.jei.crystallizer", "Needs Crystallizer");
         this.add("theurgy.apparatus.digestion.status.target", "Target salt: %s");
+        this.add("theurgy.apparatus.digestion.status.none", "No target salt set");
         this.add("theurgy.apparatus.digestion.target_cleared", "Target salt cleared.");
         this.add("theurgy.apparatus.digestion.status.parts", "Towers: %s, Pelicans: %s, Crystallizers: %s");
         this.add("theurgy.apparatus.digestion.blocked.no_target", "No target salt selected. Right-click the front with an empty hand.");
@@ -342,20 +363,35 @@ public class ENUSProvider extends AbstractModonomiconLanguageProvider implements
         this.add("theurgy.apparatus.incubation.hud.regulator_unset", "No sulfur type set");
         this.add("theurgy.apparatus.incubation.hud.vessel", "%s, %s stored");
         this.add("theurgy.apparatus.incubation.hud.regulator", "%s × %s");
-        this.add("theurgy.apparatus.incubation.hud.regulator_hint.set", "Right-click with sulfur: set type");
-        this.add("theurgy.apparatus.incubation.hud.regulator_hint.dial", "Right-click front with empty hand: change parts");
-        this.add("theurgy.apparatus.incubation.hud.regulator_hint.clear", "Sneak + right-click with empty hand: clear type");
-        this.add("theurgy.apparatus.incubation.hud.regulator_hint.debug", "Right-click side with empty hand: debug");
+        this.add("theurgy.apparatus.incubation.hud.regulator_hint.set", "Right-click centre frame: cycle sulfur");
+        this.add("theurgy.apparatus.incubation.hud.regulator_hint.dial", "Right-click elsewhere: change parts");
+        this.add("theurgy.apparatus.incubation.hud.regulator_hint.clear", "Sneak + right-click: clear sulfur");
+        this.add("theurgy.apparatus.incubation.hud.regulator_hint.debug", "Sneak + right-click while unset: debug");
+        this.add("theurgy.apparatus.incubation.hud.salt_selector_unset", "No salt type set");
+        this.add("theurgy.apparatus.incubation.hud.salt_selector", "%s");
+        this.add("theurgy.apparatus.incubation.hud.salt_selector_hint.cycle", "Right-click: cycle salt");
+        this.add("theurgy.apparatus.incubation.hud.salt_selector_hint.clear", "Sneak + right-click: clear salt");
+        this.add("theurgy.apparatus.incubation.hud.salt_selector_hint.debug", "Sneak + right-click while unset: debug");
+        this.add("theurgy.apparatus.incubation.hud.mercury_selector_unset", "No mercury type set");
+        this.add("theurgy.apparatus.incubation.hud.mercury_selector", "%s");
+        this.add("theurgy.apparatus.incubation.hud.mercury_selector_hint.cycle", "Right-click: cycle mercury");
+        this.add("theurgy.apparatus.incubation.hud.mercury_selector_hint.clear", "Sneak + right-click: clear mercury");
+        this.add("theurgy.apparatus.incubation.hud.mercury_selector_hint.debug", "Sneak + right-click while unset: debug");
         this.add("theurgy.apparatus.incubation.diagnostic.target", "Target: %s (%s%% yield)");
         this.add("theurgy.apparatus.incubation.diagnostic.no_recipe_yield", "Nothing has this signature (%s%% yield)");
         this.add("theurgy.apparatus.incubation.hint.pelican", "Tip: Add a pelican pair for +%s%% yield.");
         this.add("theurgy.apparatus.incubation.hint.mold", "Tip: Add a coagulation mold for +%s%% yield.");
-        this.add("theurgy.apparatus.incubation.blocked.too_many_salt_vessels", "Too many salt vessels (%s, expected 1).");
-        this.add("theurgy.apparatus.incubation.blocked.too_many_mercury_vessels", "Too many mercury vessels (%s, expected 1).");
+        this.add("theurgy.apparatus.incubation.hint.hotter_heat", "Tip: Hotter heat (Mercurial Heater or powered bellows) gives more mold yield.");
         this.add("theurgy.apparatus.incubation.blocked.too_many_regulators", "Too many sulfur regulators (%s, max %s).");
-        this.add("theurgy.apparatus.incubation.blocked.salt_unset", "Salt vessel is unset.");
-        this.add("theurgy.apparatus.incubation.blocked.mercury_unset", "Mercury vessel is unset.");
+        this.add("theurgy.apparatus.incubation.blocked.too_many_salt_selectors", "Too many salt selectors (%s, expected 1).");
+        this.add("theurgy.apparatus.incubation.blocked.too_many_mercury_selectors", "Too many mercury selectors (%s, expected 1).");
+        this.add("theurgy.apparatus.incubation.blocked.missing_salt_selector", "Missing salt selector.");
+        this.add("theurgy.apparatus.incubation.blocked.missing_mercury_selector", "Missing mercury selector.");
+        this.add("theurgy.apparatus.incubation.blocked.salt_selector_unset", "Salt selector is unset.");
+        this.add("theurgy.apparatus.incubation.blocked.mercury_selector_unset", "Mercury selector is unset.");
         this.add("theurgy.apparatus.incubation.blocked.no_regulators", "Missing sulfur regulator.");
+        this.add("theurgy.apparatus.incubation.blocked.no_salt_vessel", "No salt vessel for %s.");
+        this.add("theurgy.apparatus.incubation.blocked.no_mercury_vessel", "No mercury vessel for %s.");
         this.add("theurgy.apparatus.incubation.blocked.no_sulfur_vessel", "No sulfur vessel for %s.");
         this.add("theurgy.apparatus.incubation.blocked.regulator_unset", "A sulfur regulator is unset.");
         this.add("theurgy.apparatus.incubation.blocked.duplicate_aspect", "Duplicate sulfur aspect: %s.");
@@ -379,6 +415,8 @@ public class ENUSProvider extends AbstractModonomiconLanguageProvider implements
         this.add("theurgy.apparatus.sal_ammoniac.blocked.tank_full", "Separation is done, but the sal ammoniac accumulators are full.");
         this.add("theurgy.apparatus.sal_ammoniac.evaporant_fallback", "evaporant");
         this.add("theurgy.apparatus.pelican.rejected.no_recipe", "%s cannot be circulated in the Pelican.");
+        this.add("theurgy.apparatus.tank.rejected.wrong_fluid", "The Tank already holds a different fluid.");
+        this.add("theurgy.apparatus.tank.rejected.no_room", "The Tank does not have enough room for that.");
         this.add("theurgy.apparatus.motion.centrifuge_motor.no_motion", "Centrifuge Motor at (%s) has no motion (needs a Steam Engine, Mercurial Engine or wound Hand Crank).");
         this.add("theurgy.apparatus.machine.calcination_kiln", "Calcination Kiln Apparatus");
         this.add("theurgy.apparatus.machine.crucible", "Crucible Apparatus");
@@ -476,8 +514,8 @@ public class ENUSProvider extends AbstractModonomiconLanguageProvider implements
         this.add("theurgy.apparatus.hud.error.motion.switched_off", "Engine is switched off by redstone.");
         this.add("theurgy.apparatus.pulley.load", "Load: %s%%.");
         this.add("theurgy.apparatus.pulley.belts", "Drive belts: %s of %s.");
-        this.add("theurgy.apparatus.pulley.group", "Group: %s of %s units supplied (%s%%).");
-        this.add("theurgy.apparatus.motion.engine_group", "Engine at (%s) drives a group that supplies %s of %s units (%s%%).");
+        this.add("theurgy.apparatus.pulley.group", "Connected machines: %s of %s motion units supplied (%s%%).");
+        this.add("theurgy.apparatus.motion.engine_group", "Engine at (%s) drives connected machines: %s of %s motion units supplied (%s%%).");
         this.add("theurgy.apparatus.hud.error.motion.no_fuel", "Engine has no fuel.");
         this.add("theurgy.apparatus.hud.error.motion.hand_crank_unwound", "Hand Crank is unwound.");
         this.add("theurgy.apparatus.hud.part.powered", "Powered");
@@ -505,6 +543,11 @@ public class ENUSProvider extends AbstractModonomiconLanguageProvider implements
         this.add("theurgy.apparatus.grinder.rejected.no_recipe", "%s cannot be ground.");
         this.add("theurgy.apparatus.grinder.rejected.crucible", "%s cannot be ground for the Crucible.");
         this.add("theurgy.apparatus.crucible.rejected.no_recipe", "%s cannot be refined or alloyed in the Crucible.");
+        this.add("theurgy.apparatus.crucible.heat.fire", "Fire/Campfire");
+        this.add("theurgy.apparatus.crucible.heat.lava", "Lava");
+        this.add("theurgy.apparatus.crucible.heat.crude", "Heater (Crude)");
+        this.add("theurgy.apparatus.crucible.heat.refined", "Refined");
+        this.add("theurgy.apparatus.crucible.heat.sublimated", "Sublimated");
         this.add("theurgy.apparatus.crucible.status.no_heat", "No heat below (needs fire, lit campfire, lava, or a Heater).");
         this.add("theurgy.apparatus.crucible.status.heater_no_fuel", "Heater below has no fuel.");
         this.add("theurgy.apparatus.crucible.status.output_full", "Output is full.");
@@ -513,15 +556,26 @@ public class ENUSProvider extends AbstractModonomiconLanguageProvider implements
         this.add("theurgy.apparatus.crucible.status.waiting_grind", "Waiting for the Grinder to grind raw ore.");
         this.add("theurgy.apparatus.crucible.status.waiting_grind_no_power", "Waiting for the Grinder to grind raw ore: no power.");
         this.add("theurgy.apparatus.crucible.status.waiting_grind_busy", "Waiting for the Grinder to grind raw ore: the Grinder is busy.");
-        this.add("theurgy.apparatus.hud.crucible.waiting_grind", "Waiting for Grinder (200% yield).");
-        this.add("theurgy.apparatus.hud.crucible.waiting_grind_no_power", "Waiting for Grinder (no power, 200% yield).");
-        this.add("theurgy.apparatus.hud.crucible.waiting_grind_busy", "Waiting for Grinder (busy, 200% yield).");
+        this.add("theurgy.apparatus.hud.crucible.waiting_grind", "Waiting for Grinder.");
+        this.add("theurgy.apparatus.hud.crucible.waiting_grind_no_power", "Waiting for Grinder (no power).");
+        this.add("theurgy.apparatus.hud.crucible.waiting_grind_busy", "Waiting for Grinder (busy).");
         this.add("theurgy.apparatus.hud.crucible.no_heat", "No heat source below.");
         this.add("theurgy.apparatus.hud.crucible.heater_no_fuel", "Heater below has no fuel.");
         this.add("theurgy.apparatus.hud.crucible.output_full", "Output full.");
-        this.add("theurgy.apparatus.hud.crucible.working", "Refining (%s%% yield).");
-        this.add("theurgy.apparatus.hud.crucible.working_ground", "Refining ground ore (%s%% yield).");
+        this.add("theurgy.apparatus.hud.crucible.working", "Refining.");
+        this.add("theurgy.apparatus.hud.crucible.working_ground", "Refining ground ore.");
         this.add("theurgy.apparatus.hud.crucible.idle", "Idle.");
+        this.add("theurgy.apparatus.hud.crucible.heat", "Heat: %s");
+        this.add("theurgy.apparatus.hud.crucible.heat.none", "none");
+        this.add("theurgy.apparatus.hud.crucible.yield", "Yield: %s%%");
+        this.add("theurgy.apparatus.hud.crucible.yield_none", "Yield: \u2014");
+        this.add("theurgy.apparatus.hud.crucible.aids", "Aids: %s, %s");
+        this.add("theurgy.apparatus.hud.crucible.aid.name.salt", "Salt");
+        this.add("theurgy.apparatus.hud.crucible.aid.name.mercury", "Crude Mercury");
+        this.add("theurgy.apparatus.hud.crucible.aid.ready_helps", "%s ready (+%s%%)");
+        this.add("theurgy.apparatus.hud.crucible.aid.ready_idle", "%s ready (no effect)");
+        this.add("theurgy.apparatus.hud.crucible.aid.missing_helps", "%s missing (would help)");
+        this.add("theurgy.apparatus.hud.crucible.aid.missing_idle", "%s missing");
         this.add("theurgy.hand_crank.needs_socket", "The Wind-Up Hand Crank attaches to a horizontal drive socket of a machine, gearbox or engine.");
         this.add("theurgy.apparatus.hand_crank.status.unwound", "Unwound \u2014 hold right-click to wind.");
         this.add("theurgy.apparatus.hand_crank.status.driving", "Driving: %ss / %ss remaining.");
@@ -667,6 +721,7 @@ public class ENUSProvider extends AbstractModonomiconLanguageProvider implements
 
     private void addSubtitles() {
         this.add(Theurgy.MODID + ".subtitle.tuning_fork", "Using Divination Rod");
+        this.add(Theurgy.MODID + ".subtitle.divination_cradle_resonate", "Divination Cradle Resonates");
     }
 
     private void addMessages() {
@@ -714,14 +769,8 @@ public class ENUSProvider extends AbstractModonomiconLanguageProvider implements
 
         this.addBlock(BlockRegistry.DISTILLER, "Mercury Distiller");
         this.addTooltip(BlockRegistry.DISTILLER.get()::asItem,
-                "A device to extract Alchemical Mercury from Items.",
-                "Mercury represents the \"energy\" of an object. It has applications both as an energy source and as a catalyst.",
-                this.f(
-                        """
-                                Place this on top of a heating device such as a Pyromantic Brazier.
-                                {0} with ingredients to add them to the distiller for processing.
-                                """,
-                        this.green("Right-Click")));
+                "A legacy device formerly used to extract Alchemical Mercury from Items.",
+                "It no longer has any recipes. Use the Distillation Chamber to extract Crude Mercury from matter.");
 
         this.addBlock(BlockRegistry.INCUBATOR, "Incubator");
         this.addTooltip(BlockRegistry.INCUBATOR.get()::asItem,
@@ -773,10 +822,13 @@ public class ENUSProvider extends AbstractModonomiconLanguageProvider implements
         this.addBlock(BlockRegistry.SAL_AMMONIAC_CONDENSER, "Sal Ammoniac Condenser");
         this.addBlock(BlockRegistry.INCUBATION_PEDESTAL, "Incubation Pedestal");
         this.addBlock(BlockRegistry.INCUBATION_CHAMBER, "Incubation Chamber");
+        this.addBlock(BlockRegistry.DIVINATION_CRADLE, "Divination Cradle");
         this.addBlock(BlockRegistry.SALT_VESSEL, "Salt Vessel");
         this.addBlock(BlockRegistry.MERCURY_VESSEL, "Mercury Vessel");
         this.addBlock(BlockRegistry.SULFUR_VESSEL, "Sulfur Vessel");
         this.addBlock(BlockRegistry.SULFUR_REGULATOR, "Sulfur Regulator");
+        this.addBlock(BlockRegistry.SALT_SELECTOR, "Salt Selector");
+        this.addBlock(BlockRegistry.MERCURY_SELECTOR, "Mercury Selector");
         this.addBlock(BlockRegistry.COAGULATION_MOLD, "Coagulation Mold");
         this.addBlock(BlockRegistry.FLUX_COIL, "Flux Coil");
         this.addTooltip(BlockRegistry.SAL_AMMONIAC_CONDENSER.get()::asItem,
@@ -796,22 +848,22 @@ public class ENUSProvider extends AbstractModonomiconLanguageProvider implements
 
         this.addBlock(BlockRegistry.MERCURY_CATALYST, "Legacy Mercury Catalyst");
         this.addTooltip(BlockRegistry.MERCURY_CATALYST.get()::asItem,
-                "The legacy single-block catalyst. Converts mercury from its crystal form into its flux form at 20 flux/tick.",
+                "The legacy single-block catalyst. Converts Crude, Refined or Sublimated Mercury into its flux form at 20 flux/tick.",
                 "Mercury in flux form is pure energy and may be used as an energy source for certain processes.",
                 this.f("""
-                                {0} with mercury shards to add them to the catalyst.
-                                They will be slowly consumed to fill the internal energy storage of the catalyst with mercury flux.
+                                {0} with Crude, Refined or Sublimated Mercury to add it to the catalyst.
+                                It will be slowly consumed to fill the internal energy storage of the catalyst with mercury flux.
                                 For a faster multiblock generator, build the Mercury Catalyst with Excitation Coils and Mercury Flux Batteries.
                                 """,
                         this.green("Right-Click")));
 
         this.addBlock(BlockRegistry.EXCITATION_COIL, "Excitation Coil");
         this.addTooltip(BlockRegistry.EXCITATION_COIL.get()::asItem,
-                "Converts a mercury shard into 800 flux at 40 flux/tick, twice the legacy catalyst, and beams it to a linked Mercury Flux Receiver.",
+                "Converts Crude Mercury into 800 flux (Refined 3200, Sublimated 12800) at 40 flux/tick, twice the legacy catalyst, and beams it to a linked Mercury Flux Receiver.",
                 "Works standalone or piped to more coils and an optional powered Grinder (+25% flux and faster conversion).",
                 this.f("""
                                 {0} with a Mercurial Wand to link the coil to a Mercury Flux Receiver (for example on a battery).
-                                {1} with mercury shards (or use hoppers) to insert them; {2} the front with an empty hand to take waiting input out.
+                                {1} with Crude, Refined or Sublimated Mercury (or use hoppers) to insert it; {2} the front with an empty hand to take waiting input out.
                                 """, this.green("Right-Click"), this.green("Right-Click"), this.green("Right-Click")));
 
         this.addBlock(BlockRegistry.MERCURY_CAPACITOR, "Mercury Capacitor");
@@ -891,7 +943,7 @@ public class ENUSProvider extends AbstractModonomiconLanguageProvider implements
                 "Buffers 200 mercury flux and pushes 80 every 2 ticks (40 per tick). It respects redstone, back-pressures when the machine is full, and never accepts flux back from the attached machine.",
                 this.f("""
                                 Place it against the side of a machine you want to feed, then link a transmitter, relay or excitation coil to it using a Mercurial Wand.
-                                Suitable sides: heater and flux coil flanges, any horizontal pedestal side, battery input faces not linked to another battery, or any side whose capability accepts flux.
+                                Suitable sides: mercurial heater and flux coil flanges, any horizontal pedestal side, battery input faces not linked to another battery, or any side whose capability accepts flux.
                                 """,
                         this.green("Right-Click"))
         );
@@ -957,14 +1009,16 @@ public class ENUSProvider extends AbstractModonomiconLanguageProvider implements
         this.addBlock(BlockRegistry.CRUCIBLE, "Crucible");
         this.addTooltip(BlockRegistry.CRUCIBLE.get()::asItem,
                 "Performs the whole Work crudely in one pot: impurities burn off and the principles reunite unseen.",
-                "Heat it from below with fire, a lit campfire, lava, or a Heater (all at the same slow speed). Refines raw ore at 150% yield and alloys copper and zinc into Alchemical Brass. With a connected Grinder, raw ore put into the Crucible waits for the Grinder and is ground first for 200% yield; without a connected Grinder it refines directly at 150%.",
+                "Heat it from below: fire or campfire gives 125% ore yield, lava 140%, a Heater 150%, refined heat 175% and sublimated heat 200% (all at the same slow speed). A connected Grinder grounds ore first for +50%; smelting aids from connected Salt and Mercury Vessels add +25% each on ground ore, up to 250%. Aids are taken automatically when a ground ore job starts. Alloys such as copper and zinc keep their fixed yield whatever the heat.",
                 this.f("""
-                                {0} with raw ore, copper, or zinc to insert it.
+                                {0} with raw ore, copper or zinc to insert it.
                                 {1} with an empty hand to retrieve finished ingots or waiting inputs.
                                 {2} or pipes insert through the top or sides and extract finished ingots from below.
                                 """, this.green("Right-Click"), this.green("Right-Click"), this.green("Hoppers")));
         this.addBlock(BlockRegistry.CRYSTALLIZER, "Crystallizer");
         this.addBlock(BlockRegistry.TANK, "Tank");
+        this.addTooltip(BlockRegistry.TANK.get()::asItem,
+                "Stores fluid for an apparatus. Right-click with Crystallized Water or Crystallized Lava, or insert them with automation from any side, to liquefy each into a bucket of fluid.");
         this.addBlock(BlockRegistry.STEAM_ENGINE, "Steam Engine");
         this.addBlock(BlockRegistry.MERCURIAL_ENGINE, "Mercurial Engine");
         this.addBlock(BlockRegistry.MERCURIAL_ENGINE_PEDESTAL, "Mercurial Engine Pedestal");
@@ -973,7 +1027,7 @@ public class ENUSProvider extends AbstractModonomiconLanguageProvider implements
         this.addBlock(BlockRegistry.GRINDER, "Grinder");
         this.addTooltip(BlockRegistry.GRINDER.get()::asItem,
                 "Grinds raw ore for an apparatus.",
-                "Connect it with a Brass Pipe to the side of a Crucible to raise its ore yield to 200%, or to the other machines that use a Grinder. Feed items through the top or a hopper, and drive it with a pulley and belt or a Hand Crank mounted directly on its drive socket.",
+                "Connect it with a Brass Pipe to the side of a Crucible to grind its ore first for +50% ore yield (up to the 250% cap with heat and smelting aids from connected vessels), or to the other machines that use a Grinder. Feed items through the top or a hopper, and drive it with a pulley and belt or a Hand Crank mounted directly on its drive socket.",
                 this.f("""
                                 {0} with an item to insert it.
                                 {1} with an empty hand to take items back.
@@ -988,6 +1042,7 @@ public class ENUSProvider extends AbstractModonomiconLanguageProvider implements
                                 {1} to inspect remaining wind time.
                                 """, this.green("Right-Click"), this.green("Shift + Right-Click")));
         this.addBlock(BlockRegistry.PULLEY, "Pulley");
+        this.addBlock(BlockRegistry.AXLE, "Axle");
         this.addBlock(BlockRegistry.GEARBOX, "Gearbox");
         this.addBlock(BlockRegistry.PUMP, "Pump");
         this.addBlock(BlockRegistry.COLLECTOR, "Collector");
@@ -1525,12 +1580,10 @@ public class ENUSProvider extends AbstractModonomiconLanguageProvider implements
         );
 
         var sulfurAttunedDivinationRodUsage = this.f("""
-                        {0} the rod with a type of Alchemical Sulfur to attune the rod to it.
-                        {1} to let the rod search for blocks.
-                        {2} after a successful search to let the rod show the last found block without consuming durability.
+                        {0} and hold to let the rod search for blocks.
+                        {1} after a successful search to let the rod show the last found block without consuming durability.
                         """,
-                this.green("Craft"),
-                this.green("Right-Click and hold"),
+                this.green("Right-Click"),
                 this.green("Right-Click without holding")
         );
 
@@ -1575,29 +1628,29 @@ public class ENUSProvider extends AbstractModonomiconLanguageProvider implements
         this.addItem(ItemRegistry.SULFUR_ATTUNED_DIVINATION_ROD_ABUNDANT, "Divination Rod: Abundant Materials");
         this.add(ItemRegistry.SULFUR_ATTUNED_DIVINATION_ROD_ABUNDANT.get().getDescriptionId() + ".linked", "Divination Rod: Abundant Materials %s");
         this.addTooltip(ItemRegistry.SULFUR_ATTUNED_DIVINATION_ROD_ABUNDANT,
-                "A divination rod attuned to find abundant materials by crafting it with an abundant alchemical sulfur.",
-                "This type of divination rod is crafted pre-attuned to find blocks of the a specific type.",
+                "A legacy divination rod pre-attuned to find abundant materials.",
+                "It can no longer be crafted; existing rods keep working.",
                 sulfurAttunedDivinationRodUsage);
 
         this.addItem(ItemRegistry.SULFUR_ATTUNED_DIVINATION_ROD_COMMON, "Divination Rod: Common Materials");
         this.add(ItemRegistry.SULFUR_ATTUNED_DIVINATION_ROD_COMMON.get().getDescriptionId() + ".linked", "Divination Rod: Common Materials %s");
         this.addTooltip(ItemRegistry.SULFUR_ATTUNED_DIVINATION_ROD_COMMON,
-                "A divination rod attuned to find common materials by crafting it with a common alchemical sulfur.",
-                "This type of divination rod is crafted pre-attuned to find blocks of the a specific type.",
+                "A legacy divination rod pre-attuned to find common materials.",
+                "It can no longer be crafted; existing rods keep working.",
                 sulfurAttunedDivinationRodUsage);
 
         this.addItem(ItemRegistry.SULFUR_ATTUNED_DIVINATION_ROD_RARE, "Divination Rod: Rare Materials");
         this.add(ItemRegistry.SULFUR_ATTUNED_DIVINATION_ROD_RARE.get().getDescriptionId() + ".linked", "Divination Rod: Rare Materials %s");
         this.addTooltip(ItemRegistry.SULFUR_ATTUNED_DIVINATION_ROD_RARE,
-                "A divination rod attuned to find rare materials by crafting it with a rare alchemical sulfur.",
-                "This type of divination rod is crafted pre-attuned to find blocks of the a specific type.",
+                "A legacy divination rod pre-attuned to find rare materials.",
+                "It can no longer be crafted; existing rods keep working.",
                 sulfurAttunedDivinationRodUsage);
 
         this.addItem(ItemRegistry.SULFUR_ATTUNED_DIVINATION_ROD_PRECIOUS, "Divination Rod: Precious Materials");
         this.add(ItemRegistry.SULFUR_ATTUNED_DIVINATION_ROD_PRECIOUS.get().getDescriptionId() + ".linked", "Divination Rod: Precious Materials %s");
         this.addTooltip(ItemRegistry.SULFUR_ATTUNED_DIVINATION_ROD_PRECIOUS,
-                "A divination rod attuned to find precious materials by crafting it with a precious alchemical sulfur.",
-                "This type of divination rod is crafted pre-attuned to find blocks of the a specific type.",
+                "A legacy divination rod pre-attuned to find precious materials.",
+                "It can no longer be crafted; existing rods keep working.",
                 sulfurAttunedDivinationRodUsage);
 
         this.addItem(ItemRegistry.AMETHYST_DIVINATION_ROD, "Divination Rod: Amethyst");
@@ -1678,12 +1731,16 @@ public class ENUSProvider extends AbstractModonomiconLanguageProvider implements
         this.addItem(ItemRegistry.DRIVE_BELT, "Drive Belt");
         this.addTooltip(ItemRegistry.DRIVE_BELT, "Links two pulleys for motion. A belt reaches at most 16 blocks and breaks when a block stands in its line. Click one end, then the other.");
         this.addTooltip(BlockRegistry.PULLEY.get()::asItem, "Turns a drive belt around a wheel. Place it on a drive socket of an engine, a machine or any side of a gearbox. Takes one drive belt.");
+        this.addTooltip(BlockRegistry.AXLE.get()::asItem, "Joins two pulleys on one shaft, so motion passes from one belt to another without a gearbox. Attach pulleys to its ends; right-click with an empty hand to turn it.");
         this.addTooltip(BlockRegistry.GEARBOX.get()::asItem, "Passes motion between the pulleys on its sides. Gearboxes that touch face to face act as one.");
         this.add("theurgy.belt.rejected.too_far", "Too far: a drive belt reaches at most 16 blocks.");
         this.add("theurgy.belt.rejected.leans_back", "The belt leans back into its host. Attach the pulley to another side of the block.");
         this.add("theurgy.belt.hint_gearbox", "Attach a pulley to the gearbox first, then link the belt to the pulley.");
         this.add("theurgy.pulley.needs_socket", "A pulley can only be placed on a drive socket.");
         this.add("theurgy.apparatus.gearbox.pulleys", "Pulleys with a drive belt: %s of %s");
+        this.add("theurgy.apparatus.axle.pulleys", "Pulleys with a drive belt: %s of %s");
+        this.add("theurgy.axle.pulley_attached", "Remove the pulley before turning the axle.");
+        this.add("theurgy.belt.hint_axle", "Attach a pulley to an end of the axle first, then link the belt to the pulley.");
         this.add("theurgy.belt.rejected.blocked", "Blocked: something stands in the line between the two pulleys.");
         this.add("theurgy.belt.rejected.full", "Full: this pulley cannot take another drive belt.");
         this.add("theurgy.belt.rejected.same_endpoint", "A pulley cannot be linked to itself.");
@@ -1795,11 +1852,11 @@ public class ENUSProvider extends AbstractModonomiconLanguageProvider implements
 
         this.addItem(ItemRegistry.MERCURY_SHARD, "Mercury Shard");
         this.addExtendedTooltip(ItemRegistry.MERCURY_SHARD,
-                "Mercury shards are small pieces of Mercury in crystalline form. Their main uses are as ingredient in Digestion processes and as an energy source.");
+                "Legacy mercury item from the old Distiller. It can still be consumed by legacy Incubation recipes.");
 
         this.addItem(ItemRegistry.MERCURY_CRYSTAL, "Mercury Crystal");
         this.addExtendedTooltip(ItemRegistry.MERCURY_CRYSTAL,
-                "Mercury crystals are large pieces of Mercury in crystalline form. Their main uses are as ingredient in Digestion processes and as an energy source.");
+                "Legacy mercury item from the old Distiller, kept for existing worlds.");
 
         this.addItem(ItemRegistry.SAL_AMMONIAC_CRYSTAL, "Sal Ammoniac Crystal");
         this.addExtendedTooltip(ItemRegistry.SAL_AMMONIAC_CRYSTAL,
@@ -1830,9 +1887,9 @@ public class ENUSProvider extends AbstractModonomiconLanguageProvider implements
         );
 
         this.addItem(ItemRegistry.CRYSTALLIZED_WATER, "Crystallized Water");
-        this.addTooltip(ItemRegistry.CRYSTALLIZED_WATER, "Water in solid form for easy transportation, and alchemical processing.");
+        this.addTooltip(ItemRegistry.CRYSTALLIZED_WATER, "Water in solid form for easy transportation, and alchemical processing. Right-click a Tank or insert it with a hopper or pipe to liquefy it into a bucket of Water.");
         this.addItem(ItemRegistry.CRYSTALLIZED_LAVA, "Crystallized Lava");
-        this.addTooltip(ItemRegistry.CRYSTALLIZED_LAVA, "Lava in solid form for easy transportation, and alchemical processing.");
+        this.addTooltip(ItemRegistry.CRYSTALLIZED_LAVA, "Lava in solid form for easy transportation, and alchemical processing. Right-click a Tank or insert it with a hopper or pipe to liquefy it into a bucket of Lava.");
     }
 
     protected void addItemAttributes() {
@@ -1883,8 +1940,6 @@ public class ENUSProvider extends AbstractModonomiconLanguageProvider implements
     }
 
     private void addConfigurationTranslations() {
-        this.addConfig("recipes", "Recipe Settings");
-        this.addConfig("sulfurSourceToBlockMapping", "Sulfur Source to Block Mapping");
         this.addConfig("tooltipHandler", "Tooltip Handler Settings");
         this.addConfig("additionalTooltipHandlerNamespaces", "Additional Tooltip Handler Namespaces");
 

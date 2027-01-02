@@ -11,7 +11,8 @@ import com.klikli_dev.theurgy.content.apparatus.multiblock.motion.belt.Belt;
 import com.klikli_dev.theurgy.content.apparatus.multiblock.motion.belt.BeltRules;
 import com.klikli_dev.theurgy.content.apparatus.multiblock.motion.belt.BeltSync;
 import com.klikli_dev.theurgy.content.apparatus.multiblock.motion.belt.Belts;
-import com.klikli_dev.theurgy.content.apparatus.multiblock.gearbox.GearboxBlockEntity;
+import com.klikli_dev.theurgy.content.apparatus.multiblock.motion.relay.MotionRelayBlock;
+import com.klikli_dev.theurgy.content.apparatus.multiblock.motion.relay.MotionRelayBlockEntity;
 import com.klikli_dev.theurgy.content.apparatus.multiblock.pulley.AbstractBeltEndpointBlockEntity;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
@@ -42,23 +43,23 @@ import java.util.WeakHashMap;
 /**
  * Motion groups: the drive belts of a level, joined with the power plants they reach.
  * <p>
- * A group is a set of belt endpoints, joined by belts, by gearbox relays and by plants: all endpoints whose hosts stand in
+ * A group is a set of belt endpoints, joined by belts, by motion relays and by plants: all endpoints whose hosts stand in
  * the same power plant (apparatus network) belong to one group, so a plant is one source of motion, whichever of its
  * engines carries the pulley. Every server tick, each level is ticked once, after all block entities ticked. Per level:
  * <ol>
- *     <li>Groups: the engines of the plants of each group, and its consumers and gearboxes. Only engines in loaded, ticking
+ *     <li>Groups: the engines of the plants of each group, and its consumers and relays. Only engines in loaded, ticking
  *     chunks of complete plants that are not mixed with other machines.</li>
  *     <li>Demand: the sum of the demand of the consumers of the group. Only groups with an engine ask for motion.</li>
  *     <li>Distribution: every switched-on engine runs and burns its idle fuel. The demand is shared by the engines in
  *     proportion to their capacity, limited by the fuel each one can burn this tick; what one engine cannot cover is taken
  *     over by the others, up to their capacity. Each engine then burns its fuel for its share exactly once.</li>
  *     <li>Speed: {@code min(1, supply / demand)} is pushed to all consumers. Running engines turn at that ratio, or at
- *     full speed (1) without demand as soon as at least one engine runs. Pulleys, belts and gearboxes turn at that ratio
+ *     full speed (1) without demand as soon as at least one engine runs. Pulleys, belts and relays turn at that ratio
  *     only along branches carrying power from a supplying engine to a demanding consumer, and stop (0) otherwise.</li>
  *     <li>Engines that belong to no group (no belt, or no valid plant) are settled after the groups, without demand, so every
  *     switched-on engine with a valid plant burns its idle fuel exactly once per tick.</li>
  * </ol>
- * Consumers, endpoints and gearboxes that leave a group (belt cut, host gone, chunk not ticking) get ratio and flow zero on
+ * Consumers, endpoints and relays that leave a group (belt cut, host gone, chunk not ticking) get ratio and flow zero on
  * the next tick, so they never keep a stale speed.
  */
 public final class MotionGroups {
@@ -86,16 +87,16 @@ public final class MotionGroups {
         private long ticks;
         private Map<BlockPos, Set<BlockPos>> adjacency = Map.of();
         /**
-         * The saved attached block of each belt endpoint, see {@link Belts#hostOf}. Used only for gearbox relays; motion
+         * The saved attached block of each belt endpoint, see {@link Belts#hostOf}. Used only for relay blocks; motion
          * machines are resolved live through {@link BeltRules#machineOf}.
          */
         private Map<BlockPos, BlockPos> hosts = Map.of();
         /**
-         * Every gearbox mapped to the key of its relay: gearboxes that touch face to face share one key.
+         * Every relay block mapped to the key of its relay: relay blocks that are open towards each other share one key.
          */
         private Map<BlockPos, BlockPos> relays = Map.of();
         /**
-         * The gearboxes of each relay key.
+         * The relay blocks of each relay key.
          */
         private Map<BlockPos, List<BlockPos>> relayMembers = Map.of();
         private final Map<BlockPos, MotionPool.Result> results = new HashMap<>();
@@ -104,11 +105,11 @@ public final class MotionGroups {
          */
         private final Set<BlockPos> connected = new HashSet<>();
         /**
-         * Consumers, endpoints and gearboxes of groups with at least one running engine, as of the current tick.
+         * Consumers, endpoints and relays of groups with at least one running engine, as of the current tick.
          */
         private final Set<BlockPos> running = new HashSet<>();
         /**
-         * Consumers, endpoints and gearboxes of groups whose engines are all switched off by redstone, as of the current tick.
+         * Consumers, endpoints and relays of groups whose engines are all switched off by redstone, as of the current tick.
          */
         private final Set<BlockPos> offByRedstone = new HashSet<>();
         /**
@@ -121,11 +122,11 @@ public final class MotionGroups {
         private final Set<BlockPos> cranks = new HashSet<>();
         private final Map<BlockPos, CachedBranchFlow> branchCache = new HashMap<>();
         private final Map<Belt, Integer> syncedBeltFlows = new HashMap<>();
-        private final Map<BlockPos, Integer> syncedGearboxFlows = new HashMap<>();
+        private final Map<BlockPos, Integer> syncedRelayFlows = new HashMap<>();
         private final Map<BlockPos, Long> consumerHoldUntil = new HashMap<>();
         private Set<BlockPos> consumers = new HashSet<>();
         private Set<BlockPos> endpoints = new HashSet<>();
-        private Set<BlockPos> gearboxes = new HashSet<>();
+        private Set<BlockPos> relayBlocks = new HashSet<>();
     }
 
     /**
@@ -143,7 +144,7 @@ public final class MotionGroups {
     }
 
     /**
-     * A gearbox relay as a node of the group graph, identified by the lowest gearbox position of the relay.
+     * A motion relay as a node of the group graph, identified by the lowest relay block position of the relay.
      */
     private record RelayNode(BlockPos key) {
     }
@@ -176,7 +177,7 @@ public final class MotionGroups {
     /**
      * Everything one group needs during one tick.
      */
-    private record Group(List<BlockPos> endpoints, List<BlockPos> gearboxes, List<EngineSource> engines,
+    private record Group(List<BlockPos> endpoints, List<BlockPos> relays, List<EngineSource> engines,
                          List<ConsumerSource> consumers, Map<BlockPos, Object> endpointNodes) {
     }
 
@@ -217,7 +218,7 @@ public final class MotionGroups {
         if (state.version != belts.version()) {
             state.adjacency = adjacency(belts);
             state.hosts = hosts(belts, state.adjacency.keySet());
-            state.relays = relays(belts.gearboxes());
+            state.relays = relays(belts.relays());
             state.relayMembers = relayMembers(state.relays);
             state.branchCache.clear();
             state.version = belts.version();
@@ -240,10 +241,10 @@ public final class MotionGroups {
         state.offByRedstone.clear();
         Set<BlockPos> consumers = new HashSet<>();
         Set<BlockPos> endpoints = new HashSet<>();
-        Set<BlockPos> gearboxes = new HashSet<>();
+        Set<BlockPos> relayBlocks = new HashSet<>();
         for (Group group : groups) {
             endpoints.addAll(group.endpoints());
-            gearboxes.addAll(group.gearboxes());
+            relayBlocks.addAll(group.relays());
             for (ConsumerSource consumer : group.consumers()) {
                 consumers.add(consumer.host());
                 if (!group.engines().isEmpty()) {
@@ -285,7 +286,7 @@ public final class MotionGroups {
         Map<BlockPos, MotionPool.Result> results = new HashMap<>();
         Set<BlockPos> handled = new HashSet<>();
         Map<Belt, Integer> desiredBeltFlows = new HashMap<>();
-        Map<BlockPos, Integer> desiredGearboxFlows = new HashMap<>();
+        Map<BlockPos, Integer> desiredRelayFlows = new HashMap<>();
         for (int i = 0; i < groups.size(); i++) {
             Group group = groups.get(i);
             if (group.engines().isEmpty()) {
@@ -293,7 +294,7 @@ public final class MotionGroups {
                 continue;
             }
             double demand = demands.get(i);
-            settle(level, state, group, demand, visualConsumers.get(i), results, handled, desiredBeltFlows, desiredGearboxFlows);
+            settle(level, state, group, demand, visualConsumers.get(i), results, handled, desiredBeltFlows, desiredRelayFlows);
         }
 
         //phase 3: engines that belong to no group run without demand
@@ -311,22 +312,22 @@ public final class MotionGroups {
                 setEndpointFlow(level, pos, 0);
             }
         }
-        for (BlockPos pos : state.gearboxes) {
-            if (!gearboxes.contains(pos)) {
-                setGearboxFlow(level, pos, 0);
+        for (BlockPos pos : state.relayBlocks) {
+            if (!relayBlocks.contains(pos)) {
+                setRelayFlow(level, pos, 0);
             }
         }
 
-        //send one batched packet per watching player containing only belts and gearboxes whose quantized flow changed
+        //send one batched packet per watching player containing only belts and relays whose quantized flow changed
         Map<Belt, Integer> changedBelts = diffFlows(state.syncedBeltFlows, desiredBeltFlows);
-        Map<BlockPos, Integer> changedGearboxes = diffFlows(state.syncedGearboxFlows, desiredGearboxFlows);
-        if (!changedBelts.isEmpty() || !changedGearboxes.isEmpty()) {
-            BeltSync.get().sendMotionFlows(level, changedBelts, changedGearboxes);
+        Map<BlockPos, Integer> changedRelays = diffFlows(state.syncedRelayFlows, desiredRelayFlows);
+        if (!changedBelts.isEmpty() || !changedRelays.isEmpty()) {
+            BeltSync.get().sendMotionFlows(level, changedBelts, changedRelays);
         }
 
         state.consumers = consumers;
         state.endpoints = endpoints;
-        state.gearboxes = gearboxes;
+        state.relayBlocks = relayBlocks;
         state.results.clear();
         state.results.putAll(results);
         state.ticked.clear();
@@ -358,7 +359,7 @@ public final class MotionGroups {
      */
     private static void settle(ServerLevel level, State state, Group group, double demand, Set<BlockPos> visualConsumers,
                                Map<BlockPos, MotionPool.Result> results, Set<BlockPos> handled,
-                               Map<Belt, Integer> desiredBeltFlows, Map<BlockPos, Integer> desiredGearboxFlows) {
+                               Map<Belt, Integer> desiredBeltFlows, Map<BlockPos, Integer> desiredRelayFlows) {
         List<EngineSource> engines = group.engines();
         Distribution distribution = distribute(engines, demand);
         apply(engines, distribution);
@@ -396,7 +397,7 @@ public final class MotionGroups {
             engines.get(i).engine().setSpeed(distribution.runnable()[i] ? engineSpeed : 0);
         }
 
-        //pulleys, belts and gearboxes turn along branches feeding demanding, operating, or recently-active consumers
+        //pulleys, belts and relays turn along branches feeding demanding, operating, or recently-active consumers
         boolean hasDemand = demand > MotionPool.Result.DEMAND_EPSILON;
         double visualSpeed = hasDemand ? ratio : (anyRunning ? 1 : 0);
         Set<Belt> activeBelts = Set.of();
@@ -431,12 +432,12 @@ public final class MotionGroups {
         for (BlockPos endpoint : group.endpoints()) {
             setEndpointFlow(level, endpoint, activeEndpoints.contains(endpoint) ? visualSpeed : 0);
         }
-        for (BlockPos gearbox : group.gearboxes()) {
-            BlockPos relay = state.relays.get(gearbox);
+        for (BlockPos relayBlock : group.relays()) {
+            BlockPos relay = state.relays.get(relayBlock);
             boolean active = relay != null && activeRelays.contains(relay);
-            setGearboxFlow(level, gearbox, active ? visualSpeed : 0);
+            setRelayFlow(level, relayBlock, active ? visualSpeed : 0);
             if (active && flowPercent > 0) {
-                desiredGearboxFlows.put(gearbox, flowPercent);
+                desiredRelayFlows.put(relayBlock, flowPercent);
             }
         }
 
@@ -445,7 +446,7 @@ public final class MotionGroups {
                 state.running.add(consumer.host());
             }
             state.running.addAll(group.endpoints());
-            state.running.addAll(group.gearboxes());
+            state.running.addAll(group.relays());
         }
 
         if (engines.stream().allMatch(engine -> engine.engine().isSwitchedOff())) {
@@ -453,12 +454,12 @@ public final class MotionGroups {
                 state.offByRedstone.add(consumer.host());
             }
             state.offByRedstone.addAll(group.endpoints());
-            state.offByRedstone.addAll(group.gearboxes());
+            state.offByRedstone.addAll(group.relays());
         }
     }
 
     /**
-     * A group without engines gives every consumer ratio zero, and its belts and gearboxes stop.
+     * A group without engines gives every consumer ratio zero, and its belts and relays stop.
      */
     private static void zeroGroup(ServerLevel level, Group group) {
         for (ConsumerSource consumer : group.consumers()) {
@@ -467,8 +468,8 @@ public final class MotionGroups {
         for (BlockPos endpoint : group.endpoints()) {
             setEndpointFlow(level, endpoint, 0);
         }
-        for (BlockPos gearbox : group.gearboxes()) {
-            setGearboxFlow(level, gearbox, 0);
+        for (BlockPos relay : group.relays()) {
+            setRelayFlow(level, relay, 0);
         }
     }
 
@@ -663,8 +664,8 @@ public final class MotionGroups {
             }
         }
 
-        //a pulley on a gearbox joins the relay of its gearbox. The relay is known from the saved topology, so this needs no
-        //loaded chunk, and a pulley on an unloaded gearbox still passes motion
+        //a pulley on a relay block joins the relay. The relay is known from the saved topology, so this needs no
+        //loaded chunk, and a pulley on an unloaded relay still passes motion
         for (BlockPos endpoint : endpoints) {
             BlockPos relay = relayOf(state, endpoint);
             if (relay != null) {
@@ -722,9 +723,9 @@ public final class MotionGroups {
                 }
             }
 
-            List<BlockPos> gearboxes = new ArrayList<>();
+            List<BlockPos> relayBlocks = new ArrayList<>();
             for (BlockPos relay : relays) {
-                gearboxes.addAll(state.relayMembers.getOrDefault(relay, List.of()));
+                relayBlocks.addAll(state.relayMembers.getOrDefault(relay, List.of()));
             }
 
             List<EngineSource> engines = new ArrayList<>();
@@ -780,7 +781,7 @@ public final class MotionGroups {
                 nodeOf.put(endpoint, new EndpointNode(endpoint));
             }
 
-            groups.add(new Group(groupEndpoints, gearboxes, engines, new ArrayList<>(consumers.values()), nodeOf));
+            groups.add(new Group(groupEndpoints, relayBlocks, engines, new ArrayList<>(consumers.values()), nodeOf));
         }
         return groups;
     }
@@ -872,7 +873,7 @@ public final class MotionGroups {
             if (newConsumers.stream().noneMatch(c -> c.host().equals(consumerPos))) {
                 newConsumers.add(new ConsumerSource(consumerPos, consumer, consumerContext));
             }
-            groups.set(target, new Group(existing.endpoints(), existing.gearboxes(), newEngines, newConsumers,
+            groups.set(target, new Group(existing.endpoints(), existing.relays(), newEngines, newConsumers,
                     existing.endpointNodes()));
         }
     }
@@ -989,12 +990,12 @@ public final class MotionGroups {
     }
 
     /**
-     * Groups gearboxes that touch face to face. Each gearbox maps to the lowest position of its group, so the key is the
-     * same for every gearbox of one relay and does not depend on the order they were placed in.
+     * Groups relay blocks that are open towards each other. Each relay block maps to the lowest position of its group, so
+     * the key is the same for every block of one relay and does not depend on the order they were placed in.
      */
-    private static Map<BlockPos, BlockPos> relays(Set<BlockPos> gearboxes) {
+    private static Map<BlockPos, BlockPos> relays(Map<BlockPos, Integer> relayFaces) {
         Map<BlockPos, BlockPos> relays = new HashMap<>();
-        List<BlockPos> sorted = new ArrayList<>(gearboxes);
+        List<BlockPos> sorted = new ArrayList<>(relayFaces.keySet());
         sorted.sort(Comparator.naturalOrder());
         for (BlockPos start : sorted) {
             if (relays.containsKey(start)) {
@@ -1005,9 +1006,12 @@ public final class MotionGroups {
             queue.add(start);
             while (!queue.isEmpty()) {
                 BlockPos current = queue.poll();
+                int currentOpen = relayFaces.getOrDefault(current, 0);
                 for (Direction side : Direction.values()) {
                     BlockPos next = current.relative(side);
-                    if (gearboxes.contains(next) && !relays.containsKey(next)) {
+                    Integer nextOpen = relayFaces.get(next);
+                    if (nextOpen != null && !relays.containsKey(next)
+                            && MotionRelayBlock.connects(currentOpen, nextOpen, side)) {
                         relays.put(next, start);
                         queue.add(next);
                     }
@@ -1018,7 +1022,7 @@ public final class MotionGroups {
     }
 
     /**
-     * @return the gearboxes of each relay key, sorted by position
+     * @return the relay blocks of each relay key, sorted by position
      */
     private static Map<BlockPos, List<BlockPos>> relayMembers(Map<BlockPos, BlockPos> relays) {
         Map<BlockPos, List<BlockPos>> members = new HashMap<>();
@@ -1032,8 +1036,8 @@ public final class MotionGroups {
     }
 
     /**
-     * @return the relay of the gearbox that hosts the endpoint or its pulley stack, or null if the endpoint is not on a
-     * gearbox
+     * @return the relay of the relay block that hosts the endpoint or its pulley stack, or null if the endpoint is not on
+     * a relay block
      */
     private static @Nullable BlockPos relayOf(State state, BlockPos endpoint) {
         BlockPos current = state.hosts.get(endpoint);
@@ -1067,15 +1071,15 @@ public final class MotionGroups {
     }
 
     /**
-     * @return all non-zero synced gearbox flows ({@code 0..100}) inside the given chunk
+     * @return all non-zero synced relay flows ({@code 0..100}) inside the given chunk
      */
-    public static Map<BlockPos, Integer> gearboxFlowsInChunk(LevelReader level, ChunkPos chunkPos) {
+    public static Map<BlockPos, Integer> relayFlowsInChunk(LevelReader level, ChunkPos chunkPos) {
         State state = STATES.get(level);
-        if (state == null || state.syncedGearboxFlows.isEmpty()) {
+        if (state == null || state.syncedRelayFlows.isEmpty()) {
             return Map.of();
         }
         Map<BlockPos, Integer> result = null;
-        for (Map.Entry<BlockPos, Integer> entry : state.syncedGearboxFlows.entrySet()) {
+        for (Map.Entry<BlockPos, Integer> entry : state.syncedRelayFlows.entrySet()) {
             BlockPos pos = entry.getKey();
             if ((pos.getX() >> 4) == chunkPos.x() && (pos.getZ() >> 4) == chunkPos.z()) {
                 if (result == null) {
@@ -1118,16 +1122,16 @@ public final class MotionGroups {
     }
 
     /**
-     * Sets the flow of a gearbox of a relay. A gearbox placed before its block entity existed gets one here, the chunk creates
-     * it on demand.
+     * Sets the flow of a relay block. A relay placed before its block entity existed gets one here, the chunk creates it
+     * on demand.
      */
-    private static void setGearboxFlow(ServerLevel level, BlockPos pos, double flow) {
+    private static void setRelayFlow(ServerLevel level, BlockPos pos, double flow) {
         if (!level.hasChunkAt(pos)) {
             return;
         }
         BlockEntity blockEntity = level.getChunkAt(pos).getBlockEntity(pos, LevelChunk.EntityCreationType.IMMEDIATE);
-        if (blockEntity instanceof GearboxBlockEntity gearbox) {
-            gearbox.setFlow(flow);
+        if (blockEntity instanceof MotionRelayBlockEntity relay) {
+            relay.setFlow(flow);
         }
     }
 

@@ -12,5 +12,8 @@
     "mercury": "crude",
     "salt": "strata"
   },
+  "target": {
+    "tag": "c:ores/redstone"
+  },
   "time": 100
 }

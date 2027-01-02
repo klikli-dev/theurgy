@@ -1,5 +1,4 @@
 {
-  "parent": "theurgy:block/logistics_connector_node",
   "display": {
     "firstperson_lefthand": {
       "rotation": [
@@ -120,5 +119,8 @@
         0.0
       ]
     }
+  },
+  "textures": {
+    "particle": "theurgy:block/logistics_connector"
   }
 }

@@ -12,5 +12,8 @@
     "mercury": "crude",
     "salt": "crystalline"
   },
+  "target": {
+    "block": "minecraft:nether_quartz_ore"
+  },
   "time": 100
 }

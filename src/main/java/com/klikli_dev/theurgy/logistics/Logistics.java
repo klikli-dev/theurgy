@@ -129,6 +129,17 @@ public class Logistics extends SavedData {
         return this.blockPosToNetwork.get(pos);
     }
 
+    public boolean hasConnection(GlobalPos a, GlobalPos b) {
+        return this.graph.hasEdgeConnecting(a, b);
+    }
+
+    public List<GlobalPos> adjacentNodes(GlobalPos pos) {
+        if (!this.graphNodes.contains(pos)) {
+            return List.of();
+        }
+        return new ArrayList<>(this.graph.adjacentNodes(pos));
+    }
+
     public GlobalPos findPairedNexus(GlobalPos pos, UUID nexusId) {
         return this.nexusPairs.get(nexusId).stream()
                 .filter(other -> !other.equals(pos))

@@ -4,7 +4,7 @@
   "key": {
     "B": "theurgy:brass_ingot",
     "C": "#c:ingots/copper",
-    "M": "theurgy:mercury_crystal",
+    "M": "theurgy:crude_mercury",
     "R": "#c:dusts/redstone"
   },
   "pattern": [

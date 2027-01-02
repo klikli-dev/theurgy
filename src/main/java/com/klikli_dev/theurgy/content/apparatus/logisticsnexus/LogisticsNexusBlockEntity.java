@@ -19,6 +19,7 @@ import net.minecraft.core.Direction;
 import net.minecraft.core.GlobalPos;
 import net.minecraft.core.component.DataComponentGetter;
 import net.minecraft.core.component.DataComponentMap;
+import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.state.BlockState;
@@ -60,9 +61,15 @@ public class LogisticsNexusBlockEntity extends BlockEntity implements GeoBlockEn
 
         for (var direction : Direction.values()) {
             var neighborPos = this.getBlockPos().relative(direction);
+            if (!this.level.isLoaded(neighborPos)) {
+                continue;
+            }
             var neighborState = this.level.getBlockState(neighborPos);
             if (neighborState.getBlock() instanceof LogisticsConnectionNodeBlock && neighborState.getValue(LogisticsConnectionNodeBlock.FACING) == direction) {
                 logistics.add(self, GlobalPos.of(this.level.dimension(), neighborPos));
+                if (this.level instanceof ServerLevel serverLevel) {
+                    LogisticsConnectionNodeBlock.updateActiveState(serverLevel, neighborPos);
+                }
             }
         }
     }

@@ -112,7 +112,9 @@ public class TheurgyBlockLootSubProvider extends BlockLootSubProvider {
         this.dropSelf(BlockRegistry.HEATER.get());
         this.dropSelf(BlockRegistry.MERCURIAL_HEATER.get());
         this.dropSelf(BlockRegistry.CALCINATION_KILN.get());
-        this.dropSelf(BlockRegistry.CRUCIBLE.get());
+        this.dropSelfWithComponents(BlockRegistry.CRUCIBLE.get(),
+                DataComponentRegistry.CRUCIBLE_YIELD_REMAINDERS.get()
+        );
         this.dropSelf(BlockRegistry.CRYSTALLIZER.get());
         this.dropSelf(BlockRegistry.TANK.get());
         this.dropSelf(BlockRegistry.STEAM_ENGINE.get());
@@ -123,6 +125,7 @@ public class TheurgyBlockLootSubProvider extends BlockLootSubProvider {
         this.dropSelf(BlockRegistry.GRINDER.get());
         this.dropSelf(BlockRegistry.HAND_CRANK.get());
         this.dropSelf(BlockRegistry.PULLEY.get());
+        this.dropSelf(BlockRegistry.AXLE.get());
         this.dropSelf(BlockRegistry.GEARBOX.get());
         this.dropSelf(BlockRegistry.PUMP.get());
         this.dropSelf(BlockRegistry.COLLECTOR.get());
@@ -134,6 +137,7 @@ public class TheurgyBlockLootSubProvider extends BlockLootSubProvider {
         this.dropSelf(BlockRegistry.SAL_AMMONIAC_CONDENSER.get());
         this.dropSelf(BlockRegistry.INCUBATION_PEDESTAL.get());
         this.dropSelf(BlockRegistry.INCUBATION_CHAMBER.get());
+        this.dropSelf(BlockRegistry.DIVINATION_CRADLE.get());
         this.dropSelf(BlockRegistry.DIGESTION_VESSEL.get());
         this.dropSelf(BlockRegistry.FERMENTER.get());
         this.dropSelf(BlockRegistry.ALUDEL.get());
@@ -143,6 +147,8 @@ public class TheurgyBlockLootSubProvider extends BlockLootSubProvider {
         this.dropSelf(BlockRegistry.MERCURY_VESSEL.get());
         this.dropSelf(BlockRegistry.SULFUR_VESSEL.get());
         this.dropSelf(BlockRegistry.SULFUR_REGULATOR.get());
+        this.dropSelf(BlockRegistry.SALT_SELECTOR.get());
+        this.dropSelf(BlockRegistry.MERCURY_SELECTOR.get());
         this.dropSelf(BlockRegistry.COAGULATION_MOLD.get());
         this.dropSelf(BlockRegistry.FLUX_COIL.get());
         this.dropSelf(BlockRegistry.CENTRIFUGE_MOTOR.get());

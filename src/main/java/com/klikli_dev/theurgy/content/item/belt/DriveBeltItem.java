@@ -5,7 +5,8 @@
 package com.klikli_dev.theurgy.content.item.belt;
 
 import com.klikli_dev.theurgy.content.apparatus.multiblock.motion.belt.Belt;
-import com.klikli_dev.theurgy.content.apparatus.multiblock.gearbox.GearboxBlock;
+import com.klikli_dev.theurgy.content.apparatus.multiblock.axle.AxleBlock;
+import com.klikli_dev.theurgy.content.apparatus.multiblock.motion.relay.MotionRelayBlock;
 import com.klikli_dev.theurgy.content.apparatus.multiblock.motion.belt.BeltRules;
 import com.klikli_dev.theurgy.content.apparatus.multiblock.motion.belt.Belts;
 import com.klikli_dev.theurgy.logistics.WireEndPoint;
@@ -50,8 +51,8 @@ public class DriveBeltItem extends Item {
         }
 
         WireEndPoint stored = WireEndPoint.load(stack);
-        if (level.getBlockState(clicked).getBlock() instanceof GearboxBlock) {
-            this.message(level, player, "theurgy.belt.hint_gearbox");
+        if (level.getBlockState(clicked).getBlock() instanceof MotionRelayBlock relayBlock) {
+            this.message(level, player, relayBlock instanceof AxleBlock ? "theurgy.belt.hint_axle" : "theurgy.belt.hint_gearbox");
             return InteractionResult.FAIL;
         }
         if (!BeltRules.isEndpoint(level, clicked)) {

@@ -199,14 +199,7 @@ public abstract class PrincipleStorageBlockEntity<P extends Enum<P> & StringRepr
     }
 
     protected void notifyMasterProfileChanged() {
-        BlockPos controllerPos = this.getControllerPos();
-        if (this.level != null && !this.level.isClientSide() && controllerPos != null && this.level.hasChunkAt(controllerPos)
-                && this.level.getBlockEntity(controllerPos) instanceof IncubationPedestalBlockEntity chamber) {
-            IncubationPedestalBlockEntity master = chamber.getMasterChamber();
-            if (master != null) {
-                master.invalidateProfile();
-            }
-        }
+        this.notifyControllerPartChanged();
     }
 
     protected void syncNow() {

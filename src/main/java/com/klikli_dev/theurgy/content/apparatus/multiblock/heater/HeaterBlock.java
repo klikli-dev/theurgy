@@ -4,14 +4,17 @@
 
 package com.klikli_dev.theurgy.content.apparatus.multiblock.heater;
 
+import com.klikli_dev.theurgy.content.apparatus.multiblock.pipe.PipeLane;
 import com.klikli_dev.theurgy.registry.BlockEntityRegistry;
 import com.klikli_dev.theurgy.registry.SoundRegistry;
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.Direction;
 import net.minecraft.sounds.SoundEvent;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.level.BlockGetter;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.state.BlockState;
@@ -19,6 +22,8 @@ import net.minecraft.world.phys.BlockHitResult;
 import net.neoforged.neoforge.transfer.item.ItemUtil;
 import net.neoforged.neoforge.transfer.transaction.Transaction;
 import org.jetbrains.annotations.Nullable;
+
+import java.util.Set;
 
 /**
  * Furnace-fuel heater part of an apparatus: sits below a calcination kiln or boiler and provides heat on demand.
@@ -34,6 +39,20 @@ public class HeaterBlock extends AbstractHeaterBlock {
     @Override
     protected SoundEvent workingSound() {
         return SoundRegistry.APPARATUS_HEATER_WORK.get();
+    }
+
+    /**
+     * The furnace Heater has no brass pipe ports: it never used flux and joins an apparatus only directly below a heat
+     * consumer and through its bellows. Only the Mercurial Heater keeps flanged ports for Mercury Flux Receivers.
+     */
+    @Override
+    public Set<PipeLane> getLocalPipeAnchors(Direction localFace) {
+        return Set.of();
+    }
+
+    @Override
+    public boolean acceptsFluxReceiver(BlockGetter level, BlockPos pos, BlockState state, Direction side) {
+        return false;
     }
 
     @Override

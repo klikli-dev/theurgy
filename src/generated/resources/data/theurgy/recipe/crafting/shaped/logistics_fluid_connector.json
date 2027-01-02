@@ -4,7 +4,7 @@
   "key": {
     "c": "#c:ingots/copper",
     "d": "#c:dyes/blue",
-    "m": "theurgy:mercury_shard"
+    "m": "theurgy:crude_mercury"
   },
   "pattern": [
     "d",

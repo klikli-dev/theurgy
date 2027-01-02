@@ -124,7 +124,7 @@ public class MercuryFluxTransmitterGameTests {
 
         helper.runAtTickTime(2, () -> {
             var catalyst = helper.getBlockEntity(CATALYST_POS, MercuryCatalystBlockEntity.class);
-            catalyst.inventory.set(0, ItemResource.of(new ItemStack(ItemRegistry.MERCURY_SHARD.get(), 1)), new ItemStack(ItemRegistry.MERCURY_SHARD.get(), 1).getCount());
+            catalyst.inventory.set(0, ItemResource.of(new ItemStack(ItemRegistry.CRUDE_MERCURY.get(), 1)), new ItemStack(ItemRegistry.CRUDE_MERCURY.get(), 1).getCount());
         });
 
         helper.succeedWhen(() -> {

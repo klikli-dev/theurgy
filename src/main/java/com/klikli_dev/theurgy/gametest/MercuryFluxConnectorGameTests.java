@@ -122,7 +122,7 @@ public class MercuryFluxConnectorGameTests {
 
         helper.runAfterDelay(1, () -> {
             var catalystBE = helper.getBlockEntity(CATALYST_POS, MercuryCatalystBlockEntity.class);
-            catalystBE.inventory.set(0, ItemResource.of(new ItemStack(ItemRegistry.MERCURY_SHARD.get(), 1)), new ItemStack(ItemRegistry.MERCURY_SHARD.get(), 1).getCount());
+            catalystBE.inventory.set(0, ItemResource.of(new ItemStack(ItemRegistry.CRUDE_MERCURY.get(), 1)), new ItemStack(ItemRegistry.CRUDE_MERCURY.get(), 1).getCount());
 
             connectWithWire(helper, CONNECTOR_A_POS, CONNECTOR_B_POS);
         });
@@ -149,7 +149,7 @@ public class MercuryFluxConnectorGameTests {
 
         helper.runAfterDelay(1, () -> {
             var catalystBE = helper.getBlockEntity(CATALYST_POS, MercuryCatalystBlockEntity.class);
-            catalystBE.inventory.set(0, ItemResource.of(new ItemStack(ItemRegistry.MERCURY_SHARD.get(), 1)), new ItemStack(ItemRegistry.MERCURY_SHARD.get(), 1).getCount());
+            catalystBE.inventory.set(0, ItemResource.of(new ItemStack(ItemRegistry.CRUDE_MERCURY.get(), 1)), new ItemStack(ItemRegistry.CRUDE_MERCURY.get(), 1).getCount());
 
             connectWithWire(helper, CONNECTOR_A_POS, CONNECTOR_B_POS);
             connectWithWire(helper, CONNECTOR_A_POS, CONNECTOR_C_POS);

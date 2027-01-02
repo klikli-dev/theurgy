@@ -84,6 +84,15 @@
       }
     ]
   },
+  "apparatus.divination_cradle_resonate": {
+    "sounds": [
+      {
+        "name": "theurgy:tuning_fork",
+        "volume": 0.35
+      }
+    ],
+    "subtitle": "theurgy.subtitle.divination_cradle_resonate"
+  },
   "apparatus.grinder_work": {
     "sounds": [
       {

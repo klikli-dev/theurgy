@@ -27,6 +27,8 @@ import com.klikli_dev.theurgy.content.apparatus.multiblock.incubation.Incubation
 import com.klikli_dev.theurgy.content.apparatus.multiblock.incubation.MercuryVesselBlock;
 import com.klikli_dev.theurgy.content.apparatus.multiblock.incubation.SaltVesselBlock;
 import com.klikli_dev.theurgy.content.apparatus.multiblock.incubation.SulfurRegulatorBlock;
+import com.klikli_dev.theurgy.content.apparatus.multiblock.incubation.SaltSelectorBlock;
+import com.klikli_dev.theurgy.content.apparatus.multiblock.incubation.MercurySelectorBlock;
 import com.klikli_dev.theurgy.content.apparatus.multiblock.heater.HeaterBlock;
 import com.klikli_dev.theurgy.content.apparatus.multiblock.heater.MercurialHeaterBlock;
 import com.klikli_dev.theurgy.content.apparatus.multiblock.mercurialengine.MercurialEngineBlock;
@@ -93,6 +95,8 @@ public class JadePlugin implements IWailaPlugin {
             SaltVesselBlock.class,
             MercuryVesselBlock.class,
             SulfurRegulatorBlock.class,
+            SaltSelectorBlock.class,
+            MercurySelectorBlock.class,
             CoagulationMoldBlock.class,
             FluxCoilBlock.class,
             //wire endpoints and flux infrastructure are crosshair HUD targets now

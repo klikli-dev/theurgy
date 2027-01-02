@@ -26,12 +26,14 @@ public class CatalysationRecipeProvider extends JsonRecipeProvider {
 
     @Override
     public void buildRecipes(BiConsumer<Identifier, JsonObject> recipeConsumer) {
-        //one coal = one mercury shard
+        //one coal = one crude mercury
         //one coal burns 200t in a furnace/generator and usually yields 40 FE / t = 8000FE
-        //that means we should make one shard give mercury flux equivalent to 8000 FE
+        //that means we should make one crude mercury give mercury flux equivalent to 8000 FE
         //let's assume a conversion factor of 1:10 and give 800
-        this.makeRecipe("mercury_flux_from_mercury_shard", Ingredient.of(ItemRegistry.MERCURY_SHARD.get()), 800, PER_TICK);
-        this.makeRecipe("mercury_flux_from_mercury_crystal", Ingredient.of(ItemRegistry.MERCURY_CRYSTAL.get()), 800 * 4, PER_TICK);
+        //each purity tier yields 4x the flux of the previous one
+        this.makeRecipe("mercury_flux_from_crude_mercury", Ingredient.of(ItemRegistry.CRUDE_MERCURY.get()), 800, PER_TICK);
+        this.makeRecipe("mercury_flux_from_refined_mercury", Ingredient.of(ItemRegistry.REFINED_MERCURY.get()), 800 * 4, PER_TICK);
+        this.makeRecipe("mercury_flux_from_sublimated_mercury", Ingredient.of(ItemRegistry.SUBLIMATED_MERCURY.get()), 800 * 16, PER_TICK);
     }
 
     public void makeRecipe(String name, Ingredient ingredient, int totalMercuryFlux, int mercuryFluxPerTick) {

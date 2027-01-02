@@ -32,7 +32,11 @@ import net.minecraft.world.phys.Vec3;
 import org.jetbrains.annotations.Nullable;
 
 import java.util.ArrayList;
+import java.util.Arrays;
+import java.util.EnumMap;
 import java.util.List;
+import java.util.Map;
+import java.util.Set;
 
 /**
  * Renders a {@link BrassPipeBlockEntity} from {@link BrassPipeGeometry} using the 64x64 Theurgy brass pipe atlas.
@@ -45,13 +49,41 @@ public class BrassPipeRenderer implements BlockEntityRenderer<BrassPipeBlockEnti
     /** Largest supported reach of a pipe into its neighbour, in blocks. */
     public static final double MAX_INSET = 0.25;
 
-    private static final float[] UV_BORE = uv(0, 6, 4, 10);
-    private static final float[] UV_HUB_SIDE = uv(16, 0, 20, 4);
-    private static final float[] UV_HUB_CAP = uv(16, 6, 20, 10);
-    private static final float[] UV_HOUSING = uv(24, 0, 29, 5);
-    private static final float[] UV_BAND_H = uv(24, 8, 30, 10);
-    private static final float[] UV_BAND_V = uv(32, 0, 34, 6);
-    private static final float[] UV_BAND_CAP = uv(36, 0, 42, 6);
+    /** Iron flange on the block edge: length, and how far it stands out from the tube. */
+    private static final double FLANGE_LENGTH = 0.8;
+    private static final double FLANGE_GROW = 0.6;
+    /** Copper collar behind the flange: its far end, measured from the block edge, and how far it stands out. */
+    private static final double COLLAR_END = 1.6;
+    private static final double COLLAR_GROW = 0.3;
+    /** Half size of the joint housing. Stays below 2.6, so the neck of the regulators covers it. */
+    private static final double HOUSING_HALF = 2.5;
+    /** Iron socket around an arm and brass boss on a free side, measured from the housing. */
+    private static final double SOCKET_LENGTH = 0.8;
+    private static final double BOSS_LENGTH = 0.4;
+    private static final double BOSS_HALF = 1.5;
+
+    /** Tube texture, 16 x 4 and 4 x 16 pixels: one pixel per pixel of the block along the run. */
+    private static final int TUBE_H_U = 0;
+    private static final int TUBE_H_V = 0;
+    private static final int TUBE_V_U = 0;
+    private static final int TUBE_V_V = 5;
+
+    // _H: the pipe runs horizontally on the face, _V: vertically.
+    private static final float[] UV_ELBOW = uv(17, 0, 21, 4);
+    private static final float[] UV_COUPLING_H = uv(5, 12, 6, 17);
+    private static final float[] UV_COUPLING_V = uv(7, 12, 12, 13);
+    private static final float[] UV_COUPLING_FACE = uv(5, 18, 10, 23);
+    private static final float[] UV_BORE = uv(11, 18, 16, 23);
+    private static final float[] UV_HOUSING = uv(5, 5, 10, 10);
+    private static final float[] UV_CAP = uv(11, 5, 16, 10);
+    private static final float[] UV_BAND_H = uv(17, 5, 19, 10);
+    private static final float[] UV_BAND_V = uv(20, 5, 25, 7);
+    private static final float[] UV_FLANGE_H = uv(13, 12, 14, 17);
+    private static final float[] UV_FLANGE_V = uv(15, 12, 20, 13);
+    private static final float[] UV_FLANGE_FACE = uv(17, 18, 22, 23);
+    private static final float[] UV_BOSS = uv(5, 24, 8, 27);
+    private static final float[] UV_BOSS_H = uv(9, 24, 10, 27);
+    private static final float[] UV_BOSS_V = uv(11, 24, 14, 25);
 
     public BrassPipeRenderer(BlockEntityRendererProvider.Context context) {
     }
@@ -81,17 +113,15 @@ public class BrassPipeRenderer implements BlockEntityRenderer<BrassPipeBlockEnti
      */
     public static void extractPipeBoxes(Level level, BlockPos pos, BlockState blockState, List<QuadBox> out) {
         out.clear();
-        int connMask = ApparatusPipe.connectionMask(blockState);
-        addHubBoxes(out, BrassPipeGeometry.hubKind(blockState), connMask);
-
+        Map<Direction, PipeLane> arms = new EnumMap<>(Direction.class);
         for (Direction dir : Direction.values()) {
-            if (!ApparatusPipe.isConnected(blockState, dir)) {
-                continue;
+            if (ApparatusPipe.isConnected(blockState, dir)) {
+                arms.put(dir, BrassPipeGeometry.partnerAnchor(level, pos, dir));
             }
-            PipeLane anchor = BrassPipeGeometry.partnerAnchor(level, pos, dir);
-            for (BrassPipeGeometry.Segment seg : BrassPipeGeometry.armSegments(dir, anchor)) {
-                addSegmentBox(out, seg);
-            }
+        }
+        addPipeBoxes(out, BrassPipeGeometry.hubKind(blockState), arms);
+
+        for (Direction dir : arms.keySet()) {
             for (BrassPipeGeometry.Segment seg : BrassPipeGeometry.insetSegments(dir, BrassPipeGeometry.partnerInset(level, pos, dir))) {
                 addSegmentBox(out, seg);
             }
@@ -138,88 +168,124 @@ public class BrassPipeRenderer implements BlockEntityRenderer<BrassPipeBlockEnti
         }
     }
 
-    private static void addHubBoxes(List<QuadBox> out, BrassPipeGeometry.HubKind kind, int connMask) {
-        double[] hub = BrassPipeGeometry.hubBox();
-        switch (kind) {
-            case STUB -> {
-                float[][] faces = new float[6][];
-                for (Direction side : Direction.values()) {
-                    if ((connMask & BrassPipeGeometry.faceBit(side)) != 0) {
-                        continue;
-                    }
-                    faces[side.ordinal()] = side.getAxis() == Direction.Axis.Y ? UV_HUB_CAP : UV_HUB_SIDE;
-                }
-                out.add(new QuadBox(hub, faces));
+    /**
+     * Adds all boxes of one pipe inside its own block.
+     *
+     * @param arms the connected directions with the port anchor of each
+     */
+    static void addPipeBoxes(List<QuadBox> out, BrassPipeGeometry.HubKind kind, Map<Direction, PipeLane> arms) {
+        boolean joint = kind == BrassPipeGeometry.HubKind.JOINT || arms.isEmpty();
+        if (joint) {
+            addJoint(out, arms.keySet());
+        } else {
+            addStraightTube(out, arms);
+            if (arms.size() == 1) {
+                addEndCap(out, arms.keySet().iterator().next().getOpposite());
             }
-            case STRAIGHT_X -> addStraightHub(out, hub, Direction.Axis.X);
-            case STRAIGHT_Y -> addStraightHub(out, hub, Direction.Axis.Y);
-            case STRAIGHT_Z -> addStraightHub(out, hub, Direction.Axis.Z);
-            case JOINT -> {
-                out.add(new QuadBox(
-                        new double[]{5.5, 5.5, 5.5, 10.5, 10.5, 10.5},
-                        uniformFaces(UV_HOUSING)
-                ));
-                out.add(new QuadBox(
-                        new double[]{5.2, 6.8, 5.2, 10.8, 9.2, 10.8},
-                        bandFaces(Direction.Axis.Y)
-                ));
-                out.add(new QuadBox(
-                        new double[]{5.22, 5.22, 6.82, 10.78, 10.78, 9.18},
-                        bandFaces(Direction.Axis.Z)
-                ));
-                out.add(new QuadBox(
-                        new double[]{6.84, 5.24, 5.24, 9.16, 10.76, 10.76},
-                        bandFaces(Direction.Axis.X)
-                ));
+        }
+
+        arms.forEach((dir, anchor) -> {
+            boolean centered = anchor.inPlane(dir.getAxis()).equals(PipeLane.CENTER);
+            for (BrassPipeGeometry.Segment seg : BrassPipeGeometry.armSegments(dir, anchor)) {
+                if (seg.boreFace() == null) {
+                    addSegmentBox(out, seg);
+                    continue;
+                }
+                // The last piece of an arm. A routed arm ends in a piece so short that the coupling covers it.
+                if (joint && centered) {
+                    out.add(new QuadBox(seg.box(), tubeFaces(seg.box(), dir.getAxis())));
+                }
+                addCoupling(out, seg.box(), dir);
+            }
+        });
+    }
+
+    /**
+     * Adds the hub of an end piece or a straight piece. Arms at the centre of their face are part of the same box.
+     */
+    private static void addStraightTube(List<QuadBox> out, Map<Direction, PipeLane> arms) {
+        double[] tube = BrassPipeGeometry.hubBox();
+        Direction.Axis axis = arms.keySet().iterator().next().getAxis();
+        arms.forEach((dir, anchor) -> {
+            if (!anchor.inPlane(axis).equals(PipeLane.CENTER)) {
+                return;
+            }
+            if (dir.getAxisDirection() == Direction.AxisDirection.POSITIVE) {
+                tube[axis.ordinal() + 3] = 16.0;
+            } else {
+                tube[axis.ordinal()] = 0.0;
+            }
+        });
+        out.add(new QuadBox(tube, tubeFaces(tube, axis)));
+    }
+
+    /**
+     * Adds the flange and its collar at the outer end of an arm. Two neighbouring pipes each draw one half of it.
+     */
+    private static void addCoupling(List<QuadBox> out, double[] tube, Direction dir) {
+        double length = tube[dir.getAxis().ordinal() + 3] - tube[dir.getAxis().ordinal()];
+        out.add(new QuadBox(ringBox(tube, dir, 0.0, Math.min(FLANGE_LENGTH, length), FLANGE_GROW),
+                ringFaces(dir, UV_FLANGE_H, UV_FLANGE_V, UV_BORE, UV_FLANGE_FACE)));
+        if (length >= COLLAR_END) {
+            out.add(new QuadBox(ringBox(tube, dir, FLANGE_LENGTH, COLLAR_END, COLLAR_GROW),
+                    ringFaces(dir, UV_COUPLING_H, UV_COUPLING_V, null, UV_COUPLING_FACE)));
+        }
+    }
+
+    /**
+     * Adds the closed end of a pipe with a single arm. {@code dir} points away from the arm.
+     */
+    private static void addEndCap(List<QuadBox> out, Direction dir) {
+        double[] hub = BrassPipeGeometry.hubBox();
+        out.add(new QuadBox(ringBox(hub, dir, 0.0, 1.0, 0.5),
+                ringFaces(dir, UV_FLANGE_H, UV_FLANGE_V, UV_CAP, UV_FLANGE_FACE)));
+        out.add(new QuadBox(ringBox(hub, dir, 1.0, 1.8, COLLAR_GROW),
+                ringFaces(dir, UV_COUPLING_H, UV_COUPLING_V, null, UV_COUPLING_FACE)));
+    }
+
+    /**
+     * Adds the joint of corners, junctions and lone pipes: a socket around every arm, a boss on every free side.
+     */
+    private static void addJoint(List<QuadBox> out, Set<Direction> arms) {
+        double[] housing = housingBox();
+        out.add(new QuadBox(housing, uniformFaces(UV_HOUSING)));
+        for (Direction dir : Direction.values()) {
+            if (arms.contains(dir)) {
+                out.add(new QuadBox(ringBox(housing, dir, -SOCKET_LENGTH, 0.0, COLLAR_GROW + BrassPipeGeometry.HALF_SIZE - HOUSING_HALF),
+                        ringFaces(dir, UV_FLANGE_H, UV_FLANGE_V, UV_FLANGE_FACE, null)));
+            } else {
+                out.add(new QuadBox(ringBox(housing, dir, -BOSS_LENGTH, 0.0, BOSS_HALF - HOUSING_HALF),
+                        ringFaces(dir, UV_BOSS_H, UV_BOSS_V, UV_BOSS, null)));
             }
         }
     }
 
-    private static void addStraightHub(List<QuadBox> out, double[] hub, Direction.Axis runAxis) {
-        float[][] faces = new float[6][];
-        for (Direction side : Direction.values()) {
-            if (side.getAxis() == runAxis) {
-                continue;
-            }
-            faces[side.ordinal()] = pipeSideUv(side, runAxis, 4);
-        }
-        out.add(new QuadBox(hub, faces));
+    private static double[] housingBox() {
+        double min = BrassPipeGeometry.CENTER - HOUSING_HALF;
+        double max = BrassPipeGeometry.CENTER + HOUSING_HALF;
+        return new double[]{min, min, min, max, max, max};
     }
 
     private static void addSegmentBox(List<QuadBox> out, BrassPipeGeometry.Segment seg) {
         float[][] faces = new float[6][];
         switch (seg.kind()) {
             case TUBE -> {
-                Direction.Axis runAxis = seg.runAxis();
-                if (runAxis == null) {
+                if (seg.runAxis() == null) {
                     return;
                 }
-                int axisIdx = runAxis.ordinal();
-                int lengthPx = Math.clamp((int) Math.round(seg.box()[axisIdx + 3] - seg.box()[axisIdx]), 1, 8);
-                for (Direction side : Direction.values()) {
-                    if ((seg.omittedFaceMask() & BrassPipeGeometry.faceBit(side)) != 0) {
-                        continue;
-                    }
-                    if (side.getAxis() == runAxis) {
-                        if (side == seg.boreFace()) {
-                            faces[side.ordinal()] = UV_BORE;
-                        }
-                    } else {
-                        faces[side.ordinal()] = pipeSideUv(side, runAxis, lengthPx);
-                    }
-                }
+                faces = tubeFaces(seg.box(), seg.runAxis());
             }
             case JOG_CORNER -> {
                 for (Direction side : Direction.values()) {
-                    if ((seg.omittedFaceMask() & BrassPipeGeometry.faceBit(side)) != 0) {
-                        continue;
+                    if ((seg.omittedFaceMask() & BrassPipeGeometry.faceBit(side)) == 0) {
+                        faces[side.ordinal()] = UV_ELBOW;
                     }
-                    faces[side.ordinal()] = UV_HOUSING;
                 }
             }
             case JOG_BAND -> {
-                Direction.Axis bandAxis = seg.runAxis() != null ? seg.runAxis() : Direction.Axis.Y;
-                faces = bandFaces(bandAxis);
+                Direction.Axis axis = seg.runAxis() != null ? seg.runAxis() : Direction.Axis.Y;
+                faces = ringFaces(Direction.fromAxisAndDirection(axis, Direction.AxisDirection.POSITIVE),
+                        UV_BAND_H, UV_BAND_V, UV_FLANGE_FACE, UV_FLANGE_FACE);
             }
         }
         out.add(new QuadBox(seg.box(), faces));
@@ -227,55 +293,81 @@ public class BrassPipeRenderer implements BlockEntityRenderer<BrassPipeBlockEnti
 
     private static float[][] uniformFaces(float[] uvRect) {
         float[][] faces = new float[6][];
-        for (int i = 0; i < 6; i++) {
-            faces[i] = uvRect;
-        }
+        Arrays.fill(faces, uvRect);
         return faces;
     }
 
-    private static float[][] bandFaces(Direction.Axis bandAxis) {
+    /**
+     * Box around the end of {@code inner} towards {@code dir}.
+     *
+     * @param from start, measured inwards from that end
+     * @param to   end, measured inwards from that end
+     * @param grow how far the box stands out from {@code inner} on the other four sides
+     */
+    private static double[] ringBox(double[] inner, Direction dir, double from, double to, double grow) {
+        double[] box = new double[6];
+        for (int i = 0; i < 3; i++) {
+            box[i] = inner[i] - grow;
+            box[i + 3] = inner[i + 3] + grow;
+        }
+        int axis = dir.getAxis().ordinal();
+        if (dir.getAxisDirection() == Direction.AxisDirection.POSITIVE) {
+            box[axis] = inner[axis + 3] - to;
+            box[axis + 3] = inner[axis + 3] - from;
+        } else {
+            box[axis] = inner[axis] + from;
+            box[axis + 3] = inner[axis] + to;
+        }
+        return box;
+    }
+
+    /**
+     * @param h     texture of the sides on which the pipe runs horizontally
+     * @param v     texture of the sides on which the pipe runs vertically
+     * @param outer texture of the face towards {@code dir}, or null to leave it out
+     * @param inner texture of the opposite face, or null to leave it out
+     */
+    private static float[][] ringFaces(Direction dir, float[] h, float[] v, float @Nullable [] outer, float @Nullable [] inner) {
         float[][] faces = new float[6][];
-        switch (bandAxis) {
-            case Y -> {
-                faces[Direction.NORTH.ordinal()] = UV_BAND_H;
-                faces[Direction.SOUTH.ordinal()] = UV_BAND_H;
-                faces[Direction.WEST.ordinal()] = UV_BAND_H;
-                faces[Direction.EAST.ordinal()] = UV_BAND_H;
-                faces[Direction.UP.ordinal()] = UV_BAND_CAP;
-                faces[Direction.DOWN.ordinal()] = UV_BAND_CAP;
+        for (Direction side : Direction.values()) {
+            if (side.getAxis() != dir.getAxis()) {
+                faces[side.ordinal()] = runsHorizontally(side, dir.getAxis()) ? h : v;
             }
-            case Z -> {
-                faces[Direction.NORTH.ordinal()] = UV_BAND_CAP;
-                faces[Direction.SOUTH.ordinal()] = UV_BAND_CAP;
-                faces[Direction.WEST.ordinal()] = UV_BAND_V;
-                faces[Direction.EAST.ordinal()] = UV_BAND_V;
-                faces[Direction.UP.ordinal()] = UV_BAND_H;
-                faces[Direction.DOWN.ordinal()] = UV_BAND_H;
+        }
+        faces[dir.ordinal()] = outer;
+        faces[dir.getOpposite().ordinal()] = inner;
+        return faces;
+    }
+
+    /**
+     * The four sides of a tube. The position in the texture follows the position in the block, so a piece of any length
+     * keeps one texture pixel per model pixel.
+     */
+    private static float[][] tubeFaces(double[] box, Direction.Axis axis) {
+        float[][] faces = new float[6][];
+        float min = (float) box[axis.ordinal()];
+        float max = (float) box[axis.ordinal() + 3];
+        for (Direction side : Direction.values()) {
+            if (side.getAxis() == axis) {
+                continue;
             }
-            case X -> {
-                faces[Direction.NORTH.ordinal()] = UV_BAND_V;
-                faces[Direction.SOUTH.ordinal()] = UV_BAND_V;
-                faces[Direction.WEST.ordinal()] = UV_BAND_CAP;
-                faces[Direction.EAST.ordinal()] = UV_BAND_CAP;
-                faces[Direction.UP.ordinal()] = UV_BAND_V;
-                faces[Direction.DOWN.ordinal()] = UV_BAND_V;
-            }
+            // On these sides the texture runs against the axis.
+            boolean reversed = axis == Direction.Axis.Y || side == Direction.SOUTH || side == Direction.WEST
+                    || (side == Direction.UP && axis == Direction.Axis.Z);
+            float start = reversed ? 16.0f - max : min;
+            float end = reversed ? 16.0f - min : max;
+            faces[side.ordinal()] = runsHorizontally(side, axis)
+                    ? uv(TUBE_H_U + start, TUBE_H_V, TUBE_H_U + end, TUBE_H_V + 4)
+                    : uv(TUBE_V_U, TUBE_V_V + start, TUBE_V_U + 4, TUBE_V_V + end);
         }
         return faces;
     }
 
-    private static float[] pipeSideUv(Direction side, Direction.Axis runAxis, int lengthPx) {
-        boolean horizontalOnFace = switch (side) {
-            case UP, DOWN -> runAxis == Direction.Axis.X;
-            default -> runAxis != Direction.Axis.Y;
-        };
-        if (horizontalOnFace) {
-            return uv(0, 0, lengthPx, 4);
-        }
-        return uv(10, 0, 14, lengthPx);
+    private static boolean runsHorizontally(Direction side, Direction.Axis runAxis) {
+        return side.getAxis() == Direction.Axis.Y ? runAxis == Direction.Axis.X : runAxis != Direction.Axis.Y;
     }
 
-    private static float[] uv(int x1, int y1, int x2, int y2) {
+    private static float[] uv(float x1, float y1, float x2, float y2) {
         return new float[]{x1 / TEX_SIZE, y1 / TEX_SIZE, x2 / TEX_SIZE, y2 / TEX_SIZE};
     }
 

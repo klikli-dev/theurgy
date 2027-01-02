@@ -99,6 +99,25 @@ public abstract class ApparatusControllerBlockEntity extends ApparatusPartBlockE
         this.dirty = true;
     }
 
+    /**
+     * General hook called by linked apparatus parts when their configuration or contents changed.
+     * Forwards the notification to the elected master controller of the same machine type.
+     */
+    public void onApparatusPartChanged() {
+        ApparatusControllerBlockEntity master = this.getMaster();
+        if (master != null) {
+            master.onMasterPartChanged();
+        }
+    }
+
+    /**
+     * Called on the elected master controller when any linked part changed. Subclasses with cached machine state
+     * (for example a resolved recipe profile) override this to invalidate it.
+     */
+    protected void onMasterPartChanged() {
+        this.markNetworkDirty();
+    }
+
     public static void tickServer(Level level, BlockPos pos, BlockState state, ApparatusControllerBlockEntity controller) {
         controller.serverTick();
     }

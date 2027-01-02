@@ -108,7 +108,7 @@ public class ClientConfig {
                     .define("enableWireFluxPulses", true);
 
             this.enableConnectorEffects = builder
-                    .comment("True to render the energy effects between logistics connectors and their floating terminals, false to switch them off.")
+                    .comment("True to render the energy effects between logistics connectors and their floating terminals and the ambient particles around connection nodes, false to switch them off.")
                     .define("enableConnectorEffects", true);
 
             this.batteryLightQuality = builder

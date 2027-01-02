@@ -13,5 +13,8 @@
     "mercury": "refined",
     "salt": "metallic"
   },
+  "target": {
+    "tag": "c:ores/gold"
+  },
   "time": 140
 }

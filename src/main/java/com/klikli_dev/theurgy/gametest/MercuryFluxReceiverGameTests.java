@@ -22,6 +22,7 @@ import com.klikli_dev.theurgy.content.apparatus.mercuryfluxreceiver.MercuryFluxR
 import com.klikli_dev.theurgy.content.apparatus.mercuryfluxreceiver.MercuryFluxReceiverBlock;
 import com.klikli_dev.theurgy.content.apparatus.mercuryfluxreceiver.MercuryFluxReceiverBlockEntity;
 import com.klikli_dev.theurgy.content.apparatus.mercuryfluxreceiver.MercuryFluxReceiverGeometry;
+import com.klikli_dev.theurgy.content.apparatus.mercuryfluxreceiver.MercuryFluxReceiverHosts;
 import com.klikli_dev.theurgy.content.apparatus.mercuryfluxreceiver.MercuryFluxReceiverStatus;
 import com.klikli_dev.theurgy.content.apparatus.multiblock.heater.MercurialHeaterBlockEntity;
 import com.klikli_dev.theurgy.content.apparatus.multiblock.incubation.FluxCoilBlockEntity;
@@ -319,6 +320,32 @@ public class MercuryFluxReceiverGameTests {
                         "Unsuitable heater side must keep buffered flux");
                 helper.succeed();
             });
+        });
+    }
+
+    public static void normalHeaterRejectsReceiver(GameTestHelper helper) {
+        BlockPos heaterPos = new BlockPos(8, 1, 2);
+        BlockPos receiverPos = heaterPos.west();
+        BlockState heaterState = BlockRegistry.HEATER.get().defaultBlockState()
+                .setValue(BlockStateProperties.HORIZONTAL_FACING, Direction.NORTH);
+        helper.setBlock(heaterPos, heaterState);
+        helper.setBlock(receiverPos, receiverState(Direction.WEST));
+        helper.runAfterDelay(1, () -> {
+            var receiver = helper.getBlockEntity(receiverPos, MercuryFluxReceiverBlockEntity.class);
+            helper.assertTrue(!MercuryFluxReceiverHosts.accepts(helper.getLevel(), helper.absolutePos(heaterPos),
+                            heaterState, Direction.WEST),
+                    "Normal Heater must not accept a flux receiver on its former flange side");
+            helper.assertTrue(receiver.getStatus() == MercuryFluxReceiverStatus.UNSUITABLE_SIDE,
+                    "Receiver on a normal Heater must be unsuitable, got " + receiver.getStatus());
+            helper.assertTrue(!receiver.isConnected(),
+                    "Receiver on a normal Heater must not connect");
+            receiver.fluxHandler.set(80);
+        });
+        helper.runAfterDelay(8, () -> {
+            var receiver = helper.getBlockEntity(receiverPos, MercuryFluxReceiverBlockEntity.class);
+            helper.assertTrue(receiver.fluxHandler.getAmountAsInt() == 80,
+                    "Receiver on a normal Heater must keep its buffered flux");
+            helper.succeed();
         });
     }
 
@@ -710,7 +737,7 @@ public class MercuryFluxReceiverGameTests {
     private static CraftingInput receiverRecipeInput() {
         List<ItemStack> ingredients = new ArrayList<>();
         ingredients.add(ItemStack.EMPTY);
-        ingredients.add(new ItemStack(ItemRegistry.MERCURY_SHARD.get()));
+        ingredients.add(new ItemStack(ItemRegistry.CRUDE_MERCURY.get()));
         ingredients.add(ItemStack.EMPTY);
         ingredients.add(new ItemStack(Items.GOLD_INGOT));
         ingredients.add(ItemStack.EMPTY);
@@ -724,10 +751,10 @@ public class MercuryFluxReceiverGameTests {
     private static CraftingInput emitterRecipeInput() {
         List<ItemStack> ingredients = new ArrayList<>();
         ingredients.add(ItemStack.EMPTY);
-        ingredients.add(new ItemStack(ItemRegistry.MERCURY_SHARD.get()));
+        ingredients.add(new ItemStack(ItemRegistry.CRUDE_MERCURY.get()));
         ingredients.add(ItemStack.EMPTY);
         ingredients.add(new ItemStack(Items.GOLD_INGOT));
-        ingredients.add(new ItemStack(ItemRegistry.MERCURY_SHARD.get()));
+        ingredients.add(new ItemStack(ItemRegistry.CRUDE_MERCURY.get()));
         ingredients.add(new ItemStack(Items.GOLD_INGOT));
         ingredients.add(new ItemStack(Items.STONE));
         ingredients.add(new ItemStack(Items.STONE));

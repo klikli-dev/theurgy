@@ -8,6 +8,9 @@ import com.klikli_dev.theurgy.content.apparatus.multiblock.ApparatusBlock;
 import com.klikli_dev.theurgy.content.apparatus.multiblock.ApparatusDiagnostics;
 import com.klikli_dev.theurgy.content.apparatus.multiblock.ApparatusNetwork;
 import com.klikli_dev.theurgy.content.apparatus.multiblock.client.ApparatusWorkingSound;
+import com.klikli_dev.theurgy.content.apparatus.multiblock.heater.AbstractHeaterBlock;
+import com.klikli_dev.theurgy.content.apparatus.multiblock.incubation.FluxCoilBlock;
+import com.klikli_dev.theurgy.content.apparatus.multiblock.incubation.FluxCoilTarget;
 import com.klikli_dev.theurgy.content.apparatus.multiblock.pipe.PipeLane;
 import com.klikli_dev.theurgy.registry.BlockEntityRegistry;
 import com.klikli_dev.theurgy.registry.ParticleRegistry;
@@ -51,11 +54,11 @@ import org.jetbrains.annotations.Nullable;
 import java.util.Set;
 
 /**
- * Early-tier stone Crucible. Place it over a heat source (fire, lit campfire, lava, or a Heater) to slowly refine raw ore
- * into ingots at 150% yield, or alloy copper and zinc into brass. Connect a Grinder through brass pipes to feed it
- * ground ore at 200%.
+ * Early-tier stone Crucible. Place it over a heat source (fire, lit campfire, lava, or a Heater) and refine raw ore
+ * into ingots, or alloy copper and zinc into brass. Yield depends on heat tier, a connected Grinder adds +50% on
+ * ground ore, and smelting aids from connected Salt and Mercury Vessels add +25% each on ground ore up to 250%.
  */
-public class CrucibleBlock extends Block implements EntityBlock, ApparatusBlock {
+public class CrucibleBlock extends Block implements EntityBlock, ApparatusBlock, FluxCoilTarget {
 
     public static final EnumProperty<Direction> FACING = BlockStateProperties.HORIZONTAL_FACING;
     public static final BooleanProperty ACTIVE = BooleanProperty.create("active");
@@ -67,6 +70,20 @@ public class CrucibleBlock extends Block implements EntityBlock, ApparatusBlock 
         this.registerDefaultState(this.stateDefinition.any()
                 .setValue(FACING, Direction.NORTH)
                 .setValue(ACTIVE, false));
+    }
+
+    /**
+     * A Heater directly below joins the Crucible multiblock as an optional part; a Flux Coil beside the Crucible
+     * facing it joins too, so it can provide sublimated heat.
+     */
+    @Override
+    public boolean connectsDirectlyTo(BlockState state, Direction direction, BlockState neighbourState) {
+        if (direction == Direction.DOWN) {
+            return neighbourState.getBlock() instanceof AbstractHeaterBlock;
+        }
+        return direction.getAxis().isHorizontal()
+                && neighbourState.getBlock() instanceof FluxCoilBlock
+                && neighbourState.getValue(FluxCoilBlock.FACING) == direction.getOpposite();
     }
 
     @Override

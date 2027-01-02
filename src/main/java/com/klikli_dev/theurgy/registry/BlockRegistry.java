@@ -32,6 +32,7 @@ import com.klikli_dev.theurgy.content.apparatus.mercuryfluxreceiver.MercuryFluxR
 import com.klikli_dev.theurgy.content.apparatus.multiblock.bellows.BellowsBlock;
 import com.klikli_dev.theurgy.content.apparatus.multiblock.boiler.BoilerBlock;
 import com.klikli_dev.theurgy.content.apparatus.multiblock.crucible.CrucibleBlock;
+import com.klikli_dev.theurgy.content.apparatus.multiblock.divination.DivinationCradleBlock;
 import com.klikli_dev.theurgy.content.apparatus.multiblock.centrifuge.CentrifugeCapBlock;
 import com.klikli_dev.theurgy.content.apparatus.multiblock.centrifuge.CentrifugeChamberBlock;
 import com.klikli_dev.theurgy.content.apparatus.multiblock.centrifuge.CentrifugeMotorBlock;
@@ -49,11 +50,14 @@ import com.klikli_dev.theurgy.content.apparatus.multiblock.incubation.MercuryVes
 import com.klikli_dev.theurgy.content.apparatus.multiblock.incubation.SulfurVesselBlock;
 import com.klikli_dev.theurgy.content.apparatus.multiblock.incubation.SaltVesselBlock;
 import com.klikli_dev.theurgy.content.apparatus.multiblock.incubation.SulfurRegulatorBlock;
+import com.klikli_dev.theurgy.content.apparatus.multiblock.incubation.SaltSelectorBlock;
+import com.klikli_dev.theurgy.content.apparatus.multiblock.incubation.MercurySelectorBlock;
 import com.klikli_dev.theurgy.content.apparatus.multiblock.pelican.PelicanSiphonBlock;
 import com.klikli_dev.theurgy.content.apparatus.multiblock.reformation.ReformationStillBlock;
 import com.klikli_dev.theurgy.content.apparatus.multiblock.pelican.PelicanVesselBlock;
 import com.klikli_dev.theurgy.content.apparatus.multiblock.salammoniacaccumulator.SalAmmoniacAccumulatorBlock;
 import com.klikli_dev.theurgy.content.apparatus.multiblock.salammoniacaccumulator.SalAmmoniacCondenserBlock;
+import com.klikli_dev.theurgy.content.apparatus.multiblock.axle.AxleBlock;
 import com.klikli_dev.theurgy.content.apparatus.multiblock.gearbox.GearboxBlock;
 import com.klikli_dev.theurgy.content.apparatus.multiblock.grinder.GrinderBlock;
 import com.klikli_dev.theurgy.content.apparatus.multiblock.handcrank.HandCrankBlock;
@@ -262,7 +266,8 @@ public class BlockRegistry {
     public static final DeferredBlock<LogisticsConnectionNodeBlock> LOGISTICS_CONNECTION_NODE =
             BLOCKS.registerBlock("logistics_connector_node", LogisticsConnectionNodeBlock::new, () -> functionalBlockProperties()
                     .noOcclusion()
-                    .forceSolidOff());
+                    .forceSolidOff()
+                    .lightLevel(state -> state.getValue(LogisticsConnectionNodeBlock.ACTIVE) ? 3 : 0));
 
     public static final DeferredBlock<LogisticsItemConnectorBlock> LOGISTICS_ITEM_CONNECTOR =
             BLOCKS.registerBlock("logistics_item_connector", LogisticsItemConnectorBlock::new, () -> functionalBlockProperties()
@@ -449,6 +454,12 @@ public class BlockRegistry {
                     .noOcclusion()
                     .sound(SoundType.METAL));
 
+    public static final DeferredBlock<AxleBlock> AXLE =
+            BLOCKS.registerBlock("axle", AxleBlock::new, () -> functionalBlockProperties()
+                    .mapColor(MapColor.WOOD)
+                    .noOcclusion()
+                    .sound(SoundType.WOOD));
+
     public static final DeferredBlock<GearboxBlock> GEARBOX =
             BLOCKS.registerBlock("gearbox", GearboxBlock::new, () -> functionalBlockProperties()
                     .mapColor(MapColor.METAL)
@@ -527,6 +538,12 @@ public class BlockRegistry {
                     .noOcclusion()
                     .sound(SoundType.GLASS));
 
+    public static final DeferredBlock<DivinationCradleBlock> DIVINATION_CRADLE =
+            BLOCKS.registerBlock("divination_cradle", DivinationCradleBlock::new, () -> functionalBlockProperties()
+                    .mapColor(MapColor.METAL)
+                    .noOcclusion()
+                    .sound(SoundType.COPPER));
+
     public static final DeferredBlock<DigestionVesselBlock> DIGESTION_VESSEL =
             BLOCKS.registerBlock("digestion_vessel", DigestionVesselBlock::new, () -> functionalBlockProperties()
                     .mapColor(MapColor.METAL)
@@ -571,6 +588,18 @@ public class BlockRegistry {
 
     public static final DeferredBlock<SulfurRegulatorBlock> SULFUR_REGULATOR =
             BLOCKS.registerBlock("sulfur_regulator", SulfurRegulatorBlock::new, () -> functionalBlockProperties()
+                    .mapColor(MapColor.METAL)
+                    .noOcclusion()
+                    .sound(SoundType.COPPER));
+
+    public static final DeferredBlock<SaltSelectorBlock> SALT_SELECTOR =
+            BLOCKS.registerBlock("salt_selector", SaltSelectorBlock::new, () -> functionalBlockProperties()
+                    .mapColor(MapColor.METAL)
+                    .noOcclusion()
+                    .sound(SoundType.COPPER));
+
+    public static final DeferredBlock<MercurySelectorBlock> MERCURY_SELECTOR =
+            BLOCKS.registerBlock("mercury_selector", MercurySelectorBlock::new, () -> functionalBlockProperties()
                     .mapColor(MapColor.METAL)
                     .noOcclusion()
                     .sound(SoundType.COPPER));

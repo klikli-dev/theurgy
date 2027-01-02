@@ -11,6 +11,15 @@
       "entries": [
         {
           "type": "minecraft:item",
+          "functions": [
+            {
+              "function": "minecraft:copy_components",
+              "include": [
+                "theurgy:crucible_yield_remainders"
+              ],
+              "source": "block_entity"
+            }
+          ],
           "name": "theurgy:crucible"
         }
       ],

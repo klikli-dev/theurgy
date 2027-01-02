@@ -5,7 +5,7 @@
     "b": "#c:bricks/normal",
     "c": "theurgy:logistics_connector_node",
     "i": "#c:ingots/iron",
-    "m": "theurgy:mercury_shard"
+    "m": "theurgy:crude_mercury"
   },
   "pattern": [
     " m ",

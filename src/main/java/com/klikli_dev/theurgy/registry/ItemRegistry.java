@@ -24,10 +24,16 @@ import com.klikli_dev.theurgy.content.apparatus.mercuryfluxemitter.MercuryFluxEm
 import com.klikli_dev.theurgy.content.apparatus.mercuryfluxrelay.MercuryFluxRelayBlockItem;
 import com.klikli_dev.theurgy.content.apparatus.mercuryfluxreceiver.MercuryFluxReceiverBlockItem;
 import com.klikli_dev.theurgy.content.apparatus.multiblock.boiler.BoilerGaugeLayer;
+import com.klikli_dev.theurgy.content.apparatus.multiblock.axle.AxleBlockItem;
 import com.klikli_dev.theurgy.content.apparatus.multiblock.handcrank.HandCrankBlockItem;
 import com.klikli_dev.theurgy.content.apparatus.multiblock.pulley.PulleyBlockItem;
 import com.klikli_dev.theurgy.content.apparatus.multiblock.pump.PumpBlockItem;
+import com.klikli_dev.theurgy.content.apparatus.logisticsmercuryfluxconnector.render.LogisticsConnectorBandTintLayer;
+import com.klikli_dev.theurgy.content.apparatus.logisticsmercuryfluxconnector.render.LogisticsConnectorInactiveCrystalLayer;
 import com.klikli_dev.theurgy.content.apparatus.multiblock.render.ApparatusGeoBlockItem;
+import com.klikli_dev.theurgy.content.apparatus.multiblock.render.ApparatusGeoModel;
+import com.klikli_dev.theurgy.logistics.LogisticsColours;
+import java.util.Set;
 import com.klikli_dev.theurgy.content.apparatus.multiblock.render.ApparatusGeoModel;
 import com.klikli_dev.theurgy.content.apparatus.reformationarray.SulfuricFluxEmitterBlockItem;
 import com.klikli_dev.theurgy.content.item.book.TheHermeticaItem;
@@ -155,6 +161,9 @@ public class ItemRegistry {
 
     public static final DeferredItem<BlockItem> PULLEY =
             ITEMS.registerItem("pulley", p -> new PulleyBlockItem(BlockRegistry.PULLEY.get(), p.useBlockDescriptionPrefix()));
+
+    public static final DeferredItem<BlockItem> AXLE =
+            ITEMS.registerItem("axle", p -> new AxleBlockItem(BlockRegistry.AXLE.get(), p.useBlockDescriptionPrefix()));
 
     public static final DeferredItem<BlockItem> GEARBOX =
             ITEMS.registerItem("gearbox", p -> new BlockItem(BlockRegistry.GEARBOX.get(), p.useBlockDescriptionPrefix()));
@@ -299,6 +308,9 @@ public class ItemRegistry {
     public static final DeferredItem<BlockItem> INCUBATION_CHAMBER =
             ITEMS.registerItem("incubation_chamber", p -> ApparatusGeoBlockItem.withGlass(
                     BlockRegistry.INCUBATION_CHAMBER.get(), p.useBlockDescriptionPrefix(), "incubation_chamber"));
+    public static final DeferredItem<BlockItem> DIVINATION_CRADLE =
+            ITEMS.registerItem("divination_cradle", p -> ApparatusGeoBlockItem.withGlass(
+                    BlockRegistry.DIVINATION_CRADLE.get(), p.useBlockDescriptionPrefix(), "divination_cradle"));
     public static final DeferredItem<BlockItem> DIGESTION_VESSEL =
             ITEMS.registerItem("digestion_vessel", p -> ApparatusGeoBlockItem.withGlass(
                     BlockRegistry.DIGESTION_VESSEL.get(), p.useBlockDescriptionPrefix(), "digestion_vessel"));
@@ -407,7 +419,9 @@ public class ItemRegistry {
             ITEMS.registerItem("digestion_vat", p -> new BlockItem(BlockRegistry.DIGESTION_VAT.get(), p.useBlockDescriptionPrefix()));
 
     public static final DeferredItem<BlockItem> LOGISTICS_CONNECTION_NODE =
-            ITEMS.registerItem(BlockRegistry.LOGISTICS_CONNECTION_NODE.getId().getPath(), p -> new BlockItem(BlockRegistry.LOGISTICS_CONNECTION_NODE.get(), p.useBlockDescriptionPrefix()));
+            ITEMS.registerItem(BlockRegistry.LOGISTICS_CONNECTION_NODE.getId().getPath(),
+                    p -> ApparatusGeoBlockItem.simple(BlockRegistry.LOGISTICS_CONNECTION_NODE.get(),
+                            p.useBlockDescriptionPrefix(), "logistics_connector_node"));
 
     public static final DeferredItem<BlockItem> LOGISTICS_ITEM_CONNECTOR =
             ITEMS.registerItem(BlockRegistry.LOGISTICS_ITEM_CONNECTOR.getId().getPath(), p -> new LogisticsItemConnectorBlockItem(BlockRegistry.LOGISTICS_ITEM_CONNECTOR.get(), p.useBlockDescriptionPrefix()));
@@ -416,7 +430,18 @@ public class ItemRegistry {
             ITEMS.registerItem(BlockRegistry.LOGISTICS_FLUID_CONNECTOR.getId().getPath(), p -> new LogisticsFluidConnectorBlockItem(BlockRegistry.LOGISTICS_FLUID_CONNECTOR.get(), p.useBlockDescriptionPrefix()));
 
     public static final DeferredItem<BlockItem> LOGISTICS_MERCURY_FLUX_CONNECTOR =
-            ITEMS.registerItem(BlockRegistry.LOGISTICS_MERCURY_FLUX_CONNECTOR.getId().getPath(), p -> new BlockItem(BlockRegistry.LOGISTICS_MERCURY_FLUX_CONNECTOR.get(), p.useBlockDescriptionPrefix()));
+            ITEMS.registerItem(BlockRegistry.LOGISTICS_MERCURY_FLUX_CONNECTOR.getId().getPath(),
+                    p -> new ApparatusGeoBlockItem(
+                            BlockRegistry.LOGISTICS_MERCURY_FLUX_CONNECTOR.get(),
+                            p.useBlockDescriptionPrefix(),
+                            () -> ApparatusGeoModel.activeTexture("logistics_mercury_flux_connector", "logistics_mercury_flux_connector_active"),
+                            false, false, 1.0F,
+                            Set.of(LogisticsConnectorBandTintLayer.BAND_BONE),
+                            renderer -> {
+                                renderer.withRenderLayer(new LogisticsConnectorBandTintLayer<>(renderer,
+                                        state -> LogisticsColours.UNCOLOURED_TINT));
+                                renderer.withRenderLayer(new LogisticsConnectorInactiveCrystalLayer<>(renderer));
+                            }));
 
     public static final DeferredItem<BlockItem> LOGISTICS_CAPABILITY_PROBE =
             ITEMS.registerItem(BlockRegistry.LOGISTICS_CAPABILITY_PROBE.getId().getPath(), p -> new BlockItem(BlockRegistry.LOGISTICS_CAPABILITY_PROBE.get(), p.useBlockDescriptionPrefix()));
@@ -459,4 +484,12 @@ public class ItemRegistry {
             ITEMS.registerItem("refined_mercury", p -> new PrincipleMercuryItem(p, MercuryTier.REFINED));
     public static final DeferredItem<PrincipleMercuryItem> SUBLIMATED_MERCURY =
             ITEMS.registerItem("sublimated_mercury", p -> new PrincipleMercuryItem(p, MercuryTier.SUBLIMATED));
+
+    // Principle selectors (inventory items show a sample salt/mercury icon on their panel)
+    public static final DeferredItem<BlockItem> SALT_SELECTOR =
+            ITEMS.registerItem("salt_selector", p -> ApparatusGeoBlockItem.selector(
+                    BlockRegistry.SALT_SELECTOR.get(), p.useBlockDescriptionPrefix(), "selector", VEGETAL_SALT.get()));
+    public static final DeferredItem<BlockItem> MERCURY_SELECTOR =
+            ITEMS.registerItem("mercury_selector", p -> ApparatusGeoBlockItem.selector(
+                    BlockRegistry.MERCURY_SELECTOR.get(), p.useBlockDescriptionPrefix(), "selector", CRUDE_MERCURY.get()));
 }

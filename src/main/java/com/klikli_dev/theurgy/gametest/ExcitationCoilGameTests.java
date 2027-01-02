@@ -45,6 +45,7 @@ import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
+import net.minecraft.world.item.crafting.RecipeType;
 import net.minecraft.world.level.GameType;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.state.BlockState;
@@ -269,7 +270,7 @@ public final class ExcitationCoilGameTests {
                 "Excitation coil must expose pipe sockets on east, west and south only");
 
         // Without a linked receiver, waiting input is untouched and no_target blocker is reported.
-        setInput(helper, COIL_POS, ItemRegistry.MERCURY_SHARD.get(), 1);
+        setInput(helper, COIL_POS, ItemRegistry.CRUDE_MERCURY.get(), 1);
         tickCoils(helper, 10, COIL_POS);
         helper.assertTrue(ItemUtil.getStack(coil.input, 0).getCount() == 1,
                 "Unlinked coil must keep waiting input untouched");
@@ -300,36 +301,78 @@ public final class ExcitationCoilGameTests {
         helper.succeed();
     }
 
-    // 2. Base rate 40/t, total 800 shard / 3200 crystal, conservation through receiver.
+    // 2. Crude Mercury -> flux in the Excitation Coil (the entry point of the new mercury family).
+    public static void crudeMercuryProducesFlux(GameTestHelper helper) {
+        buildMinimal(helper);
+        setInput(helper, COIL_POS, ItemRegistry.CRUDE_MERCURY.get(), 1);
+        tickCoils(helper, 20, COIL_POS);
+        helper.assertTrue(bankFlux(helper, CAP_POS) == 800,
+                "One Crude Mercury must yield 800 flux in the Excitation Coil, got " + bankFlux(helper, CAP_POS));
+        ExcitationCoilBlockEntity coil = master(helper, COIL_POS);
+        helper.assertTrue(!coil.hasJob(), "Crude Mercury job must finish after 20 ticks");
+        helper.assertTrue(ItemUtil.getStack(coil.input, 0).isEmpty(), "Consumed Crude Mercury must be gone from input");
+        helper.succeed();
+    }
+
+    // 3. Base rate 40/t, total 800 crude / 3200 refined / 12800 sublimated, conservation through receiver.
     public static void baseRateAndConservation(GameTestHelper helper) {
         buildMinimal(helper);
-        setInput(helper, COIL_POS, ItemRegistry.MERCURY_SHARD.get(), 1);
+        setInput(helper, COIL_POS, ItemRegistry.CRUDE_MERCURY.get(), 1);
         tickCoils(helper, 19, COIL_POS);
         helper.assertTrue(bankFlux(helper, CAP_POS) == 19L * 40L,
-                "19 ticks of a shard job must emit 760 flux at 40/t, got " + bankFlux(helper, CAP_POS));
+                "19 ticks of a crude mercury job must emit 760 flux at 40/t, got " + bankFlux(helper, CAP_POS));
         tickCoils(helper, 1, COIL_POS);
-        helper.assertTrue(bankFlux(helper, CAP_POS) == 800, "One shard must yield exactly 800 flux, got " + bankFlux(helper, CAP_POS));
+        helper.assertTrue(bankFlux(helper, CAP_POS) == 800, "One crude mercury must yield exactly 800 flux, got " + bankFlux(helper, CAP_POS));
         ExcitationCoilBlockEntity coil = master(helper, COIL_POS);
         helper.assertTrue(!coil.hasJob(), "Job must finish after 20 ticks");
-        helper.assertTrue(ItemUtil.getStack(coil.input, 0).isEmpty(), "Consumed shard must be gone from input");
+        helper.assertTrue(ItemUtil.getStack(coil.input, 0).isEmpty(), "Consumed crude mercury must be gone from input");
 
-        // Crystal recipe: 3200 total, 80 ticks at 40/t.
-        setInput(helper, COIL_POS, ItemRegistry.MERCURY_CRYSTAL.get(), 1);
+        // Refined recipe: 3200 total, 80 ticks at 40/t.
+        setInput(helper, COIL_POS, ItemRegistry.REFINED_MERCURY.get(), 1);
         tickCoils(helper, 79, COIL_POS);
         helper.assertTrue(bankFlux(helper, CAP_POS) == 800L + 79L * 40L,
-                "79 ticks of a crystal job must add 3160 flux, got " + bankFlux(helper, CAP_POS));
+                "79 ticks of a refined mercury job must add 3160 flux, got " + bankFlux(helper, CAP_POS));
         tickCoils(helper, 1, COIL_POS);
-        helper.assertTrue(bankFlux(helper, CAP_POS) == 4000, "One crystal must yield exactly 3200 flux on top of 800");
-        helper.assertTrue(!master(helper, COIL_POS).hasJob(), "Crystal job must finish after 80 ticks");
+        helper.assertTrue(bankFlux(helper, CAP_POS) == 4000, "One refined mercury must yield exactly 3200 flux on top of 800");
+        helper.assertTrue(!master(helper, COIL_POS).hasJob(), "Refined mercury job must finish after 80 ticks");
+
+        // Sublimated recipe: 12800 total, 320 ticks at 40/t (also exercises larger job totals and progress).
+        setInput(helper, COIL_POS, ItemRegistry.SUBLIMATED_MERCURY.get(), 1);
+        tickCoils(helper, 319, COIL_POS);
+        helper.assertTrue(bankFlux(helper, CAP_POS) == 4000L + 319L * 40L,
+                "319 ticks of a sublimated mercury job must add 12760 flux, got " + bankFlux(helper, CAP_POS));
+        tickCoils(helper, 1, COIL_POS);
+        helper.assertTrue(bankFlux(helper, CAP_POS) == 16800, "One sublimated mercury must yield exactly 12800 flux on top of 4000");
+        helper.assertTrue(!master(helper, COIL_POS).hasJob(), "Sublimated mercury job must finish after 320 ticks");
+        helper.succeed();
+    }
+
+    // 3b. No crafting recipe may consume a legacy Mercury Shard or Mercury Crystal.
+    public static void noCraftingRecipeNeedsLegacyMercury(GameTestHelper helper) {
+        var recipes = helper.getLevel().getServer().getRecipeManager().recipeMap().byType(RecipeType.CRAFTING);
+        int checked = 0;
+        for (var holder : recipes) {
+            for (var ingredient : holder.value().placementInfo().ingredients()) {
+                if (ingredient.isEmpty()) {
+                    continue;
+                }
+                helper.assertTrue(!ingredient.test(new ItemStack(ItemRegistry.MERCURY_SHARD.get())),
+                        "Crafting recipe " + holder.id().identifier() + " must not accept Mercury Shard");
+                helper.assertTrue(!ingredient.test(new ItemStack(ItemRegistry.MERCURY_CRYSTAL.get())),
+                        "Crafting recipe " + holder.id().identifier() + " must not accept Mercury Crystal");
+            }
+            checked++;
+        }
+        helper.assertTrue(checked > 0, "Expected crafting recipes to check");
         helper.succeed();
     }
 
     // 3. Grinder without motion does not block raw conversion; powered grinder grinds, raises rate and yields +25%.
     public static void grinderMotionRateAndBonus(GameTestHelper helper) {
         buildGrinderRig(helper, true, 0);
-        setInput(helper, GRINDER_COIL_POS, ItemRegistry.MERCURY_SHARD.get(), 1);
+        setInput(helper, GRINDER_COIL_POS, ItemRegistry.CRUDE_MERCURY.get(), 1);
         GrinderBlockEntity grinder = helper.getBlockEntity(GRINDER_POS, GrinderBlockEntity.class);
-        grinder.input.set(0, ItemResource.of(new ItemStack(ItemRegistry.MERCURY_SHARD.get(), 1)), 1);
+        grinder.input.set(0, ItemResource.of(new ItemStack(ItemRegistry.CRUDE_MERCURY.get(), 1)), 1);
         tickCoils(helper, 25, GRINDER_COIL_POS);
         helper.assertTrue(bankFlux(helper, GRINDER_CAP_POS) == 800,
                 "Unpowered grinder must not block raw conversion, expected 800 flux, got " + bankFlux(helper, GRINDER_CAP_POS));
@@ -354,7 +397,7 @@ public final class ExcitationCoilGameTests {
         helper.assertTrue(coil.hasJob(), "Powered grinder must eventually produce a ground job");
         helper.assertTrue(coil.getJob().ground, "Job from grinder ground slot must be marked ground");
         helper.assertTrue(coil.getJob().totalFlux == 1000,
-                "Ground shard must yield +25% = 1000 flux, got " + coil.getJob().totalFlux);
+                "Ground crude mercury must yield +25% = 1000 flux, got " + coil.getJob().totalFlux);
         helper.assertTrue(grinder.getGround().isEmpty(), "Ground item must be consumed into the job");
         if (firstGroundJobDelta >= 0) {
             helper.assertTrue(firstGroundJobDelta == 60,
@@ -366,12 +409,12 @@ public final class ExcitationCoilGameTests {
         }
         helper.assertTrue(!coil.hasJob(), "Ground job must finish");
         helper.assertTrue(bankFlux(helper, GRINDER_CAP_POS) == before + 1000,
-                "Ground shard must add exactly 1000 flux, got " + (bankFlux(helper, GRINDER_CAP_POS) - before));
+                "Ground crude mercury must add exactly 1000 flux, got " + (bankFlux(helper, GRINDER_CAP_POS) - before));
 
-        // Feeding multiple shards into the excitation coil must grind continuously (not pre-grind everything and stop)
+        // Feeding multiple crude mercury into the excitation coil must grind continuously (not pre-grind everything and stop)
         // and keep the side shard visual continuously loaded without flickering between consecutive jobs.
         long beforeMulti = bankFlux(helper, GRINDER_CAP_POS);
-        setInput(helper, GRINDER_COIL_POS, ItemRegistry.MERCURY_SHARD.get(), 4);
+        setInput(helper, GRINDER_COIL_POS, ItemRegistry.CRUDE_MERCURY.get(), 4);
         boolean sawLoaded = false;
         boolean flickeredOff = false;
         int jobsStarted = 0;
@@ -386,7 +429,7 @@ public final class ExcitationCoilGameTests {
             }
             wasRunning = hasJob;
             helper.assertTrue(grinder.getGround().getCount() <= 1,
-                    "Grinder must buffer at most 1 pre-ground shard per coil, got " + grinder.getGround().getCount());
+                    "Grinder must buffer at most 1 pre-ground crude mercury per coil, got " + grinder.getGround().getCount());
             boolean hasWaitingToGrind = !ItemUtil.getStack(coil.input, 0).isEmpty()
                     || !ItemUtil.getStack(grinder.input, 0).isEmpty();
             if (jobsStarted > 0 && hasWaitingToGrind) {
@@ -407,11 +450,11 @@ public final class ExcitationCoilGameTests {
             }
         }
         helper.assertTrue(waitingTicks > 0 && grindingTicksWhileWaiting == waitingTicks,
-                "Grinder paced to coil cadence must keep grinding continuously while shards wait ("
+                "Grinder paced to coil cadence must keep grinding continuously while crude mercury waits ("
                         + grindingTicksWhileWaiting + "/" + waitingTicks + " ticks active)");
-        helper.assertTrue(jobsStarted == 4, "All 4 coil-fed shards must run as ground jobs, got " + jobsStarted);
+        helper.assertTrue(jobsStarted == 4, "All 4 coil-fed crude mercury must run as ground jobs, got " + jobsStarted);
         helper.assertTrue(bankFlux(helper, GRINDER_CAP_POS) == beforeMulti + 4000,
-                "4 coil-fed ground shards must add 4000 flux, got " + (bankFlux(helper, GRINDER_CAP_POS) - beforeMulti));
+                "4 coil-fed ground crude mercury must add 4000 flux, got " + (bankFlux(helper, GRINDER_CAP_POS) - beforeMulti));
         helper.assertTrue(sawLoaded && !flickeredOff,
                 "Side shard visual must stay continuously loaded between consecutive jobs without flickering");
         helper.assertTrue(!coil.isLoadedVisual(),
@@ -440,7 +483,7 @@ public final class ExcitationCoilGameTests {
         coil(helper, COIL_POS).setBeamTarget(helper.absolutePos(receiverPos));
         coil(helper, coil2).setBeamTarget(helper.absolutePos(receiverPos));
 
-        setInput(helper, COIL_POS, ItemRegistry.MERCURY_SHARD.get(), 2);
+        setInput(helper, COIL_POS, ItemRegistry.CRUDE_MERCURY.get(), 2);
         tickCoils(helper, 1, new BlockPos[]{receiverPos}, COIL_POS, coil2);
         helper.assertTrue(bankFlux(helper, capPos) == 80,
                 "Two parallel coils must each emit 40 flux in the first tick, got " + bankFlux(helper, capPos));
@@ -448,7 +491,7 @@ public final class ExcitationCoilGameTests {
                 "Both coils must hold a job in parallel");
         tickCoils(helper, 19, new BlockPos[]{receiverPos}, COIL_POS, coil2);
         helper.assertTrue(bankFlux(helper, capPos) == 1600,
-                "Two parallel coils must convert two shards to 1600 flux in 20 ticks, got " + bankFlux(helper, capPos));
+                "Two parallel coils must convert two crude mercury to 1600 flux in 20 ticks, got " + bankFlux(helper, capPos));
         helper.assertTrue(!coil(helper, COIL_POS).hasJob() && !coil(helper, coil2).hasJob(),
                 "Both parallel jobs must be done");
         helper.assertTrue(ItemUtil.getStack(master(helper, COIL_POS).input, 0).isEmpty(), "All input must be consumed");
@@ -463,7 +506,7 @@ public final class ExcitationCoilGameTests {
         var receiver = helper.getBlockEntity(RECEIVER_POS, MercuryFluxReceiverBlockEntity.class);
         receiver.fluxHandler.set(MercuryFluxReceiverBlockEntity.FLUX_CAPACITY);
 
-        setInput(helper, COIL_POS, ItemRegistry.MERCURY_SHARD.get(), 2);
+        setInput(helper, COIL_POS, ItemRegistry.CRUDE_MERCURY.get(), 2);
         tickCoils(helper, 5, COIL_POS);
         ExcitationCoilBlockEntity coil = master(helper, COIL_POS);
         helper.assertTrue(coil.isPausedFull(), "A full receiver/battery must enter the paused full state");
@@ -496,7 +539,7 @@ public final class ExcitationCoilGameTests {
         helper.assertTrue(!helper.getBlockState(COIL_POS).getValue(ExcitationCoilBlock.ACTIVE),
                 "Paused job must deactivate the coil");
 
-        // Free space again: finishes both shards cleanly.
+        // Free space again: finishes both crude mercury cleanly.
         helper.assertTrue(extractBank(helper, CAP_POS, 3000) == 3000, "Second extract must succeed");
         flushReceiver(helper, RECEIVER_POS);
         tickCoils(helper, 39, COIL_POS);
@@ -510,7 +553,7 @@ public final class ExcitationCoilGameTests {
     // 8. Breaking coil after flux was delivered must not return the source item; breaking receiver pauses without loss.
     public static void breakPartsMidProcess(GameTestHelper helper) {
         buildMinimal(helper);
-        setInput(helper, COIL_POS, ItemRegistry.MERCURY_SHARD.get(), 1);
+        setInput(helper, COIL_POS, ItemRegistry.CRUDE_MERCURY.get(), 1);
         tickCoils(helper, 5, COIL_POS);
         helper.assertTrue(bankFlux(helper, CAP_POS) == 200, "Setup job must emit 200 flux");
         BlockPos absCoil = helper.absolutePos(COIL_POS);
@@ -519,14 +562,14 @@ public final class ExcitationCoilGameTests {
         int shards = 0;
         int coils = 0;
         for (ItemEntity item : items) {
-            if (item.getItem().is(ItemRegistry.MERCURY_SHARD.get())) {
+            if (item.getItem().is(ItemRegistry.CRUDE_MERCURY.get())) {
                 shards += item.getItem().getCount();
             } else if (item.getItem().is(ItemRegistry.EXCITATION_COIL.get())) {
                 coils += item.getItem().getCount();
             }
         }
         helper.assertTrue(shards == 0,
-                "Broken coil whose job already delivered flux must not drop the source shard, got " + shards);
+                "Broken coil whose job already delivered flux must not drop the source crude mercury, got " + shards);
         helper.assertTrue(coils == 1, "Broken coil must drop itself once, got " + coils);
         helper.assertTrue(bankFlux(helper, CAP_POS) == 200, "Bank keeps flux already delivered");
 
@@ -540,7 +583,7 @@ public final class ExcitationCoilGameTests {
                 .setValue(MercuryFluxReceiverBlock.FACING, Direction.WEST));
         rescan(helper, coil2);
         coil(helper, coil2).setBeamTarget(helper.absolutePos(rec2));
-        setInput(helper, coil2, ItemRegistry.MERCURY_SHARD.get(), 1);
+        setInput(helper, coil2, ItemRegistry.CRUDE_MERCURY.get(), 1);
         tickCoils(helper, 5, new BlockPos[]{rec2}, coil2);
         helper.assertTrue(bankFlux(helper, cap2) == 200, "Second job must emit 200 flux before receiver breaks");
 
@@ -586,7 +629,7 @@ public final class ExcitationCoilGameTests {
         var registries = helper.getLevel().registryAccess();
         TagValueOutput output = TagValueOutput.createWithContext(ProblemReporter.DISCARDING, registries);
         CatalysationJob job = new CatalysationJob(
-                new ItemStack(ItemRegistry.MERCURY_SHARD.get(), 1),
+                new ItemStack(ItemRegistry.CRUDE_MERCURY.get(), 1),
                 ground ? CatalysationConstants.groundTotalFlux(800) : 800,
                 emittedFlux,
                 CatalysationConstants.BASE_RATE_MULTIPLIER * 20,
@@ -605,7 +648,7 @@ public final class ExcitationCoilGameTests {
         int shards = 0;
         int coils = 0;
         for (ItemEntity item : helper.getLevel().getEntitiesOfClass(ItemEntity.class, new AABB(absCoil).inflate(2.0))) {
-            if (item.getItem().is(ItemRegistry.MERCURY_SHARD.get())) {
+            if (item.getItem().is(ItemRegistry.CRUDE_MERCURY.get())) {
                 shards += item.getItem().getCount();
             } else if (item.getItem().is(ItemRegistry.EXCITATION_COIL.get())) {
                 coils += item.getItem().getCount();
@@ -618,7 +661,7 @@ public final class ExcitationCoilGameTests {
     // 9. Redstone-disabled receiver pauses generation without loss, and re-enabling resumes cleanly.
     public static void disabledBatteriesPauseWithoutLoss(GameTestHelper helper) {
         buildMinimal(helper);
-        setInput(helper, COIL_POS, ItemRegistry.MERCURY_SHARD.get(), 1);
+        setInput(helper, COIL_POS, ItemRegistry.CRUDE_MERCURY.get(), 1);
         tickCoils(helper, 5, COIL_POS);
         helper.assertTrue(bankFlux(helper, CAP_POS) == 200, "Setup job must emit 200 flux");
 
@@ -641,7 +684,7 @@ public final class ExcitationCoilGameTests {
     // 10. Save/load mid-job preserves input, job progress, beamTarget and loaded visual.
     public static void saveLoadMidJob(GameTestHelper helper) {
         buildMinimal(helper);
-        setInput(helper, COIL_POS, ItemRegistry.MERCURY_SHARD.get(), 2);
+        setInput(helper, COIL_POS, ItemRegistry.CRUDE_MERCURY.get(), 2);
         tickCoils(helper, 5, COIL_POS);
         ExcitationCoilBlockEntity coil = master(helper, COIL_POS);
         helper.assertTrue(coil.hasJob() && coil.getJob().emittedFlux == 200, "Setup job must have 200 flux emitted");
@@ -658,7 +701,7 @@ public final class ExcitationCoilGameTests {
                 "Save/load must preserve the linked beam target");
         helper.assertTrue(ItemUtil.getStack(detached.input, 0).getCount() == 1,
                 "Save/load must preserve remaining waiting input");
-        helper.assertTrue(detached.isLoadedVisual(), "A loaded coil with job/input must show the shard after load");
+        helper.assertTrue(detached.isLoadedVisual(), "A loaded coil with job/input must show the loaded visual after load");
 
         var legacy = new ExcitationCoilBlockEntity(coil.getBlockPos(), coil.getBlockState());
         legacy.setLevel(helper.getLevel());
@@ -679,8 +722,8 @@ public final class ExcitationCoilGameTests {
         helper.assertTrue(capability != null, "Excitation coil must expose an item handler capability");
         try (var tx = Transaction.openRoot()) {
             ItemStack remainder = ItemUtil.insertItemReturnRemaining(capability, 0,
-                    new ItemStack(ItemRegistry.MERCURY_SHARD.get(), 2), false, tx);
-            helper.assertTrue(remainder.isEmpty(), "Item capability must accept mercury shards");
+                    new ItemStack(ItemRegistry.CRUDE_MERCURY.get(), 2), false, tx);
+            helper.assertTrue(remainder.isEmpty(), "Item capability must accept crude mercury");
             tx.commit();
         }
         helper.assertTrue(ItemUtil.getStack(coil.input, 0).getCount() == 2, "Capability insert must fill master input");
@@ -694,27 +737,27 @@ public final class ExcitationCoilGameTests {
         BlockPos abs = helper.absolutePos(COIL_POS);
         BlockHitResult hit = new BlockHitResult(Vec3.atCenterOf(abs), Direction.SOUTH, abs, false);
         coil.input.set(0, ItemResource.EMPTY, 0);
-        ItemStack heldCrystal = new ItemStack(ItemRegistry.MERCURY_CRYSTAL.get(), 1);
-        player.setItemInHand(InteractionHand.MAIN_HAND, heldCrystal);
-        state.useItemOn(heldCrystal, helper.getLevel(), player, InteractionHand.MAIN_HAND, hit);
-        helper.assertTrue(ItemUtil.getStack(coil.input, 0).is(ItemRegistry.MERCURY_CRYSTAL.get())
+        ItemStack heldMercury = new ItemStack(ItemRegistry.CRUDE_MERCURY.get(), 1);
+        player.setItemInHand(InteractionHand.MAIN_HAND, heldMercury);
+        state.useItemOn(heldMercury, helper.getLevel(), player, InteractionHand.MAIN_HAND, hit);
+        helper.assertTrue(ItemUtil.getStack(coil.input, 0).is(ItemRegistry.CRUDE_MERCURY.get())
                         && ItemUtil.getStack(coil.input, 0).getCount() == 1,
-                "Right-click with a valid mercury crystal must insert it");
-        helper.assertTrue(player.getMainHandItem().isEmpty(), "Inserted crystal must leave the hand");
+                "Right-click with valid Crude Mercury must insert it");
+        helper.assertTrue(player.getMainHandItem().isEmpty(), "Inserted Crude Mercury must leave the hand");
 
         ItemStack stone = new ItemStack(Items.STONE, 1);
         player.setItemInHand(InteractionHand.MAIN_HAND, stone);
         state.useItemOn(stone, helper.getLevel(), player, InteractionHand.MAIN_HAND, hit);
         helper.assertTrue(player.getMainHandItem().is(Items.STONE), "Unknown item must stay in hand");
-        helper.assertTrue(ItemUtil.getStack(coil.input, 0).is(ItemRegistry.MERCURY_CRYSTAL.get()),
+        helper.assertTrue(ItemUtil.getStack(coil.input, 0).is(ItemRegistry.CRUDE_MERCURY.get()),
                 "Unknown item must not alter input");
 
         BlockHitResult front = new BlockHitResult(Vec3.atCenterOf(abs), Direction.NORTH, abs, false);
         player.setItemInHand(InteractionHand.MAIN_HAND, ItemStack.EMPTY);
         state.useWithoutItem(helper.getLevel(), player, front);
         helper.assertTrue(ItemUtil.getStack(coil.input, 0).isEmpty(), "Front empty-hand click must retrieve waiting input");
-        helper.assertTrue(player.getInventory().countItem(ItemRegistry.MERCURY_CRYSTAL.get()) == 1,
-                "Player must receive the waiting crystal");
+        helper.assertTrue(player.getInventory().countItem(ItemRegistry.CRUDE_MERCURY.get()) == 1,
+                "Player must receive the waiting Crude Mercury");
 
         // Second piped coil forwards its item capability into the master's input.
         BlockPos pipe = new BlockPos(3, 1, 2);
@@ -728,8 +771,8 @@ public final class ExcitationCoilGameTests {
         helper.assertTrue(secondCapability != null, "Non-master coil must expose an item handler capability");
         try (var tx = Transaction.openRoot()) {
             ItemStack remainder = ItemUtil.insertItemReturnRemaining(secondCapability, 0,
-                    new ItemStack(ItemRegistry.MERCURY_SHARD.get(), 1), false, tx);
-            helper.assertTrue(remainder.isEmpty(), "Non-master capability must accept shard");
+                    new ItemStack(ItemRegistry.CRUDE_MERCURY.get(), 1), false, tx);
+            helper.assertTrue(remainder.isEmpty(), "Non-master capability must accept crude mercury");
             tx.commit();
         }
         helper.assertTrue(ItemUtil.getStack(master(helper, COIL_POS).input, 0).getCount() == 1,
@@ -744,7 +787,7 @@ public final class ExcitationCoilGameTests {
         helper.setBlock(new BlockPos(1, 1, 2), Blocks.REDSTONE_BLOCK);
         helper.runAfterDelay(1, () -> {
             helper.assertBlockProperty(COIL_POS, ExcitationCoilBlock.ENABLED, false);
-            setInput(helper, COIL_POS, ItemRegistry.MERCURY_SHARD.get(), 1);
+            setInput(helper, COIL_POS, ItemRegistry.CRUDE_MERCURY.get(), 1);
             tickCoils(helper, 5, COIL_POS);
             ExcitationCoilBlockEntity coil = master(helper, COIL_POS);
             helper.assertTrue(ItemUtil.getStack(coil.input, 0).getCount() == 1 && !coil.hasJob(),
@@ -788,7 +831,7 @@ public final class ExcitationCoilGameTests {
                         && fullScan.getPartsWithRole(ApparatusRole.GRINDER).size() == 1,
                 "Full layout must contain two coils and one grinder");
 
-        setInput(helper, COIL_POS, ItemRegistry.MERCURY_SHARD.get(), 1);
+        setInput(helper, COIL_POS, ItemRegistry.CRUDE_MERCURY.get(), 1);
         tickCoils(helper, 2, COIL_POS);
         ApparatusHudSnapshot hud = ApparatusHudSnapshot.gather(helper.getLevel(), helper.absolutePos(COIL_POS));
         helper.assertTrue(hud.valid(), "HUD snapshot for valid machine must be valid");
@@ -819,7 +862,7 @@ public final class ExcitationCoilGameTests {
         helper.succeed();
     }
 
-    // 15. End-to-end: shard -> coil -> receiver -> bank -> connector -> wire -> transmitter -> receiver -> engine pedestal.
+    // 15. End-to-end: crude mercury -> coil -> receiver -> bank -> connector -> wire -> transmitter -> receiver -> engine pedestal.
     public static void endToEndToEnginePedestal(GameTestHelper helper) {
         BlockPos coilPos = new BlockPos(1, 1, 8);
         BlockPos bankReceiverPos = new BlockPos(3, 1, 8);
@@ -843,7 +886,7 @@ public final class ExcitationCoilGameTests {
                 .defaultBlockState().setValue(BlockStateProperties.FACING, Direction.WEST));
         rescan(helper, coilPos);
         coil(helper, coilPos).setBeamTarget(helper.absolutePos(bankReceiverPos));
-        setInput(helper, coilPos, ItemRegistry.MERCURY_SHARD.get(), 1);
+        setInput(helper, coilPos, ItemRegistry.CRUDE_MERCURY.get(), 1);
 
         helper.runAfterDelay(1, () -> {
             var emitter = helper.getBlockEntity(emitterPos, MercuryFluxTransmitterBlockEntity.class);

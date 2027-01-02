@@ -194,8 +194,8 @@ public class CalcinationKilnGameTests {
     }
 
     public static void unpipedKilnAbovePipedHeaterReportsNeedsPipe(GameTestHelper helper) {
-        //Heater at (0,1,1) connects via pipe (1,1,1) -> (1,2,1) -> tank/collector/crystallizer, while kiln at (0,2,1) has no pipe touching it.
-        helper.setBlock(HEATER_POS, BlockRegistry.HEATER.get());
+        //Mercurial Heater at (0,1,1) connects via pipe (1,1,1) -> (1,2,1) -> tank/collector/crystallizer, while kiln at (0,2,1) has no pipe touching it.
+        helper.setBlock(HEATER_POS, BlockRegistry.MERCURIAL_HEATER.get());
         helper.setBlock(KILN_POS, BlockRegistry.CALCINATION_KILN.get());
         helper.setBlock(HEATER_POS.east(), BlockRegistry.BRASS_PIPE.get());
         helper.setBlock(new BlockPos(2, 1, 1), BlockRegistry.TANK.get());
@@ -209,7 +209,7 @@ public class CalcinationKilnGameTests {
             kiln.rescan();
             ApparatusNetwork scan = ApparatusNetwork.scan(helper.getLevel(), helper.absolutePos(HEATER_POS));
             helper.assertTrue(scan.getPartsWithRole(ApparatusRole.CALCINATION_KILN).contains(helper.absolutePos(KILN_POS)),
-                    "Kiln stacked on piped heater must still be counted in the network");
+                    "Kiln stacked on piped Mercurial Heater must still be counted in the network");
             var status = kiln.evaluate(scan);
             helper.assertTrue(!status.valid(), "Kiln without its own pipe connection must be invalid");
             helper.assertTrue(hasLine(status.problems(), "theurgy.apparatus.diagnostic.needs_pipe"),

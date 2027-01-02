@@ -13,6 +13,7 @@ import com.klikli_dev.theurgy.TheurgyConstants;
 import com.klikli_dev.theurgy.content.apparatus.mercuryfluxbattery.MercuryFluxBatteryBlock;
 import com.klikli_dev.theurgy.content.apparatus.multiblock.ApparatusBlock;
 import com.klikli_dev.theurgy.content.apparatus.multiblock.ApparatusControllerBlockEntity;
+import com.klikli_dev.theurgy.content.apparatus.multiblock.handcrank.HandCrankBlock;
 import com.klikli_dev.theurgy.content.apparatus.multiblock.hud.ApparatusHud;
 import com.klikli_dev.theurgy.content.apparatus.multiblock.hud.ApparatusHudSnapshot;
 import com.klikli_dev.theurgy.content.apparatus.multiblock.hud.ApparatusInfoRow;
@@ -85,6 +86,9 @@ public class ApparatusPipeAlignmentGameTests {
             }
             if (block instanceof MercuryFluxBatteryBlock) {
                 continue; // a jar without flanges: pipes reach in to it, checked by mercury_flux_battery_pipe_fit
+            }
+            if (block instanceof HandCrankBlock) {
+                continue; // its 6x6 mounting plate presses against the host, it is not a brass pipe flange
             }
             String name = modelName(block);
             if (name == null) {
@@ -165,6 +169,9 @@ public class ApparatusPipeAlignmentGameTests {
             }
             if (block instanceof MercuryFluxBatteryBlock) {
                 continue; // a jar without flanges: pipes reach in to it, checked by mercury_flux_battery_pipe_fit
+            }
+            if (block instanceof HandCrankBlock) {
+                continue; // its 6x6 mounting plate presses against the host, it is not a brass pipe flange
             }
             String name = modelName(block);
             if (name == null) {
@@ -379,10 +386,13 @@ public class ApparatusPipeAlignmentGameTests {
                 BlockRegistry.SAL_AMMONIAC_ACCUMULATOR.get(),
                 BlockRegistry.SAL_AMMONIAC_CONDENSER.get(),
                 BlockRegistry.INCUBATION_PEDESTAL.get(),
+                BlockRegistry.DIVINATION_CRADLE.get(),
                 BlockRegistry.SALT_VESSEL.get(),
                 BlockRegistry.MERCURY_VESSEL.get(),
                 BlockRegistry.SULFUR_VESSEL.get(),
                 BlockRegistry.SULFUR_REGULATOR.get(),
+                BlockRegistry.SALT_SELECTOR.get(),
+                BlockRegistry.MERCURY_SELECTOR.get(),
                 BlockRegistry.COAGULATION_MOLD.get(),
                 BlockRegistry.FLUX_COIL.get()
         );

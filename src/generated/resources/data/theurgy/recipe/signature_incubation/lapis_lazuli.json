@@ -12,5 +12,8 @@
     "mercury": "crude",
     "salt": "crystalline"
   },
+  "target": {
+    "tag": "c:ores/lapis"
+  },
   "time": 100
 }

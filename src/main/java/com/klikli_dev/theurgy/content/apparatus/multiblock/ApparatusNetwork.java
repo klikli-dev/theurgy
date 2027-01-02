@@ -186,8 +186,8 @@ public final class ApparatusNetwork {
                 return false;
             }
             if (fromPipe) {
-                //pipe already checked its own connection bit above
-                return true;
+                //pipe already checked its own connection bit above; ignore stale bits to blocks without anchors there
+                return !neighbourApparatus.getPipeAnchors(neighbour, direction.getOpposite()).isEmpty();
             }
             return state.getBlock() instanceof ApparatusBlock selfApparatus
                     && selfApparatus.connectsDirectlyTo(state, direction, neighbour)

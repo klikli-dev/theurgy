@@ -17,6 +17,8 @@ public class SoundRegistry {
     public static DeferredRegister<SoundEvent> SOUNDS = DeferredRegister.create(BuiltInRegistries.SOUND_EVENT, Theurgy.MODID);
 
     public static final Supplier<SoundEvent> TUNING_FORK = SOUNDS.register("tuning_fork", () -> loadSoundEvent("tuning_fork"));
+    public static final Supplier<SoundEvent> DIVINATION_CRADLE_RESONATE = SOUNDS.register("apparatus.divination_cradle_resonate",
+            () -> loadSoundEvent("apparatus.divination_cradle_resonate"));
 
     public static final Supplier<SoundEvent> APPARATUS_HEATER_WORK = SOUNDS.register("apparatus.heater_work", () -> loadSoundEvent("apparatus.heater_work"));
     public static final Supplier<SoundEvent> APPARATUS_MERCURIAL_HEATER_WORK = SOUNDS.register("apparatus.mercurial_heater_work", () -> loadSoundEvent("apparatus.mercurial_heater_work"));

@@ -34,13 +34,16 @@ import com.klikli_dev.theurgy.content.apparatus.multiblock.catalysation.Excitati
 import com.klikli_dev.theurgy.content.apparatus.multiblock.centrifuge.CentrifugeMotorBlockEntity;
 import com.klikli_dev.theurgy.content.apparatus.multiblock.crucible.CrucibleBlockEntity;
 import com.klikli_dev.theurgy.content.apparatus.multiblock.crystallizer.CrystallizerBlockEntity;
+import com.klikli_dev.theurgy.content.apparatus.multiblock.digestionvessel.DigestionVesselBlockEntity;
+import com.klikli_dev.theurgy.content.apparatus.multiblock.divination.DivinationCradleBlockEntity;
 import com.klikli_dev.theurgy.content.apparatus.multiblock.reformation.ReformationStillBlockEntity;
-import com.klikli_dev.theurgy.content.apparatus.multiblock.gearbox.GearboxBlock;
+import com.klikli_dev.theurgy.content.apparatus.multiblock.motion.relay.MotionRelayBlock;
 import com.klikli_dev.theurgy.content.apparatus.multiblock.grinder.GrinderBlockEntity;
 import com.klikli_dev.theurgy.content.apparatus.multiblock.handcrank.HandCrankBlockEntity;
+import com.klikli_dev.theurgy.content.apparatus.multiblock.incubation.IncubationConstants;
 import com.klikli_dev.theurgy.content.apparatus.multiblock.incubation.IncubationPedestalBlockEntity;
 import com.klikli_dev.theurgy.content.apparatus.multiblock.incubation.PrincipleStorageBlockEntity;
-import com.klikli_dev.theurgy.content.apparatus.multiblock.incubation.SulfurRegulatorBlockEntity;
+import com.klikli_dev.theurgy.content.apparatus.multiblock.incubation.RegulatorBlockEntity;
 import com.klikli_dev.theurgy.content.apparatus.multiblock.mercurialengine.MercurialEngineBlock;
 import com.klikli_dev.theurgy.content.apparatus.multiblock.mercurialengine.MercurialEngineBlockEntity;
 import com.klikli_dev.theurgy.content.apparatus.multiblock.mercurialengine.MercurialEnginePedestalBlock;
@@ -53,6 +56,7 @@ import com.klikli_dev.theurgy.content.apparatus.multiblock.pulley.PulleyDiagnost
 import com.klikli_dev.theurgy.content.apparatus.multiblock.pump.PumpBlockEntity;
 import com.klikli_dev.theurgy.content.apparatus.multiblock.steamengine.SteamEngineBlockEntity;
 import com.klikli_dev.theurgy.content.apparatus.multiblock.tank.TankBlockEntity;
+import com.klikli_dev.theurgy.content.principle.SaltDomain;
 import com.klikli_dev.theurgy.content.storage.FluidStorageHelper;
 import com.klikli_dev.theurgy.registry.CapabilityRegistry;
 import com.klikli_dev.theurgy.registry.FluidRegistry;
@@ -86,7 +90,7 @@ import java.util.Optional;
  * Server-computed summary shown in the apparatus crosshair HUD.
  * <p>
  * A machine is a controller and its network: {@code hasController} is true for it. A {@code standalone} part works without a
- * machine: a pulley, a gearbox, or a pump. Its status lines are in {@link #part}. Any other block without a controller is
+ * machine: a pulley, a relay (gearbox or axle), or a pump. Its status lines are in {@link #part}. Any other block without a controller is
  * not connected to a machine, which the HUD says in so many words.
  *
  * @param title      the title line
@@ -183,7 +187,7 @@ public record ApparatusHudSnapshot(
     }
 
     public static ApparatusHudSnapshot gather(LevelReader level, BlockPos lookedAt) {
-        if (BeltRules.isEndpoint(level, lookedAt) || level.getBlockState(lookedAt).getBlock() instanceof GearboxBlock) {
+        if (BeltRules.isEndpoint(level, lookedAt) || level.getBlockState(lookedAt).getBlock() instanceof MotionRelayBlock) {
             return endpointSnapshot(level, lookedAt);
         }
 
@@ -244,6 +248,9 @@ public record ApparatusHudSnapshot(
             if (part == PartStatus.NONE) {
                 part = reformationPartStatus(level, pos);
             }
+            if (part == PartStatus.NONE) {
+                part = digestionPartStatus(level, pos);
+            }
             return new ApparatusHudSnapshot(blockName, false, false, false, -1.0F, error, contents, part);
         }
 
@@ -260,6 +267,9 @@ public record ApparatusHudSnapshot(
             if (part == PartStatus.NONE) {
                 part = reformationPartStatus(level, pos);
             }
+            if (part == PartStatus.NONE) {
+                part = digestionPartStatus(level, pos);
+            }
             return new ApparatusHudSnapshot(title, true, false, false, -1.0F, error, contents, part);
         }
 
@@ -270,7 +280,7 @@ public record ApparatusHudSnapshot(
             part = new PartStatus(Optional.of(Component.translatable("theurgy.apparatus.hud.boiler.water_bath")), Optional.empty(), Optional.empty());
         } else if (part == PartStatus.NONE && level.getBlockEntity(pos) instanceof PrincipleStorageBlockEntity<?> storage) {
             part = new PartStatus(Optional.of(storage.getHudLabel()), Optional.empty(), Optional.empty());
-        } else if (part == PartStatus.NONE && level.getBlockEntity(pos) instanceof SulfurRegulatorBlockEntity regulator) {
+        } else if (part == PartStatus.NONE && level.getBlockEntity(pos) instanceof RegulatorBlockEntity<?> regulator) {
             part = new PartStatus(Optional.of(regulator.getHudLabel()), Optional.empty(), Optional.empty());
         } else if (part == PartStatus.NONE && level.getBlockEntity(pos) instanceof IncubationPedestalBlockEntity chamber) {
             IncubationPedestalBlockEntity master = chamber.getMasterChamber();
@@ -279,24 +289,42 @@ public record ApparatusHudSnapshot(
             }
             var profile = master.getCachedProfile(network);
             if (profile != null) {
+                int yieldUnits = master.getExpectedYieldUnits(profile, chamber);
+                String yieldText = IncubationConstants.formatYieldPercent(yieldUnits);
                 Component statusLine = profile.recipe() != null && level instanceof Level lvl
                         ? Component.translatable("theurgy.apparatus.incubation.diagnostic.target",
                                 profile.recipe().value().getResultItem(lvl.registryAccess()).getHoverName(),
-                                profile.yieldPercent())
+                                yieldText)
                         : Component.translatable("theurgy.apparatus.incubation.diagnostic.no_recipe_yield",
-                                profile.yieldPercent());
-                part = new PartStatus(Optional.of(statusLine), Optional.empty(), Optional.empty());
+                                yieldText);
+                Optional<Component> heatHint = master.isMoldOnCrudeHeat(profile, chamber)
+                        ? Optional.of(Component.translatable("theurgy.apparatus.incubation.hint.hotter_heat"))
+                        : Optional.empty();
+                part = new PartStatus(Optional.of(statusLine), Optional.empty(), heatHint);
+            }
+        }
+        if (part == PartStatus.NONE && level.getBlockEntity(pos) instanceof DivinationCradleBlockEntity cradle) {
+            var cradleStatus = cradle.getStatus(network);
+            if (!cradleStatus.blocker()) {
+                part = new PartStatus(Optional.of(cradleStatus.message()), Optional.empty(), Optional.empty());
             }
         }
         if (part == PartStatus.NONE) {
             part = reformationPartStatus(level, pos);
+        }
+        if (part == PartStatus.NONE) {
+            part = digestionPartStatus(level, pos);
         }
         if (part == PartStatus.NONE && controller instanceof ExcitationCoilBlockEntity catalysation) {
             part = new PartStatus(Optional.of(catalysation.hudStatus(network)), Optional.empty(), Optional.empty());
         }
         if (part == PartStatus.NONE && controller instanceof CrucibleBlockEntity) {
             if (level.getBlockEntity(pos) instanceof CrucibleBlockEntity crucible) {
-                part = new PartStatus(crucible.hudStatus(), Optional.empty(), Optional.empty());
+                List<PartStatus.Row> rows = new ArrayList<>();
+                for (Component row : crucible.hudInfoRows(network)) {
+                    rows.add(new PartStatus.Row(row, ApparatusInfoRow.NEUTRAL_COLOR));
+                }
+                part = new PartStatus(crucible.hudStatus(), Optional.empty(), Optional.empty(), rows);
             }
         }
         return new ApparatusHudSnapshot(title, true, false, true, progress, blocker, contents, part);
@@ -479,6 +507,23 @@ public record ApparatusHudSnapshot(
         return PartStatus.NONE;
     }
 
+    /**
+     * The digestion vessel HUD always names the current target salt, or that none is set, regardless of whether the
+     * multiblock is complete, valid, blocked or working.
+     */
+    private static PartStatus digestionPartStatus(LevelReader level, BlockPos pos) {
+        if (level.getBlockEntity(pos) instanceof DigestionVesselBlockEntity vessel) {
+            DigestionVesselBlockEntity master = vessel.getMasterVessel();
+            SaltDomain target = (master != null ? master : vessel).getTargetDomain();
+            Component status = target == null
+                    ? Component.translatable("theurgy.apparatus.digestion.status.none")
+                    : Component.translatable("theurgy.apparatus.digestion.status.target",
+                            Component.translatable(target.translationKey()));
+            return new PartStatus(Optional.of(status), Optional.empty(), Optional.empty());
+        }
+        return PartStatus.NONE;
+    }
+
     private static PartStatus idleEnginePartStatus(LevelReader level, BlockPos pos) {
         BlockEntity be = level.getBlockEntity(pos);
         boolean idle = false;
@@ -510,11 +555,11 @@ public record ApparatusHudSnapshot(
     }
 
     /**
-     * The HUD of a pulley or gearbox: its own name, and the cause if its belts give it no motion. A gearbox's cause is that of
+     * The HUD of a pulley or relay: its own name, and the cause if its belts give it no motion. A relay's cause is that of
      * its relay.
      */
     private static PartStatus regulatorPartStatus(LevelReader level, BlockPos pos) {
-        if (level.getBlockEntity(pos) instanceof SulfurRegulatorBlockEntity regulator) {
+        if (level.getBlockEntity(pos) instanceof RegulatorBlockEntity<?> regulator) {
             return new PartStatus(Optional.of(regulator.getHudLabel()), Optional.empty(), Optional.empty());
         }
         return PartStatus.NONE;

@@ -7,6 +7,7 @@ package com.klikli_dev.theurgy.integration.emi;
 import com.klikli_dev.theurgy.Theurgy;
 import com.klikli_dev.theurgy.TheurgyConstants;
 import com.klikli_dev.theurgy.content.item.sulfur.AlchemicalSulfurItem;
+import com.klikli_dev.theurgy.content.legacy.LegacyContent;
 import com.klikli_dev.theurgy.recipe.TheurgyRecipeManager;
 import com.klikli_dev.theurgy.registry.ItemRegistry;
 import com.klikli_dev.theurgy.registry.RecipeTypeRegistry;
@@ -21,6 +22,7 @@ import net.minecraft.ChatFormatting;
 import net.minecraft.client.Minecraft;
 import net.minecraft.core.RegistryAccess;
 import net.minecraft.network.chat.Component;
+import net.minecraft.world.item.Item;
 import net.minecraft.world.item.Items;
 import net.neoforged.neoforge.registries.DeferredHolder;
 
@@ -71,105 +73,128 @@ public class EmiPlugin implements dev.emi.emi.api.EmiPlugin {
     public static final EmiStack REFORMATION_ICON = EmiStack.of(ItemRegistry.SULFURIC_FLUX_EMITTER.get());
     public static final EmiRecipeCategory REFORMATION_CATEGORY = new EmiRecipeCategory(RecipeTypeRegistry.REFORMATION.getId(), REFORMATION_ICON);
 
+    private static void addWorkstation(EmiRegistry registry, EmiRecipeCategory category, Item item) {
+        if (LegacyContent.isLegacyItem(item)) {
+            return;
+        }
+        registry.addWorkstation(category, EmiStack.of(item));
+    }
+
     @Override
     public void register(EmiRegistry registry) {
         var level = Minecraft.getInstance().level;
         registry.addCategory(ACCUMULATION_CATEGORY);
-        registry.addWorkstation(ACCUMULATION_CATEGORY, ACCUMULATION_ICON);
-        registry.addWorkstation(ACCUMULATION_CATEGORY, EmiStack.of(ItemRegistry.SAL_AMMONIAC_ACCUMULATOR.get()));
-        registry.addWorkstation(ACCUMULATION_CATEGORY, EmiStack.of(ItemRegistry.SAL_AMMONIAC_CONDENSER.get()));
-        registry.addWorkstation(ACCUMULATION_CATEGORY, EmiStack.of(ItemRegistry.PELICAN_VESSEL.get()));
-        registry.addWorkstation(ACCUMULATION_CATEGORY, EmiStack.of(ItemRegistry.PELICAN_SIPHON.get()));
+        addWorkstation(registry, ACCUMULATION_CATEGORY, ItemRegistry.SAL_AMMONIAC_ACCUMULATOR.get());
+        addWorkstation(registry, ACCUMULATION_CATEGORY, ItemRegistry.SAL_AMMONIAC_CONDENSER.get());
+        addWorkstation(registry, ACCUMULATION_CATEGORY, ItemRegistry.PELICAN_VESSEL.get());
+        addWorkstation(registry, ACCUMULATION_CATEGORY, ItemRegistry.PELICAN_SIPHON.get());
         for (var recipe : TheurgyRecipeManager.get().getRecipesByType(RecipeTypeRegistry.ACCUMULATION.get(), level)) {
             registry.addRecipe(new AccumulationEmiRecipe(recipe));
         }
 
-        registry.addCategory(CALCINATION_CATEGORY);
-        registry.addWorkstation(CALCINATION_CATEGORY, CALCINATION_ICON);
-        for (var recipe : TheurgyRecipeManager.get().getRecipesByType(RecipeTypeRegistry.CALCINATION.get(), level)) {
-            registry.addRecipe(new CalcinationEmiRecipe(recipe));
+        if (!LegacyContent.isLegacyRecipeType(RecipeTypeRegistry.CALCINATION.get())) {
+            registry.addCategory(CALCINATION_CATEGORY);
+            addWorkstation(registry, CALCINATION_CATEGORY, ItemRegistry.CALCINATION_OVEN.get());
+            for (var recipe : TheurgyRecipeManager.get().getRecipesByType(RecipeTypeRegistry.CALCINATION.get(), level)) {
+                registry.addRecipe(new CalcinationEmiRecipe(recipe));
+            }
         }
 
         registry.addCategory(SALT_EXTRACTION_CATEGORY);
-        registry.addWorkstation(SALT_EXTRACTION_CATEGORY, SALT_EXTRACTION_ICON);
+        addWorkstation(registry, SALT_EXTRACTION_CATEGORY, ItemRegistry.CALCINATION_KILN.get());
         for (var recipe : TheurgyRecipeManager.get().getRecipesByType(RecipeTypeRegistry.SALT_EXTRACTION.get(), level)) {
             registry.addRecipe(new SaltExtractionEmiRecipe(recipe));
         }
 
-        registry.addCategory(DIGESTION_CATEGORY);
-        registry.addWorkstation(DIGESTION_CATEGORY, DIGESTION_ICON);
-        for (var recipe : TheurgyRecipeManager.get().getRecipesByType(RecipeTypeRegistry.DIGESTION.get(), level)) {
-            registry.addRecipe(new DigestionEmiRecipe(recipe));
+        if (!LegacyContent.isLegacyRecipeType(RecipeTypeRegistry.DIGESTION.get())) {
+            registry.addCategory(DIGESTION_CATEGORY);
+            addWorkstation(registry, DIGESTION_CATEGORY, ItemRegistry.DIGESTION_VAT.get());
+            for (var recipe : TheurgyRecipeManager.get().getRecipesByType(RecipeTypeRegistry.DIGESTION.get(), level)) {
+                registry.addRecipe(new DigestionEmiRecipe(recipe));
+            }
         }
 
         registry.addCategory(SALT_DIGESTION_CATEGORY);
-        registry.addWorkstation(SALT_DIGESTION_CATEGORY, SALT_DIGESTION_ICON);
-        registry.addWorkstation(SALT_DIGESTION_CATEGORY, EmiStack.of(ItemRegistry.BOILER.get()));
-        registry.addWorkstation(SALT_DIGESTION_CATEGORY, EmiStack.of(ItemRegistry.PELICAN_VESSEL.get()));
-        registry.addWorkstation(SALT_DIGESTION_CATEGORY, EmiStack.of(ItemRegistry.PELICAN_SIPHON.get()));
+        addWorkstation(registry, SALT_DIGESTION_CATEGORY, ItemRegistry.DIGESTION_VESSEL.get());
+        addWorkstation(registry, SALT_DIGESTION_CATEGORY, ItemRegistry.BOILER.get());
+        addWorkstation(registry, SALT_DIGESTION_CATEGORY, ItemRegistry.PELICAN_VESSEL.get());
+        addWorkstation(registry, SALT_DIGESTION_CATEGORY, ItemRegistry.PELICAN_SIPHON.get());
         for (var recipe : TheurgyRecipeManager.get().getRecipesByType(RecipeTypeRegistry.SALT_DIGESTION.get(), level)) {
             registry.addRecipe(new SaltDigestionEmiRecipe(recipe));
         }
 
         registry.addCategory(MATTER_FERMENTATION_CATEGORY);
-        registry.addWorkstation(MATTER_FERMENTATION_CATEGORY, MATTER_FERMENTATION_ICON);
-        registry.addWorkstation(MATTER_FERMENTATION_CATEGORY, EmiStack.of(ItemRegistry.GRINDER.get()));
-        registry.addWorkstation(MATTER_FERMENTATION_CATEGORY, EmiStack.of(ItemRegistry.TANK.get()));
-        registry.addWorkstation(MATTER_FERMENTATION_CATEGORY, EmiStack.of(ItemRegistry.COLLECTOR.get()));
+        addWorkstation(registry, MATTER_FERMENTATION_CATEGORY, ItemRegistry.FERMENTER.get());
+        addWorkstation(registry, MATTER_FERMENTATION_CATEGORY, ItemRegistry.GRINDER.get());
+        addWorkstation(registry, MATTER_FERMENTATION_CATEGORY, ItemRegistry.TANK.get());
+        addWorkstation(registry, MATTER_FERMENTATION_CATEGORY, ItemRegistry.COLLECTOR.get());
         for (var recipe : TheurgyRecipeManager.get().getRecipesByType(RecipeTypeRegistry.MATTER_FERMENTATION.get(), level)) {
             registry.addRecipe(new MatterFermentationEmiRecipe(recipe));
         }
 
-        registry.addCategory(DISTILLATION_CATEGORY);
-        registry.addWorkstation(DISTILLATION_CATEGORY, DISTILLATION_ICON);
-        for (var recipe : TheurgyRecipeManager.get().getRecipesByType(RecipeTypeRegistry.DISTILLATION.get(), level)) {
-            registry.addRecipe(new DistillationEmiRecipe(recipe));
+        var distillationRecipes = TheurgyRecipeManager.get().getRecipesByType(RecipeTypeRegistry.DISTILLATION.get(), level);
+        if (!LegacyContent.isLegacyRecipeType(RecipeTypeRegistry.DISTILLATION.get()) && !distillationRecipes.isEmpty()) {
+            registry.addCategory(DISTILLATION_CATEGORY);
+            addWorkstation(registry, DISTILLATION_CATEGORY, ItemRegistry.DISTILLER.get());
+            for (var recipe : distillationRecipes) {
+                registry.addRecipe(new DistillationEmiRecipe(recipe));
+            }
         }
 
         registry.addCategory(MERCURY_EXTRACTION_CATEGORY);
-        registry.addWorkstation(MERCURY_EXTRACTION_CATEGORY, MERCURY_EXTRACTION_ICON);
+        addWorkstation(registry, MERCURY_EXTRACTION_CATEGORY, ItemRegistry.DISTILLATION_CHAMBER.get());
         for (var recipe : TheurgyRecipeManager.get().getRecipesByType(RecipeTypeRegistry.MERCURY_EXTRACTION.get(), level)) {
             registry.addRecipe(new MercuryExtractionEmiRecipe(recipe));
         }
 
-        registry.addCategory(FERMENTATION_CATEGORY);
-        registry.addWorkstation(FERMENTATION_CATEGORY, FERMENTATION_ICON);
-        for (var recipe : TheurgyRecipeManager.get().getRecipesByType(RecipeTypeRegistry.FERMENTATION.get(), level)) {
-            registry.addRecipe(new FermentationEmiRecipe(recipe));
+        if (!LegacyContent.isLegacyRecipeType(RecipeTypeRegistry.FERMENTATION.get())) {
+            registry.addCategory(FERMENTATION_CATEGORY);
+            addWorkstation(registry, FERMENTATION_CATEGORY, ItemRegistry.FERMENTATION_VAT.get());
+            for (var recipe : TheurgyRecipeManager.get().getRecipesByType(RecipeTypeRegistry.FERMENTATION.get(), level)) {
+                registry.addRecipe(new FermentationEmiRecipe(recipe));
+            }
         }
 
-        registry.addCategory(INCUBATION_CATEGORY);
-        registry.addWorkstation(INCUBATION_CATEGORY, INCUBATION_ICON);
-        for (var recipe : TheurgyRecipeManager.get().getRecipesByType(RecipeTypeRegistry.INCUBATION.get(), level)) {
-            registry.addRecipe(new IncubationEmiRecipe(recipe));
+        if (!LegacyContent.isLegacyRecipeType(RecipeTypeRegistry.INCUBATION.get())) {
+            registry.addCategory(INCUBATION_CATEGORY);
+            addWorkstation(registry, INCUBATION_CATEGORY, ItemRegistry.INCUBATOR.get());
+            for (var recipe : TheurgyRecipeManager.get().getRecipesByType(RecipeTypeRegistry.INCUBATION.get(), level)) {
+                registry.addRecipe(new IncubationEmiRecipe(recipe));
+            }
         }
 
         registry.addCategory(SIGNATURE_INCUBATION_CATEGORY);
-        registry.addWorkstation(SIGNATURE_INCUBATION_CATEGORY, SIGNATURE_INCUBATION_ICON);
-        registry.addWorkstation(SIGNATURE_INCUBATION_CATEGORY, EmiStack.of(ItemRegistry.SALT_VESSEL.get()));
-        registry.addWorkstation(SIGNATURE_INCUBATION_CATEGORY, EmiStack.of(ItemRegistry.MERCURY_VESSEL.get()));
-        registry.addWorkstation(SIGNATURE_INCUBATION_CATEGORY, EmiStack.of(ItemRegistry.SULFUR_VESSEL.get()));
-        registry.addWorkstation(SIGNATURE_INCUBATION_CATEGORY, EmiStack.of(ItemRegistry.SULFUR_REGULATOR.get()));
+        addWorkstation(registry, SIGNATURE_INCUBATION_CATEGORY, ItemRegistry.INCUBATION_PEDESTAL.get());
+        addWorkstation(registry, SIGNATURE_INCUBATION_CATEGORY, ItemRegistry.SALT_VESSEL.get());
+        addWorkstation(registry, SIGNATURE_INCUBATION_CATEGORY, ItemRegistry.MERCURY_VESSEL.get());
+        addWorkstation(registry, SIGNATURE_INCUBATION_CATEGORY, ItemRegistry.SULFUR_VESSEL.get());
+        addWorkstation(registry, SIGNATURE_INCUBATION_CATEGORY, ItemRegistry.SULFUR_REGULATOR.get());
+        addWorkstation(registry, SIGNATURE_INCUBATION_CATEGORY, ItemRegistry.SALT_SELECTOR.get());
+        addWorkstation(registry, SIGNATURE_INCUBATION_CATEGORY, ItemRegistry.MERCURY_SELECTOR.get());
         for (var recipe : TheurgyRecipeManager.get().getRecipesByType(RecipeTypeRegistry.SIGNATURE_INCUBATION.get(), level)) {
             registry.addRecipe(new SignatureIncubationEmiRecipe(recipe));
         }
 
-        registry.addCategory(LIQUEFACTION_CATEGORY);
-        registry.addWorkstation(LIQUEFACTION_CATEGORY, LIQUEFACTION_ICON);
-        for (var recipe : TheurgyRecipeManager.get().getRecipesByType(RecipeTypeRegistry.LIQUEFACTION.get(), level)) {
-            registry.addRecipe(new LiquefactionEmiRecipe(recipe));
+        if (!LegacyContent.isLegacyRecipeType(RecipeTypeRegistry.LIQUEFACTION.get())) {
+            registry.addCategory(LIQUEFACTION_CATEGORY);
+            addWorkstation(registry, LIQUEFACTION_CATEGORY, ItemRegistry.LIQUEFACTION_CAULDRON.get());
+            for (var recipe : TheurgyRecipeManager.get().getRecipesByType(RecipeTypeRegistry.LIQUEFACTION.get(), level)) {
+                registry.addRecipe(new LiquefactionEmiRecipe(recipe));
+            }
         }
 
         registry.addCategory(SULFUR_EXTRACTION_CATEGORY);
-        registry.addWorkstation(SULFUR_EXTRACTION_CATEGORY, SULFUR_EXTRACTION_ICON);
+        addWorkstation(registry, SULFUR_EXTRACTION_CATEGORY, ItemRegistry.MACERATION_VESSEL.get());
         for (var recipe : TheurgyRecipeManager.get().getRecipesByType(RecipeTypeRegistry.SULFUR_EXTRACTION.get(), level)) {
             registry.addRecipe(new SulfurExtractionEmiRecipe(recipe));
         }
 
-        registry.addCategory(REFORMATION_CATEGORY);
-        registry.addWorkstation(REFORMATION_CATEGORY, REFORMATION_ICON);
-        for (var recipe : TheurgyRecipeManager.get().getRecipesByType(RecipeTypeRegistry.REFORMATION.get(), level)) {
-            registry.addRecipe(new ReformationEmiRecipe(recipe));
+        if (!LegacyContent.isLegacyRecipeType(RecipeTypeRegistry.REFORMATION.get())) {
+            registry.addCategory(REFORMATION_CATEGORY);
+            addWorkstation(registry, REFORMATION_CATEGORY, ItemRegistry.SULFURIC_FLUX_EMITTER.get());
+            for (var recipe : TheurgyRecipeManager.get().getRecipesByType(RecipeTypeRegistry.REFORMATION.get(), level)) {
+                registry.addRecipe(new ReformationEmiRecipe(recipe));
+            }
         }
 
         registry.addRecipe(new EmiInfoRecipe(
@@ -207,6 +232,9 @@ public class EmiPlugin implements dev.emi.emi.api.EmiPlugin {
     @Override
     public void initialize(EmiInitRegistry registry) {
         var level = Minecraft.getInstance().level;
+
+        // Hide all legacy content (machines and materials) from EMI.
+        LegacyContent.items().forEach(item -> registry.disableStack(EmiStack.of(item)));
 
         //now remove sulfurs that have no recipe -> otherwise we see "no source" sulfurs in tag recipes
         //See also Theurgy.Client#onRecipesUpdated

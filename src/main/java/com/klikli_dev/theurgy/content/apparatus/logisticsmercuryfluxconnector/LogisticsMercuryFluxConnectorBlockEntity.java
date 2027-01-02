@@ -4,8 +4,14 @@
 
 package com.klikli_dev.theurgy.content.apparatus.logisticsmercuryfluxconnector;
 
+import com.geckolib.animatable.GeoBlockEntity;
+import com.geckolib.animatable.instance.AnimatableInstanceCache;
+import com.geckolib.animatable.manager.AnimatableManager;
+import com.geckolib.animation.AnimationController;
+import com.geckolib.util.GeckoLibUtil;
 import com.klikli_dev.theurgy.content.apparatus.logistics.LogisticsConnectorKind;
 import com.klikli_dev.theurgy.content.apparatus.logisticsitemconnector.LogisticsItemConnectorBlock;
+import com.klikli_dev.theurgy.content.apparatus.multiblock.render.ApparatusAnimationHelper;
 import com.klikli_dev.theurgy.content.behaviour.logistics.HasLeafNodeBehaviour;
 import com.klikli_dev.theurgy.content.behaviour.logistics.LeafNodeBehaviour;
 import com.klikli_dev.theurgy.content.behaviour.logistics.LogisticsConnectorSideCycler;
@@ -42,7 +48,11 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.Objects;
 
-public class LogisticsMercuryFluxConnectorBlockEntity extends BlockEntity implements HasLeafNodeBehaviour<MercuryFluxHandler, @Nullable Direction>, LogisticsSideConfigurable, LogisticsColourSetter, LogisticsConnectorVisual {
+public class LogisticsMercuryFluxConnectorBlockEntity extends BlockEntity implements HasLeafNodeBehaviour<MercuryFluxHandler, @Nullable Direction>, LogisticsSideConfigurable, LogisticsColourSetter, LogisticsConnectorVisual, GeoBlockEntity {
+
+    private final AnimatableInstanceCache animationCache = GeckoLibUtil.createInstanceCache(this);
+    private final ApparatusAnimationHelper.StateDriver<LogisticsMercuryFluxConnectorBlockEntity> animationDriver =
+            new ApparatusAnimationHelper.StateDriver<>("logistics_mercury_flux_connector", true);
 
     protected LogisticsMercuryFluxConnectorBehaviour leafNodeBehaviour;
     protected LogisticsMercuryFluxConnectorEnergyBehaviour energyLeafNodeBehaviour;
@@ -315,6 +325,17 @@ public class LogisticsMercuryFluxConnectorBlockEntity extends BlockEntity implem
     public boolean isActive() {
         var state = this.getBlockState();
         return state.hasProperty(LogisticsMercuryFluxConnectorBlock.ACTIVE) && state.getValue(LogisticsMercuryFluxConnectorBlock.ACTIVE);
+    }
+
+    @Override
+    public void registerControllers(AnimatableManager.ControllerRegistrar controllerRegistrar) {
+        controllerRegistrar.add(new AnimationController<LogisticsMercuryFluxConnectorBlockEntity>("controller", 2,
+                event -> this.animationDriver.handle(event, this.isActive())));
+    }
+
+    @Override
+    public AnimatableInstanceCache getAnimatableInstanceCache() {
+        return this.animationCache;
     }
 
     private void updateActiveState() {

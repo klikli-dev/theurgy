@@ -7,6 +7,7 @@ package com.klikli_dev.theurgy.logistics;
 import com.google.common.collect.HashMultimap;
 import com.google.common.collect.Multimaps;
 import com.google.common.collect.SetMultimap;
+import com.klikli_dev.theurgy.content.apparatus.logisticsconnectionnode.LogisticsConnectionNodeBlock;
 import com.mojang.serialization.Codec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
 import it.unimi.dsi.fastutil.objects.ObjectOpenHashSet;
@@ -65,6 +66,7 @@ public class Wires extends SavedData {
     private final SetMultimap<BlockPos, Wire> blockPosToWire = Multimaps.synchronizedSetMultimap(HashMultimap.create());
 
     private final boolean isClient;
+    private WeakReference<ServerLevel> serverLevel = new WeakReference<>(null);
 
     public Wires(boolean isClient) {
         this.isClient = isClient;
@@ -98,6 +100,7 @@ public class Wires extends SavedData {
             }
 
             var wires = serverLevel.getDataStorage().computeIfAbsent(TYPE);
+            wires.serverLevel = new WeakReference<>(serverLevel);
 
             cachedServerLevel = new WeakReference<>(serverLevel);
             cachedServerWires = new WeakReference<>(wires);
@@ -127,6 +130,10 @@ public class Wires extends SavedData {
      */
     public static void onLevelUnload(LevelEvent.Unload event) {
         if (event.getLevel() == cachedServerLevel.get()) {
+            var wires = cachedServerWires.get();
+            if (wires != null) {
+                wires.serverLevel = new WeakReference<>(null);
+            }
             cachedServerLevel = new WeakReference<>(null);
             cachedServerWires = new WeakReference<>(null);
         } else if (event.getLevel() == cachedClientLevel.get()) {
@@ -220,7 +227,12 @@ public class Wires extends SavedData {
             this.blockPosToWire.put(wire.to(), wire);
 
             //needs to be called last because it relies on the new state
-            WireSync.get().sendAddWireToWatchingPlayers(cachedServerLevel.get(), wire);
+            ServerLevel level = this.serverLevel.get();
+            WireSync.get().sendAddWireToWatchingPlayers(level, wire);
+            if (level != null) {
+                LogisticsConnectionNodeBlock.updateActiveState(level, wire.from());
+                LogisticsConnectionNodeBlock.updateActiveState(level, wire.to());
+            }
         }
         this.setDirty();
     }
@@ -237,8 +249,9 @@ public class Wires extends SavedData {
             //we just add it to the renderer's set.
             WireRenderer.get().removeWire(wire);
         } else {
+            ServerLevel level = this.serverLevel.get();
             //needs to be called first because it relies on the old state
-            WireSync.get().sendRemoveWireToWatchingPlayers(cachedServerLevel.get(), wire);
+            WireSync.get().sendRemoveWireToWatchingPlayers(level, wire);
 
             this.wires.remove(wire);
             this.blockPosToWire.remove(wire.from(), wire);
@@ -249,6 +262,12 @@ public class Wires extends SavedData {
                 this.chunkToWires.remove(chunkPos, wire);
             }
             this.wiresToChunk.removeAll(wire);
+
+            //needs to be called after removal so node state sees the updated wires
+            if (level != null) {
+                LogisticsConnectionNodeBlock.updateActiveState(level, wire.from());
+                LogisticsConnectionNodeBlock.updateActiveState(level, wire.to());
+            }
         }
         this.setDirty();
     }

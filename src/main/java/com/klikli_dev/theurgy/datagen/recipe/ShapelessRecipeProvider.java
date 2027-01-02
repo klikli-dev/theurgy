@@ -75,25 +75,13 @@ public class ShapelessRecipeProvider extends JsonRecipeProvider {
         );
 
         this.makeRecipe(
-                new ShapelessRecipeBuilder(ItemRegistry.MERCURY_SHARD.get(), 4)
-                        .requires(ItemRegistry.MERCURY_CRYSTAL.get())
-        );
-        this.makeRecipe(
-                new ShapelessRecipeBuilder(ItemRegistry.MERCURY_CRYSTAL.get(), 1)
-                        .requires(ItemRegistry.MERCURY_SHARD.get())
-                        .requires(ItemRegistry.MERCURY_SHARD.get())
-                        .requires(ItemRegistry.MERCURY_SHARD.get())
-                        .requires(ItemRegistry.MERCURY_SHARD.get())
-        );
-
-        this.makeRecipe(
                 new ShapelessRecipeBuilder(ItemRegistry.CRYSTALLIZED_WATER.get(), 1)
-                        .requires(ItemTagRegistry.ALCHEMICAL_SALTS)
+                        .requires(ItemTagRegistry.PRINCIPLE_SALTS)
                         .requires(Items.WATER_BUCKET)
         );
         this.makeRecipe(
                 new ShapelessRecipeBuilder(ItemRegistry.CRYSTALLIZED_LAVA.get(), 1)
-                        .requires(ItemTagRegistry.ALCHEMICAL_SALTS)
+                        .requires(ItemTagRegistry.PRINCIPLE_SALTS)
                         .requires(Items.LAVA_BUCKET)
         );
         this.makeRecipe(

@@ -4,20 +4,24 @@
 
 package com.klikli_dev.theurgy.gametest;
 
+import com.klikli_dev.theurgy.content.item.divinationrod.DivinationRodItem;
 import com.klikli_dev.theurgy.registry.DataComponentRegistry;
 import com.klikli_dev.theurgy.registry.ItemRegistry;
 import com.klikli_dev.theurgy.registry.SulfurRegistry;
 import net.minecraft.gametest.framework.GameTestHelper;
 import net.minecraft.resources.ResourceKey;
+import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.item.crafting.CraftingInput;
 import net.minecraft.world.item.crafting.CraftingRecipe;
 import net.minecraft.world.item.crafting.RecipeHolder;
 import net.minecraft.world.item.crafting.RecipeType;
+import net.minecraft.world.item.crafting.ShapedRecipe;
 import net.minecraft.world.level.block.Blocks;
 
 import java.util.List;
+import java.util.Set;
 
 public class DivinationRodGameTests {
 
@@ -39,32 +43,32 @@ public class DivinationRodGameTests {
         helper.succeed();
     }
 
-    public static void craftSulfurAttunedAbundantRodWithDirt(GameTestHelper helper) {
-        var ingredients = sulfurIngredients();
-        var input = CraftingInput.of(GRID_SIZE, GRID_SIZE, ingredients);
-        var recipe = requireRecipe(helper, input, "Expected the sulfur attuned abundant divination rod recipe to resolve with dirt sulfur");
+    public static void sulfurAttunedRodRecipesRemoved(GameTestHelper helper) {
+        var level = helper.getLevel();
+        for (var input : List.of(CraftingInput.of(GRID_SIZE, GRID_SIZE, sulfurIngredients()),
+                CraftingInput.of(GRID_SIZE, GRID_SIZE, copperSulfurIngredients()))) {
+            helper.assertTrue(level.getServer().getRecipeManager().getRecipeFor(RecipeType.CRAFTING, input, level).isEmpty(),
+                    "Sulfur-attuned divination rods must no longer be craftable");
+        }
 
-        var output = recipe.value().assemble(input);
+        Set<Item> sulfurRods = Set.of(
+                ItemRegistry.SULFUR_ATTUNED_DIVINATION_ROD_ABUNDANT.get(),
+                ItemRegistry.SULFUR_ATTUNED_DIVINATION_ROD_COMMON.get(),
+                ItemRegistry.SULFUR_ATTUNED_DIVINATION_ROD_RARE.get(),
+                ItemRegistry.SULFUR_ATTUNED_DIVINATION_ROD_PRECIOUS.get()
+        );
+        long matches = level.getServer().getRecipeManager().recipeMap().byType(RecipeType.CRAFTING).stream()
+                .filter(holder -> holder.value() instanceof ShapedRecipe shaped
+                        && shaped.result != null && sulfurRods.contains(shaped.result.item().value()))
+                .count();
+        helper.assertTrue(matches == 0, "Expected no crafting recipes for sulfur-attuned divination rods, found " + matches);
 
-        helper.assertTrue(ItemStack.isSameItem(output, new ItemStack(ItemRegistry.SULFUR_ATTUNED_DIVINATION_ROD_ABUNDANT.get())), "Crafted sulfur attuned abundant rod should match the expected item");
-        helper.assertTrue(output.has(DataComponentRegistry.DIVINATION_LINKED_BLOCK), "Dirt sulfur should add a linked-block component");
-        helper.assertTrue(output.get(DataComponentRegistry.DIVINATION_LINKED_BLOCK).value() == Blocks.DIRT, "Dirt sulfur should attune the rod to dirt");
-        helper.assertTrue(!output.has(DataComponentRegistry.DIVINATION_LINKED_TAG), "Dirt sulfur should not need a linked-tag component");
-        helper.assertTrue(!output.getOrDefault(DataComponentRegistry.DIVINATION_SETTINGS_ALLOW_ATTUNING, true), "Sulfur attuned abundant rod should keep attuning disabled");
-        helper.succeed();
-    }
-
-    public static void craftSulfurAttunedAbundantRodWithCopper(GameTestHelper helper) {
-        var input = CraftingInput.of(GRID_SIZE, GRID_SIZE, copperSulfurIngredients());
-        var recipe = requireRecipe(helper, input, "Expected the sulfur attuned abundant divination rod recipe to resolve with copper sulfur");
-
-        var output = recipe.value().assemble(input);
-
-        helper.assertTrue(ItemStack.isSameItem(output, new ItemStack(ItemRegistry.SULFUR_ATTUNED_DIVINATION_ROD_ABUNDANT.get())), "Crafted sulfur attuned abundant rod should match the expected item");
-        helper.assertTrue(!output.has(DataComponentRegistry.DIVINATION_LINKED_BLOCK), "Copper sulfur should attune via linked tag, not linked block");
-        helper.assertTrue(output.has(DataComponentRegistry.DIVINATION_LINKED_TAG), "Copper sulfur should add a linked-tag component");
-        helper.assertTrue(output.get(DataComponentRegistry.DIVINATION_LINKED_TAG).location().toString().equals("c:ores/copper"), "Copper sulfur should attune to #c:ores/copper");
-        helper.assertTrue(!output.getOrDefault(DataComponentRegistry.DIVINATION_SETTINGS_ALLOW_ATTUNING, true), "Sulfur attuned abundant rod should keep attuning disabled");
+        ItemStack existingRod = new ItemStack(ItemRegistry.SULFUR_ATTUNED_DIVINATION_ROD_ABUNDANT.get());
+        existingRod.set(DataComponentRegistry.DIVINATION_LINKED_BLOCK, Blocks.DIRT.builtInRegistryHolder());
+        helper.assertTrue(DivinationRodItem.getLinkedBlockStack(existingRod).is(Blocks.DIRT.asItem()),
+                "Existing sulfur-attuned rods must keep working");
+        helper.assertTrue(!existingRod.getOrDefault(DataComponentRegistry.DIVINATION_SETTINGS_ALLOW_ATTUNING, true),
+                "Sulfur-attuned rods must keep attuning disabled");
         helper.succeed();
     }
 

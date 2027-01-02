@@ -8,6 +8,8 @@ import com.geckolib.animatable.GeoBlockEntity;
 import com.geckolib.renderer.base.BoneSnapshots;
 import com.geckolib.renderer.base.RenderPassInfo;
 import com.klikli_dev.theurgy.Theurgy;
+import com.klikli_dev.theurgy.content.apparatus.multiblock.axle.AxleBlock;
+import com.klikli_dev.theurgy.content.apparatus.multiblock.axle.AxleLines;
 import com.klikli_dev.theurgy.content.apparatus.multiblock.handcrank.HandCrankBlock;
 import com.klikli_dev.theurgy.content.apparatus.multiblock.handcrank.HandCrankBlockEntity;
 import com.klikli_dev.theurgy.content.apparatus.multiblock.motion.belt.Belt;
@@ -147,12 +149,41 @@ public class PulleyRenderer<T extends BlockEntity & GeoBlockEntity> extends Appa
     }
 
     /**
+     * The shared rotation angle of the axle line through {@code axlePos}, about its positive world axis. The whole line
+     * of collinear axles and every pulley on it read this one state, keyed by the lowest block of the line.
+     */
+    public static float axleLineAngle(Level level, BlockPos axlePos, float partialTick) {
+        syncCacheGeneration();
+        BlockPos key = AxleLines.lineKey(level, axlePos);
+        double now = level.getGameTime() + partialTick;
+        RotationState rotation = ROTATIONS.computeIfAbsent(key, k -> new RotationState(now));
+        double load = AxleLines.load(level, key);
+        double omega = 0.0;
+        if (load > 0.0) {
+            double rate = AxleLines.touchesGearbox(level, key)
+                    ? TWO_PI / 20.0
+                    : (BeltGeometry.SCROLL_BLOCKS_PER_SECOND / 20.0) / BeltGeometry.STRAND_RADIUS;
+            omega = load * rate;
+        }
+        double elapsed = now - rotation.lastTime;
+        if (elapsed > 0) {
+            rotation.angle = wrapAngle(rotation.angle + omega * elapsed);
+            rotation.lastTime = now;
+        } else if (elapsed < 0) {
+            rotation.lastTime = now;
+        }
+        return (float) rotation.angle;
+    }
+
+    /**
      * The rotation angle of the hand crank at {@code crankPos}, shared with any pulley stack mounted on its back. The game
      * time makes the advance idempotent per frame, so the crank renderer and the pulley renderer read one angle without
      * slipping against each other.
      */
     public static float crankAngle(Level level, BlockPos crankPos, float partialTick) {
         syncCacheGeneration();
+        double now = level.getGameTime() + partialTick;
+        RotationState rotation = ROTATIONS.computeIfAbsent(crankPos, key -> new RotationState(now));
         BlockState crankState = level.getBlockState(crankPos);
         if (crankState.getBlock() instanceof HandCrankBlock) {
             Direction facing = crankState.getValue(HandCrankBlock.FACING);
@@ -163,14 +194,16 @@ public class PulleyRenderer<T extends BlockEntity & GeoBlockEntity> extends Appa
                     StackVisual stack = stackVisual(level, back, facing, partialTick);
                     for (MemberState member : stack.members()) {
                         if (member.pos().equals(back)) {
-                            return member.axleAngle();
+                            if (member.driven()) {
+                                rotation.lastTime = now;
+                                return member.axleAngle();
+                            }
+                            break;
                         }
                     }
                 }
             }
         }
-        double now = level.getGameTime() + partialTick;
-        RotationState rotation = ROTATIONS.computeIfAbsent(crankPos, key -> new RotationState(now));
         double elapsed = now - rotation.lastTime;
         if (elapsed > 0) {
             double omega = 0;
@@ -210,11 +243,18 @@ public class PulleyRenderer<T extends BlockEntity & GeoBlockEntity> extends Appa
         snapshots.ifPresent("axle_pulley", bone -> bone.skipRender(!state.showAxlePulley()));
         snapshots.ifPresent("axle_holder", bone -> bone.skipRender(!state.showAxleHolder()));
         snapshots.ifPresent("axle_holder_crank", bone -> bone.skipRender(!state.showHolderCrank()));
-
-        snapshots.ifPresent("turntable", bone -> bone.setRotZ((float) state.pose().turntable()));
-        snapshots.ifPresent("tilt", bone -> bone.setRotX((float) state.pose().tilt()));
+        snapshots.ifPresent("axle_through", bone -> bone.skipRender(!state.showAxleThrough()));
+        snapshots.ifPresent("base", bone -> bone.skipRender(!state.showMount()));
+        snapshots.ifPresent("turntable", bone -> {
+            bone.skipRender(!state.showMount());
+            bone.setRotZ((float) state.pose().turntable());
+        });
+        snapshots.ifPresent("tilt", bone -> {
+            bone.skipRender(!state.showMount());
+            bone.setRotX((float) state.pose().tilt());
+        });
         snapshots.ifPresent("wheel", bone -> bone.setRotZ(state.spin()));
-        if (state.showAxle()) {
+        if (state.showAxle() || state.showAxleThrough()) {
             snapshots.ifPresent("axle", bone -> bone.setRotZ(state.axleAngle()));
         }
     }
@@ -259,29 +299,30 @@ public class PulleyRenderer<T extends BlockEntity & GeoBlockEntity> extends Appa
         }
         MemberVisual driver = driverIndex >= 0 ? visuals.get(driverIndex) : null;
 
-        BlockPos rootHost = info.root().relative(info.rootFacing());
-        boolean crankRoot = level.hasChunkAt(rootHost) && level.getBlockState(rootHost).getBlock() instanceof HandCrankBlock;
         double now = level.getGameTime() + partialTick;
-        RotationState rotation = ROTATIONS.computeIfAbsent(info.root(), key -> new RotationState(now));
-        double elapsed = now - rotation.lastTime;
-        double omega = 0;
-        if (driver != null && driver.load() > 0) {
-            omega = driver.spinSign() * driver.load() * (BeltGeometry.SCROLL_BLOCKS_PER_SECOND / 20.0)
-                    / BeltGeometry.STRAND_RADIUS;
-        } else if (crankRoot) {
-            if (level.hasChunkAt(rootHost) && level.getBlockEntity(rootHost) instanceof HandCrankBlockEntity crank) {
-                if (crank.isWinding()) {
-                    omega = WIND_ANGULAR_RATE;
-                } else if (crank.isUnwinding()) {
-                    omega = UNWIND_ANGULAR_RATE;
-                }
+        BlockPos rootHostPos = info.root().relative(info.rootFacing());
+        BlockState rootHostState = level.hasChunkAt(rootHostPos) ? level.getBlockState(rootHostPos) : null;
+        boolean axleHosted = rootHostState != null && rootHostState.getBlock() instanceof AxleBlock;
+        float lineAngle = 0.0F;
+        boolean driven;
+        RotationState rotation = null;
+        if (axleHosted) {
+            lineAngle = axleLineAngle(level, rootHostPos, partialTick);
+            driven = AxleLines.load(level, rootHostPos) > 0.0;
+        } else {
+            rotation = ROTATIONS.computeIfAbsent(info.root(), key -> new RotationState(now));
+            double elapsed = now - rotation.lastTime;
+            driven = driver != null && driver.load() > 0;
+            double omega = driven
+                    ? driver.spinSign() * driver.load() * (BeltGeometry.SCROLL_BLOCKS_PER_SECOND / 20.0)
+                    / BeltGeometry.STRAND_RADIUS
+                    : 0;
+            if (elapsed > 0) {
+                rotation.angle = wrapAngle(rotation.angle + omega * elapsed);
+                rotation.lastTime = now;
+            } else if (elapsed < 0) {
+                rotation.lastTime = now;
             }
-        }
-        if (elapsed > 0) {
-            rotation.angle = wrapAngle(rotation.angle + omega * elapsed);
-            rotation.lastTime = now;
-        } else if (elapsed < 0) {
-            rotation.lastTime = now;
         }
 
         List<PulleyPose.WheelPose> poses = new ArrayList<>(visuals.size());
@@ -297,24 +338,28 @@ public class PulleyRenderer<T extends BlockEntity & GeoBlockEntity> extends Appa
         for (int i = 0; i < visuals.size(); i++) {
             MemberVisual visual = visuals.get(i);
             PulleyPose.WheelPose pose = poses.get(i);
-            float spin;
-            if (driver != null) {
-                spin = (float) rotation.angle;
-            } else if (crankRoot) {
-                spin = (float) rotation.angle;
-            } else {
-                spin = 0.0F;
-            }
             BlockPos hostPos = visual.pos().relative(visual.facing());
             BlockState hostState = level.hasChunkAt(hostPos) ? level.getBlockState(hostPos) : null;
+            if (hostState != null && hostState.getBlock() instanceof AxleBlock) {
+                Direction sideFromHost = visual.facing().getOpposite();
+                int sign = sideFromHost.getAxisDirection() == Direction.AxisDirection.POSITIVE ? 1 : -1;
+                float signedAngle = sign * lineAngle;
+                float turntable = (float) pose.turntable();
+                float spin = signedAngle - turntable;
+                boolean showAxleThrough = pose.tilt() <= AXLE_PULLEY_HIDE_TILT;
+                states.add(new MemberState(visual.pos(), visual.facing(), pose, spin, signedAngle, driven, false,
+                        false, false, false, false, showAxleThrough, !showAxleThrough));
+                continue;
+            }
+            float spin = driver != null && rotation != null ? (float) rotation.angle : 0.0F;
             boolean crankHost = hostState != null && hostState.getBlock() instanceof HandCrankBlock;
             boolean pulleyHost = hostState != null && hostState.getBlock() instanceof PulleyBlock;
             boolean showAxle = crankHost || pulleyHost;
             float frontTilt = i > 0 ? (float) poses.get(i - 1).tilt() : 0.0F;
             boolean showAxlePulley = pulleyHost && frontTilt <= AXLE_PULLEY_HIDE_TILT;
             float axleAngle = (float) pose.turntable() + spin;
-            states.add(new MemberState(visual.pos(), visual.facing(), pose, spin, axleAngle, showAxle,
-                    crankHost, showAxlePulley, showAxle, crankHost));
+            states.add(new MemberState(visual.pos(), visual.facing(), pose, spin, axleAngle, driven, showAxle,
+                    crankHost, showAxlePulley, showAxle, crankHost, false, true));
         }
         return new StackVisual(info.root(), states);
     }
@@ -602,8 +647,9 @@ public class PulleyRenderer<T extends BlockEntity & GeoBlockEntity> extends Appa
     }
 
     private record MemberState(BlockPos pos, Direction facing, PulleyPose.WheelPose pose, float spin,
-                               float axleAngle, boolean showAxle, boolean showAxleCrank, boolean showAxlePulley,
-                               boolean showAxleHolder, boolean showHolderCrank) {
+                               float axleAngle, boolean driven, boolean showAxle, boolean showAxleCrank,
+                               boolean showAxlePulley, boolean showAxleHolder, boolean showHolderCrank,
+                               boolean showAxleThrough, boolean showMount) {
     }
 
     private record StackVisual(BlockPos root, List<MemberState> members) {

@@ -29,6 +29,7 @@ public class JeiRecipeTypes {
     public static final IRecipeType<RecipeHolder<MercuryExaltationRecipe>> MERCURY_EXALTATION = create(Theurgy.MODID, "mercury_exaltation", MercuryExaltationRecipe.class);
     public static final IRecipeType<RecipeHolder<CatalysationRecipe>> CATALYSATION = create(Theurgy.MODID, "catalysation", CatalysationRecipe.class);
     public static final IRecipeType<RecipeHolder<SulfurReformationRecipe>> SULFUR_REFORMATION = create(Theurgy.MODID, "sulfur_reformation", SulfurReformationRecipe.class);
+    public static final IRecipeType<RecipeHolder<CrucibleRecipe>> CRUCIBLE = create(Theurgy.MODID, "crucible", CrucibleRecipe.class);
 
     public static <R extends Recipe<?>> IRecipeType<RecipeHolder<R>> create(String modid, String name, Class<? extends R> recipeClass) {
         Identifier uid = Identifier.fromNamespaceAndPath(modid, name);

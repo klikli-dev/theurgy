@@ -5,7 +5,7 @@
     "Q": "minecraft:quartz_block",
     "g": "#c:ingots/gold",
     "i": "#c:ingots/iron",
-    "m": "#theurgy:alchemical_mercuries"
+    "m": "#theurgy:principle_mercuries"
   },
   "pattern": [
     "imi",

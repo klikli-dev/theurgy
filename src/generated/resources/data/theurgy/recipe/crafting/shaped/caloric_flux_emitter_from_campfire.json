@@ -4,7 +4,7 @@
   "key": {
     "g": "#c:ingots/gold",
     "h": "minecraft:campfire",
-    "m": "#theurgy:alchemical_mercuries",
+    "m": "#theurgy:principle_mercuries",
     "s": "#c:stones"
   },
   "pattern": [

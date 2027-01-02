@@ -4,7 +4,7 @@
 
 package com.klikli_dev.theurgy.content.apparatus.multiblock.motion.belt;
 
-import com.klikli_dev.theurgy.content.apparatus.multiblock.gearbox.GearboxBlock;
+import com.klikli_dev.theurgy.content.apparatus.multiblock.motion.relay.MotionRelayBlock;
 import com.klikli_dev.theurgy.content.apparatus.multiblock.pulley.PulleyBlock;
 import com.mojang.logging.LogUtils;
 import com.mojang.serialization.Codec;
@@ -67,14 +67,33 @@ public class Belts extends SavedData {
         ).apply(instance, Host::new));
     }
 
+    /**
+     * A saved relay block with the faces that are open towards motion.
+     */
+    public record Relay(BlockPos pos, int open) {
+        public static final Codec<Relay> CODEC = RecordCodecBuilder.create(instance -> instance.group(
+                BlockPos.CODEC.fieldOf("pos").forGetter(Relay::pos),
+                Codec.INT.optionalFieldOf("open", MotionRelayBlock.ALL_FACES).forGetter(Relay::open)
+        ).apply(instance, Relay::new));
+
+        public boolean isOpen(Direction side) {
+            return MotionRelayBlock.isOpen(this.open, side);
+        }
+
+        public boolean isGearboxShape() {
+            return this.open == MotionRelayBlock.ALL_FACES;
+        }
+    }
+
     public static final Codec<Belts> CODEC = RecordCodecBuilder.create(instance -> instance.group(
             Belt.CODEC.listOf().fieldOf("belts").forGetter(Belts::asList),
             Host.CODEC.listOf().optionalFieldOf("hosts", List.of()).forGetter(Belts::hostList),
-            BlockPos.CODEC.listOf().optionalFieldOf("gearboxes", List.of()).forGetter(Belts::gearboxList)
+            BlockPos.CODEC.listOf().optionalFieldOf("gearboxes", List.of()).forGetter(Belts::gearboxList),
+            Relay.CODEC.listOf().optionalFieldOf("relays", List.of()).forGetter(Belts::relayList)
     ).apply(instance, Belts::new));
 
     private static final SavedDataType<Belts> TYPE = new SavedDataType<>(
-            Identifier.parse(ID), () -> new Belts(List.of(), List.of(), List.of()), CODEC, DataFixTypes.LEVEL);
+            Identifier.parse(ID), () -> new Belts(List.of(), List.of(), List.of(), List.of()), CODEC, DataFixTypes.LEVEL);
 
     /**
      * Ticks over which the safety sweep visits every belt once, see {@link #sweepTick(LevelReader)}.
@@ -98,9 +117,10 @@ public class Belts extends SavedData {
      */
     private final Map<Belt, BeltRules.Cells> cellsByBelt = new HashMap<>();
     /**
-     * Positions of all gearboxes, whether or not they carry pulleys: gearboxes touching face to face join into one relay.
+     * Relay blocks (gearboxes and axles) by position, with the mask of their open faces. Relay blocks that are open towards
+     * each other join into one relay.
      */
-    private final Set<BlockPos> gearboxes = new HashSet<>();
+    private final Map<BlockPos, Integer> relays = new HashMap<>();
     /**
      * Belts a block change touched since the last server tick. They are judged at the end of the tick, never inside the
      * event that marked them.
@@ -117,11 +137,16 @@ public class Belts extends SavedData {
     private boolean sweepEnabled = true;
     private long version = 0;
 
-    private Belts(List<Belt> initial, List<Host> hostEntries, List<BlockPos> gearboxEntries) {
+    private Belts(List<Belt> initial, List<Host> hostEntries, List<BlockPos> gearboxEntries, List<Relay> relayEntries) {
         for (Host host : hostEntries) {
             this.hosts.put(host.pulley(), host.host());
         }
-        this.gearboxes.addAll(gearboxEntries);
+        for (BlockPos gearbox : gearboxEntries) {
+            this.relays.put(gearbox.immutable(), MotionRelayBlock.ALL_FACES);
+        }
+        for (Relay relay : relayEntries) {
+            this.relays.put(relay.pos().immutable(), relay.open());
+        }
         for (Belt belt : initial) {
             Vec3 axis = this.axisIfKnown(belt);
             if (axis == null) {
@@ -150,7 +175,23 @@ public class Belts extends SavedData {
     }
 
     private List<BlockPos> gearboxList() {
-        return new ArrayList<>(this.gearboxes);
+        List<BlockPos> result = new ArrayList<>();
+        for (Map.Entry<BlockPos, Integer> entry : this.relays.entrySet()) {
+            if (entry.getValue() == MotionRelayBlock.ALL_FACES) {
+                result.add(entry.getKey());
+            }
+        }
+        return result;
+    }
+
+    private List<Relay> relayList() {
+        List<Relay> result = new ArrayList<>();
+        for (Map.Entry<BlockPos, Integer> entry : this.relays.entrySet()) {
+            if (entry.getValue() != MotionRelayBlock.ALL_FACES) {
+                result.add(new Relay(entry.getKey(), entry.getValue()));
+            }
+        }
+        return result;
     }
 
     /**
@@ -263,7 +304,7 @@ public class Belts extends SavedData {
         }
         long tick = this.sweepTicks;
         if (tick - this.lastReconcileTick >= SWEEP_PERIOD_TICKS) {
-            this.reconcileGearboxes(level);
+            this.reconcileRelays(level);
             this.lastReconcileTick = tick;
         }
         this.sweepTicks++;
@@ -304,39 +345,69 @@ public class Belts extends SavedData {
     }
 
     /**
-     * @return the positions of all gearboxes, read-only view
+     * @return the positions of all relays with all six faces open (gearboxes), read-only view
      */
     public Set<BlockPos> gearboxes() {
-        return Collections.unmodifiableSet(this.gearboxes);
-    }
-
-    public boolean isGearbox(BlockPos pos) {
-        return this.gearboxes.contains(pos);
+        Set<BlockPos> result = new HashSet<>();
+        for (Map.Entry<BlockPos, Integer> entry : this.relays.entrySet()) {
+            if (entry.getValue() == MotionRelayBlock.ALL_FACES) {
+                result.add(entry.getKey());
+            }
+        }
+        return Collections.unmodifiableSet(result);
     }
 
     /**
-     * The relay of a gearbox from the saved topology: the gearboxes that touch it face to face, found by walking only through
-     * saved gearboxes, so no block is read. The start is always included, saved or not.
+     * @return all saved relay blocks with their open face masks, read-only view
+     */
+    public Map<BlockPos, Integer> relays() {
+        return Collections.unmodifiableMap(this.relays);
+    }
+
+    public boolean isRelay(BlockPos pos) {
+        return this.relays.containsKey(pos);
+    }
+
+    public boolean isGearbox(BlockPos pos) {
+        Integer mask = this.relays.get(pos);
+        return mask != null && mask == MotionRelayBlock.ALL_FACES;
+    }
+
+    /**
+     * The relay of a saved relay block: every relay block reachable from it through faces that are open on both sides.
+     * Found by walking only saved relay blocks, so no block is read. The start is always included, saved or not.
      *
-     * @param limit the most gearboxes the walk collects
+     * @param limit the most relay blocks the walk collects
      * @return the relay, including the start
      */
-    public Set<BlockPos> gearboxRelay(BlockPos start, int limit) {
+    public Set<BlockPos> relay(BlockPos start, int limit) {
         Set<BlockPos> relay = new HashSet<>();
         Deque<BlockPos> queue = new ArrayDeque<>();
         relay.add(start);
         queue.add(start);
         while (!queue.isEmpty() && relay.size() < limit) {
             BlockPos current = queue.poll();
+            int currentOpen = this.relays.getOrDefault(current, MotionRelayBlock.ALL_FACES);
             for (Direction direction : Direction.values()) {
                 BlockPos next = current.relative(direction);
-                if (!relay.contains(next) && this.gearboxes.contains(next)) {
+                if (relay.contains(next)) {
+                    continue;
+                }
+                Integer nextOpen = this.relays.get(next);
+                if (nextOpen != null && MotionRelayBlock.connects(currentOpen, nextOpen, direction)) {
                     relay.add(next);
                     queue.add(next);
                 }
             }
         }
         return relay;
+    }
+
+    /**
+     * Alias of {@link #relay} kept for callers that name the relay after the gearbox.
+     */
+    public Set<BlockPos> gearboxRelay(BlockPos start, int limit) {
+        return this.relay(start, limit);
     }
 
     /**
@@ -385,52 +456,111 @@ public class Belts extends SavedData {
     }
 
     /**
-     * Records a gearbox placed in the level. Its pulleys are placed separately, see {@link GearboxBlock}.
+     * Records a relay block placed in the level. Its pulleys are placed separately, see {@link MotionRelayBlock}.
      */
-    public boolean addGearbox(BlockPos pos) {
-        if (!this.gearboxes.add(pos.immutable())) {
+    public boolean addRelay(BlockPos pos, int openFaces) {
+        BlockPos immutable = pos.immutable();
+        Integer previous = this.relays.put(immutable, openFaces);
+        if (previous != null && previous == openFaces) {
             return false;
         }
         this.version++;
         this.setDirty();
         return true;
+    }
+
+    public boolean addRelay(BlockPos pos, Set<Direction> openFaces) {
+        return this.addRelay(pos, MotionRelayBlock.mask(openFaces));
+    }
+
+    /**
+     * Forgets a relay block that was removed from the level.
+     */
+    public boolean removeRelay(BlockPos pos) {
+        if (this.relays.remove(pos) == null) {
+            return false;
+        }
+        this.version++;
+        this.setDirty();
+        return true;
+    }
+
+    /**
+     * Records a gearbox placed in the level. Its pulleys are placed separately.
+     */
+    public boolean addGearbox(BlockPos pos) {
+        return this.addRelay(pos, MotionRelayBlock.ALL_FACES);
     }
 
     /**
      * Forgets a gearbox that was removed from the level.
      */
     public boolean removeGearbox(BlockPos pos) {
-        if (!this.gearboxes.remove(pos)) {
-            return false;
-        }
-        this.version++;
-        this.setDirty();
-        return true;
+        return this.removeRelay(pos);
     }
 
     /**
-     * Reconciles the saved gearboxes with the loaded chunks, once per sweep pass. Forgets a gearbox whose chunk is loaded
-     * and whose block is gone, which catches a removal that sent no event. Learns the gearboxes that are missing from the
-     * saved set: the gearboxes that carry a belted pulley, and every gearbox that touches a known one, found by walking
-     * face to face through loaded gearboxes.
+     * Reconciles the saved relay blocks with the loaded chunks, once per sweep pass. Forgets a relay block whose chunk is
+     * loaded and whose block is gone, updates open faces that changed (an axle turned), and learns relay blocks that are
+     * missing from the saved set: the hosts of belted pulleys, and every relay block reachable through faces open on both
+     * sides.
      */
-    public void reconcileGearboxes(LevelReader level) {
-        for (BlockPos pos : List.copyOf(this.gearboxes)) {
-            if (level.hasChunkAt(pos) && !(level.getBlockState(pos).getBlock() instanceof GearboxBlock)) {
-                this.removeGearbox(pos);
-            }
-        }
-        Deque<BlockPos> queue = new ArrayDeque<>(this.gearboxes);
-        queue.addAll(this.hosts.values());
-        Set<BlockPos> visited = new HashSet<>();
-        while (!queue.isEmpty()) {
-            BlockPos pos = queue.poll();
-            if (!visited.add(pos) || !level.hasChunkAt(pos) || !(level.getBlockState(pos).getBlock() instanceof GearboxBlock)) {
+    public void reconcileRelays(LevelReader level) {
+        for (Map.Entry<BlockPos, Integer> entry : List.copyOf(this.relays.entrySet())) {
+            BlockPos pos = entry.getKey();
+            if (!level.hasChunkAt(pos)) {
                 continue;
             }
-            this.addGearbox(pos);
+            BlockState state = level.getBlockState(pos);
+            if (!(state.getBlock() instanceof MotionRelayBlock relay)) {
+                this.removeRelay(pos);
+            } else {
+                int open = relay.openFaceMask(state);
+                if (entry.getValue() != open) {
+                    this.addRelay(pos, open);
+                }
+            }
+        }
+        Deque<BlockPos> queue = new ArrayDeque<>();
+        Set<BlockPos> visited = new HashSet<>();
+        Set<BlockPos> seeds = new HashSet<>(this.relays.keySet());
+        seeds.addAll(this.hosts.values());
+        for (BlockPos seed : seeds) {
+            if (visited.add(seed) || true) {
+                if (!level.hasChunkAt(seed)) {
+                    continue;
+                }
+                BlockState state = level.getBlockState(seed);
+                if (!(state.getBlock() instanceof MotionRelayBlock relay)) {
+                    continue;
+                }
+                this.addRelay(seed, relay.openFaceMask(state));
+                queue.add(seed);
+            }
+        }
+        while (!queue.isEmpty()) {
+            BlockPos pos = queue.poll();
+            int open = this.relays.getOrDefault(pos, 0);
             for (Direction direction : Direction.values()) {
-                queue.add(pos.relative(direction));
+                if (!MotionRelayBlock.isOpen(open, direction)) {
+                    continue;
+                }
+                BlockPos next = pos.relative(direction);
+                if (visited.contains(next) || !level.hasChunkAt(next)) {
+                    continue;
+                }
+                BlockState state = level.getBlockState(next);
+                if (!(state.getBlock() instanceof MotionRelayBlock relay)) {
+                    visited.add(next);
+                    continue;
+                }
+                int nextOpen = relay.openFaceMask(state);
+                if (!MotionRelayBlock.isOpen(nextOpen, direction.getOpposite())) {
+                    continue;
+                }
+                visited.add(next);
+                this.addRelay(next, nextOpen);
+                queue.add(next);
             }
         }
     }

@@ -75,6 +75,7 @@ public class CapabilityRegistry {
         registerDistiller(event);
         registerFermentationVat(event);
         registerIncubator(event);
+        registerDivinationCradle(event);
         registerApparatusParts(event);
         registerHeater(event);
         registerBoiler(event);
@@ -222,11 +223,22 @@ public class CapabilityRegistry {
                 (blockEntity, side) -> blockEntity.inputInventory);
     }
 
+    public static void registerDivinationCradle(RegisterCapabilitiesEvent event) {
+        event.registerBlockEntity(
+                ITEM_HANDLER,
+                BlockEntityRegistry.DIVINATION_CRADLE.get(),
+                (blockEntity, side) -> blockEntity.rodCapability);
+    }
+
     public static void registerApparatusParts(RegisterCapabilitiesEvent event) {
         event.registerBlockEntity(
                 FLUID_HANDLER,
                 BlockEntityRegistry.TANK.get(),
                 (blockEntity, side) -> blockEntity.tank);
+        event.registerBlockEntity(
+                ITEM_HANDLER,
+                BlockEntityRegistry.TANK.get(),
+                (blockEntity, side) -> blockEntity.itemHandler);
 
         event.registerBlockEntity(
                 ITEM_HANDLER,

@@ -37,42 +37,42 @@ public class MercuryCatalystGameTests {
     }
 
     /**
-     * Tests that inserting a mercury shard into the catalyst starts the crafting process
+     * Tests that inserting Crude Mercury into the catalyst starts the crafting process
      * and generates mercury flux over time.
      */
-    public static void mercuryShardGeneratesFlux(GameTestHelper helper) {
+    public static void crudeMercuryGeneratesFlux(GameTestHelper helper) {
         helper.setBlock(CATALYST_POS, BlockRegistry.MERCURY_CATALYST.get());
 
         helper.runAfterDelay(1, () -> {
             var blockEntity = helper.getBlockEntity(CATALYST_POS, MercuryCatalystBlockEntity.class);
-            blockEntity.inventory.set(0, ItemResource.of(new ItemStack(ItemRegistry.MERCURY_SHARD.get(), 1)), new ItemStack(ItemRegistry.MERCURY_SHARD.get(), 1).getCount());
+            blockEntity.inventory.set(0, ItemResource.of(new ItemStack(ItemRegistry.CRUDE_MERCURY.get(), 1)), new ItemStack(ItemRegistry.CRUDE_MERCURY.get(), 1).getCount());
         });
 
         helper.succeedWhen(() -> {
             var blockEntity = helper.getBlockEntity(CATALYST_POS, MercuryCatalystBlockEntity.class);
             helper.assertTrue(
                     blockEntity.mercuryFluxHandler.getAmountAsInt() > 0,
-                    "Mercury Catalyst should have generated mercury flux from mercury shard"
+                    "Mercury Catalyst should have generated mercury flux from Crude Mercury"
             );
         });
     }
 
     /**
-     * Tests that the Mercury Catalyst consumes the mercury shard input item during crafting.
+     * Tests that the Mercury Catalyst consumes the Crude Mercury input item during crafting.
      */
-    public static void mercuryShardIsConsumed(GameTestHelper helper) {
+    public static void crudeMercuryIsConsumed(GameTestHelper helper) {
         helper.setBlock(CATALYST_POS, BlockRegistry.MERCURY_CATALYST.get());
 
         helper.runAfterDelay(1, () -> {
             var blockEntity = helper.getBlockEntity(CATALYST_POS, MercuryCatalystBlockEntity.class);
-            blockEntity.inventory.set(0, ItemResource.of(new ItemStack(ItemRegistry.MERCURY_SHARD.get(), 1)), new ItemStack(ItemRegistry.MERCURY_SHARD.get(), 1).getCount());
+            blockEntity.inventory.set(0, ItemResource.of(new ItemStack(ItemRegistry.CRUDE_MERCURY.get(), 1)), new ItemStack(ItemRegistry.CRUDE_MERCURY.get(), 1).getCount());
         });
 
         helper.succeedWhen(() -> {
             var blockEntity = helper.getBlockEntity(CATALYST_POS, MercuryCatalystBlockEntity.class);
             helper.assertTrue(
                     ItemUtil.getStack(blockEntity.inventory, 0).isEmpty(),
-                    "Mercury shard should be consumed during catalysation"
+                    "Crude Mercury should be consumed during catalysation"
             );
         });
     }
@@ -107,7 +107,7 @@ public class MercuryCatalystGameTests {
 
         helper.runAfterDelay(1, () -> {
             var blockEntity = helper.getBlockEntity(CATALYST_POS, MercuryCatalystBlockEntity.class);
-            blockEntity.inventory.set(0, ItemResource.of(new ItemStack(ItemRegistry.MERCURY_SHARD.get(), 1)), new ItemStack(ItemRegistry.MERCURY_SHARD.get(), 1).getCount());
+            blockEntity.inventory.set(0, ItemResource.of(new ItemStack(ItemRegistry.CRUDE_MERCURY.get(), 1)), new ItemStack(ItemRegistry.CRUDE_MERCURY.get(), 1).getCount());
         });
 
         // Wait some ticks then verify flux was still generated (crafting still works when disabled,

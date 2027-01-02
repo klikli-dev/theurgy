@@ -4,11 +4,12 @@
 
 package com.klikli_dev.theurgy.content.apparatus.multiblock.pulley;
 
-import com.klikli_dev.theurgy.content.apparatus.multiblock.gearbox.GearboxBlock;
+import com.klikli_dev.theurgy.content.apparatus.multiblock.axle.AxleBlock;
 import com.klikli_dev.theurgy.content.apparatus.multiblock.motion.MotionGroups;
 import com.klikli_dev.theurgy.content.apparatus.multiblock.motion.MotionPool;
 import com.klikli_dev.theurgy.content.apparatus.multiblock.motion.belt.BeltRules;
 import com.klikli_dev.theurgy.content.apparatus.multiblock.motion.belt.Belts;
+import com.klikli_dev.theurgy.content.apparatus.multiblock.motion.relay.MotionRelayBlock;
 import net.minecraft.ChatFormatting;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
@@ -17,6 +18,7 @@ import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.LevelReader;
+import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import org.jetbrains.annotations.Nullable;
 
@@ -50,12 +52,12 @@ public final class PulleyDiagnostics {
      * supply the demand in full
      */
     public static @Nullable String causeKey(LevelReader level, BlockPos pos) {
-        boolean gearbox = level.getBlockState(pos).getBlock() instanceof GearboxBlock;
-        List<BlockPos> group = gearbox ? beltedPulleysOfRelay(level, pos) : List.of(pos);
-        if (gearbox ? group.isEmpty() : BeltRules.beltCount(level, pos) == 0) {
+        boolean relay = level.getBlockState(pos).getBlock() instanceof MotionRelayBlock;
+        List<BlockPos> group = relay ? beltedPulleysOfRelay(level, pos) : List.of(pos);
+        if (relay ? group.isEmpty() : BeltRules.beltCount(level, pos) == 0) {
             return "no_belt";
         }
-        if (!gearbox && BeltRules.machineOf(level, pos) == null) {
+        if (!relay && BeltRules.machineOf(level, pos) == null) {
             //no motion machine serves this pulley: e.g. a pulley on a mercurial engine pedestal with no engine above it
             return "no_engine";
         }
@@ -79,8 +81,8 @@ public final class PulleyDiagnostics {
      * @return the group the pulley or gearbox reaches with its drive belts, or null if none
      */
     public static @Nullable MotionPool.Result resultFor(LevelReader level, BlockPos pos) {
-        boolean gearbox = level.getBlockState(pos).getBlock() instanceof GearboxBlock;
-        return MotionGroups.lastResultFor(level, gearbox ? beltedPulleysOfRelay(level, pos) : List.of(pos));
+        boolean relay = level.getBlockState(pos).getBlock() instanceof MotionRelayBlock;
+        return MotionGroups.lastResultFor(level, relay ? beltedPulleysOfRelay(level, pos) : List.of(pos));
     }
 
     /**
@@ -107,19 +109,21 @@ public final class PulleyDiagnostics {
      * @return the line with the pulleys of a gearbox that carry a drive belt, or null for a pulley
      */
     public static @Nullable Component pulleyCountLine(LevelReader level, BlockPos pos) {
-        if (!(level.getBlockState(pos).getBlock() instanceof GearboxBlock)) {
+        Block block = level.getBlockState(pos).getBlock();
+        if (!(block instanceof MotionRelayBlock)) {
             return null;
         }
         int[] counts = pulleyCounts(level, pos);
-        return Component.translatable("theurgy.apparatus.gearbox.pulleys", counts[0], counts[1]);
+        String key = block instanceof AxleBlock ? "theurgy.apparatus.axle.pulleys" : "theurgy.apparatus.gearbox.pulleys";
+        return Component.translatable(key, counts[0], counts[1]);
     }
 
     /**
      * @return the status lines of the pulley or gearbox at the position: its cause, if it is not powered, and its group
      */
     public static List<Component> describe(LevelReader level, BlockPos pos) {
-        if (level.getBlockState(pos).getBlock() instanceof GearboxBlock) {
-            return describeGearbox(level, pos);
+        if (level.getBlockState(pos).getBlock() instanceof MotionRelayBlock) {
+            return describeRelay(level, pos);
         }
         List<Component> lines = new ArrayList<>();
         BlockEntity blockEntity = level.getBlockEntity(pos);
@@ -133,10 +137,10 @@ public final class PulleyDiagnostics {
     }
 
     /**
-     * A gearbox has no supply of its own. It reports how many of the pulleys of its relay carry a drive belt, and the cause
-     * and the supply and demand of the group those belts reach.
+     * A relay block (gearbox or axle) has no supply of its own. It reports how many of the pulleys of its relay carry a
+     * drive belt, and the cause and the supply and demand of the group those belts reach.
      */
-    private static List<Component> describeGearbox(LevelReader level, BlockPos pos) {
+    private static List<Component> describeRelay(LevelReader level, BlockPos pos) {
         List<Component> lines = new ArrayList<>();
         lines.add(pulleyCountLine(level, pos).copy().withStyle(ChatFormatting.GRAY));
         addPowerLines(level, pos, lines);
@@ -194,20 +198,20 @@ public final class PulleyDiagnostics {
      * The gearboxes of the relay of a gearbox, from the saved topology. Without a server level there is no saved topology,
      * and the gearbox stands alone.
      */
-    private static Set<BlockPos> relayOf(LevelReader level, BlockPos gearbox) {
+    private static Set<BlockPos> relayOf(LevelReader level, BlockPos relayBlock) {
         if (level instanceof ServerLevel server) {
-            return Belts.get(server).gearboxRelay(gearbox, MAX_RELAY);
+            return Belts.get(server).relay(relayBlock, MAX_RELAY);
         }
-        return Set.of(gearbox);
+        return Set.of(relayBlock);
     }
 
     /**
      * The pulleys of the relay of a gearbox that carry a drive belt, from the saved topology.
      */
-    private static List<BlockPos> beltedPulleysOfRelay(LevelReader level, BlockPos gearbox) {
+    private static List<BlockPos> beltedPulleysOfRelay(LevelReader level, BlockPos relayBlock) {
         if (level instanceof ServerLevel server) {
             Belts belts = Belts.get(server);
-            return belts.pulleysOn(belts.gearboxRelay(gearbox, MAX_RELAY));
+            return belts.pulleysOn(belts.relay(relayBlock, MAX_RELAY));
         }
         return List.of();
     }

@@ -11,6 +11,7 @@ import com.klikli_dev.theurgy.content.apparatus.multiblock.ApparatusDiagnostics;
 import com.klikli_dev.theurgy.content.apparatus.multiblock.ApparatusNetwork;
 import com.klikli_dev.theurgy.content.apparatus.multiblock.StageSpeed;
 import com.klikli_dev.theurgy.content.apparatus.multiblock.bellows.BellowsBlock;
+import com.klikli_dev.theurgy.content.apparatus.multiblock.calcinationkiln.CalcinationKilnBlockEntity;
 import com.klikli_dev.theurgy.content.apparatus.multiblock.collector.CollectorBlockEntity;
 import com.klikli_dev.theurgy.content.apparatus.multiblock.heater.HeaterBlockEntity;
 import com.klikli_dev.theurgy.content.apparatus.multiblock.heater.MercurialHeaterBlockEntity;
@@ -25,7 +26,11 @@ import com.klikli_dev.theurgy.content.apparatus.multiblock.incubation.Incubation
 import com.klikli_dev.theurgy.content.apparatus.multiblock.incubation.IncubationPedestalBlockEntity;
 import com.klikli_dev.theurgy.content.apparatus.multiblock.incubation.IncubationConstants;
 import com.klikli_dev.theurgy.content.apparatus.multiblock.incubation.IncubationJob;
+import com.klikli_dev.theurgy.content.apparatus.multiblock.incubation.MercurySelectorBlock;
+import com.klikli_dev.theurgy.content.apparatus.multiblock.incubation.MercurySelectorBlockEntity;
 import com.klikli_dev.theurgy.content.apparatus.multiblock.incubation.MercuryVesselBlockEntity;
+import com.klikli_dev.theurgy.content.apparatus.multiblock.incubation.SaltSelectorBlock;
+import com.klikli_dev.theurgy.content.apparatus.multiblock.incubation.SaltSelectorBlockEntity;
 import com.klikli_dev.theurgy.content.apparatus.multiblock.incubation.SaltVesselBlockEntity;
 import com.klikli_dev.theurgy.content.apparatus.multiblock.incubation.SulfurRegulatorBlock;
 import com.klikli_dev.theurgy.content.apparatus.multiblock.incubation.SulfurRegulatorBlockEntity;
@@ -38,14 +43,18 @@ import com.klikli_dev.theurgy.content.apparatus.multiblock.mercurialengine.Mercu
 import com.klikli_dev.theurgy.content.apparatus.multiblock.pelican.PelicanSiphonBlock;
 import com.klikli_dev.theurgy.content.apparatus.multiblock.pelican.PelicanVesselBlock;
 import com.klikli_dev.theurgy.content.apparatus.multiblock.salammoniacaccumulator.CondensationVisual;
+import com.klikli_dev.theurgy.content.apparatus.multiblock.tank.TankBlockEntity;
 import com.klikli_dev.theurgy.content.principle.IncubationSignature;
 import com.klikli_dev.theurgy.content.principle.MercuryTier;
 import com.klikli_dev.theurgy.content.principle.SaltDomain;
 import com.klikli_dev.theurgy.content.principle.SulfurAspect;
+import com.klikli_dev.theurgy.recipe.TheurgyRecipeManager;
 import com.klikli_dev.theurgy.registry.BlockRegistry;
 import com.klikli_dev.theurgy.registry.CapabilityRegistry;
 import com.klikli_dev.theurgy.registry.ItemRegistry;
+import com.mojang.serialization.Codec;
 import net.minecraft.core.BlockPos;
+import net.minecraft.resources.Identifier;
 import net.minecraft.core.Direction;
 import net.minecraft.gametest.framework.GameTestHelper;
 import net.minecraft.nbt.CompoundTag;
@@ -65,6 +74,7 @@ import net.minecraft.world.level.GameType;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.properties.DoubleBlockHalf;
+import net.minecraft.world.level.material.Fluids;
 import net.minecraft.world.level.storage.TagValueInput;
 import net.minecraft.world.level.storage.TagValueOutput;
 import net.minecraft.world.phys.AABB;
@@ -73,6 +83,7 @@ import net.minecraft.world.phys.HitResult;
 import net.minecraft.world.phys.Vec3;
 import net.minecraft.world.phys.shapes.CollisionContext;
 import net.minecraft.world.phys.shapes.VoxelShape;
+import net.neoforged.neoforge.fluids.FluidStack;
 import net.neoforged.neoforge.transfer.item.ItemResource;
 import net.neoforged.neoforge.transfer.item.ItemUtil;
 import net.neoforged.neoforge.transfer.transaction.Transaction;
@@ -102,14 +113,16 @@ public final class IncubationApparatusGameTests {
             BlockPos sulfur,
             BlockPos regulator,
             BlockPos collector,
-            BlockPos pipe
+            BlockPos pipe,
+            BlockPos saltSelector,
+            BlockPos mercurySelector
     ) {
     }
 
     private static Rig buildMinimalRig(GameTestHelper helper, boolean mercurialHeater) {
         // Spacious layout with zero overlaps (all blocks at y=2 except heater at y=1):
-        //   Row z=2:  [salt] [chamber] [collector]
-        //   Row z=3:  [pipe] [pipe]    [pipe]
+        //   Row z=2:  [salt] [chamber] [collector] ... [mreg]
+        //   Row z=3:  [sreg] [pipe] [pipe] [pipe] [pipe]
         //   Row z=4:  [merc] [reg]     [sulfur]
         BlockPos heater = new BlockPos(3, 1, 2);
         BlockPos chamber = heater.above();
@@ -119,6 +132,8 @@ public final class IncubationApparatusGameTests {
         BlockPos regulator = pipe.south();
         BlockPos sulfur = pipe.east().east().south();
         BlockPos collector = chamber.east();
+        BlockPos saltSelector = pipe.west().west().south();
+        BlockPos mercurySelector = pipe.east().east().north();
 
         helper.setBlock(heater, mercurialHeater ? BlockRegistry.MERCURIAL_HEATER.get() : BlockRegistry.HEATER.get());
         helper.setBlock(chamber, BlockRegistry.INCUBATION_PEDESTAL.get().defaultBlockState()
@@ -137,9 +152,17 @@ public final class IncubationApparatusGameTests {
                 .setValue(SulfurRegulatorBlock.FACING, Direction.SOUTH));
         helper.setBlock(regulator, BlockRegistry.SULFUR_REGULATOR.get().defaultBlockState()
                 .setValue(SulfurRegulatorBlock.FACING, Direction.SOUTH));
+        helper.setBlock(saltSelector, BlockRegistry.SALT_SELECTOR.get().defaultBlockState()
+                .setValue(SaltSelectorBlock.FACING, Direction.NORTH));
+        helper.setBlock(mercurySelector, BlockRegistry.MERCURY_SELECTOR.get().defaultBlockState()
+                .setValue(MercurySelectorBlock.FACING, Direction.NORTH));
         helper.setBlock(collector, BlockRegistry.COLLECTOR.get().defaultBlockState()
                 .setValue(SulfurRegulatorBlock.FACING, Direction.EAST));
-        return new Rig(heater, chamber, salt, mercury, sulfur, regulator, collector, pipe);
+        // Default rig selects the common metallic/crude combination used by most tests.
+        setSaltDomain(helper, saltSelector, SaltDomain.METALLIC);
+        setMercuryTier(helper, mercurySelector, MercuryTier.CRUDE);
+        return new Rig(heater, chamber, salt, mercury, sulfur, regulator, collector, pipe,
+                saltSelector, mercurySelector);
     }
 
     private static void fuelHeater(GameTestHelper helper, BlockPos heaterPos, int amount) {
@@ -174,6 +197,18 @@ public final class IncubationApparatusGameTests {
     private static void setDial(GameTestHelper helper, BlockPos pos, int dial) {
         if (helper.getLevel().getBlockEntity(helper.absolutePos(pos)) instanceof SulfurRegulatorBlockEntity sr) {
             sr.setDial(dial);
+        }
+    }
+
+    private static void setSaltDomain(GameTestHelper helper, BlockPos pos, SaltDomain domain) {
+        if (helper.getLevel().getBlockEntity(helper.absolutePos(pos)) instanceof SaltSelectorBlockEntity sr) {
+            sr.setType(domain);
+        }
+    }
+
+    private static void setMercuryTier(GameTestHelper helper, BlockPos pos, MercuryTier tier) {
+        if (helper.getLevel().getBlockEntity(helper.absolutePos(pos)) instanceof MercurySelectorBlockEntity mr) {
+            mr.setType(tier);
         }
     }
 
@@ -217,7 +252,8 @@ public final class IncubationApparatusGameTests {
                 "Minimal rig should be valid, problems: " + (full == null ? "null scan" : controller.evaluate(full).problems()));
 
         // Remove each required part and verify invalid
-        BlockPos[] required = {rig.heater, rig.salt, rig.mercury, rig.sulfur, rig.regulator, rig.collector};
+        BlockPos[] required = {rig.heater, rig.salt, rig.mercury, rig.sulfur, rig.regulator,
+                rig.saltSelector, rig.mercurySelector, rig.collector};
         for (BlockPos missing : required) {
             BlockState saved = helper.getBlockState(missing);
             helper.setBlock(missing, Blocks.AIR);
@@ -260,9 +296,9 @@ public final class IncubationApparatusGameTests {
         helper.succeed();
     }
 
-    // 3. Full machine (pelican + mold) yields 100% (1 batch = 1 item)
+    // 3. Full machine (pelican + mold on REFINED heat) yields 100% (1 batch = 1 item)
     public static void fullYield100Percent(GameTestHelper helper) {
-        Rig rig = buildMinimalRig(helper, false);
+        Rig rig = buildMinimalRig(helper, true);
         // Pelican vessel at (4,2,5) and siphon at (3,2,5) facing SOUTH (local EAST = world WEST, local SOUTH = world NORTH into pipe at 4,2,4)
         BlockPos pelicanVessel = new BlockPos(4, 2, 5);
         BlockPos pelicanSiphon = new BlockPos(3, 2, 5);
@@ -272,7 +308,7 @@ public final class IncubationApparatusGameTests {
         helper.setBlock(new BlockPos(4, 2, 4), BlockRegistry.BRASS_PIPE.get());
         helper.setBlock(mold, BlockRegistry.COAGULATION_MOLD.get().defaultBlockState().setValue(CoagulationMoldBlock.FACING, Direction.NORTH));
 
-        fuelHeater(helper, rig.heater, 16);
+        fuelHeater(helper, rig.heater, 5000);
         insertInto(helper, rig.salt, new ItemStack(ItemRegistry.METALLIC_SALT.get(), 1));
         insertInto(helper, rig.mercury, new ItemStack(ItemRegistry.CRUDE_MERCURY.get(), 1));
         insertInto(helper, rig.sulfur, new ItemStack(ItemRegistry.FIXATIVE_SULFUR.get(), 3));
@@ -282,8 +318,8 @@ public final class IncubationApparatusGameTests {
 
         IncubationPedestalBlockEntity controller = chamber(helper, rig.chamber);
         var profile = controller.getCachedProfile(controller.getLastScan());
-        helper.assertTrue(profile != null && profile.yieldPercent() == IncubationConstants.MAX_YIELD_PERCENT,
-                "Expected 100% yield with pelican + mold, got " + (profile == null ? -1 : profile.yieldPercent()));
+        helper.assertTrue(profile != null && profile.yieldUnits() == IncubationConstants.MAX_YIELD_UNITS,
+                "Expected 100% yield with pelican + mold on REFINED heat, got " + (profile == null ? -1 : profile.yieldUnits()));
 
         for (int i = 0; i < 400; i++) {
             controller.tickServer();
@@ -296,13 +332,13 @@ public final class IncubationApparatusGameTests {
         helper.succeed();
     }
 
-    // 4. Mold alone yields 75% (2 batches = 1 item + 50% remainder)
+    // 4. Mold alone on REFINED heat yields 75% (2 batches = 1 item + 50% remainder)
     public static void moldAloneYield75Percent(GameTestHelper helper) {
-        Rig rig = buildMinimalRig(helper, false);
+        Rig rig = buildMinimalRig(helper, true);
         BlockPos mold = new BlockPos(6, 2, 3);
         helper.setBlock(mold, BlockRegistry.COAGULATION_MOLD.get().defaultBlockState().setValue(CoagulationMoldBlock.FACING, Direction.NORTH));
 
-        fuelHeater(helper, rig.heater, 16);
+        fuelHeater(helper, rig.heater, 5000);
         insertInto(helper, rig.salt, new ItemStack(ItemRegistry.METALLIC_SALT.get(), 2));
         insertInto(helper, rig.mercury, new ItemStack(ItemRegistry.CRUDE_MERCURY.get(), 2));
         insertInto(helper, rig.sulfur, new ItemStack(ItemRegistry.FIXATIVE_SULFUR.get(), 6));
@@ -312,8 +348,8 @@ public final class IncubationApparatusGameTests {
 
         IncubationPedestalBlockEntity controller = chamber(helper, rig.chamber);
         var profile = controller.getCachedProfile(controller.getLastScan());
-        helper.assertTrue(profile != null && profile.yieldPercent() == 75,
-                "Expected 75% yield with mold alone");
+        helper.assertTrue(profile != null && profile.yieldUnits() == 600,
+                "Expected 75% yield with mold alone on REFINED heat");
 
         for (int i = 0; i < 500; i++) {
             controller.tickServer();
@@ -323,7 +359,7 @@ public final class IncubationApparatusGameTests {
         }
         helper.assertTrue(countInCollector(helper, rig.collector, Items.IRON_INGOT) == 1,
                 "Expected 1 iron ingot from 2 batches at 75%");
-        helper.assertTrue(controller.getYieldRemainder(Items.IRON_INGOT) == 50,
+        helper.assertTrue(controller.getYieldRemainderUnits(Items.IRON_INGOT) == 400,
                 "Expected 50% remainder after 2x75%");
         helper.succeed();
     }
@@ -349,40 +385,71 @@ public final class IncubationApparatusGameTests {
         helper.succeed();
     }
 
-    // 6. Whole front counts as dial in all four rotations + wraparound
+    // 6. Center icon frame versus the rest of the block in all four facings + pointer wraparound
     public static void dialHitAreaAllRotationsAndWraparound(GameTestHelper helper) {
         BlockPos rel = new BlockPos(1, 1, 1);
         BlockPos abs = helper.absolutePos(rel);
+        SulfurRegulatorBlock block = BlockRegistry.SULFUR_REGULATOR.get();
         for (Direction facing : Direction.Plane.HORIZONTAL) {
-            BlockState state = BlockRegistry.SULFUR_REGULATOR.get().defaultBlockState()
+            BlockState state = block.defaultBlockState()
                     .setValue(SulfurRegulatorBlock.FACING, facing);
-            Vec3 faceCenter = Vec3.atCenterOf(abs).add(facing.getStepX() * 0.5, 0, facing.getStepZ() * 0.5);
-            BlockHitResult centerHit = new BlockHitResult(faceCenter, facing, abs, false);
-            helper.assertTrue(SulfurRegulatorBlock.isFrontHit(state, abs, centerHit),
-                    "Center of front face must count as front for facing " + facing);
-
             Direction right = facing.getClockWise();
-            Vec3 corner = Vec3.atCenterOf(abs).add(facing.getStepX() * 0.375 + right.getStepX() * 0.49, 0.49,
+            Vec3 center = Vec3.atCenterOf(abs);
+            Vec3 faceCenter = center.add(facing.getStepX() * 0.5, 0, facing.getStepZ() * 0.5);
+            helper.assertTrue(block.isFrontHit(state, abs, new BlockHitResult(faceCenter, facing, abs, false)),
+                    "Center of front face must count as front for facing " + facing);
+            helper.assertTrue(block.isIconFrameHit(state, abs, new BlockHitResult(faceCenter, facing, abs, false)),
+                    "Center hit must be inside the icon frame for facing " + facing);
+
+            // Frame bounds are 5.5..10.5 px on both face axes: +/- 2.5 px = 0.15625 blocks around the center.
+            Vec3 almostEdge = center.add(facing.getStepX() * 0.5 + right.getStepX() * 0.15, 0.15,
+                    facing.getStepZ() * 0.5 + right.getStepZ() * 0.15);
+            helper.assertTrue(block.isIconFrameHit(state, abs, new BlockHitResult(almostEdge, facing, abs, false)),
+                    "Hit inside the 5.5..10.5 px frame must count as center frame for facing " + facing);
+
+            Vec3 outsideSideways = center.add(facing.getStepX() * 0.5 + right.getStepX() * 0.2, 0,
+                    facing.getStepZ() * 0.5 + right.getStepZ() * 0.2);
+            helper.assertTrue(!block.isIconFrameHit(state, abs, new BlockHitResult(outsideSideways, facing, abs, false)),
+                    "Hit beyond 2.5 px sideways must count as rest for facing " + facing);
+
+            Vec3 outsideVertical = center.add(facing.getStepX() * 0.5, 0.2, facing.getStepZ() * 0.5);
+            helper.assertTrue(!block.isIconFrameHit(state, abs, new BlockHitResult(outsideVertical, facing, abs, false)),
+                    "Hit beyond 2.5 px vertically must count as rest for facing " + facing);
+
+            Vec3 corner = center.add(facing.getStepX() * 0.375 + right.getStepX() * 0.49, 0.49,
                     facing.getStepZ() * 0.375 + right.getStepZ() * 0.49);
-            helper.assertTrue(SulfurRegulatorBlock.isFrontHit(state, abs, new BlockHitResult(corner, facing, abs, false)),
+            helper.assertTrue(block.isFrontHit(state, abs, new BlockHitResult(corner, facing, abs, false)),
                     "Corner of front face must count as front for facing " + facing);
+            helper.assertTrue(!block.isIconFrameHit(state, abs, new BlockHitResult(corner, facing, abs, false)),
+                    "Corner of front face must count as rest for facing " + facing);
 
-            Vec3 signTop = Vec3.atCenterOf(abs).add(facing.getStepX() * 0.45, 0.15, facing.getStepZ() * 0.45);
-            helper.assertTrue(SulfurRegulatorBlock.isFrontHit(state, abs, new BlockHitResult(signTop, Direction.UP, abs, false)),
+            Vec3 signTop = center.add(facing.getStepX() * 0.45, 0.15, facing.getStepZ() * 0.45);
+            BlockHitResult signTopHit = new BlockHitResult(signTop, Direction.UP, abs, false);
+            helper.assertTrue(block.isFrontHit(state, abs, signTopHit),
                     "Top edge of the sign must count as front for facing " + facing);
+            helper.assertTrue(block.isIconFrameHit(state, abs, signTopHit),
+                    "Top edge of the centre frame must count as center frame for facing " + facing);
 
-            Vec3 back = Vec3.atCenterOf(abs).add(facing.getStepX() * -0.5, 0, facing.getStepZ() * -0.5);
-            helper.assertTrue(!SulfurRegulatorBlock.isFrontHit(state, abs, new BlockHitResult(back, facing.getOpposite(), abs, false)),
+            Vec3 back = center.add(facing.getStepX() * -0.5, 0, facing.getStepZ() * -0.5);
+            BlockHitResult backHit = new BlockHitResult(back, facing.getOpposite(), abs, false);
+            helper.assertTrue(!block.isFrontHit(state, abs, backHit),
                     "Back must NOT count as front for facing " + facing);
+            helper.assertTrue(!block.isIconFrameHit(state, abs, backHit),
+                    "Back must NOT count as centre frame for facing " + facing);
 
-            Vec3 plateSide = Vec3.atCenterOf(abs).add(facing.getStepX() * 0.3 + right.getStepX() * 0.5, 0,
+            Vec3 plateSide = center.add(facing.getStepX() * 0.3 + right.getStepX() * 0.5, 0,
                     facing.getStepZ() * 0.3 + right.getStepZ() * 0.5);
-            helper.assertTrue(!SulfurRegulatorBlock.isFrontHit(state, abs, new BlockHitResult(plateSide, right, abs, false)),
+            BlockHitResult sideHit = new BlockHitResult(plateSide, right, abs, false);
+            helper.assertTrue(!block.isFrontHit(state, abs, sideHit),
                     "Side of the plate must NOT count as front for facing " + facing);
+            helper.assertTrue(!block.isIconFrameHit(state, abs, sideHit),
+                    "Side of the plate must NOT count as centre frame for facing " + facing);
         }
 
-        helper.setBlock(rel, BlockRegistry.SULFUR_REGULATOR.get());
+        helper.setBlock(rel, block);
         var reg = (SulfurRegulatorBlockEntity) helper.getLevel().getBlockEntity(abs);
+        helper.assertTrue(reg.selectableTypes().equals(List.of(SulfurAspect.values())),
+                "Sulfur regulator must offer all principle sulfurs in aspect order from the tag, got " + reg.selectableTypes());
         helper.assertTrue(reg.getDial() == 1, "Initial dial should be 1");
         reg.cycleDial();
         helper.assertTrue(reg.getDial() == 2, "Dial should step to 2");
@@ -454,13 +521,14 @@ public final class IncubationApparatusGameTests {
 
         // Verify flux consumption and pause when empty using a synthetic sublimated job
         IncubationSignature sig = IncubationSignature.of(SaltDomain.METALLIC, MercuryTier.SUBLIMATED, SulfurAspect.FIXATIVE, 3);
-        IncubationJob job = new IncubationJob(sig, new ItemStack(Items.IRON_INGOT), 100, 0, 10, 0, List.of());
+        IncubationJob job = new IncubationJob(sig, new ItemStack(Items.IRON_INGOT), 800, 0, 10, 0, List.of());
 
         insertInto(helper, rig.salt, new ItemStack(ItemRegistry.METALLIC_SALT.get(), 1));
         insertInto(helper, rig.mercury, new ItemStack(ItemRegistry.SUBLIMATED_MERCURY.get(), 1));
         insertInto(helper, rig.sulfur, new ItemStack(ItemRegistry.FIXATIVE_SULFUR.get(), 3));
         setAspect(helper, rig.regulator, SulfurAspect.FIXATIVE);
         setDial(helper, rig.regulator, 3);
+        setMercuryTier(helper, rig.mercurySelector, MercuryTier.SUBLIMATED);
 
         TagValueOutput out = TagValueOutput.createWithContext(ProblemReporter.DISCARDING, helper.getLevel().registryAccess());
         job.save(out.child("incubation"));
@@ -485,7 +553,7 @@ public final class IncubationApparatusGameTests {
         Rig rig = buildMinimalRig(helper, false);
         IncubationPedestalBlockEntity controller = chamber(helper, rig.chamber);
         IncubationSignature sig = IncubationSignature.of(SaltDomain.METALLIC, MercuryTier.CRUDE, SulfurAspect.FIXATIVE, 3);
-        IncubationJob job = new IncubationJob(sig, new ItemStack(Items.IRON_INGOT), 75, 0, 20, 0,
+        IncubationJob job = new IncubationJob(sig, new ItemStack(Items.IRON_INGOT), 600, 0, 20, 0,
                 List.of(new ItemStack(ItemRegistry.METALLIC_SALT.get(), 1)));
         job.progress = 7.5;
 
@@ -498,7 +566,7 @@ public final class IncubationApparatusGameTests {
         loaded.loadAdditional(TagValueInput.create(ProblemReporter.DISCARDING, helper.getLevel().registryAccess(), saved));
         helper.assertTrue(loaded.getIncubationJob() != null, "Job should reload");
         helper.assertTrue(loaded.getIncubationJob().progress == 7.5, "Progress should persist across save/load");
-        helper.assertTrue(loaded.getIncubationJob().yieldPercent == 75, "Yield percent should persist");
+        helper.assertTrue(loaded.getIncubationJob().yieldUnits == 600, "Yield units should persist");
         helper.assertTrue(loaded.getIncubationJob().consumed.size() == 1, "Consumed list should persist");
         helper.succeed();
     }
@@ -572,6 +640,40 @@ public final class IncubationApparatusGameTests {
         helper.assertTrue(regText.contains("2") && !regText.contains("37"),
                 "Regulator HUD should show dial without stored count, got: " + regText);
 
+        // Salt and mercury regulators use their own HUD labels and hint keys
+        BlockPos saltRegAbs = helper.absolutePos(rig.saltSelector);
+        ApparatusHudSnapshot saltRegHud = ApparatusHudSnapshot.gather(helper.getLevel(), saltRegAbs);
+        helper.assertTrue(saltRegHud.part().status().isPresent()
+                        && "theurgy.apparatus.incubation.hud.salt_selector".equals(translationKey(saltRegHud.part().status().get())),
+                "Salt regulator HUD must use the salt regulator status key");
+        List<String> saltHintKeys = ApparatusHud.buildRows(saltRegHud, helper.getLevel(), saltRegAbs, true).stream()
+                .filter(row -> row.color() == ApparatusInfoRow.HINT_COLOR)
+                .map(row -> translationKey(row.text()))
+                .toList();
+        helper.assertTrue(saltHintKeys.equals(List.of(
+                        "theurgy.apparatus.incubation.hud.salt_selector_hint.cycle",
+                        "theurgy.apparatus.incubation.hud.salt_selector_hint.clear")),
+                "Salt selector HUD hints mismatch: " + saltHintKeys);
+        setSaltDomain(helper, rig.saltSelector, null);
+        ApparatusHudSnapshot saltUnsetHud = ApparatusHudSnapshot.gather(helper.getLevel(), saltRegAbs);
+        helper.assertTrue(saltUnsetHud.part().status().isPresent()
+                        && "theurgy.apparatus.incubation.hud.salt_selector_unset".equals(translationKey(saltUnsetHud.part().status().get())),
+                "Unset salt regulator HUD must use the unset salt key");
+        setSaltDomain(helper, rig.saltSelector, SaltDomain.METALLIC);
+        BlockPos mercuryRegAbs = helper.absolutePos(rig.mercurySelector);
+        ApparatusHudSnapshot mercuryRegHud = ApparatusHudSnapshot.gather(helper.getLevel(), mercuryRegAbs);
+        helper.assertTrue(mercuryRegHud.part().status().isPresent()
+                        && "theurgy.apparatus.incubation.hud.mercury_selector".equals(translationKey(mercuryRegHud.part().status().get())),
+                "Mercury selector HUD must use the mercury selector status key");
+        List<String> mercuryHintKeys = ApparatusHud.buildRows(mercuryRegHud, helper.getLevel(), mercuryRegAbs, true).stream()
+                .filter(row -> row.color() == ApparatusInfoRow.HINT_COLOR)
+                .map(row -> translationKey(row.text()))
+                .toList();
+        helper.assertTrue(mercuryHintKeys.equals(List.of(
+                        "theurgy.apparatus.incubation.hud.mercury_selector_hint.cycle",
+                        "theurgy.apparatus.incubation.hud.mercury_selector_hint.clear")),
+                "Mercury selector HUD hints mismatch: " + mercuryHintKeys);
+
         // Sulfur vessel (non-regulator) keeps stored count and neutral status color
         ApparatusHudSnapshot sulfurHud = ApparatusHudSnapshot.gather(helper.getLevel(), helper.absolutePos(rig.sulfur));
         helper.assertTrue(sulfurHud.part().status().isPresent() && sulfurHud.part().status().get().getString().contains("37"),
@@ -611,6 +713,14 @@ public final class IncubationApparatusGameTests {
 
     private static String translationKey(Component component) {
         return component != null && component.getContents() instanceof TranslatableContents tc ? tc.getKey() : "";
+    }
+
+    private static String translationArgKey(Component component, int index) {
+        if (component != null && component.getContents() instanceof TranslatableContents tc
+                && tc.getArgs().length > index && tc.getArgs()[index] instanceof Component arg) {
+            return translationKey(arg);
+        }
+        return "";
     }
 
     private static void addPelicanPair(GameTestHelper helper, BlockPos vesselPos, BlockPos pipePos) {
@@ -653,6 +763,7 @@ public final class IncubationApparatusGameTests {
         setDial(helper, rig.regulator, 1);
         setAspect(helper, reg2, SulfurAspect.SOLAR);
         setDial(helper, reg2, 2);
+        setMercuryTier(helper, rig.mercurySelector, MercuryTier.REFINED);
         rescan(helper, rig.chamber);
 
         IncubationPedestalBlockEntity controller = chamber(helper, rig.chamber);
@@ -689,6 +800,8 @@ public final class IncubationApparatusGameTests {
         setDial(helper, rig.regulator, 2);
         setAspect(helper, reg2, SulfurAspect.VITREOUS);
         setDial(helper, reg2, 3);
+        setSaltDomain(helper, rig.saltSelector, SaltDomain.CRYSTALLINE);
+        setMercuryTier(helper, rig.mercurySelector, MercuryTier.SUBLIMATED);
         rescan(helper, rig.chamber);
 
         IncubationPedestalBlockEntity controller = chamber(helper, rig.chamber);
@@ -724,7 +837,7 @@ public final class IncubationApparatusGameTests {
 
         // Start a synthetic sublimated job, pause at 0 flux, refill and finish
         IncubationSignature sig = IncubationSignature.of(SaltDomain.METALLIC, MercuryTier.SUBLIMATED, SulfurAspect.FIXATIVE, 3);
-        IncubationJob job = new IncubationJob(sig, new ItemStack(Items.IRON_INGOT), 100, 0, 5, 0, List.of());
+        IncubationJob job = new IncubationJob(sig, new ItemStack(Items.IRON_INGOT), 800, 0, 5, 0, List.of());
         TagValueOutput out = TagValueOutput.createWithContext(ProblemReporter.DISCARDING, helper.getLevel().registryAccess());
         job.save(out.child("incubation"));
         controller.loadAdditional(TagValueInput.create(ProblemReporter.DISCARDING, helper.getLevel().registryAccess(), out.buildResult()));
@@ -755,12 +868,12 @@ public final class IncubationApparatusGameTests {
 
         IncubationPedestalBlockEntity controller = chamber(helper, rig.chamber);
         var profile = controller.getCachedProfile(controller.getLastScan());
-        helper.assertTrue(profile != null && profile.yieldPercent() == 75, "Expected 75% yield with pelican alone");
+        helper.assertTrue(profile != null && profile.yieldUnits() == 600, "Expected 75% yield with pelican alone");
 
         tickRig(helper, rig, 500);
         helper.assertTrue(countInCollector(helper, rig.collector, Items.IRON_INGOT) == 1,
                 "Expected 1 iron ingot from 2 batches at 75%");
-        helper.assertTrue(controller.getYieldRemainder(Items.IRON_INGOT) == 50,
+        helper.assertTrue(controller.getYieldRemainderUnits(Items.IRON_INGOT) == 400,
                 "Expected 50% remainder after 2x75%");
         helper.succeed();
     }
@@ -778,7 +891,7 @@ public final class IncubationApparatusGameTests {
         helper.succeed();
     }
 
-    // 15. Changing dial mid-batch does not affect the running batch
+    // 15. Changing dial and regulator types mid-batch does not affect the running batch
     public static void settingChangeMidBatch(GameTestHelper helper) {
         Rig rig = buildMinimalRig(helper, false);
         fuelHeater(helper, rig.heater, 16);
@@ -793,13 +906,19 @@ public final class IncubationApparatusGameTests {
         IncubationPedestalBlockEntity controller = chamber(helper, rig.chamber);
         helper.assertTrue(controller.getIncubationJob() != null, "Batch should be running");
         ItemStack originalResult = controller.getIncubationJob().result.copy();
+        double progressBefore = controller.getIncubationJob().progress;
 
-        // Change dial mid-batch
+        // Change the sulfur dial, sulfur type, salt regulator and mercury regulator mid-batch
         setDial(helper, rig.regulator, 1);
+        setAspect(helper, rig.regulator, SulfurAspect.SOLAR);
+        setSaltDomain(helper, rig.saltSelector, SaltDomain.VEGETAL);
+        setMercuryTier(helper, rig.mercurySelector, MercuryTier.REFINED);
         tickRig(helper, rig, 5);
         helper.assertTrue(controller.getIncubationJob() != null
                         && ItemStack.isSameItemSameComponents(controller.getIncubationJob().result, originalResult),
-                "Changing dial mid-batch must keep the running batch result");
+                "Turning any regulator mid-batch must keep the running batch result");
+        helper.assertTrue(controller.getIncubationJob().progress > progressBefore,
+                "Running batch must continue progressing after regulators turn");
         helper.succeed();
     }
 
@@ -904,7 +1023,7 @@ public final class IncubationApparatusGameTests {
         IncubationPedestalBlockEntity controller = chamber(helper, rig.chamber);
         // Put a done job that produces 1 whole iron ingot at 100%
         IncubationSignature sig = IncubationSignature.of(SaltDomain.METALLIC, MercuryTier.CRUDE, SulfurAspect.FIXATIVE, 3);
-        IncubationJob job = new IncubationJob(sig, new ItemStack(Items.IRON_INGOT), 100, 0, 1, 0, List.of());
+        IncubationJob job = new IncubationJob(sig, new ItemStack(Items.IRON_INGOT), 800, 0, 1, 0, List.of());
         job.done = true;
         TagValueOutput out = TagValueOutput.createWithContext(ProblemReporter.DISCARDING, helper.getLevel().registryAccess());
         job.save(out.child("incubation"));
@@ -936,13 +1055,13 @@ public final class IncubationApparatusGameTests {
         BlockPos conjPos = helper.absolutePos(new BlockPos(1, 2, 3));
         BlockPos coagPos = helper.absolutePos(new BlockPos(4, 5, 6));
 
-        IncubationJob conjJob = new IncubationJob(sig, new ItemStack(Items.IRON_INGOT), 75, 10, 10, 10,
+        IncubationJob conjJob = new IncubationJob(sig, new ItemStack(Items.IRON_INGOT), 600, 10, 10, 10,
                 List.of(new ItemStack(ItemRegistry.METALLIC_SALT.get(), 1)));
         conjJob.progress = 3.5;
-        IncubationJob coagJob = new IncubationJob(sig, new ItemStack(Items.GOLD_INGOT), 100, 10, 10, 10,
+        IncubationJob coagJob = new IncubationJob(sig, new ItemStack(Items.GOLD_INGOT), 800, 10, 10, 10,
                 List.of(new ItemStack(ItemRegistry.CRUDE_MERCURY.get(), 1)));
         coagJob.progress = 4.25;
-        IncubationJob towerJob = new IncubationJob(sig, new ItemStack(Items.NETHERITE_INGOT), 50, 4, 5, 6,
+        IncubationJob towerJob = new IncubationJob(sig, new ItemStack(Items.NETHERITE_INGOT), 400, 4, 5, 6,
                 List.of(new ItemStack(ItemRegistry.FIXATIVE_SULFUR.get(), 3)));
         towerJob.progress = 2.75;
 
@@ -974,29 +1093,34 @@ public final class IncubationApparatusGameTests {
         helper.succeed();
     }
 
-    // 20. Invalid configurations: >3 regulators, 2 salt vessels, unset regulator, no matching recipe
+    // 20. Invalid configurations: unset regulator, no matching recipe; multiple salt vessels are allowed now
     public static void invalidConfigurations(GameTestHelper helper) {
-        // 2 salt vessels
+        // Multiple salt vessels are allowed (the salt regulator chooses the type)
         Rig rig = buildMinimalRig(helper, false);
-        BlockPos salt2 = rig.pipe.west().west();
-        helper.setBlock(salt2, BlockRegistry.SALT_VESSEL.get());
-        rescan(helper, rig.chamber);
-        IncubationPedestalBlockEntity controller = chamber(helper, rig.chamber);
-        helper.assertTrue("theurgy.apparatus.incubation.blocked.too_many_salt_vessels".equals(
-                translationKey(controller.getBlockerMessage(controller.getLastScan()))),
-                "Expected too_many_salt_vessels");
-        helper.setBlock(salt2, Blocks.AIR);
-
-        // Unset regulator
         insertInto(helper, rig.salt, new ItemStack(ItemRegistry.METALLIC_SALT.get(), 1));
         insertInto(helper, rig.mercury, new ItemStack(ItemRegistry.CRUDE_MERCURY.get(), 1));
+        insertInto(helper, rig.sulfur, new ItemStack(ItemRegistry.FIXATIVE_SULFUR.get(), 4));
+        setAspect(helper, rig.regulator, SulfurAspect.FIXATIVE);
+        setDial(helper, rig.regulator, 3);
+        BlockPos salt2 = new BlockPos(6, 2, 4);
+        helper.setBlock(new BlockPos(6, 2, 3), BlockRegistry.BRASS_PIPE.get());
+        helper.setBlock(salt2, BlockRegistry.SALT_VESSEL.get().defaultBlockState()
+                .setValue(SulfurRegulatorBlock.FACING, Direction.SOUTH));
+        rescan(helper, rig.chamber);
+        IncubationPedestalBlockEntity controller = chamber(helper, rig.chamber);
+        helper.assertTrue(controller.getCachedProfile(controller.getLastScan()).configError() == null,
+                "Multiple salt vessels must be allowed, got: "
+                        + translationKey(controller.getCachedProfile(controller.getLastScan()).configError()));
+        helper.setBlock(salt2, Blocks.AIR);
+
+        // Unset sulfur regulator
+        setAspect(helper, rig.regulator, null);
         rescan(helper, rig.chamber);
         helper.assertTrue("theurgy.apparatus.incubation.blocked.regulator_unset".equals(
                 translationKey(controller.getBlockerMessage(controller.getLastScan()))),
                 "Expected regulator_unset");
 
         // No matching recipe
-        insertInto(helper, rig.sulfur, new ItemStack(ItemRegistry.UMBRAL_SULFUR.get(), 4));
         setAspect(helper, rig.regulator, SulfurAspect.UMBRAL);
         setDial(helper, rig.regulator, 4);
         rescan(helper, rig.chamber);
@@ -1007,7 +1131,7 @@ public final class IncubationApparatusGameTests {
         helper.succeed();
     }
 
-    // 21. Real player interactions: aspect set without consuming, same sulfur on dial steps, shift+empty erases
+    // 21. Real player interactions: centre frame cycles aspect, elsewhere moves pointer, held items ignored, sneak clears
     public static void realPlayerInteractions(GameTestHelper helper) {
         BlockPos rel = new BlockPos(2, 2, 2);
         BlockPos abs = helper.absolutePos(rel);
@@ -1020,50 +1144,60 @@ public final class IncubationApparatusGameTests {
         ItemStack sulfur = new ItemStack(ItemRegistry.FIXATIVE_SULFUR.get(), 4);
         player.setItemInHand(InteractionHand.MAIN_HAND, sulfur);
 
-        // Click off-dial on front face WITH sulfur -> sets aspect without consuming item
-        Vec3 offDialPos = Vec3.atCenterOf(abs).add(0.42, 0.42, -0.5);
-        BlockHitResult offDialHit = new BlockHitResult(offDialPos, Direction.NORTH, abs, false);
-        state.useItemOn(player.getMainHandItem(), helper.getLevel(), player, InteractionHand.MAIN_HAND, offDialHit);
-        helper.assertTrue(reg.getAspect() == SulfurAspect.FIXATIVE, "Off-dial click with sulfur must set aspect");
-        helper.assertTrue(player.getMainHandItem().getCount() == 4, "Setting aspect must NOT consume sulfur item");
-        helper.assertTrue(reg.getDial() == 1, "Setting aspect off-dial must keep dial at 1");
-
-        // Click on center dial WITH the SAME sulfur -> changes nothing and is still consumed as an interaction
+        // Centre frame click cycles the sulfur aspects in tag order; held item is ignored and not consumed.
         Vec3 dialHitPos = Vec3.atCenterOf(abs).add(0, 0, -0.5);
         BlockHitResult dialHit = new BlockHitResult(dialHitPos, Direction.NORTH, abs, false);
-        var sameSulfurResult = state.useItemOn(player.getMainHandItem(), helper.getLevel(), player, InteractionHand.MAIN_HAND, dialHit);
-        helper.assertTrue(sameSulfurResult.consumesAction(), "Dial click with same sulfur must be consumed");
-        helper.assertTrue(reg.getDial() == 1 && reg.getAspect() == SulfurAspect.FIXATIVE, "Dial click with same sulfur must change nothing");
-        helper.assertTrue(player.getMainHandItem().getCount() == 4, "Dial click must NOT consume sulfur item");
-
-        // Click on center dial WITH a DIFFERENT sulfur -> changes the aspect, keeps the dial
-        reg.setDial(2);
-        player.setItemInHand(InteractionHand.MAIN_HAND, new ItemStack(ItemRegistry.CALORIC_SULFUR.get(), 1));
+        Vec3 offDialPos = Vec3.atCenterOf(abs).add(0.42, 0.42, -0.5);
+        BlockHitResult offDialHit = new BlockHitResult(offDialPos, Direction.NORTH, abs, false);
+        for (SulfurAspect expected : SulfurAspect.values()) {
+            var result = state.useItemOn(player.getMainHandItem(), helper.getLevel(), player, InteractionHand.MAIN_HAND, dialHit);
+            helper.assertTrue(result.consumesAction(), "Centre frame click must be consumed");
+            helper.assertTrue(reg.getAspect() == expected,
+                    "Centre frame click must cycle to " + expected + ", got " + reg.getAspect());
+            helper.assertTrue(reg.getDial() == 1, "Cycling the aspect must keep the dial at 1");
+            helper.assertTrue(player.getMainHandItem().getCount() == 4, "Cycling must NOT consume the held item");
+        }
         state.useItemOn(player.getMainHandItem(), helper.getLevel(), player, InteractionHand.MAIN_HAND, dialHit);
-        helper.assertTrue(reg.getAspect() == SulfurAspect.CALORIC && reg.getDial() == 2, "Dial click with other sulfur must set aspect and keep dial");
-        helper.assertTrue(player.getMainHandItem().getCount() == 1, "Changing the aspect must NOT consume sulfur item");
+        helper.assertTrue(reg.getAspect() == SulfurAspect.FERMENTATIVE, "Aspect cycle must wrap around to the first entry");
+        helper.assertTrue(reg.getDial() == 1 && player.getMainHandItem().getCount() == 4,
+                "Wrap-around click must keep the dial at 1 and not consume the held item");
 
-        // Click on center dial WITH empty hand -> steps dial
-        player.setItemInHand(InteractionHand.MAIN_HAND, ItemStack.EMPTY);
+        // Off-frame click moves the pointer (1..4) and does not change the aspect, also with an item held.
+        for (int expectedDial : new int[]{2, 3, 4, 1}) {
+            state.useItemOn(player.getMainHandItem(), helper.getLevel(), player, InteractionHand.MAIN_HAND, offDialHit);
+            helper.assertTrue(reg.getDial() == expectedDial,
+                    "Off-frame click must step dial to " + expectedDial + ", got " + reg.getDial());
+            helper.assertTrue(reg.getAspect() == SulfurAspect.FERMENTATIVE,
+                    "Off-frame click must not change the aspect");
+        }
+
+        // Held item is ignored even with a matching sulfur on the centre frame.
+        player.setItemInHand(InteractionHand.MAIN_HAND, new ItemStack(ItemRegistry.CALORIC_SULFUR.get(), 1));
         state.useWithoutItem(helper.getLevel(), player, dialHit);
-        helper.assertTrue(reg.getDial() == 3, "Empty-hand dial click must step dial to 3");
+        helper.assertTrue(reg.getAspect() == SulfurAspect.CALORIC,
+                "Centre frame click must advance the aspect to CALORIC, got " + reg.getAspect());
+        helper.assertTrue(reg.getDial() == 1, "Centre frame click must keep the dial");
 
-        // Click in the corner of the front WITH empty hand -> steps dial as well
-        state.useWithoutItem(helper.getLevel(), player, offDialHit);
-        helper.assertTrue(reg.getDial() == 4, "Empty-hand click in the front corner must step dial to 4");
-
-        // Click on the back WITH empty hand -> diagnostics, dial unchanged
-        BlockHitResult backHit = new BlockHitResult(Vec3.atCenterOf(abs).add(0, 0, 0.5), Direction.SOUTH, abs, false);
-        state.useWithoutItem(helper.getLevel(), player, backHit);
-        helper.assertTrue(reg.getDial() == 4, "Empty-hand click on the back must keep the dial");
-
-        // Shift + empty hand -> erases aspect
+        // Pointer still moves when no sulfur is set.
         player.setShiftKeyDown(true);
         state.useWithoutItem(helper.getLevel(), player, offDialHit);
-        helper.assertTrue(reg.getAspect() == null, "Shift + empty hand must erase aspect");
+        helper.assertTrue(reg.getAspect() == null, "Shift + click must clear the sulfur");
+        player.setShiftKeyDown(false);
+        state.useItemOn(player.getMainHandItem(), helper.getLevel(), player, InteractionHand.MAIN_HAND, offDialHit);
+        helper.assertTrue(reg.getDial() == 2 && reg.getAspect() == null,
+                "Off-frame click must move the pointer even when no sulfur is set");
 
-        // Shift + empty hand again when unset -> succeeds (shows diagnostics) without crashing
-        state.useWithoutItem(helper.getLevel(), player, offDialHit);
+        // Sneak + held item clears too (the click is forced to reach the block), without consuming the item.
+        state.useItemOn(player.getMainHandItem(), helper.getLevel(), player, InteractionHand.MAIN_HAND, dialHit);
+        helper.assertTrue(reg.getAspect() != null, "Setup click must set an aspect");
+        int before = player.getMainHandItem().getCount();
+        player.setShiftKeyDown(true);
+        state.useItemOn(player.getMainHandItem(), helper.getLevel(), player, InteractionHand.MAIN_HAND, offDialHit);
+        helper.assertTrue(reg.getAspect() == null, "Shift + held item must clear the sulfur");
+        helper.assertTrue(player.getMainHandItem().getCount() == before, "Clearing must not consume the held item");
+
+        // Shift + click again when unset -> succeeds (shows diagnostics) without crashing
+        state.useItemOn(ItemStack.EMPTY, helper.getLevel(), player, InteractionHand.MAIN_HAND, offDialHit);
         helper.assertTrue(reg.getAspect() == null, "Unset regulator remains unset");
         helper.succeed();
     }
@@ -1073,7 +1207,7 @@ public final class IncubationApparatusGameTests {
         Rig rig = buildMinimalRig(helper, false);
         IncubationPedestalBlockEntity controller = chamber(helper, rig.chamber);
         IncubationSignature sig = IncubationSignature.of(SaltDomain.METALLIC, MercuryTier.CRUDE, SulfurAspect.FIXATIVE, 3);
-        IncubationJob job = new IncubationJob(sig, new ItemStack(Items.IRON_INGOT), 100, 0, 20, 0,
+        IncubationJob job = new IncubationJob(sig, new ItemStack(Items.IRON_INGOT), 800, 0, 20, 0,
                 List.of(new ItemStack(ItemRegistry.METALLIC_SALT.get(), 1),
                         new ItemStack(ItemRegistry.FIXATIVE_SULFUR.get(), 3)));
         TagValueOutput out = TagValueOutput.createWithContext(ProblemReporter.DISCARDING, helper.getLevel().registryAccess());
@@ -1248,8 +1382,8 @@ public final class IncubationApparatusGameTests {
                 "Reloaded job must keep exact progress, got " + reloaded.progress + " vs " + savedProgress);
         helper.assertTrue(reloaded.consumed.size() == running.consumed.size(),
                 "Reloaded job must keep its consumed ingredient list");
-        helper.assertTrue(reloaded.result.is(Items.IRON_INGOT) && reloaded.yieldPercent == 50,
-                "Reloaded job must keep result and yield percent");
+        helper.assertTrue(reloaded.result.is(Items.IRON_INGOT) && reloaded.yieldUnits == 400,
+                "Reloaded job must keep result and yield units");
 
         // Glass is still off after the reload: the job stays paused.
         tickMachine(helper, rig, controller, 20);
@@ -1414,7 +1548,7 @@ public final class IncubationApparatusGameTests {
 
         IncubationPedestalBlockEntity controller = chamber(helper, rig.chamber);
         IncubationSignature sig = IncubationSignature.of(SaltDomain.METALLIC, MercuryTier.CRUDE, SulfurAspect.FIXATIVE, 3);
-        IncubationJob job = new IncubationJob(sig, new ItemStack(Items.IRON_INGOT), 75, 0, 20, 40,
+        IncubationJob job = new IncubationJob(sig, new ItemStack(Items.IRON_INGOT), 600, 0, 20, 40,
                 List.of(new ItemStack(ItemRegistry.METALLIC_SALT.get(), 1),
                         new ItemStack(ItemRegistry.CRUDE_MERCURY.get(), 1),
                         new ItemStack(ItemRegistry.FIXATIVE_SULFUR.get(), 3)));
@@ -1453,7 +1587,7 @@ public final class IncubationApparatusGameTests {
 
         IncubationPedestalBlockEntity controller = chamber(helper, rig.chamber);
         IncubationSignature sig = IncubationSignature.of(SaltDomain.METALLIC, MercuryTier.CRUDE, SulfurAspect.FIXATIVE, 3);
-        IncubationJob job = new IncubationJob(sig, new ItemStack(Items.IRON_INGOT), 75, 40, 20, 0,
+        IncubationJob job = new IncubationJob(sig, new ItemStack(Items.IRON_INGOT), 600, 40, 20, 0,
                 List.of(new ItemStack(ItemRegistry.METALLIC_SALT.get(), 1),
                         new ItemStack(ItemRegistry.CRUDE_MERCURY.get(), 1),
                         new ItemStack(ItemRegistry.FIXATIVE_SULFUR.get(), 3)));
@@ -1573,33 +1707,40 @@ public final class IncubationApparatusGameTests {
             ((HeaterBlockEntity) helper.getLevel().getBlockEntity(helper.absolutePos(survivorHeaterPos))).tickServer();
         }
         helper.assertTrue(survivor.getIncubationJob() == null, "Surviving batch should complete");
-        helper.assertTrue(survivor.getYieldRemainder(Items.IRON_INGOT) == 50,
+        helper.assertTrue(survivor.getYieldRemainderUnits(Items.IRON_INGOT) == 400,
                 "Surviving batch at 50% yield should leave exactly 50% remainder, got "
-                        + survivor.getYieldRemainder(Items.IRON_INGOT));
+                        + survivor.getYieldRemainderUnits(Items.IRON_INGOT));
         helper.assertTrue(countInCollector(helper, rig.collector, Items.IRON_INGOT) == 0
                         && countInCollector(helper, new BlockPos(4, 2, 2), Items.IRON_INGOT) == 0,
                 "Single surviving 50% batch must not duplicate an iron ingot");
         helper.succeed();
     }
 
-    // 28. More than 3 regulators are rejected
+    // 28. Up to 3 sulfur regulators are allowed; salt and mercury regulators do not count; a 4th sulfur is rejected
     public static void moreThanThreeRegulatorsRejected(GameTestHelper helper) {
         Rig rig = buildMinimalRig(helper, false);
-        // Add 3 more distinct regulators (4 total > MAX_REGULATORS of 3)
-        helper.setBlock(rig.regulator.east(), BlockRegistry.SULFUR_REGULATOR.get().defaultBlockState()
-                .setValue(SulfurRegulatorBlock.FACING, Direction.SOUTH));
-        helper.setBlock(rig.pipe.east().east(), BlockRegistry.BRASS_PIPE.get());
-        helper.setBlock(rig.pipe.east().east().south(), BlockRegistry.SULFUR_REGULATOR.get().defaultBlockState()
-                .setValue(SulfurRegulatorBlock.FACING, Direction.SOUTH));
-        helper.setBlock(rig.pipe.west().west(), BlockRegistry.BRASS_PIPE.get());
-        helper.setBlock(rig.pipe.west().west().south(), BlockRegistry.SULFUR_REGULATOR.get().defaultBlockState()
-                .setValue(SulfurRegulatorBlock.FACING, Direction.SOUTH));
+        insertInto(helper, rig.salt, new ItemStack(ItemRegistry.METALLIC_SALT.get(), 1));
+        insertInto(helper, rig.mercury, new ItemStack(ItemRegistry.CRUDE_MERCURY.get(), 1));
+        insertInto(helper, rig.sulfur, new ItemStack(ItemRegistry.FIXATIVE_SULFUR.get(), 3));
+        setAspect(helper, rig.regulator, SulfurAspect.FIXATIVE);
+        setDial(helper, rig.regulator, 3);
+        helper.setBlock(new BlockPos(4, 2, 4), BlockRegistry.SULFUR_REGULATOR.get().defaultBlockState()
+                .setValue(SulfurRegulatorBlock.FACING, Direction.EAST));
+        helper.setBlock(new BlockPos(6, 2, 3), BlockRegistry.BRASS_PIPE.get());
+        helper.setBlock(new BlockPos(6, 2, 4), BlockRegistry.SULFUR_REGULATOR.get().defaultBlockState()
+                .setValue(SulfurRegulatorBlock.FACING, Direction.EAST));
+        rescan(helper, rig.chamber);
+        IncubationPedestalBlockEntity controller = chamber(helper, rig.chamber);
+        helper.assertTrue(controller.evaluate(controller.getLastScan()).valid(),
+                "Three sulfur regulators plus salt and mercury regulators must be a valid network");
+
+        helper.setBlock(new BlockPos(6, 2, 2), BlockRegistry.SULFUR_REGULATOR.get().defaultBlockState()
+                .setValue(SulfurRegulatorBlock.FACING, Direction.EAST));
         rescan(helper, rig.chamber);
 
-        IncubationPedestalBlockEntity controller = chamber(helper, rig.chamber);
         Component blocker = controller.getBlockerMessage(controller.getLastScan());
         helper.assertTrue("theurgy.apparatus.incubation.blocked.too_many_regulators".equals(translationKey(blocker)),
-                "Expected too_many_regulators blocker with 4 regulators, got: " + translationKey(blocker));
+                "Expected too_many_regulators blocker with 4 sulfur regulators, got: " + translationKey(blocker));
         helper.succeed();
     }
 
@@ -1753,7 +1894,361 @@ public final class IncubationApparatusGameTests {
         Component blocker = controller.getBlockerMessage(controller.getLastScan());
         helper.assertTrue("theurgy.apparatus.incubation.blocked.no_sulfur_vessel".equals(translationKey(blocker)),
                 "Expected no_sulfur_vessel blocker, got: " + translationKey(blocker));
+        helper.assertTrue("principle.theurgy.sulfur.fixative".equals(translationArgKey(blocker, 0)),
+                "no_sulfur_vessel must name the missing sulfur type");
         helper.succeed();
+    }
+
+    // 34a. Salt selector: tag order cycle with wrap, held items ignored, clear with empty hand and item, save/load
+    public static void saltSelectorInteractionsAndPersistence(GameTestHelper helper) {
+        BlockPos rel = new BlockPos(2, 2, 2);
+        BlockPos abs = helper.absolutePos(rel);
+        BlockState state = BlockRegistry.SALT_SELECTOR.get().defaultBlockState()
+                .setValue(SaltSelectorBlock.FACING, Direction.NORTH);
+        helper.setBlock(rel, state);
+        SaltSelectorBlockEntity reg = (SaltSelectorBlockEntity) helper.getLevel().getBlockEntity(abs);
+
+        helper.assertTrue(reg.getPrinciple() == null, "Salt selector starts unset");
+        helper.assertTrue(reg.selectableTypes().equals(List.of(SaltDomain.values())),
+                "Salt selector must offer all principle salts in domain order from the tag, got " + reg.selectableTypes());
+        helper.assertTrue("theurgy.apparatus.incubation.hud.salt_selector_unset".equals(translationKey(reg.getHudLabel())),
+                "Unset salt selector HUD label must name salt");
+
+        Player player = helper.makeMockPlayer(GameType.SURVIVAL);
+        // Held salt item is ignored: from unset, holding a STRATA salt still selects the first entry (VEGETAL).
+        player.setItemInHand(InteractionHand.MAIN_HAND, new ItemStack(ItemRegistry.STRATA_SALT.get(), 3));
+        BlockHitResult frontHit = new BlockHitResult(Vec3.atCenterOf(abs).add(0, 0, -0.5), Direction.NORTH, abs, false);
+        state.useItemOn(player.getMainHandItem(), helper.getLevel(), player, InteractionHand.MAIN_HAND, frontHit);
+        helper.assertTrue(reg.getPrinciple() == SaltDomain.VEGETAL,
+                "Held salt item must be ignored; first click on unset selector must select VEGETAL, got " + reg.getPrinciple());
+        helper.assertTrue(player.getMainHandItem().getCount() == 3, "Cycling must not consume the held item");
+
+        // Continue cycling through the tag order with wrap-around, using an unrelated held item.
+        player.setItemInHand(InteractionHand.MAIN_HAND, new ItemStack(Items.STONE, 5));
+        SaltDomain[] order = {SaltDomain.ANIMUS, SaltDomain.STRATA, SaltDomain.METALLIC,
+                SaltDomain.CRYSTALLINE, SaltDomain.AETHERIC, SaltDomain.VEGETAL};
+        for (SaltDomain expected : order) {
+            state.useItemOn(player.getMainHandItem(), helper.getLevel(), player, InteractionHand.MAIN_HAND, frontHit);
+            helper.assertTrue(reg.getPrinciple() == expected,
+                    "Salt selector must cycle to " + expected + " from the tag order, got " + reg.getPrinciple());
+        }
+        helper.assertTrue(player.getMainHandItem().getCount() == 5, "Cycling must not consume an unrelated held item");
+        helper.assertTrue("theurgy.apparatus.incubation.hud.salt_selector".equals(translationKey(reg.getHudLabel())),
+                "Set salt selector HUD label must use the salt selector key");
+
+        // Sneak + empty hand clears
+        player.setItemInHand(InteractionHand.MAIN_HAND, ItemStack.EMPTY);
+        player.setShiftKeyDown(true);
+        state.useWithoutItem(helper.getLevel(), player, frontHit);
+        helper.assertTrue(reg.getPrinciple() == null, "Shift + empty hand must clear the salt type");
+
+        // Sneak + held salt item clears too (the click is forced to reach the block) without consuming it.
+        player.setShiftKeyDown(false);
+        state.useWithoutItem(helper.getLevel(), player, frontHit);
+        helper.assertTrue(reg.getPrinciple() == SaltDomain.VEGETAL, "Setup click must set a salt");
+        player.setItemInHand(InteractionHand.MAIN_HAND, new ItemStack(ItemRegistry.AETHERIC_SALT.get(), 2));
+        player.setShiftKeyDown(true);
+        state.useItemOn(player.getMainHandItem(), helper.getLevel(), player, InteractionHand.MAIN_HAND, frontHit);
+        helper.assertTrue(reg.getPrinciple() == null, "Shift + held salt must clear the salt type");
+        helper.assertTrue(player.getMainHandItem().getCount() == 2, "Clearing must not consume the held salt");
+        // Sneak + click while unset shows diagnostics without crashing
+        state.useItemOn(player.getMainHandItem(), helper.getLevel(), player, InteractionHand.MAIN_HAND, frontHit);
+        helper.assertTrue(reg.getPrinciple() == null, "Unset selector remains unset");
+
+        // Save/load round-trip
+        reg.setType(SaltDomain.METALLIC);
+        CompoundTag saved = reg.saveWithoutMetadata(helper.getLevel().registryAccess());
+        SaltSelectorBlockEntity loaded = new SaltSelectorBlockEntity(abs, helper.getBlockState(rel));
+        loaded.loadAdditional(TagValueInput.create(ProblemReporter.DISCARDING, helper.getLevel().registryAccess(), saved));
+        helper.assertTrue(loaded.getPrinciple() == SaltDomain.METALLIC,
+                "Salt selector type must round-trip");
+        helper.succeed();
+    }
+
+    // 34b. Mercury selector: tag order cycle with wrap, held items ignored, clear with empty hand and item, save/load
+    public static void mercurySelectorInteractionsAndPersistence(GameTestHelper helper) {
+        BlockPos rel = new BlockPos(2, 2, 2);
+        BlockPos abs = helper.absolutePos(rel);
+        BlockState state = BlockRegistry.MERCURY_SELECTOR.get().defaultBlockState()
+                .setValue(MercurySelectorBlock.FACING, Direction.NORTH);
+        helper.setBlock(rel, state);
+        MercurySelectorBlockEntity reg = (MercurySelectorBlockEntity) helper.getLevel().getBlockEntity(abs);
+
+        helper.assertTrue(reg.getPrinciple() == null, "Mercury selector starts unset");
+        helper.assertTrue(reg.selectableTypes().equals(List.of(MercuryTier.values())),
+                "Mercury selector must offer all principle mercuries in tier order from the tag, got " + reg.selectableTypes());
+        helper.assertTrue("theurgy.apparatus.incubation.hud.mercury_selector_unset".equals(translationKey(reg.getHudLabel())),
+                "Unset mercury selector HUD label must name mercury");
+
+        Player player = helper.makeMockPlayer(GameType.SURVIVAL);
+        // Held mercury item is ignored: from unset, holding REFINED still selects the first entry (CRUDE).
+        player.setItemInHand(InteractionHand.MAIN_HAND, new ItemStack(ItemRegistry.REFINED_MERCURY.get(), 2));
+        BlockHitResult frontHit = new BlockHitResult(Vec3.atCenterOf(abs).add(0, 0, -0.5), Direction.NORTH, abs, false);
+        state.useItemOn(player.getMainHandItem(), helper.getLevel(), player, InteractionHand.MAIN_HAND, frontHit);
+        helper.assertTrue(reg.getPrinciple() == MercuryTier.CRUDE,
+                "Held mercury item must be ignored; first click on unset selector must select CRUDE, got " + reg.getPrinciple());
+        helper.assertTrue(player.getMainHandItem().getCount() == 2, "Cycling must not consume the held item");
+
+        player.setItemInHand(InteractionHand.MAIN_HAND, new ItemStack(Items.STONE, 5));
+        MercuryTier[] order = {MercuryTier.REFINED, MercuryTier.SUBLIMATED, MercuryTier.CRUDE};
+        for (MercuryTier expected : order) {
+            state.useItemOn(player.getMainHandItem(), helper.getLevel(), player, InteractionHand.MAIN_HAND, frontHit);
+            helper.assertTrue(reg.getPrinciple() == expected,
+                    "Mercury selector must cycle to " + expected + " from the tag order, got " + reg.getPrinciple());
+        }
+        helper.assertTrue("theurgy.apparatus.incubation.hud.mercury_selector".equals(translationKey(reg.getHudLabel())),
+                "Set mercury selector HUD label must use the mercury selector key");
+
+        // Sneak + empty clears
+        player.setItemInHand(InteractionHand.MAIN_HAND, ItemStack.EMPTY);
+        player.setShiftKeyDown(true);
+        state.useWithoutItem(helper.getLevel(), player, frontHit);
+        helper.assertTrue(reg.getPrinciple() == null, "Shift + empty hand must clear the mercury type");
+
+        // Sneak + held mercury clears too without consuming it.
+        player.setShiftKeyDown(false);
+        state.useWithoutItem(helper.getLevel(), player, frontHit);
+        helper.assertTrue(reg.getPrinciple() == MercuryTier.CRUDE, "Setup click must set a mercury tier");
+        player.setItemInHand(InteractionHand.MAIN_HAND, new ItemStack(ItemRegistry.SUBLIMATED_MERCURY.get(), 2));
+        player.setShiftKeyDown(true);
+        state.useItemOn(player.getMainHandItem(), helper.getLevel(), player, InteractionHand.MAIN_HAND, frontHit);
+        helper.assertTrue(reg.getPrinciple() == null, "Shift + held mercury must clear the mercury type");
+        helper.assertTrue(player.getMainHandItem().getCount() == 2, "Clearing must not consume the held mercury");
+        state.useItemOn(player.getMainHandItem(), helper.getLevel(), player, InteractionHand.MAIN_HAND, frontHit);
+        helper.assertTrue(reg.getPrinciple() == null, "Unset selector remains unset");
+
+        // Save/load round-trip
+        reg.setType(MercuryTier.SUBLIMATED);
+        CompoundTag saved = reg.saveWithoutMetadata(helper.getLevel().registryAccess());
+        MercurySelectorBlockEntity loaded = new MercurySelectorBlockEntity(abs, helper.getBlockState(rel));
+        loaded.loadAdditional(TagValueInput.create(ProblemReporter.DISCARDING, helper.getLevel().registryAccess(), saved));
+        helper.assertTrue(loaded.getPrinciple() == MercuryTier.SUBLIMATED,
+                "Mercury selector type must round-trip");
+        helper.succeed();
+    }
+
+    // 34c. Missing, unset and duplicate salt/mercury/sulfur regulators report messages naming the regulator
+    public static void missingUnsetDuplicateRegulatorMessages(GameTestHelper helper) {
+        Rig rig = buildMinimalRig(helper, false);
+        insertInto(helper, rig.salt, new ItemStack(ItemRegistry.METALLIC_SALT.get(), 1));
+        insertInto(helper, rig.mercury, new ItemStack(ItemRegistry.CRUDE_MERCURY.get(), 1));
+        insertInto(helper, rig.sulfur, new ItemStack(ItemRegistry.FIXATIVE_SULFUR.get(), 3));
+        setAspect(helper, rig.regulator, SulfurAspect.FIXATIVE);
+        setDial(helper, rig.regulator, 3);
+        rescan(helper, rig.chamber);
+        IncubationPedestalBlockEntity controller = chamber(helper, rig.chamber);
+
+        // Unset each regulator
+        setSaltDomain(helper, rig.saltSelector, null);
+        rescan(helper, rig.chamber);
+        helper.assertTrue("theurgy.apparatus.incubation.blocked.salt_selector_unset".equals(
+                translationKey(controller.getBlockerMessage(controller.getLastScan()))), "Expected salt_selector_unset");
+        setSaltDomain(helper, rig.saltSelector, SaltDomain.METALLIC);
+
+        setMercuryTier(helper, rig.mercurySelector, null);
+        rescan(helper, rig.chamber);
+        helper.assertTrue("theurgy.apparatus.incubation.blocked.mercury_selector_unset".equals(
+                translationKey(controller.getBlockerMessage(controller.getLastScan()))), "Expected mercury_selector_unset");
+        setMercuryTier(helper, rig.mercurySelector, MercuryTier.CRUDE);
+
+        setAspect(helper, rig.regulator, null);
+        rescan(helper, rig.chamber);
+        helper.assertTrue("theurgy.apparatus.incubation.blocked.regulator_unset".equals(
+                translationKey(controller.getBlockerMessage(controller.getLastScan()))), "Expected regulator_unset");
+        setAspect(helper, rig.regulator, SulfurAspect.FIXATIVE);
+        setDial(helper, rig.regulator, 3);
+
+        // Missing each regulator
+        BlockState saltRegState = helper.getBlockState(rig.saltSelector);
+        helper.setBlock(rig.saltSelector, Blocks.AIR);
+        rescan(helper, rig.chamber);
+        helper.assertTrue("theurgy.apparatus.incubation.blocked.missing_salt_selector".equals(
+                translationKey(controller.getBlockerMessage(controller.getLastScan()))), "Expected missing_salt_selector");
+        helper.setBlock(rig.saltSelector, saltRegState);
+        setSaltDomain(helper, rig.saltSelector, SaltDomain.METALLIC);
+
+        BlockState mercuryRegState = helper.getBlockState(rig.mercurySelector);
+        helper.setBlock(rig.mercurySelector, Blocks.AIR);
+        rescan(helper, rig.chamber);
+        helper.assertTrue("theurgy.apparatus.incubation.blocked.missing_mercury_selector".equals(
+                translationKey(controller.getBlockerMessage(controller.getLastScan()))), "Expected missing_mercury_selector");
+        helper.setBlock(rig.mercurySelector, mercuryRegState);
+        setMercuryTier(helper, rig.mercurySelector, MercuryTier.CRUDE);
+
+        BlockState sulfurRegState = helper.getBlockState(rig.regulator);
+        helper.setBlock(rig.regulator, Blocks.AIR);
+        rescan(helper, rig.chamber);
+        helper.assertTrue("theurgy.apparatus.incubation.blocked.no_regulators".equals(
+                translationKey(controller.getBlockerMessage(controller.getLastScan()))), "Expected no_regulators");
+        helper.setBlock(rig.regulator, sulfurRegState);
+        setAspect(helper, rig.regulator, SulfurAspect.FIXATIVE);
+        setDial(helper, rig.regulator, 3);
+
+        // Duplicate salt and mercury regulators
+        BlockPos dupPipe = new BlockPos(6, 2, 3);
+        BlockPos dupPos = new BlockPos(6, 2, 4);
+        helper.setBlock(dupPipe, BlockRegistry.BRASS_PIPE.get());
+        helper.setBlock(dupPos, BlockRegistry.SALT_SELECTOR.get().defaultBlockState()
+                .setValue(SaltSelectorBlock.FACING, Direction.EAST));
+        rescan(helper, rig.chamber);
+        helper.assertTrue("theurgy.apparatus.incubation.blocked.too_many_salt_selectors".equals(
+                translationKey(controller.getBlockerMessage(controller.getLastScan()))), "Expected too_many_salt_selectors");
+        helper.setBlock(dupPos, BlockRegistry.MERCURY_SELECTOR.get().defaultBlockState()
+                .setValue(MercurySelectorBlock.FACING, Direction.EAST));
+        rescan(helper, rig.chamber);
+        helper.assertTrue("theurgy.apparatus.incubation.blocked.too_many_mercury_selectors".equals(
+                translationKey(controller.getBlockerMessage(controller.getLastScan()))), "Expected too_many_mercury_selectors");
+        helper.succeed();
+    }
+
+    // 34d. Multiple salt and mercury vessels of different types: material comes from vessels holding the selected type
+    public static void multipleVesselsSelectedByRegulators(GameTestHelper helper) {
+        Rig rig = buildMinimalRig(helper, true);
+        fuelHeater(helper, rig.heater, 1000);
+        insertInto(helper, rig.salt, new ItemStack(ItemRegistry.METALLIC_SALT.get(), 2));
+        insertInto(helper, rig.mercury, new ItemStack(ItemRegistry.CRUDE_MERCURY.get(), 2));
+        insertInto(helper, rig.sulfur, new ItemStack(ItemRegistry.FIXATIVE_SULFUR.get(), 4));
+
+        // Extra salt vessel locked to STRATA
+        helper.setBlock(new BlockPos(6, 2, 3), BlockRegistry.BRASS_PIPE.get());
+        BlockPos strataVessel = new BlockPos(6, 2, 4);
+        helper.setBlock(strataVessel, BlockRegistry.SALT_VESSEL.get().defaultBlockState()
+                .setValue(SulfurRegulatorBlock.FACING, Direction.SOUTH));
+        insertInto(helper, strataVessel, new ItemStack(ItemRegistry.STRATA_SALT.get(), 1));
+
+        // Extra mercury vessel locked to REFINED, and solar vessel + second sulfur regulator for the refined recipe
+        helper.setBlock(new BlockPos(7, 2, 3), BlockRegistry.BRASS_PIPE.get());
+        helper.setBlock(new BlockPos(8, 2, 3), BlockRegistry.BRASS_PIPE.get());
+        BlockPos solarVessel = new BlockPos(7, 2, 4);
+        helper.setBlock(solarVessel, BlockRegistry.SULFUR_VESSEL.get().defaultBlockState()
+                .setValue(SulfurRegulatorBlock.FACING, Direction.SOUTH));
+        insertInto(helper, solarVessel, new ItemStack(ItemRegistry.SOLAR_SULFUR.get(), 2));
+        BlockPos refinedVessel = new BlockPos(8, 2, 4);
+        helper.setBlock(refinedVessel, BlockRegistry.MERCURY_VESSEL.get().defaultBlockState()
+                .setValue(SulfurRegulatorBlock.FACING, Direction.SOUTH));
+        insertInto(helper, refinedVessel, new ItemStack(ItemRegistry.REFINED_MERCURY.get(), 1));
+
+        // Batch 1: fixative 3 + metallic salt + crude mercury -> iron
+        setAspect(helper, rig.regulator, SulfurAspect.FIXATIVE);
+        setDial(helper, rig.regulator, 3);
+        rescan(helper, rig.chamber);
+        tickRig(helper, rig, 1);
+        IncubationPedestalBlockEntity controller = chamber(helper, rig.chamber);
+        helper.assertTrue(controller.getIncubationJob() != null
+                        && controller.getIncubationJob().result.is(Items.IRON_INGOT),
+                "Batch 1 should start iron ingot");
+        helper.assertTrue(stored(helper, rig.salt) == 1 && stored(helper, strataVessel) == 1,
+                "Batch 1 must only consume the selected metallic salt vessel");
+        helper.assertTrue(stored(helper, rig.mercury) == 1 && stored(helper, refinedVessel) == 1,
+                "Batch 1 must only consume the selected crude mercury vessel");
+        helper.assertTrue(stored(helper, solarVessel) == 2, "Idle solar vessel must stay untouched");
+
+        // Let batch 1 finish, then add a second sulfur regulator and turn the mercury regulator to REFINED
+        tickRig(helper, rig, 200);
+        helper.assertTrue(controller.getIncubationJob() == null, "Batch 1 should finish");
+        BlockPos solarRegulator = new BlockPos(4, 2, 4);
+        helper.setBlock(solarRegulator, BlockRegistry.SULFUR_REGULATOR.get().defaultBlockState()
+                .setValue(SulfurRegulatorBlock.FACING, Direction.EAST));
+        setAspect(helper, solarRegulator, SulfurAspect.SOLAR);
+        setDial(helper, solarRegulator, 2);
+        setMercuryTier(helper, rig.mercurySelector, MercuryTier.REFINED);
+        setDial(helper, rig.regulator, 1);
+        rescan(helper, rig.chamber);
+        tickRig(helper, rig, 1);
+        helper.assertTrue(controller.getIncubationJob() != null
+                        && controller.getIncubationJob().result.is(Items.GOLD_INGOT),
+                "Turning the mercury regulator to refined must switch to the gold recipe, blocker="
+                        + translationKey(controller.getBlockerMessage(controller.getLastScan()))
+                        + " signature=" + (controller.getCachedProfile(controller.getLastScan()).signature() == null
+                        ? "null" : controller.getCachedProfile(controller.getLastScan()).signature().format()));
+        helper.assertTrue(stored(helper, refinedVessel) == 0 && stored(helper, rig.mercury) == 1,
+                "Batch 2 must consume mercury from the refined vessel, leaving crude untouched");
+        helper.assertTrue(stored(helper, solarVessel) == 0 && stored(helper, strataVessel) == 1,
+                "Batch 2 must consume solar and leave the unused strata vessel untouched");
+        helper.assertTrue(stored(helper, rig.salt) == 0 && stored(helper, strataVessel) == 1,
+                "Batch 2 must consume metallic salt and leave the unused strata vessel untouched");
+        helper.succeed();
+    }
+
+    // 34e. Switching recipes by turning regulators only (same vessels, same contents)
+    public static void switchingRecipeByRegulatorOnly(GameTestHelper helper) {
+        Rig rig = buildMinimalRig(helper, false);
+        insertInto(helper, rig.salt, new ItemStack(ItemRegistry.VEGETAL_SALT.get(), 1));
+        insertInto(helper, rig.mercury, new ItemStack(ItemRegistry.CRUDE_MERCURY.get(), 1));
+        insertInto(helper, rig.sulfur, new ItemStack(ItemRegistry.FERMENTATIVE_SULFUR.get(), 2));
+        setSaltDomain(helper, rig.saltSelector, SaltDomain.VEGETAL);
+        setMercuryTier(helper, rig.mercurySelector, MercuryTier.CRUDE);
+        setAspect(helper, rig.regulator, SulfurAspect.FERMENTATIVE);
+        setDial(helper, rig.regulator, 1);
+        rescan(helper, rig.chamber);
+        IncubationPedestalBlockEntity controller = chamber(helper, rig.chamber);
+        helper.assertTrue(controller.getCachedProfile(controller.getLastScan()).recipe() != null
+                        && controller.getCachedProfile(controller.getLastScan()).recipe().value()
+                        .getResultItem(helper.getLevel().registryAccess()).is(Items.OAK_LOG),
+                "Vegetal crude fermentative 1 must resolve to oak log");
+        setDial(helper, rig.regulator, 2);
+        rescan(helper, rig.chamber);
+        helper.assertTrue(controller.getCachedProfile(controller.getLastScan()).recipe() != null
+                        && controller.getCachedProfile(controller.getLastScan()).recipe().value()
+                        .getResultItem(helper.getLevel().registryAccess()).is(Items.APPLE),
+                "Turning the sulfur dial to 2 must switch the recipe to apple without touching vessels");
+        setSaltDomain(helper, rig.saltSelector, SaltDomain.ANIMUS);
+        rescan(helper, rig.chamber);
+        helper.assertTrue(controller.getCachedProfile(controller.getLastScan()).recipe() == null,
+                "Turning the salt regulator to animus must change the signature to a missing recipe");
+        helper.succeed();
+    }
+
+    // 34f. Selected salt type without a matching vessel names the missing salt type
+    public static void noSaltVesselOfChosenType(GameTestHelper helper) {
+        Rig rig = buildMinimalRig(helper, false);
+        insertInto(helper, rig.salt, new ItemStack(ItemRegistry.STRATA_SALT.get(), 1));
+        insertInto(helper, rig.mercury, new ItemStack(ItemRegistry.CRUDE_MERCURY.get(), 1));
+        insertInto(helper, rig.sulfur, new ItemStack(ItemRegistry.FIXATIVE_SULFUR.get(), 3));
+        setSaltDomain(helper, rig.saltSelector, SaltDomain.METALLIC);
+        setAspect(helper, rig.regulator, SulfurAspect.FIXATIVE);
+        setDial(helper, rig.regulator, 3);
+        rescan(helper, rig.chamber);
+        IncubationPedestalBlockEntity controller = chamber(helper, rig.chamber);
+        Component blocker = controller.getBlockerMessage(controller.getLastScan());
+        helper.assertTrue("theurgy.apparatus.incubation.blocked.no_salt_vessel".equals(translationKey(blocker)),
+                "Expected no_salt_vessel blocker, got: " + translationKey(blocker));
+        helper.assertTrue("principle.theurgy.salt.metallic".equals(translationArgKey(blocker, 0)),
+                "no_salt_vessel must name the missing salt domain");
+        helper.succeed();
+    }
+
+    // 34g. Selected mercury type without a matching vessel names the missing mercury tier
+    public static void noMercuryVesselOfChosenType(GameTestHelper helper) {
+        Rig rig = buildMinimalRig(helper, false);
+        insertInto(helper, rig.salt, new ItemStack(ItemRegistry.METALLIC_SALT.get(), 1));
+        insertInto(helper, rig.mercury, new ItemStack(ItemRegistry.REFINED_MERCURY.get(), 1));
+        insertInto(helper, rig.sulfur, new ItemStack(ItemRegistry.FIXATIVE_SULFUR.get(), 3));
+        setMercuryTier(helper, rig.mercurySelector, MercuryTier.CRUDE);
+        setAspect(helper, rig.regulator, SulfurAspect.FIXATIVE);
+        setDial(helper, rig.regulator, 3);
+        rescan(helper, rig.chamber);
+        IncubationPedestalBlockEntity controller = chamber(helper, rig.chamber);
+        Component blocker = controller.getBlockerMessage(controller.getLastScan());
+        helper.assertTrue("theurgy.apparatus.incubation.blocked.no_mercury_vessel".equals(translationKey(blocker)),
+                "Expected no_mercury_vessel blocker, got: " + translationKey(blocker));
+        helper.assertTrue("principle.theurgy.mercury.crude".equals(translationArgKey(blocker, 0)),
+                "no_mercury_vessel must name the missing mercury tier");
+        helper.succeed();
+    }
+
+    private static int stored(GameTestHelper helper, BlockPos pos) {
+        var be = helper.getLevel().getBlockEntity(helper.absolutePos(pos));
+        if (be instanceof SaltVesselBlockEntity vessel) {
+            return vessel.getStoredCount();
+        }
+        if (be instanceof MercuryVesselBlockEntity vessel) {
+            return vessel.getStoredCount();
+        }
+        if (be instanceof SulfurVesselBlockEntity vessel) {
+            return vessel.getStoredCount();
+        }
+        return -1;
     }
 
     // 35. OKLab colour mix properties: single, two equal, order-independent, weighted, dominance, continuity
@@ -1981,6 +2476,489 @@ public final class IncubationApparatusGameTests {
         rescan(helper, rig.chamber);
         tickRig(helper, rig, 1);
         helper.assertTrue(!pelican.hasColorVisual() && !pelican.isDraining(), "Cut-off pelican must be empty");
+        helper.succeed();
+    }
+
+    // --- Heat-dependent coagulation mold yield ---
+
+    private static void addMold(GameTestHelper helper) {
+        helper.setBlock(new BlockPos(6, 2, 3), BlockRegistry.COAGULATION_MOLD.get().defaultBlockState()
+                .setValue(CoagulationMoldBlock.FACING, Direction.NORTH));
+    }
+
+    private static void setupIronPelicanMoldRig(GameTestHelper helper, Rig rig, boolean mercurialHeater, int batches) {
+        addPelicanPair(helper, new BlockPos(4, 2, 5), new BlockPos(4, 2, 4));
+        addMold(helper);
+        fuelHeater(helper, rig.heater, mercurialHeater ? 20000 : 64);
+        insertInto(helper, rig.salt, new ItemStack(ItemRegistry.METALLIC_SALT.get(), batches));
+        insertInto(helper, rig.mercury, new ItemStack(ItemRegistry.CRUDE_MERCURY.get(), batches));
+        insertInto(helper, rig.sulfur, new ItemStack(ItemRegistry.FIXATIVE_SULFUR.get(), 3 * batches));
+        setSaltDomain(helper, rig.saltSelector, SaltDomain.METALLIC);
+        setMercuryTier(helper, rig.mercurySelector, MercuryTier.CRUDE);
+        setAspect(helper, rig.regulator, SulfurAspect.FIXATIVE);
+        setDial(helper, rig.regulator, 3);
+        rescan(helper, rig.chamber);
+    }
+
+    private static String translationArgString(Component component, int index) {
+        if (component != null && component.getContents() instanceof TranslatableContents tc
+                && tc.getArgs().length > index && tc.getArgs()[index] instanceof String s) {
+            return s;
+        }
+        return "";
+    }
+
+    // 41. Mold on CRUDE heat yields 87.5%: 8 batches = 7 items exactly, and the HUD shows 87.5 % plus the heat hint
+    public static void moldCrudeHeatYields87Point5Percent(GameTestHelper helper) {
+        Rig rig = buildMinimalRig(helper, false);
+        setupIronPelicanMoldRig(helper, rig, false, 8);
+        IncubationPedestalBlockEntity controller = chamber(helper, rig.chamber);
+
+        var profile = controller.getCachedProfile(controller.getLastScan());
+        helper.assertTrue(profile != null && profile.hasMold() && profile.yieldUnits(false) == 700
+                        && profile.yieldUnits(true) == 800,
+                "Crude mold yield should be 87.5% and refined mold yield 100%");
+        helper.assertTrue(controller.getExpectedYieldUnits(profile, controller) == 700,
+                "Expected yield on crude heat should be 700 units (87.5%)");
+
+        ApparatusHudSnapshot hud = ApparatusHudSnapshot.gather(helper.getLevel(), helper.absolutePos(rig.chamber));
+        helper.assertTrue(hud.part().status().isPresent()
+                        && "theurgy.apparatus.incubation.diagnostic.target".equals(translationKey(hud.part().status().get())),
+                "Incubation HUD should show the target yield line, got " + hud.part().status());
+        helper.assertTrue("87.5".equals(translationArgString(hud.part().status().get(), 1)),
+                "Incubation HUD should show 87.5% yield on crude mold heat, got "
+                        + translationArgString(hud.part().status().get(), 1));
+        helper.assertTrue(hud.part().extra().isPresent()
+                        && "theurgy.apparatus.incubation.hint.hotter_heat".equals(translationKey(hud.part().extra().get())),
+                "Incubation HUD should show the hotter heat hint with a mold on crude heat");
+
+        tickRig(helper, rig, 3000);
+        helper.assertTrue(countInCollector(helper, rig.collector, Items.IRON_INGOT) == 7,
+                "8 batches at 87.5% must make exactly 7 iron ingots, got "
+                        + countInCollector(helper, rig.collector, Items.IRON_INGOT));
+        helper.assertTrue(controller.getYieldRemainderUnits(Items.IRON_INGOT) == 0,
+                "8 batches at 87.5% must leave no remainder");
+        helper.succeed();
+    }
+
+    // 42. Mold on REFINED heat yields 100%: 4 batches (one ore's worth of sulfur) = 4 items exactly, no crude hint
+    public static void moldRefinedHeatYields100Percent(GameTestHelper helper) {
+        Rig rig = buildMinimalRig(helper, true);
+        setupIronPelicanMoldRig(helper, rig, true, 4);
+        IncubationPedestalBlockEntity controller = chamber(helper, rig.chamber);
+
+        var profile = controller.getCachedProfile(controller.getLastScan());
+        helper.assertTrue(controller.getExpectedYieldUnits(profile, controller) == 800,
+                "Expected yield on REFINED heat should be 800 units (100%)");
+        ApparatusHudSnapshot hud = ApparatusHudSnapshot.gather(helper.getLevel(), helper.absolutePos(rig.chamber));
+        helper.assertTrue("100".equals(translationArgString(hud.part().status().get(), 1)),
+                "HUD should show 100% yield on REFINED heat, got "
+                        + translationArgString(hud.part().status().get(), 1));
+        helper.assertTrue(hud.part().extra().isEmpty(),
+                "HUD must not show the crude-heat hint on REFINED heat");
+
+        tickRig(helper, rig, 2500);
+        helper.assertTrue(countInCollector(helper, rig.collector, Items.IRON_INGOT) == 4,
+                "4 batches at 100% must make exactly 4 iron ingots, got "
+                        + countInCollector(helper, rig.collector, Items.IRON_INGOT));
+        helper.assertTrue(controller.getYieldRemainderUnits(Items.IRON_INGOT) == 0,
+                "4 batches at 100% must leave no remainder");
+        helper.succeed();
+    }
+
+    // 43. Pelican without mold yields 3x ore (4 batches = 3 iron ingots exactly) and never needs REFINED heat
+    public static void exactTotalsThreeXIron(GameTestHelper helper) {
+        Rig rig = buildMinimalRig(helper, false);
+        addPelicanPair(helper, new BlockPos(4, 2, 5), new BlockPos(4, 2, 4));
+        fuelHeater(helper, rig.heater, 32);
+        insertInto(helper, rig.salt, new ItemStack(ItemRegistry.METALLIC_SALT.get(), 4));
+        insertInto(helper, rig.mercury, new ItemStack(ItemRegistry.CRUDE_MERCURY.get(), 4));
+        insertInto(helper, rig.sulfur, new ItemStack(ItemRegistry.FIXATIVE_SULFUR.get(), 12));
+        setSaltDomain(helper, rig.saltSelector, SaltDomain.METALLIC);
+        setMercuryTier(helper, rig.mercurySelector, MercuryTier.CRUDE);
+        setAspect(helper, rig.regulator, SulfurAspect.FIXATIVE);
+        setDial(helper, rig.regulator, 3);
+        rescan(helper, rig.chamber);
+        IncubationPedestalBlockEntity controller = chamber(helper, rig.chamber);
+
+        tickRig(helper, rig, 1500);
+        helper.assertTrue(countInCollector(helper, rig.collector, Items.IRON_INGOT) == 3,
+                "4 batches with pelican and no mold must make exactly 3 iron ingots, got "
+                        + countInCollector(helper, rig.collector, Items.IRON_INGOT));
+        helper.assertTrue(controller.getYieldRemainderUnits(Items.IRON_INGOT) == 0,
+                "4 batches at 75% must leave no remainder");
+        helper.succeed();
+    }
+
+    // 44. Mold without pelican follows the same rule: CRUDE heat gives 62.5% (8 batches = 5 ingots exactly)
+    public static void moldWithoutPelicanCrudeYields62Point5Percent(GameTestHelper helper) {
+        Rig rig = buildMinimalRig(helper, false);
+        addMold(helper);
+        fuelHeater(helper, rig.heater, 64);
+        insertInto(helper, rig.salt, new ItemStack(ItemRegistry.METALLIC_SALT.get(), 8));
+        insertInto(helper, rig.mercury, new ItemStack(ItemRegistry.CRUDE_MERCURY.get(), 8));
+        insertInto(helper, rig.sulfur, new ItemStack(ItemRegistry.FIXATIVE_SULFUR.get(), 24));
+        setSaltDomain(helper, rig.saltSelector, SaltDomain.METALLIC);
+        setMercuryTier(helper, rig.mercurySelector, MercuryTier.CRUDE);
+        setAspect(helper, rig.regulator, SulfurAspect.FIXATIVE);
+        setDial(helper, rig.regulator, 3);
+        rescan(helper, rig.chamber);
+        IncubationPedestalBlockEntity controller = chamber(helper, rig.chamber);
+
+        var profile = controller.getCachedProfile(controller.getLastScan());
+        helper.assertTrue(profile != null && profile.yieldUnits(false) == 500 && profile.yieldUnits(true) == 600,
+                "Mold without pelican should be 62.5% on crude and 75% on refined heat");
+        tickRig(helper, rig, 3000);
+        helper.assertTrue(countInCollector(helper, rig.collector, Items.IRON_INGOT) == 5,
+                "8 batches at 62.5% must make exactly 5 iron ingots, got "
+                        + countInCollector(helper, rig.collector, Items.IRON_INGOT));
+        helper.assertTrue(controller.getYieldRemainderUnits(Items.IRON_INGOT) == 0,
+                "8 batches at 62.5% must leave no remainder");
+        helper.succeed();
+    }
+
+    // 45. Gold always needs REFINED heat, so mold gives the full 4x (4 batches = 4 gold ingots exactly)
+    public static void exactTotalsGoldFourXOnRefinedHeat(GameTestHelper helper) {
+        Rig rig = buildMinimalRig(helper, true);
+        addPelicanPair(helper, new BlockPos(4, 2, 5), new BlockPos(4, 2, 4));
+        BlockPos solarPipe = new BlockPos(6, 2, 3);
+        BlockPos solarRegulator = new BlockPos(6, 2, 2);
+        BlockPos solarVessel = new BlockPos(6, 2, 4);
+        BlockPos mold = new BlockPos(7, 2, 3);
+        helper.setBlock(solarPipe, BlockRegistry.BRASS_PIPE.get());
+        helper.setBlock(mold, BlockRegistry.COAGULATION_MOLD.get().defaultBlockState()
+                .setValue(CoagulationMoldBlock.FACING, Direction.NORTH));
+        helper.setBlock(solarRegulator, BlockRegistry.SULFUR_REGULATOR.get().defaultBlockState()
+                .setValue(SulfurRegulatorBlock.FACING, Direction.NORTH));
+        helper.setBlock(solarVessel, BlockRegistry.SULFUR_VESSEL.get().defaultBlockState()
+                .setValue(SulfurRegulatorBlock.FACING, Direction.SOUTH));
+
+        fuelHeater(helper, rig.heater, 20000);
+        insertInto(helper, rig.salt, new ItemStack(ItemRegistry.METALLIC_SALT.get(), 4));
+        insertInto(helper, rig.mercury, new ItemStack(ItemRegistry.REFINED_MERCURY.get(), 4));
+        insertInto(helper, rig.sulfur, new ItemStack(ItemRegistry.FIXATIVE_SULFUR.get(), 4));
+        insertInto(helper, solarVessel, new ItemStack(ItemRegistry.SOLAR_SULFUR.get(), 8));
+        setSaltDomain(helper, rig.saltSelector, SaltDomain.METALLIC);
+        setMercuryTier(helper, rig.mercurySelector, MercuryTier.REFINED);
+        setAspect(helper, rig.regulator, SulfurAspect.FIXATIVE);
+        setDial(helper, rig.regulator, 1);
+        setAspect(helper, solarRegulator, SulfurAspect.SOLAR);
+        setDial(helper, solarRegulator, 2);
+        rescan(helper, rig.chamber);
+        IncubationPedestalBlockEntity controller = chamber(helper, rig.chamber);
+
+        tickRig(helper, rig, 4000);
+        helper.assertTrue(countInCollector(helper, rig.collector, Items.GOLD_INGOT) == 4,
+                "4 gold batches at 100% on REFINED heat must make exactly 4 gold ingots, got "
+                        + countInCollector(helper, rig.collector, Items.GOLD_INGOT));
+        helper.assertTrue(controller.getYieldRemainderUnits(Items.GOLD_INGOT) == 0,
+                "4 gold batches at 100% must leave no remainder");
+        helper.succeed();
+    }
+
+    // 46. Heat dropping below REFINED once mid-batch permanently degrades the batch to the 87.5% tier
+    public static void heatDropBelowRefinedDegradesBatch(GameTestHelper helper) {
+        Rig rig = buildMinimalRig(helper, true);
+        setupIronPelicanMoldRig(helper, rig, true, 1);
+        IncubationPedestalBlockEntity controller = chamber(helper, rig.chamber);
+
+        tickRig(helper, rig, 45);
+        IncubationJob job = controller.getIncubationJob();
+        helper.assertTrue(job != null && job.progress > 0, "Batch should be incubating on the tower");
+        helper.assertTrue(job.heatTracked && job.refinedHeatHeld && job.yieldUnits == 800,
+                "Refined batch should start on the full 100% tier");
+
+        // Drop from REFINED to CRUDE heat by replacing the mercurial heater with a plain heater.
+        helper.setBlock(rig.heater, BlockRegistry.HEATER.get());
+        fuelHeater(helper, rig.heater, 16);
+        rescan(helper, rig.chamber);
+        tickRig(helper, rig, 5);
+        helper.assertTrue(!job.refinedHeatHeld && job.yieldUnits == 700,
+                "One working tick below REFINED heat must degrade the batch to 700 units, got "
+                        + job.yieldUnits + " held=" + job.refinedHeatHeld);
+
+        tickRig(helper, rig, 400);
+        helper.assertTrue(countInCollector(helper, rig.collector, Items.IRON_INGOT) == 0,
+                "One degraded 87.5% batch must not produce a whole item yet");
+        helper.assertTrue(controller.getYieldRemainderUnits(Items.IRON_INGOT) == 700,
+                "Degraded batch must leave exactly 700 units (87.5%) remainder, got "
+                        + controller.getYieldRemainderUnits(Items.IRON_INGOT));
+        helper.succeed();
+    }
+
+    // 47. Heat becoming REFINED only mid-batch still counts as a crude batch
+    public static void heatBecomingRefinedMidBatchStillDegrades(GameTestHelper helper) {
+        Rig rig = buildMinimalRig(helper, false);
+        setupIronPelicanMoldRig(helper, rig, false, 1);
+        IncubationPedestalBlockEntity controller = chamber(helper, rig.chamber);
+
+        tickRig(helper, rig, 45);
+        IncubationJob job = controller.getIncubationJob();
+        helper.assertTrue(job != null && !job.refinedHeatHeld && job.yieldUnits == 700,
+                "Crude working tick must degrade the batch to 700 units");
+
+        helper.setBlock(rig.heater, BlockRegistry.MERCURIAL_HEATER.get());
+        fuelHeater(helper, rig.heater, 5000);
+        rescan(helper, rig.chamber);
+        tickRig(helper, rig, 30);
+        helper.assertTrue(!job.refinedHeatHeld && job.yieldUnits == 700,
+                "Becoming REFINED mid-batch must not restore the full mold bonus");
+
+        tickRig(helper, rig, 400);
+        helper.assertTrue(controller.getYieldRemainderUnits(Items.IRON_INGOT) == 700,
+                "Batch that started on crude heat must keep the 87.5% tier, got "
+                        + controller.getYieldRemainderUnits(Items.IRON_INGOT));
+        helper.succeed();
+    }
+
+    // 48. Heat-tracked state and yields survive save/load; old save data converts to fine units and keeps promises
+    public static void heatStateSaveLoadAndOldSaveConversion(GameTestHelper helper) {
+        Rig rig = buildMinimalRig(helper, false);
+        IncubationSignature sig = IncubationSignature.of(SaltDomain.METALLIC, MercuryTier.CRUDE, SulfurAspect.FIXATIVE, 3);
+        var access = helper.getLevel().registryAccess();
+
+        // New job: degraded state round-trips exactly.
+        IncubationJob degraded = new IncubationJob(sig, new ItemStack(Items.IRON_INGOT), 800, 0, 20, 0,
+                List.of(), true, true);
+        helper.assertTrue(degraded.applyHeatTick(false) && degraded.yieldUnits == 700 && !degraded.refinedHeatHeld,
+                "Crude tick should degrade new batch");
+        degraded.progress = 6.25;
+        TagValueOutput degradedOut = TagValueOutput.createWithContext(ProblemReporter.DISCARDING, access);
+        degraded.save(degradedOut);
+        IncubationJob degradedLoaded = IncubationJob.load(TagValueInput.create(ProblemReporter.DISCARDING, access,
+                degradedOut.buildResult()));
+        helper.assertTrue(degradedLoaded != null && degradedLoaded.heatTracked && !degradedLoaded.refinedHeatHeld
+                        && degradedLoaded.yieldUnits == 700 && degradedLoaded.progress == 6.25,
+                "Heat-tracked degraded job state must persist across save/load");
+
+        IncubationJob intact = new IncubationJob(sig, new ItemStack(Items.IRON_INGOT), 800, 0, 20, 0,
+                List.of(), true, true);
+        TagValueOutput intactOut = TagValueOutput.createWithContext(ProblemReporter.DISCARDING, access);
+        intact.save(intactOut);
+        IncubationJob intactLoaded = IncubationJob.load(TagValueInput.create(ProblemReporter.DISCARDING, access,
+                intactOut.buildResult()));
+        helper.assertTrue(intactLoaded != null && intactLoaded.heatTracked && intactLoaded.refinedHeatHeld
+                        && intactLoaded.yieldUnits == 800,
+                "Heat-tracked intact job state must persist across save/load");
+
+        // Old job NBT: whole-percent yield becomes fine units and is not heat-tracked (promised yield kept).
+        TagValueOutput oldJobOut = TagValueOutput.createWithContext(ProblemReporter.DISCARDING, access);
+        oldJobOut.store("signature", IncubationSignature.CODEC, sig);
+        oldJobOut.store("result", ItemStack.CODEC, new ItemStack(Items.IRON_INGOT));
+        oldJobOut.putInt("yieldPercent", 100);
+        oldJobOut.putInt("incubationTicks", 5);
+        IncubationJob oldJob = IncubationJob.load(TagValueInput.create(ProblemReporter.DISCARDING, access,
+                oldJobOut.buildResult()));
+        helper.assertTrue(oldJob != null && oldJob.yieldUnits == 800 && !oldJob.heatTracked,
+                "Old job yieldPercent 100 must convert to 800 units and stay fixed");
+        helper.assertTrue(!oldJob.applyHeatTick(false) && oldJob.yieldUnits == 800,
+                "Old running batch must keep its promised yield even on crude heat");
+
+        // Old remainder map: integer percent becomes fine units, and the new save uses the unit map.
+        IncubationPedestalBlockEntity detached = new IncubationPedestalBlockEntity(helper.absolutePos(rig.chamber),
+                helper.getBlockState(rig.chamber));
+        TagValueOutput oldRemainderOut = TagValueOutput.createWithContext(ProblemReporter.DISCARDING, access);
+        oldRemainderOut.store("yieldRemainders", Codec.unboundedMap(Identifier.CODEC, Codec.INT),
+                Map.of(Identifier.fromNamespaceAndPath("minecraft", "iron_ingot"), 50));
+        detached.loadAdditional(TagValueInput.create(ProblemReporter.DISCARDING, access, oldRemainderOut.buildResult()));
+        helper.assertTrue(detached.getYieldRemainderUnits(Items.IRON_INGOT) == 400,
+                "Old 50% remainder must convert to 400 fine units, got "
+                        + detached.getYieldRemainderUnits(Items.IRON_INGOT));
+
+        TagValueOutput saved = TagValueOutput.createWithContext(ProblemReporter.DISCARDING, access);
+        detached.saveAdditional(saved);
+        IncubationPedestalBlockEntity reloaded = new IncubationPedestalBlockEntity(helper.absolutePos(rig.chamber),
+                helper.getBlockState(rig.chamber));
+        reloaded.loadAdditional(TagValueInput.create(ProblemReporter.DISCARDING, access, saved.buildResult()));
+        helper.assertTrue(reloaded.getYieldRemainderUnits(Items.IRON_INGOT) == 400,
+                "Converted remainder must round-trip through the new unit save key");
+
+        // Old running batch on the live machine finishes at its promised 100% on a crude heater.
+        fuelHeater(helper, rig.heater, 16);
+        IncubationPedestalBlockEntity controller = chamber(helper, rig.chamber);
+        TagValueOutput controllerOut = TagValueOutput.createWithContext(ProblemReporter.DISCARDING, access);
+        oldJob.progress = 0;
+        oldJob.done = false;
+        oldJob.save(controllerOut.child("incubation"));
+        controller.loadAdditional(TagValueInput.create(ProblemReporter.DISCARDING, access, controllerOut.buildResult()));
+        controller.rescan();
+        tickRig(helper, rig, 40);
+        helper.assertTrue(countInCollector(helper, rig.collector, Items.IRON_INGOT) == 1,
+                "Old save running batch at 100% must still deliver one iron ingot on crude heat");
+        helper.succeed();
+    }
+
+    // 49. Simple plant and stone incubation recipes need only salts from the Calcination Kiln (no Digestion)
+    private static ItemStack takeFromCollector(GameTestHelper helper, BlockPos collectorPos, Item item, int count) {
+        if (!(helper.getLevel().getBlockEntity(helper.absolutePos(collectorPos)) instanceof CollectorBlockEntity collector)) {
+            return ItemStack.EMPTY;
+        }
+        ItemStack taken = ItemStack.EMPTY;
+        for (int i = 0; i < collector.output.size() && taken.getCount() < count; i++) {
+            ItemStack stack = ItemUtil.getStack(collector.output, i);
+            if (!stack.is(item)) {
+                continue;
+            }
+            int take = Math.min(count - taken.getCount(), stack.getCount());
+            if (taken.isEmpty()) {
+                taken = stack.copyWithCount(take);
+            } else {
+                taken.grow(take);
+            }
+            ItemStack remainder = stack.copyWithCount(stack.getCount() - take);
+            collector.output.set(i, remainder.isEmpty() ? ItemResource.EMPTY : ItemResource.of(remainder), remainder.getCount());
+        }
+        return taken;
+    }
+
+    public static void simplePlantIncubationFromKilnSalt(GameTestHelper helper) {
+        Rig rig = buildMinimalRig(helper, false);
+        fuelHeater(helper, rig.heater, 64);
+        BlockPos kilnHeaterPos = new BlockPos(8, 1, 1);
+        BlockPos kilnPos = new BlockPos(8, 2, 1);
+        BlockPos kilnPipePos = new BlockPos(9, 2, 1);
+        BlockPos kilnCollectorPos = new BlockPos(10, 2, 1);
+        BlockPos tankPos = new BlockPos(9, 3, 1);
+        BlockPos topPipePos = new BlockPos(10, 3, 1);
+        BlockPos crystallizerPos = new BlockPos(11, 3, 1);
+        helper.setBlock(kilnHeaterPos, BlockRegistry.HEATER.get());
+        helper.setBlock(kilnPos, BlockRegistry.CALCINATION_KILN.get());
+        helper.setBlock(kilnPipePos, BlockRegistry.BRASS_PIPE.get());
+        helper.setBlock(kilnCollectorPos, BlockRegistry.COLLECTOR.get());
+        helper.setBlock(tankPos, BlockRegistry.TANK.get());
+        helper.setBlock(topPipePos, BlockRegistry.BRASS_PIPE.get());
+        helper.setBlock(crystallizerPos, BlockRegistry.CRYSTALLIZER.get());
+        fuelHeater(helper, kilnHeaterPos, 64);
+        TankBlockEntity tank = helper.getBlockEntity(tankPos, TankBlockEntity.class);
+        tank.tank.setFluid(new FluidStack(Fluids.WATER, 2000));
+        CalcinationKilnBlockEntity kiln = helper.getBlockEntity(kilnPos, CalcinationKilnBlockEntity.class);
+        kiln.rescan();
+        kiln.input.set(0, ItemResource.of(new ItemStack(Items.OAK_LOG, 2)), 2);
+        HeaterBlockEntity kilnHeater = helper.getBlockEntity(kilnHeaterPos, HeaterBlockEntity.class);
+        for (int i = 0; i < 1000 && countInCollector(helper, kilnCollectorPos, ItemRegistry.VEGETAL_SALT.get()) < 2; i++) {
+            kiln.tickServer();
+            kilnHeater.tickServer();
+        }
+        helper.assertTrue(countInCollector(helper, kilnCollectorPos, ItemRegistry.VEGETAL_SALT.get()) >= 2,
+                "Calcination Kiln must produce vegetal salt from oak logs");
+        ItemStack salts = takeFromCollector(helper, kilnCollectorPos, ItemRegistry.VEGETAL_SALT.get(), 2);
+        helper.assertTrue(salts.is(ItemRegistry.VEGETAL_SALT.get()) && salts.getCount() == 2,
+                "Expected 2 vegetal salt from the kiln collector, got " + salts);
+
+        insertInto(helper, rig.salt, salts);
+        insertInto(helper, rig.mercury, new ItemStack(ItemRegistry.CRUDE_MERCURY.get(), 2));
+        insertInto(helper, rig.sulfur, new ItemStack(ItemRegistry.FERMENTATIVE_SULFUR.get(), 2));
+        setSaltDomain(helper, rig.saltSelector, SaltDomain.VEGETAL);
+        setMercuryTier(helper, rig.mercurySelector, MercuryTier.CRUDE);
+        setAspect(helper, rig.regulator, SulfurAspect.FERMENTATIVE);
+        setDial(helper, rig.regulator, 1);
+        rescan(helper, rig.chamber);
+        tickRig(helper, rig, 400);
+        helper.assertTrue(countInCollector(helper, rig.collector, Items.OAK_LOG) == 1,
+                "2 oak log batches must produce 1 oak log using only kiln vegetal salt, got "
+                        + countInCollector(helper, rig.collector, Items.OAK_LOG));
+        helper.assertTrue(chamber(helper, rig.chamber).getYieldRemainderUnits(Items.OAK_LOG) == 0,
+                "2 batches at 50% must leave no remainder");
+        helper.succeed();
+    }
+
+    public static void simpleStoneIncubationFromKilnSalt(GameTestHelper helper) {
+        Rig rig = buildMinimalRig(helper, false);
+        fuelHeater(helper, rig.heater, 64);
+        BlockPos kilnHeaterPos = new BlockPos(8, 1, 1);
+        BlockPos kilnPos = new BlockPos(8, 2, 1);
+        BlockPos kilnPipePos = new BlockPos(9, 2, 1);
+        BlockPos kilnCollectorPos = new BlockPos(10, 2, 1);
+        BlockPos tankPos = new BlockPos(9, 3, 1);
+        BlockPos topPipePos = new BlockPos(10, 3, 1);
+        BlockPos crystallizerPos = new BlockPos(11, 3, 1);
+        helper.setBlock(kilnHeaterPos, BlockRegistry.HEATER.get());
+        helper.setBlock(kilnPos, BlockRegistry.CALCINATION_KILN.get());
+        helper.setBlock(kilnPipePos, BlockRegistry.BRASS_PIPE.get());
+        helper.setBlock(kilnCollectorPos, BlockRegistry.COLLECTOR.get());
+        helper.setBlock(tankPos, BlockRegistry.TANK.get());
+        helper.setBlock(topPipePos, BlockRegistry.BRASS_PIPE.get());
+        helper.setBlock(crystallizerPos, BlockRegistry.CRYSTALLIZER.get());
+        fuelHeater(helper, kilnHeaterPos, 64);
+        TankBlockEntity tank = helper.getBlockEntity(tankPos, TankBlockEntity.class);
+        tank.tank.setFluid(new FluidStack(Fluids.WATER, 2000));
+        CalcinationKilnBlockEntity kiln = helper.getBlockEntity(kilnPos, CalcinationKilnBlockEntity.class);
+        kiln.rescan();
+        kiln.input.set(0, ItemResource.of(new ItemStack(Items.COBBLESTONE, 2)), 2);
+        HeaterBlockEntity kilnHeater = helper.getBlockEntity(kilnHeaterPos, HeaterBlockEntity.class);
+        for (int i = 0; i < 1000 && countInCollector(helper, kilnCollectorPos, ItemRegistry.STRATA_SALT.get()) < 2; i++) {
+            kiln.tickServer();
+            kilnHeater.tickServer();
+        }
+        helper.assertTrue(countInCollector(helper, kilnCollectorPos, ItemRegistry.STRATA_SALT.get()) >= 2,
+                "Calcination Kiln must produce strata salt from cobblestone");
+        ItemStack salts = takeFromCollector(helper, kilnCollectorPos, ItemRegistry.STRATA_SALT.get(), 2);
+        helper.assertTrue(salts.is(ItemRegistry.STRATA_SALT.get()) && salts.getCount() == 2,
+                "Expected 2 strata salt from the kiln collector, got " + salts);
+
+        insertInto(helper, rig.salt, salts);
+        insertInto(helper, rig.mercury, new ItemStack(ItemRegistry.CRUDE_MERCURY.get(), 2));
+        insertInto(helper, rig.sulfur, new ItemStack(ItemRegistry.FIXATIVE_SULFUR.get(), 2));
+        setSaltDomain(helper, rig.saltSelector, SaltDomain.STRATA);
+        setMercuryTier(helper, rig.mercurySelector, MercuryTier.CRUDE);
+        setAspect(helper, rig.regulator, SulfurAspect.FIXATIVE);
+        setDial(helper, rig.regulator, 1);
+        rescan(helper, rig.chamber);
+        tickRig(helper, rig, 400);
+        helper.assertTrue(countInCollector(helper, rig.collector, Items.COBBLESTONE) == 1,
+                "2 cobblestone batches must produce 1 cobblestone using only kiln strata salt, got "
+                        + countInCollector(helper, rig.collector, Items.COBBLESTONE));
+        helper.assertTrue(chamber(helper, rig.chamber).getYieldRemainderUnits(Items.COBBLESTONE) == 0,
+                "2 batches at 50% must leave no remainder");
+        helper.succeed();
+    }
+
+    // 33b. Crystallized Lava resolves through the signature lookup and is produced by the apparatus.
+    public static void crystallizedLavaSignatureResolvesAndProduces(GameTestHelper helper) {
+        Rig rig = buildMinimalRig(helper, false);
+        BlockPos reg2 = rig.regulator.east();
+        helper.setBlock(reg2, BlockRegistry.SULFUR_REGULATOR.get().defaultBlockState()
+                .setValue(SulfurRegulatorBlock.FACING, Direction.SOUTH));
+        fuelHeater(helper, rig.heater, 16);
+
+        IncubationSignature expected = IncubationSignature.of(SaltDomain.STRATA, MercuryTier.CRUDE,
+                SulfurAspect.CALORIC, 2, SulfurAspect.FIXATIVE, 1);
+        var resolved = TheurgyRecipeManager.get().getSignatureIncubationRecipe(expected, helper.getLevel());
+        helper.assertTrue(resolved.isPresent(), "Crystallized Lava signature must resolve: " + expected.format());
+        helper.assertTrue(resolved.get().value().getResultItem(helper.getLevel().registryAccess())
+                        .is(ItemRegistry.CRYSTALLIZED_LAVA.get()),
+                "Crystallized Lava signature must produce crystallized lava, got "
+                        + resolved.get().value().getResultItem(helper.getLevel().registryAccess()));
+
+        // Two batches at base 50 % yield consume 2 of each input and leave no remainder.
+        insertInto(helper, rig.salt, new ItemStack(ItemRegistry.STRATA_SALT.get(), 2));
+        insertInto(helper, rig.mercury, new ItemStack(ItemRegistry.CRUDE_MERCURY.get(), 2));
+        insertInto(helper, rig.sulfur, new ItemStack(ItemRegistry.FIXATIVE_SULFUR.get(), 2));
+        BlockPos caloricVessel = rig.sulfur.east();
+        helper.setBlock(caloricVessel, BlockRegistry.SULFUR_VESSEL.get().defaultBlockState()
+                .setValue(SulfurRegulatorBlock.FACING, Direction.SOUTH));
+        helper.setBlock(rig.pipe.east().east().east(), BlockRegistry.BRASS_PIPE.get());
+        insertInto(helper, caloricVessel, new ItemStack(ItemRegistry.CALORIC_SULFUR.get(), 4));
+        setSaltDomain(helper, rig.saltSelector, SaltDomain.STRATA);
+        setMercuryTier(helper, rig.mercurySelector, MercuryTier.CRUDE);
+        setAspect(helper, rig.regulator, SulfurAspect.FIXATIVE);
+        setDial(helper, rig.regulator, 1);
+        setAspect(helper, reg2, SulfurAspect.CALORIC);
+        setDial(helper, reg2, 2);
+        rescan(helper, rig.chamber);
+
+        IncubationPedestalBlockEntity controller = chamber(helper, rig.chamber);
+        var profile = controller.getCachedProfile(controller.getLastScan());
+        helper.assertTrue(profile != null && profile.recipe() != null
+                        && profile.recipe().value().getResultItem(helper.getLevel().registryAccess())
+                        .is(ItemRegistry.CRYSTALLIZED_LAVA.get()),
+                "Crystallized Lava signature must match in the incubation apparatus");
+        tickRig(helper, rig, 400);
+        helper.assertTrue(countInCollector(helper, rig.collector, ItemRegistry.CRYSTALLIZED_LAVA.get()) == 1,
+                "Crystallized Lava signature must produce 1 crystallized lava from 2 batches, got "
+                        + countInCollector(helper, rig.collector, ItemRegistry.CRYSTALLIZED_LAVA.get()));
+        helper.assertTrue(controller.getYieldRemainderUnits(ItemRegistry.CRYSTALLIZED_LAVA.get()) == 0,
+                "Two batches at 50 % must leave no crystallized lava remainder");
         helper.succeed();
     }
 

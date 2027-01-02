@@ -36,6 +36,22 @@ public abstract class MonitoredItemStackHandler extends ItemStacksResourceHandle
 
 
     /**
+     * Ensures the handler has exactly {@code size} slots, preserving existing stacks. This repairs saves whose
+     * serialized stack list is shorter than the handler's fixed slot count instead of letting slot accesses fail.
+     */
+    public void ensureSize(int size) {
+        if (this.size() == size) {
+            return;
+        }
+        List<ItemStack> existing = this.copyToList();
+        NonNullList<ItemStack> resized = NonNullList.withSize(size, ItemStack.EMPTY);
+        for (int i = 0; i < Math.min(size, existing.size()); i++) {
+            resized.set(i, existing.get(i));
+        }
+        this.setStacks(resized);
+    }
+
+    /**
      * Called when the content type of a slot changes, that means, a different Item, or a change between Empty (Air) and Non-Empty.
      * Mere changes of stack size do not trigger this.
      */

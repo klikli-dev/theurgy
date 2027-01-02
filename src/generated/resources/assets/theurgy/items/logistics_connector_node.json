@@ -1,6 +1,9 @@
 {
   "model": {
-    "type": "minecraft:model",
-    "model": "theurgy:item/logistics_connector_node"
+    "type": "minecraft:special",
+    "base": "theurgy:item/logistics_connector_node",
+    "model": {
+      "type": "geckolib:geckolib"
+    }
   }
 }

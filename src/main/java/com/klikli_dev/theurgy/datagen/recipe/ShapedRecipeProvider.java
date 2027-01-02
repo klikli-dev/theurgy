@@ -105,7 +105,7 @@ public class ShapedRecipeProvider extends JsonRecipeProvider {
                 .define('I', Tags.Items.INGOTS_IRON)
                 .define('B', ItemRegistry.BRASS_INGOT.get())
                 .define('C', Tags.Items.INGOTS_COPPER)
-                .define('M', ItemRegistry.MERCURY_CRYSTAL.get())
+                .define('M', ItemRegistry.CRUDE_MERCURY.get())
         );
         this.makeRecipe("calcination_kiln", new ShapedRecipeBuilder(
                 ItemRegistry.CALCINATION_KILN.get(), 1)
@@ -147,7 +147,7 @@ public class ShapedRecipeProvider extends JsonRecipeProvider {
                 .pattern("BCB")
                 .pattern("GBG")
                 .define('G', Tags.Items.GLASS_BLOCKS)
-                .define('M', ItemRegistry.MERCURY_CRYSTAL.get())
+                .define('M', ItemRegistry.CRUDE_MERCURY.get())
                 .define('B', ItemRegistry.BRASS_INGOT.get())
                 .define('C', Tags.Items.INGOTS_COPPER)
         );
@@ -215,6 +215,15 @@ public class ShapedRecipeProvider extends JsonRecipeProvider {
                 .pattern(" I ")
                 .define('I', Tags.Items.INGOTS_IRON)
                 .define('P', ItemTags.PLANKS)
+        );
+        this.makeRecipe("axle", new ShapedRecipeBuilder(
+                ItemRegistry.AXLE.get(), 2)
+                .pattern(" P ")
+                .pattern(" I ")
+                .pattern(" B ")
+                .define('P', ItemTags.PLANKS)
+                .define('I', Tags.Items.INGOTS_IRON)
+                .define('B', ItemRegistry.BRASS_NUGGET.get())
         );
         this.makeRecipe("gearbox", new ShapedRecipeBuilder(
                 ItemRegistry.GEARBOX.get(), 1)
@@ -360,7 +369,7 @@ public class ShapedRecipeProvider extends JsonRecipeProvider {
                 .pattern("BIB")
                 .define('B', ItemRegistry.BRASS_INGOT.get())
                 .define('G', Tags.Items.GLASS_BLOCKS)
-                .define('M', ItemRegistry.MERCURY_CRYSTAL.get())
+                .define('M', ItemRegistry.CRUDE_MERCURY.get())
                 .define('I', Tags.Items.INGOTS_IRON)
         );
 
@@ -387,23 +396,15 @@ public class ShapedRecipeProvider extends JsonRecipeProvider {
                 .define('R', Tags.Items.RODS_WOODEN)
         );
 
-        this.makeRecipe(new ShapedRecipeBuilder("theurgy:divination_rod",
-                ItemRegistry.SULFUR_ATTUNED_DIVINATION_ROD_ABUNDANT.get(), 1, this.makeDivinationRodSettings(ItemRegistry.SULFUR_ATTUNED_DIVINATION_ROD_ABUNDANT.get()).build())
-                .pattern(" GS")
-                .pattern(" RG")
-                .pattern("R  ")
+        // The divination cradle is obtainable before the incubation apparatus: brass, glass and amethyst only.
+        this.makeRecipe("divination_cradle", new ShapedRecipeBuilder(
+                ItemRegistry.DIVINATION_CRADLE.get(), 1)
+                .pattern(" B ")
+                .pattern("BGB")
+                .pattern("GAG")
+                .define('B', ItemRegistry.BRASS_INGOT.get())
                 .define('G', Tags.Items.GLASS_BLOCKS)
-                .define('R', Tags.Items.RODS_WOODEN)
-                .define('S', ItemTagRegistry.ALCHEMICAL_SULFURS_ABUNDANT)
-        );
-        this.makeRecipe(new ShapedRecipeBuilder("theurgy:divination_rod",
-                ItemRegistry.SULFUR_ATTUNED_DIVINATION_ROD_COMMON.get(), 1, this.makeDivinationRodSettings(ItemRegistry.SULFUR_ATTUNED_DIVINATION_ROD_COMMON.get()).build())
-                .pattern(" GS")
-                .pattern(" RG")
-                .pattern("R  ")
-                .define('G', Tags.Items.GLASS_BLOCKS)
-                .define('R', Tags.Items.RODS_WOODEN)
-                .define('S', ItemTagRegistry.ALCHEMICAL_SULFURS_COMMON)
+                .define('A', Tags.Items.GEMS_AMETHYST)
         );
 
         this.makeRecipe(new ShapedRecipeBuilder(
@@ -416,16 +417,6 @@ public class ShapedRecipeProvider extends JsonRecipeProvider {
                 .define('A', Tags.Items.GEMS_AMETHYST)
                 .define('M', Tags.Items.NUGGETS_GOLD)
         );
-        this.makeRecipe(new ShapedRecipeBuilder(
-                "theurgy:divination_rod", ItemRegistry.SULFUR_ATTUNED_DIVINATION_ROD_RARE.get(), 1, this.makeDivinationRodSettings(ItemRegistry.SULFUR_ATTUNED_DIVINATION_ROD_RARE.get()).build())
-                .pattern(" GS")
-                .pattern(" AG")
-                .pattern("R  ")
-                .define('G', Tags.Items.GLASS_BLOCKS)
-                .define('R', Tags.Items.RODS_WOODEN)
-                .define('A', Tags.Items.GEMS_AMETHYST)
-                .define('S', ItemTagRegistry.ALCHEMICAL_SULFURS_RARE)
-        );
 
         this.makeRecipe(new ShapedRecipeBuilder(
                 ItemRegistry.DIVINATION_ROD_T3.get(), 1, this.makeDivinationRodSettings(ItemRegistry.DIVINATION_ROD_T3.get()).build())
@@ -436,16 +427,6 @@ public class ShapedRecipeProvider extends JsonRecipeProvider {
                 .define('Q', Tags.Items.GEMS_QUARTZ)
                 .define('D', Tags.Items.GEMS_DIAMOND)
                 .define('A', Tags.Items.GEMS_AMETHYST)
-        );
-        this.makeRecipe(new ShapedRecipeBuilder("theurgy:divination_rod",
-                ItemRegistry.SULFUR_ATTUNED_DIVINATION_ROD_PRECIOUS.get(), 1, this.makeDivinationRodSettings(ItemRegistry.SULFUR_ATTUNED_DIVINATION_ROD_PRECIOUS.get()).build())
-                .pattern(" GS")
-                .pattern(" DG")
-                .pattern("A  ")
-                .define('G', Tags.Items.GLASS_BLOCKS)
-                .define('D', Tags.Items.GEMS_DIAMOND)
-                .define('A', Tags.Items.GEMS_AMETHYST)
-                .define('S', ItemTagRegistry.ALCHEMICAL_SULFURS_PRECIOUS)
         );
 
         this.makeRecipe(new ShapedRecipeBuilder(
@@ -570,6 +551,28 @@ public class ShapedRecipeProvider extends JsonRecipeProvider {
                 .define('I', Tags.Items.INGOTS_IRON)
                 .define('R', Tags.Items.DUSTS_REDSTONE)
         );
+        this.makeRecipe(new ShapedRecipeBuilder(
+                ItemRegistry.SALT_SELECTOR.get(), 1)
+                .pattern("BRB")
+                .pattern("CPC")
+                .pattern("IRI")
+                .define('B', ItemRegistry.BRASS_INGOT.get())
+                .define('C', Tags.Items.INGOTS_COPPER)
+                .define('P', ItemRegistry.BRASS_PIPE.get())
+                .define('I', Tags.Items.INGOTS_IRON)
+                .define('R', ItemRegistry.STRATA_SALT.get())
+        );
+        this.makeRecipe(new ShapedRecipeBuilder(
+                ItemRegistry.MERCURY_SELECTOR.get(), 1)
+                .pattern("BRB")
+                .pattern("CPC")
+                .pattern("IRI")
+                .define('B', ItemRegistry.BRASS_INGOT.get())
+                .define('C', Tags.Items.INGOTS_COPPER)
+                .define('P', ItemRegistry.BRASS_PIPE.get())
+                .define('I', Tags.Items.INGOTS_IRON)
+                .define('R', ItemRegistry.CRUDE_MERCURY.get())
+        );
         // Mid-tier optional stage
         this.makeRecipe(new ShapedRecipeBuilder(
                 ItemRegistry.COAGULATION_MOLD.get(), 1)
@@ -589,7 +592,7 @@ public class ShapedRecipeProvider extends JsonRecipeProvider {
                 .pattern("BRB")
                 .define('B', ItemRegistry.BRASS_INGOT.get())
                 .define('C', Tags.Items.INGOTS_COPPER)
-                .define('M', ItemRegistry.MERCURY_CRYSTAL.get())
+                .define('M', ItemRegistry.CRUDE_MERCURY.get())
                 .define('R', Tags.Items.DUSTS_REDSTONE)
         );
 
@@ -610,7 +613,7 @@ public class ShapedRecipeProvider extends JsonRecipeProvider {
                 .pattern("c c")
                 .pattern("SSS")
                 .define('c', Tags.Items.INGOTS_COPPER)
-                .define('M', ItemTagRegistry.ALCHEMICAL_MERCURIES)
+                .define('M', ItemTagRegistry.PRINCIPLE_MERCURIES)
                 .define('S', Tags.Items.STONES)
         );
 
@@ -643,7 +646,7 @@ public class ShapedRecipeProvider extends JsonRecipeProvider {
                 .define('Q', Items.QUARTZ_BLOCK)
                 .define('g', Tags.Items.INGOTS_GOLD)
                 .define('i', Tags.Items.INGOTS_IRON)
-                .define('m', ItemTagRegistry.ALCHEMICAL_MERCURIES)
+                .define('m', ItemTagRegistry.PRINCIPLE_MERCURIES)
         );
 
         this.makeRecipe(new ShapedRecipeBuilder(
@@ -654,7 +657,7 @@ public class ShapedRecipeProvider extends JsonRecipeProvider {
                 .define('Q', Items.QUARTZ_BLOCK)
                 .define('c', ItemRegistry.MERCURY_CATALYST.get())
                 .define('g', Tags.Items.INGOTS_GOLD)
-                .define('m', ItemTagRegistry.ALCHEMICAL_MERCURIES)
+                .define('m', ItemTagRegistry.PRINCIPLE_MERCURIES)
         );
 
         //The battery is an early mercury-flux store: glass, copper and brass only, no flux or legacy blocks.
@@ -690,7 +693,7 @@ public class ShapedRecipeProvider extends JsonRecipeProvider {
                 .define('h', Items.CAMPFIRE)
                 .define('g', Tags.Items.INGOTS_GOLD)
                 .define('s', Tags.Items.STONES)
-                .define('m', ItemTagRegistry.ALCHEMICAL_MERCURIES)
+                .define('m', ItemTagRegistry.PRINCIPLE_MERCURIES)
         );
 
         this.makeRecipe(this.name(ItemRegistry.CALORIC_FLUX_EMITTER.get()) + "_from_lava_bucket", new ShapedRecipeBuilder(
@@ -701,7 +704,7 @@ public class ShapedRecipeProvider extends JsonRecipeProvider {
                 .define('h', Items.LAVA_BUCKET)
                 .define('g', Tags.Items.INGOTS_GOLD)
                 .define('s', Tags.Items.STONES)
-                .define('m', ItemTagRegistry.ALCHEMICAL_MERCURIES)
+                .define('m', ItemTagRegistry.PRINCIPLE_MERCURIES)
         );
 
         this.makeRecipe(new ShapedRecipeBuilder(
@@ -711,7 +714,7 @@ public class ShapedRecipeProvider extends JsonRecipeProvider {
                 .pattern("sss")
                 .define('g', Tags.Items.INGOTS_GOLD)
                 .define('s', Tags.Items.STONES)
-                .define('m', ItemTagRegistry.ALCHEMICAL_MERCURIES)
+                .define('m', ItemTagRegistry.PRINCIPLE_MERCURIES)
         );
 
         this.makeRecipe(new ShapedRecipeBuilder(
@@ -731,7 +734,7 @@ public class ShapedRecipeProvider extends JsonRecipeProvider {
                 .pattern("sss")
                 .define('g', Tags.Items.INGOTS_GOLD)
                 .define('s', Tags.Items.STONES)
-                .define('m', ItemTagRegistry.ALCHEMICAL_MERCURIES)
+                .define('m', ItemTagRegistry.PRINCIPLE_MERCURIES)
         );
 
         this.makeRecipe(new ShapedRecipeBuilder(
@@ -802,7 +805,7 @@ public class ShapedRecipeProvider extends JsonRecipeProvider {
         this.makeRecipe(new ShapedRecipeBuilder(
                 ItemRegistry.COPPER_WIRE.get(), 10)
                 .pattern("cmc")
-                .define('m', ItemRegistry.MERCURY_SHARD)
+                .define('m', ItemRegistry.CRUDE_MERCURY)
                 .define('c', Tags.Items.INGOTS_COPPER)
         );
 
@@ -811,7 +814,7 @@ public class ShapedRecipeProvider extends JsonRecipeProvider {
                 .pattern(" sm")
                 .pattern(" cs")
                 .pattern("s  ")
-                .define('m', ItemRegistry.MERCURY_SHARD)
+                .define('m', ItemRegistry.CRUDE_MERCURY)
                 .define('s', Tags.Items.RODS_WOODEN)
                 .define('c', Tags.Items.INGOTS_COPPER)
         );
@@ -820,7 +823,7 @@ public class ShapedRecipeProvider extends JsonRecipeProvider {
                 ItemRegistry.LOGISTICS_ITEM_CONNECTOR.get(), 1)
                 .pattern("m")
                 .pattern("c")
-                .define('m', ItemRegistry.MERCURY_SHARD)
+                .define('m', ItemRegistry.CRUDE_MERCURY)
                 .define('c', Tags.Items.INGOTS_COPPER)
         );
 
@@ -830,7 +833,7 @@ public class ShapedRecipeProvider extends JsonRecipeProvider {
                 .pattern("m")
                 .pattern("c")
                 .define('d', Tags.Items.DYES_BLUE)
-                .define('m', ItemRegistry.MERCURY_SHARD)
+                .define('m', ItemRegistry.CRUDE_MERCURY)
                 .define('c', Tags.Items.INGOTS_COPPER)
         );
 
@@ -839,7 +842,7 @@ public class ShapedRecipeProvider extends JsonRecipeProvider {
                 .pattern(" m ")
                 .pattern(" i ")
                 .pattern("bbb")
-                .define('m', ItemRegistry.MERCURY_SHARD)
+                .define('m', ItemRegistry.CRUDE_MERCURY)
                 .define('i', Tags.Items.INGOTS_IRON)
                 .define('b', Tags.Items.BRICKS_NORMAL)
         );
@@ -849,7 +852,7 @@ public class ShapedRecipeProvider extends JsonRecipeProvider {
                 .pattern(" m ")
                 .pattern("ici")
                 .pattern("bbb")
-                .define('m', ItemRegistry.MERCURY_SHARD)
+                .define('m', ItemRegistry.CRUDE_MERCURY)
                 .define('i', Tags.Items.INGOTS_IRON)
                 .define('c', ItemRegistry.LOGISTICS_CONNECTION_NODE.get())
                 .define('b', Tags.Items.BRICKS_NORMAL)
@@ -861,7 +864,7 @@ public class ShapedRecipeProvider extends JsonRecipeProvider {
                 .pattern(" m ")
                 .pattern(" c ")
                 .define('q', Tags.Items.GEMS_QUARTZ)
-                .define('m', ItemRegistry.MERCURY_SHARD)
+                .define('m', ItemRegistry.CRUDE_MERCURY)
                 .define('c', Tags.Items.INGOTS_COPPER)
         );
 
@@ -871,7 +874,7 @@ public class ShapedRecipeProvider extends JsonRecipeProvider {
                 .pattern("cqc")
                 .pattern(" m ")
                 .define('q', Tags.Items.GEMS_QUARTZ)
-                .define('m', ItemRegistry.MERCURY_SHARD)
+                .define('m', ItemRegistry.CRUDE_MERCURY)
                 .define('c', Tags.Items.INGOTS_COPPER)
         );
 
@@ -880,7 +883,7 @@ public class ShapedRecipeProvider extends JsonRecipeProvider {
                 .pattern("d")
                 .pattern("m")
                 .define('d', Tags.Items.DYES_BLUE)
-                .define('m', ItemRegistry.MERCURY_SHARD)
+                .define('m', ItemRegistry.CRUDE_MERCURY)
         );
 
         this.makeRecipe(new ShapedRecipeBuilder(
@@ -889,7 +892,7 @@ public class ShapedRecipeProvider extends JsonRecipeProvider {
                 .pattern("pmp")
                 .pattern("ppp")
                 .define('p', Items.PAPER)
-                .define('m', ItemRegistry.MERCURY_SHARD)
+                .define('m', ItemRegistry.CRUDE_MERCURY)
         );
 
         this.makeRecipe(new ShapedRecipeBuilder(
@@ -899,7 +902,7 @@ public class ShapedRecipeProvider extends JsonRecipeProvider {
                 .pattern("ppp")
                 .define('f', Items.FEATHER)
                 .define('p', Items.PAPER)
-                .define('m', ItemRegistry.MERCURY_SHARD)
+                .define('m', ItemRegistry.CRUDE_MERCURY)
         );
     }
 

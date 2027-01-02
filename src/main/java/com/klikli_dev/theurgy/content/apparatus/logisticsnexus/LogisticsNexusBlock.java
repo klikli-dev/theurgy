@@ -4,6 +4,7 @@
 
 package com.klikli_dev.theurgy.content.apparatus.logisticsnexus;
 
+import com.klikli_dev.theurgy.content.apparatus.logisticsconnectionnode.LogisticsConnectionNodeBlock;
 import com.klikli_dev.theurgy.logistics.Logistics;
 import com.klikli_dev.theurgy.registry.BlockEntityRegistry;
 import net.minecraft.core.BlockPos;
@@ -91,7 +92,15 @@ public class LogisticsNexusBlock extends Block implements EntityBlock {
     @Override
     protected void affectNeighborsAfterRemoval(BlockState state, ServerLevel level, BlockPos pos, boolean movedByPiston) {
         Containers.updateNeighboursAfterDestroy(state, level, pos);
-        Logistics.get().remove(GlobalPos.of(level.dimension(), pos));
+        var globalPos = GlobalPos.of(level.dimension(), pos);
+        var neighbors = Logistics.get().adjacentNodes(globalPos);
+        Logistics.get().remove(globalPos);
+        for (var neighbor : neighbors) {
+            var neighborLevel = level.getServer().getLevel(neighbor.dimension());
+            if (neighborLevel != null) {
+                LogisticsConnectionNodeBlock.updateActiveState(neighborLevel, neighbor.pos());
+            }
+        }
     }
 
     private BooleanProperty propertyFor(Direction d) {

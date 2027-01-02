@@ -28,7 +28,7 @@ public class PulleyBlockItem extends ApparatusGeoBlockItem {
      * The axle parts only belong to a mounted pulley; the item keeps the old pulley silhouette.
      */
     private static final Set<String> HIDDEN_BONES = Set.of(
-            "axle", "axle_crank", "axle_pulley", "axle_holder", "axle_holder_crank");
+            "axle", "axle_crank", "axle_pulley", "axle_holder", "axle_holder_crank", "axle_through");
 
     public PulleyBlockItem(Block block, Properties properties) {
         super(block, properties, () -> ApparatusGeoModel.single("pulley"), false, false, 1.0F, HIDDEN_BONES, null);

@@ -21,7 +21,6 @@ import com.klikli_dev.theurgy.content.apparatus.multiblock.pelican.PelicanVessel
 import com.klikli_dev.theurgy.content.apparatus.multiblock.pelican.PelicanVisual;
 import com.klikli_dev.theurgy.content.principle.IncubationSignature;
 import com.klikli_dev.theurgy.content.principle.MercuryTier;
-import com.klikli_dev.theurgy.content.principle.SaltDomain;
 import com.klikli_dev.theurgy.content.principle.SulfurAspect;
 import com.klikli_dev.theurgy.content.recipe.SignatureIncubationRecipe;
 import com.klikli_dev.theurgy.recipe.TheurgyRecipeManager;
@@ -36,6 +35,7 @@ import net.minecraft.network.chat.Component;
 import net.minecraft.resources.Identifier;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.util.Mth;
+import net.minecraft.util.StringRepresentable;
 import net.minecraft.world.Containers;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
@@ -46,12 +46,12 @@ import net.minecraft.world.level.storage.ValueInput;
 import net.minecraft.world.level.storage.ValueOutput;
 import net.neoforged.neoforge.transfer.item.ItemUtil;
 import net.neoforged.neoforge.transfer.transaction.Transaction;
+import net.neoforged.neoforge.transfer.transaction.TransactionContext;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 
 import java.util.ArrayList;
 import java.util.Comparator;
-import java.util.EnumMap;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
@@ -62,7 +62,7 @@ import java.util.Set;
  * Controller of the incubation multiblock apparatus. Lives in the pedestal, the lower block of the apparatus.
  * <p>
  * Only the elected master runs the pipeline and holds the cached profile, conjunction jobs, coagulation jobs,
- * and exact integer-percent yield remainders. Each valid tower (a pedestal on a heater with glass on top) holds its
+ * and exact fine-unit yield remainders. Each valid tower (a pedestal on a heater with glass on top) holds its
  * own in-flight incubation job. The job stays on the pedestal while the glass is removed, so it pauses and resumes.
  */
 public class IncubationPedestalBlockEntity extends ApparatusControllerBlockEntity implements GeoBlockEntity {
@@ -75,6 +75,8 @@ public class IncubationPedestalBlockEntity extends ApparatusControllerBlockEntit
             .require(ApparatusRole.MERCURY_VESSEL, 1)
             .require(ApparatusRole.SULFUR_VESSEL, 1)
             .require(ApparatusRole.SULFUR_REGULATOR, 1)
+            .require(ApparatusRole.SALT_SELECTOR, 1)
+            .require(ApparatusRole.MERCURY_SELECTOR, 1)
             .require(ApparatusRole.COLLECTOR, 1)
             .adjacent(ApparatusRole.INCUBATION_PEDESTAL, Direction.DOWN, ApparatusRole.HEATER)
             .adjacent(ApparatusRole.INCUBATION_CHAMBER, Direction.DOWN, ApparatusRole.INCUBATION_PEDESTAL)
@@ -97,7 +99,7 @@ public class IncubationPedestalBlockEntity extends ApparatusControllerBlockEntit
     /** Jobs in the coagulation stage keyed by mold position (master only). */
     private final Map<BlockPos, IncubationJob> coagulationJobs = new HashMap<>();
 
-    /** Exact accumulated yield remainder per result item ID in integer percent [0..99] (master only). */
+    /** Exact accumulated yield remainder per result item ID in fine yield units [0..YIELD_UNITS_PER_ITEM-1] (master only). */
     private final Map<Identifier, Integer> yieldRemainders = new HashMap<>();
 
     /** Coarse resync interval (ticks), kept below {@code CondensationVisual.MAX_INTERPOLATION_TICKS} (25). */
@@ -115,7 +117,7 @@ public class IncubationPedestalBlockEntity extends ApparatusControllerBlockEntit
     /** Synced client visual state on every chamber. */
     private int syncedEmbryoStage = 0;
     private ItemStack syncedPreviewItem = ItemStack.EMPTY;
-    private int syncedYieldPercent = IncubationConstants.BASE_YIELD_PERCENT;
+    private int syncedYieldUnits = IncubationConstants.BASE_YIELD_UNITS;
     private boolean syncedRecipeMatched = false;
 
     public IncubationPedestalBlockEntity(BlockPos pos, BlockState state) {
@@ -150,6 +152,11 @@ public class IncubationPedestalBlockEntity extends ApparatusControllerBlockEntit
         this.profileDirty = true;
     }
 
+    @Override
+    protected void onMasterPartChanged() {
+        this.invalidateProfile();
+    }
+
     public @Nullable IncubationJob getIncubationJob() {
         return this.incubation;
     }
@@ -163,6 +170,10 @@ public class IncubationPedestalBlockEntity extends ApparatusControllerBlockEntit
     }
 
     public int getYieldRemainder(Item item) {
+        return this.getYieldRemainderUnits(item);
+    }
+
+    public int getYieldRemainderUnits(Item item) {
         IncubationPedestalBlockEntity master = this.getMasterChamber();
         if (master == null) {
             master = this;
@@ -179,8 +190,8 @@ public class IncubationPedestalBlockEntity extends ApparatusControllerBlockEntit
         return this.syncedPreviewItem;
     }
 
-    public int getSyncedYieldPercent() {
-        return this.syncedYieldPercent;
+    public int getSyncedYieldUnits() {
+        return this.syncedYieldUnits;
     }
 
     public boolean isSyncedRecipeMatched() {
@@ -216,7 +227,7 @@ public class IncubationPedestalBlockEntity extends ApparatusControllerBlockEntit
         ApparatusNetwork scan = this.getLastScan();
         if (scan == null || this.level == null || !scan.isComplete() || scan.hasMixedMachines()) {
             this.setAllChambersActive(scan, false);
-            this.syncChamberVisual(this, 0, ItemStack.EMPTY, IncubationConstants.BASE_YIELD_PERCENT, false);
+            this.syncChamberVisual(this, 0, ItemStack.EMPTY, IncubationConstants.BASE_YIELD_UNITS, false);
             return;
         }
 
@@ -235,7 +246,7 @@ public class IncubationPedestalBlockEntity extends ApparatusControllerBlockEntit
             this.setAllInactive(prof);
             this.setAllChambersActive(scan, false);
             for (IncubationPedestalBlockEntity tower : prof.towers) {
-                this.syncChamberVisual(tower, computeEmbryoStage(tower.incubation), preview, prof.yieldPercent, recipeMatched);
+                this.syncChamberVisual(tower, computeEmbryoStage(tower.incubation), preview, this.getExpectedYieldUnits(prof, tower), recipeMatched);
             }
             return;
         }
@@ -330,7 +341,7 @@ public class IncubationPedestalBlockEntity extends ApparatusControllerBlockEntit
             boolean progressed = this.progressTower(tower);
             tower.setChamberActive(progressed);
             anyTowerActive |= progressed;
-            this.syncChamberVisual(tower, computeEmbryoStage(tower.incubation), preview, prof.yieldPercent, recipeMatched);
+            this.syncChamberVisual(tower, computeEmbryoStage(tower.incubation), preview, this.getExpectedYieldUnits(prof, tower), recipeMatched);
         }
         for (BlockPos pos : scan.getPartsWithRole(ApparatusRole.INCUBATION_PEDESTAL)) {
             if (this.level.getBlockEntity(pos) instanceof IncubationPedestalBlockEntity chamber && !prof.towers.contains(chamber)) {
@@ -403,7 +414,7 @@ public class IncubationPedestalBlockEntity extends ApparatusControllerBlockEntit
 
         // 5. Update active state on regulators (visual glow while machine works)
         boolean working = anyPelicanActive || anyTowerActive || !this.coagulationJobs.isEmpty();
-        for (SulfurRegulatorBlockEntity reg : prof.regulators) {
+        for (RegulatorBlockEntity<?> reg : prof.parts.allRegulators()) {
             reg.setApparatusActive(working);
         }
     }
@@ -482,7 +493,7 @@ public class IncubationPedestalBlockEntity extends ApparatusControllerBlockEntit
         for (CoagulationMoldBlockEntity mold : prof.molds) {
             mold.setApparatusActive(false);
         }
-        for (SulfurRegulatorBlockEntity reg : prof.regulators) {
+        for (RegulatorBlockEntity<?> reg : prof.parts.allRegulators()) {
             reg.setApparatusActive(false);
         }
     }
@@ -497,51 +508,29 @@ public class IncubationPedestalBlockEntity extends ApparatusControllerBlockEntit
     }
 
     /**
-     * Atomically takes 1 salt, 1 mercury, and the dialed parts for each regulator across all sulfur
-     * vessels locked to that aspect, all in one transaction. Returns null if any ingredient is insufficient.
+     * Atomically takes 1 salt, 1 mercury, and the dialed parts for each regulator across all vessels locked to the
+     * selected principles, all in one transaction. Returns null if any ingredient is insufficient.
      */
     private @Nullable IncubationJob tryStartBatch(CachedProfile prof) {
-        if (this.level == null || !prof.canStartBatch() || prof.saltVessel == null || prof.mercuryVessel == null || prof.recipe == null || prof.signature == null) {
+        if (this.level == null || !prof.canStartBatch() || prof.recipe == null || prof.signature == null) {
             return null;
         }
 
         List<ItemStack> consumed = new ArrayList<>();
         try (var tx = Transaction.openRoot()) {
-            ItemStack saltStack = prof.saltVessel.getStoredStack();
-            if (prof.saltVessel.extractInTransaction(1, tx) != 1) {
+            List<SaltVesselBlockEntity> saltVessels = prof.parts.saltVesselsFor(prof.signature.salt());
+            if (extractFromVessels(saltVessels, 1, tx, consumed) > 0) {
                 return null;
             }
-            consumed.add(saltStack.copyWithCount(1));
 
-            ItemStack mercuryStack = prof.mercuryVessel.getStoredStack();
-            if (prof.mercuryVessel.extractInTransaction(1, tx) != 1) {
+            List<MercuryVesselBlockEntity> mercuryVessels = prof.parts.mercuryVesselsFor(prof.signature.mercury());
+            if (extractFromVessels(mercuryVessels, 1, tx, consumed) > 0) {
                 return null;
             }
-            consumed.add(mercuryStack.copyWithCount(1));
 
-            for (SulfurRegulatorBlockEntity reg : prof.regulators) {
-                SulfurAspect aspect = reg.getAspect();
-                if (aspect == null) {
-                    return null;
-                }
-                int remaining = reg.getDial();
-                List<SulfurVesselBlockEntity> vessels = prof.sulfurVesselsByAspect.getOrDefault(aspect, List.of());
-                for (SulfurVesselBlockEntity vessel : vessels) {
-                    if (remaining <= 0) {
-                        break;
-                    }
-                    ItemStack sulfurStack = vessel.getStoredStack();
-                    if (sulfurStack.isEmpty()) {
-                        continue;
-                    }
-                    int take = Math.min(remaining, sulfurStack.getCount());
-                    int extracted = vessel.extractInTransaction(take, tx);
-                    if (extracted > 0) {
-                        consumed.add(sulfurStack.copyWithCount(extracted));
-                        remaining -= extracted;
-                    }
-                }
-                if (remaining > 0) {
+            for (Map.Entry<SulfurAspect, Integer> entry : prof.signature.aspects().entrySet()) {
+                List<SulfurVesselBlockEntity> vessels = prof.parts.sulfurVesselsFor(entry.getKey());
+                if (extractFromVessels(vessels, entry.getValue(), tx, consumed) > 0) {
                     return null;
                 }
             }
@@ -558,7 +547,37 @@ public class IncubationPedestalBlockEntity extends ApparatusControllerBlockEntit
         int incubationTicks = Math.max(1, totalTime - conjunctionTicks - coagulationTicks);
         ItemStack result = recipe.getResultItem(this.level.registryAccess()).copy();
 
-        return new IncubationJob(prof.signature, result, prof.yieldPercent, conjunctionTicks, incubationTicks, coagulationTicks, consumed);
+        // Start with the full mold bonus; progressTower degrades it on the first working tick below REFINED heat.
+        int yieldUnits = prof.yieldUnits(true);
+        boolean heatTracked = prof.hasMold();
+        return new IncubationJob(prof.signature, result, yieldUnits, conjunctionTicks, incubationTicks, coagulationTicks,
+                consumed, heatTracked, true);
+    }
+
+    /**
+     * Extracts up to {@code amount} items from the given vessels within the transaction.
+     *
+     * @return the amount still missing after all vessels
+     */
+    private static <P extends Enum<P> & StringRepresentable, V extends PrincipleStorageBlockEntity<P>> int extractFromVessels(
+            List<V> vessels, int amount, TransactionContext tx, List<ItemStack> consumed) {
+        int remaining = amount;
+        for (V vessel : vessels) {
+            if (remaining <= 0) {
+                break;
+            }
+            ItemStack stored = vessel.getStoredStack();
+            if (stored.isEmpty()) {
+                continue;
+            }
+            int take = Math.min(remaining, stored.getCount());
+            int extracted = vessel.extractInTransaction(take, tx);
+            if (extracted > 0) {
+                consumed.add(stored.copyWithCount(extracted));
+                remaining -= extracted;
+            }
+        }
+        return remaining;
     }
 
     private boolean progressTower(IncubationPedestalBlockEntity tower) {
@@ -582,6 +601,9 @@ public class IncubationPedestalBlockEntity extends ApparatusControllerBlockEntit
             return false;
         }
 
+        // Only ticks in which the batch actually progresses count towards holding REFINED heat.
+        job.applyHeatTick(MercuryTierHeating.providesRefinedHeat(heater));
+
         job.progress += StageSpeed.speedFactor(1 + heater.getBellowsPower());
         if (job.progress >= job.incubationTicks) {
             job.done = true;
@@ -591,7 +613,7 @@ public class IncubationPedestalBlockEntity extends ApparatusControllerBlockEntit
     }
 
     /**
-     * Exact deterministic integer-percent yield accumulator.
+     * Exact deterministic fine-unit yield accumulator.
      * Only consumes the job when any produced whole items fit into the collectors.
      */
     private boolean tryOutputJob(CachedProfile prof, IncubationJob job) {
@@ -601,9 +623,9 @@ public class IncubationPedestalBlockEntity extends ApparatusControllerBlockEntit
         Identifier itemId = BuiltInRegistries.ITEM.getKey(job.result.getItem());
         int currentRem = this.yieldRemainders.getOrDefault(itemId, 0);
         int baseCount = Math.max(1, job.result.getCount());
-        int totalPercent = currentRem + job.yieldPercent * baseCount;
-        int wholeItems = totalPercent / 100;
-        int nextRem = totalPercent % 100;
+        int totalUnits = currentRem + job.yieldUnits * baseCount;
+        int wholeItems = totalUnits / IncubationConstants.YIELD_UNITS_PER_ITEM;
+        int nextRem = totalUnits % IncubationConstants.YIELD_UNITS_PER_ITEM;
 
         if (wholeItems > 0) {
             ItemStack toInsert = job.result.copyWithCount(wholeItems);
@@ -707,14 +729,14 @@ public class IncubationPedestalBlockEntity extends ApparatusControllerBlockEntit
         }
     }
 
-    private void syncChamberVisual(IncubationPedestalBlockEntity chamber, int embryoStage, ItemStack preview, int yieldPercent, boolean recipeMatched) {
+    private void syncChamberVisual(IncubationPedestalBlockEntity chamber, int embryoStage, ItemStack preview, int yieldUnits, boolean recipeMatched) {
         boolean changed = chamber.syncedEmbryoStage != embryoStage
-                || chamber.syncedYieldPercent != yieldPercent
+                || chamber.syncedYieldUnits != yieldUnits
                 || chamber.syncedRecipeMatched != recipeMatched
                 || !ItemStack.isSameItemSameComponents(chamber.syncedPreviewItem, preview);
         if (changed) {
             chamber.syncedEmbryoStage = embryoStage;
-            chamber.syncedYieldPercent = yieldPercent;
+            chamber.syncedYieldUnits = yieldUnits;
             chamber.syncedRecipeMatched = recipeMatched;
             chamber.syncedPreviewItem = preview.isEmpty() ? ItemStack.EMPTY : preview.copyWithCount(1);
             chamber.setChanged();
@@ -799,17 +821,15 @@ public class IncubationPedestalBlockEntity extends ApparatusControllerBlockEntit
 
     private CachedProfile buildProfile(ApparatusNetwork network) {
         List<IncubationPedestalBlockEntity> towers = new ArrayList<>();
-        SaltVesselBlockEntity saltVessel = null;
-        int saltCount = 0;
-        MercuryVesselBlockEntity mercuryVessel = null;
-        int mercuryCount = 0;
-        Map<SulfurAspect, List<SulfurVesselBlockEntity>> sulfurVesselsByAspect = new EnumMap<>(SulfurAspect.class);
-        List<SulfurRegulatorBlockEntity> regulators = new ArrayList<>();
         List<PelicanVesselBlockEntity> pelicans = new ArrayList<>();
         List<CoagulationMoldBlockEntity> molds = new ArrayList<>();
         List<CollectorBlockEntity> collectors = new ArrayList<>();
+        IncubationSignatureResolver.Parts parts = new IncubationSignatureResolver.Parts(
+                List.of(), List.of(), Map.of(), List.of(), List.of(), List.of());
 
         if (this.level != null) {
+            parts = IncubationSignatureResolver.collect(this.level, network);
+
             List<BlockPos> chamberPositions = new ArrayList<>(network.getControllers().getOrDefault(MACHINE_TYPE.id(), List.of()));
             chamberPositions.sort(Comparator.naturalOrder());
             var heaters = network.getPartsWithRole(ApparatusRole.HEATER);
@@ -819,39 +839,6 @@ public class IncubationPedestalBlockEntity extends ApparatusControllerBlockEntit
                 if (this.level.getBlockEntity(pos) instanceof IncubationPedestalBlockEntity chamber
                         && heaters.contains(pos.below()) && glasses.contains(pos.above())) {
                     towers.add(chamber);
-                }
-            }
-
-            for (BlockPos pos : network.getPartsWithRole(ApparatusRole.SALT_VESSEL).stream().sorted().toList()) {
-                if (this.level.getBlockEntity(pos) instanceof SaltVesselBlockEntity vessel) {
-                    saltCount++;
-                    if (saltVessel == null) {
-                        saltVessel = vessel;
-                    }
-                }
-            }
-
-            for (BlockPos pos : network.getPartsWithRole(ApparatusRole.MERCURY_VESSEL).stream().sorted().toList()) {
-                if (this.level.getBlockEntity(pos) instanceof MercuryVesselBlockEntity vessel) {
-                    mercuryCount++;
-                    if (mercuryVessel == null) {
-                        mercuryVessel = vessel;
-                    }
-                }
-            }
-
-            for (BlockPos pos : network.getPartsWithRole(ApparatusRole.SULFUR_VESSEL).stream().sorted().toList()) {
-                if (this.level.getBlockEntity(pos) instanceof SulfurVesselBlockEntity vessel) {
-                    SulfurAspect locked = vessel.getLocked();
-                    if (locked != null) {
-                        sulfurVesselsByAspect.computeIfAbsent(locked, ignored -> new ArrayList<>()).add(vessel);
-                    }
-                }
-            }
-
-            for (BlockPos pos : network.getPartsWithRole(ApparatusRole.SULFUR_REGULATOR).stream().sorted().toList()) {
-                if (this.level.getBlockEntity(pos) instanceof SulfurRegulatorBlockEntity reg) {
-                    regulators.add(reg);
                 }
             }
 
@@ -876,48 +863,51 @@ public class IncubationPedestalBlockEntity extends ApparatusControllerBlockEntit
             }
         }
 
-        int yieldPercent = IncubationConstants.computeYieldPercent(!pelicans.isEmpty(), !molds.isEmpty());
-        Component configError = null;
-        IncubationSignature signature = null;
+        boolean hasPelican = !pelicans.isEmpty();
+        boolean hasMold = !molds.isEmpty();
+        int refinedYieldUnits = IncubationConstants.computeYieldUnits(hasPelican, hasMold, true);
+        int crudeYieldUnits = IncubationConstants.computeYieldUnits(hasPelican, hasMold, false);
+        IncubationSignatureResolver.Resolution resolution = IncubationSignatureResolver.resolve(parts);
+        Component configError = resolution.configError();
+        IncubationSignature signature = resolution.signature();
         RecipeHolder<SignatureIncubationRecipe> recipe = null;
-
-        if (saltCount > 1) {
-            configError = Component.translatable("theurgy.apparatus.incubation.blocked.too_many_salt_vessels", saltCount);
-        } else if (mercuryCount > 1) {
-            configError = Component.translatable("theurgy.apparatus.incubation.blocked.too_many_mercury_vessels", mercuryCount);
-        } else if (regulators.size() > IncubationConstants.MAX_REGULATORS) {
-            configError = Component.translatable("theurgy.apparatus.incubation.blocked.too_many_regulators",
-                    regulators.size(), IncubationConstants.MAX_REGULATORS);
-        } else if (saltVessel == null || saltVessel.getLocked() == null) {
-            configError = Component.translatable("theurgy.apparatus.incubation.blocked.salt_unset");
-        } else if (mercuryVessel == null || mercuryVessel.getLocked() == null) {
-            configError = Component.translatable("theurgy.apparatus.incubation.blocked.mercury_unset");
-        } else if (regulators.isEmpty()) {
-            configError = Component.translatable("theurgy.apparatus.incubation.blocked.no_regulators");
-        } else {
-            EnumMap<SulfurAspect, Integer> aspects = new EnumMap<>(SulfurAspect.class);
-            for (SulfurRegulatorBlockEntity reg : regulators) {
-                SulfurAspect aspect = reg.getAspect();
-                if (aspect == null) {
-                    configError = Component.translatable("theurgy.apparatus.incubation.blocked.regulator_unset");
-                    break;
-                }
-                if (aspects.put(aspect, reg.getDial()) != null) {
-                    configError = Component.translatable("theurgy.apparatus.incubation.blocked.duplicate_aspect",
-                            Component.translatable(aspect.translationKey()));
-                    break;
-                }
-            }
-            if (configError == null && this.level != null) {
-                SaltDomain salt = saltVessel.getLocked();
-                MercuryTier mercury = mercuryVessel.getLocked();
-                signature = new IncubationSignature(salt, mercury, aspects);
-                recipe = TheurgyRecipeManager.get().getSignatureIncubationRecipe(signature, this.level).orElse(null);
-            }
+        if (configError == null && signature != null && this.level != null) {
+            recipe = TheurgyRecipeManager.get().getSignatureIncubationRecipe(signature, this.level).orElse(null);
         }
 
-        return new CachedProfile(towers, saltVessel, mercuryVessel, sulfurVesselsByAspect, regulators, pelicans, molds, collectors,
-                yieldPercent, configError, signature, recipe);
+        return new CachedProfile(parts, towers, pelicans, molds, collectors,
+                refinedYieldUnits, crudeYieldUnits, hasMold, configError, signature, recipe);
+    }
+
+    /**
+     * @return the yield units a batch on this tower is expected to get: the running job's current yield, or for a
+     * free tower the yield its current heat would grant
+     */
+    public int getExpectedYieldUnits(CachedProfile prof, @Nullable IncubationPedestalBlockEntity tower) {
+        if (tower == null) {
+            return prof.crudeYieldUnits();
+        }
+        AbstractHeaterBlockEntity heater = this.heaterOf(tower);
+        boolean refinedHeat = heater != null && MercuryTierHeating.providesRefinedHeat(heater);
+        IncubationJob job = tower.incubation;
+        if (job != null) {
+            if (!job.done && job.heatTracked && job.refinedHeatHeld && !refinedHeat) {
+                return prof.yieldUnits(false);
+            }
+            return job.yieldUnits;
+        }
+        return prof.yieldUnits(refinedHeat);
+    }
+
+    /**
+     * @return true if a mold is present and the tower currently lacks REFINED heat, so hotter heat would give more
+     */
+    public boolean isMoldOnCrudeHeat(CachedProfile prof, @Nullable IncubationPedestalBlockEntity tower) {
+        if (!prof.hasMold() || tower == null) {
+            return false;
+        }
+        AbstractHeaterBlockEntity heater = this.heaterOf(tower);
+        return heater == null || !MercuryTierHeating.providesRefinedHeat(heater);
     }
 
     public @Nullable Component getBlockerMessage(ApparatusNetwork network) {
@@ -949,32 +939,9 @@ public class IncubationPedestalBlockEntity extends ApparatusControllerBlockEntit
             }
         }
         // Missing ingredient check
-        if (prof.saltVessel != null && prof.saltVessel.getStoredCount() < 1) {
-            return Component.translatable("theurgy.apparatus.incubation.blocked.not_enough",
-                    Component.translatable(prof.signature.salt().translationKey()));
-        }
-        if (prof.mercuryVessel != null && prof.mercuryVessel.getStoredCount() < 1) {
-            return Component.translatable("theurgy.apparatus.incubation.blocked.not_enough",
-                    Component.translatable(prof.signature.mercury().translationKey()));
-        }
-        for (SulfurRegulatorBlockEntity reg : prof.regulators) {
-            SulfurAspect aspect = reg.getAspect();
-            if (aspect == null) {
-                return Component.translatable("theurgy.apparatus.incubation.blocked.regulator_unset");
-            }
-            List<SulfurVesselBlockEntity> vessels = prof.sulfurVesselsByAspect.getOrDefault(aspect, List.of());
-            if (vessels.isEmpty()) {
-                return Component.translatable("theurgy.apparatus.incubation.blocked.no_sulfur_vessel",
-                        Component.translatable(aspect.translationKey()));
-            }
-            int available = 0;
-            for (SulfurVesselBlockEntity vessel : vessels) {
-                available += vessel.getStoredCount();
-            }
-            if (available < reg.getDial()) {
-                return Component.translatable("theurgy.apparatus.incubation.blocked.not_enough",
-                        Component.translatable(aspect.translationKey()));
-            }
+        Component missingMaterial = IncubationSignatureResolver.findMissingMaterial(prof.parts, prof.signature);
+        if (missingMaterial != null) {
+            return missingMaterial;
         }
         // Tier gate check on towers
         MercuryTier requiredTier = prof.signature.mercury();
@@ -1015,7 +982,7 @@ public class IncubationPedestalBlockEntity extends ApparatusControllerBlockEntit
         Identifier itemId = BuiltInRegistries.ITEM.getKey(job.result.getItem());
         int currentRem = this.yieldRemainders.getOrDefault(itemId, 0);
         int baseCount = Math.max(1, job.result.getCount());
-        int wholeItems = (currentRem + job.yieldPercent * baseCount) / 100;
+        int wholeItems = (currentRem + job.yieldUnits * baseCount) / IncubationConstants.YIELD_UNITS_PER_ITEM;
         if (wholeItems <= 0) {
             return true;
         }
@@ -1034,13 +1001,17 @@ public class IncubationPedestalBlockEntity extends ApparatusControllerBlockEntit
             return lines;
         }
 
+        IncubationPedestalBlockEntity reportTower = prof.towers.contains(this) ? this
+                : prof.towers.stream().findFirst().orElse(null);
+        int yieldUnits = master.getExpectedYieldUnits(prof, reportTower);
+        String yieldText = IncubationConstants.formatYieldPercent(yieldUnits);
         if (prof.recipe != null) {
             ItemStack result = prof.recipe.value().getResultItem(this.level.registryAccess());
             lines.add(Component.translatable("theurgy.apparatus.incubation.diagnostic.target",
-                    result.getHoverName(), prof.yieldPercent).withStyle(ChatFormatting.AQUA));
+                    result.getHoverName(), yieldText).withStyle(ChatFormatting.AQUA));
         } else {
             lines.add(Component.translatable("theurgy.apparatus.incubation.diagnostic.no_recipe_yield",
-                    prof.yieldPercent).withStyle(ChatFormatting.GRAY));
+                    yieldText).withStyle(ChatFormatting.GRAY));
         }
 
         Component blocker = master.getBlockerMessage(network);
@@ -1055,6 +1026,9 @@ public class IncubationPedestalBlockEntity extends ApparatusControllerBlockEntit
         if (prof.molds.isEmpty()) {
             lines.add(Component.translatable("theurgy.apparatus.incubation.hint.mold",
                     IncubationConstants.MOLD_YIELD_BONUS_PERCENT).withStyle(ChatFormatting.DARK_GRAY));
+        } else if (master.isMoldOnCrudeHeat(prof, reportTower)) {
+            lines.add(Component.translatable("theurgy.apparatus.incubation.hint.hotter_heat")
+                    .withStyle(ChatFormatting.DARK_GRAY));
         }
         return lines;
     }
@@ -1144,10 +1118,10 @@ public class IncubationPedestalBlockEntity extends ApparatusControllerBlockEntit
             }
         }
         if (!this.yieldRemainders.isEmpty()) {
-            output.store("yieldRemainders", Codec.unboundedMap(Identifier.CODEC, Codec.INT), this.yieldRemainders);
+            output.store("yieldRemaindersUnits", Codec.unboundedMap(Identifier.CODEC, Codec.INT), this.yieldRemainders);
         }
         output.putInt("syncedEmbryoStage", this.syncedEmbryoStage);
-        output.putInt("syncedYieldPercent", this.syncedYieldPercent);
+        output.putInt("syncedYieldUnits", this.syncedYieldUnits);
         output.putBoolean("syncedRecipeMatched", this.syncedRecipeMatched);
         if (!this.syncedPreviewItem.isEmpty()) {
             output.store("syncedPreviewItem", ItemStack.CODEC, this.syncedPreviewItem);
@@ -1192,37 +1166,59 @@ public class IncubationPedestalBlockEntity extends ApparatusControllerBlockEntit
         });
 
         this.yieldRemainders.clear();
-        input.read("yieldRemainders", Codec.unboundedMap(Identifier.CODEC, Codec.INT))
-                .ifPresent(map -> map.forEach((id, val) -> {
-                    if (val != null && val > 0) {
-                        this.yieldRemainders.put(id, val);
-                    }
-                }));
+        var savedRemainderUnits = input.read("yieldRemaindersUnits", Codec.unboundedMap(Identifier.CODEC, Codec.INT));
+        if (savedRemainderUnits.isPresent()) {
+            savedRemainderUnits.get().forEach((id, val) -> {
+                if (id != null && val != null && val > 0) {
+                    this.yieldRemainders.put(id, val);
+                }
+            });
+        } else {
+            // Old save: remainders were whole percent [0..99]; convert to fine units.
+            input.read("yieldRemainders", Codec.unboundedMap(Identifier.CODEC, Codec.INT))
+                    .ifPresent(map -> map.forEach((id, val) -> {
+                        if (id != null && val != null && val > 0) {
+                            this.yieldRemainders.put(id, val * IncubationConstants.YIELD_UNITS_PER_PERCENT);
+                        }
+                    }));
+        }
 
         this.syncedEmbryoStage = input.getIntOr("syncedEmbryoStage", 0);
-        this.syncedYieldPercent = input.getIntOr("syncedYieldPercent", IncubationConstants.BASE_YIELD_PERCENT);
+        int savedSyncedYieldUnits = input.getIntOr("syncedYieldUnits", -1);
+        this.syncedYieldUnits = savedSyncedYieldUnits >= 0
+                ? savedSyncedYieldUnits
+                : input.getIntOr("syncedYieldPercent", IncubationConstants.BASE_YIELD_PERCENT)
+                * IncubationConstants.YIELD_UNITS_PER_PERCENT;
         this.syncedRecipeMatched = input.getBooleanOr("syncedRecipeMatched", false);
         this.syncedPreviewItem = input.read("syncedPreviewItem", ItemStack.CODEC).orElse(ItemStack.EMPTY);
         this.profileDirty = true;
     }
 
     public record CachedProfile(
+            IncubationSignatureResolver.Parts parts,
             List<IncubationPedestalBlockEntity> towers,
-            @Nullable SaltVesselBlockEntity saltVessel,
-            @Nullable MercuryVesselBlockEntity mercuryVessel,
-            Map<SulfurAspect, List<SulfurVesselBlockEntity>> sulfurVesselsByAspect,
-            List<SulfurRegulatorBlockEntity> regulators,
             List<PelicanVesselBlockEntity> pelicans,
             List<CoagulationMoldBlockEntity> molds,
             List<CollectorBlockEntity> collectors,
-            int yieldPercent,
+            int refinedYieldUnits,
+            int crudeYieldUnits,
+            boolean hasMold,
             @Nullable Component configError,
             @Nullable IncubationSignature signature,
             @Nullable RecipeHolder<SignatureIncubationRecipe> recipe
     ) {
         public boolean canStartBatch() {
-            return this.configError == null && this.signature != null && this.recipe != null
-                    && this.saltVessel != null && this.mercuryVessel != null;
+            return this.configError == null && this.signature != null && this.recipe != null;
+        }
+
+        /** Yield in fine units if REFINED heat holds for the whole batch (or the full mold bonus when no mold). */
+        public int yieldUnits(boolean refinedHeat) {
+            return refinedHeat ? this.refinedYieldUnits : this.crudeYieldUnits;
+        }
+
+        /** The full (REFINED heat) expected yield in fine units. */
+        public int yieldUnits() {
+            return this.refinedYieldUnits;
         }
     }
 }

@@ -5,7 +5,7 @@
     "B": "theurgy:brass_ingot",
     "C": "#c:ingots/copper",
     "G": "#c:glass_blocks",
-    "M": "theurgy:mercury_crystal"
+    "M": "theurgy:crude_mercury"
   },
   "pattern": [
     "GMG",

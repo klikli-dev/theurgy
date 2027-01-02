@@ -4,6 +4,7 @@
 
 package com.klikli_dev.theurgy.content.apparatus.multiblock.motion.belt;
 
+import com.klikli_dev.theurgy.content.apparatus.multiblock.axle.AxleBlock;
 import com.klikli_dev.theurgy.content.apparatus.multiblock.motion.MotionConsumer;
 import com.klikli_dev.theurgy.content.apparatus.multiblock.pulley.PulleyBlock;
 import com.klikli_dev.theurgy.content.apparatus.multiblock.pulley.PulleyHost;
@@ -238,6 +239,26 @@ public final class BeltRules {
     }
 
     /**
+     * @return true if both hosts are axles on one straight line with the same axis, so both pulleys sit on one shaft
+     */
+    private static boolean sameAxleLine(LevelReader level, BlockPos first, BlockPos second) {
+        BlockState firstState = level.getBlockState(first);
+        BlockState secondState = level.getBlockState(second);
+        if (!(firstState.getBlock() instanceof AxleBlock) || !(secondState.getBlock() instanceof AxleBlock)) {
+            return false;
+        }
+        if (firstState.getValue(AxleBlock.AXIS) != secondState.getValue(AxleBlock.AXIS)) {
+            return false;
+        }
+        BlockPos delta = second.subtract(first);
+        return switch (firstState.getValue(AxleBlock.AXIS)) {
+            case X -> delta.getY() == 0 && delta.getZ() == 0;
+            case Y -> delta.getX() == 0 && delta.getZ() == 0;
+            case Z -> delta.getX() == 0 && delta.getY() == 0;
+        };
+    }
+
+    /**
      * A belt cannot lean back: seen from each end, the belt must not run towards the host of that end's pulley. Running
      * exactly sideways (perpendicular to the host direction) is allowed.
      *
@@ -285,6 +306,9 @@ public final class BeltRules {
         BlockPos rootHostA = rootHostOf(level, a);
         BlockPos rootHostB = rootHostOf(level, b);
         if (rootHostA != null && rootHostA.equals(rootHostB)) {
+            return Rejection.INVALID_TARGET;
+        }
+        if (rootHostA != null && rootHostB != null && sameAxleLine(level, rootHostA, rootHostB)) {
             return Rejection.INVALID_TARGET;
         }
         boolean consumerA = isConsumerEndpoint(level, a);
@@ -536,7 +560,7 @@ public final class BeltRules {
     public static void onServerTick(ServerTickEvent.Post event) {
         for (ServerLevel level : event.getServer().getAllLevels()) {
             Belts belts = Belts.get(level);
-            if (belts.all().isEmpty() && belts.gearboxes().isEmpty()) {
+            if (belts.all().isEmpty() && belts.relays().isEmpty()) {
                 continue;
             }
             for (Belt belt : belts.takeDirty()) {

@@ -1,0 +1,19 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "key": {
+    "B": "theurgy:brass_ingot",
+    "C": "#c:ingots/copper",
+    "I": "#c:ingots/iron",
+    "P": "theurgy:brass_pipe",
+    "R": "theurgy:crude_mercury"
+  },
+  "pattern": [
+    "BRB",
+    "CPC",
+    "IRI"
+  ],
+  "result": {
+    "id": "theurgy:mercury_selector"
+  }
+}

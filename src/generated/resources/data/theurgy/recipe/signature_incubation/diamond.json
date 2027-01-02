@@ -13,5 +13,8 @@
     "mercury": "sublimated",
     "salt": "crystalline"
   },
+  "target": {
+    "tag": "c:ores/diamond"
+  },
   "time": 200
 }

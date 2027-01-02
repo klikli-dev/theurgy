@@ -86,6 +86,14 @@ public final class MercuryTierHeating {
     }
 
     /**
+     * The single definition of REFINED heat: a mercurial heater, or a heater with powered bellows.
+     * SUBLIMATED heat always satisfies this too because it requires a mercurial heater.
+     */
+    public static boolean providesRefinedHeat(@Nullable AbstractHeaterBlockEntity heater) {
+        return heater != null && (heater instanceof MercurialHeaterBlockEntity || hasPoweredBellows(heater));
+    }
+
+    /**
      * @return true if the heater and its optional apparatus can run work of the given mercury tier right now,
      * without consuming anything
      */
@@ -95,7 +103,7 @@ public final class MercuryTierHeating {
         }
         return switch (tier) {
             case CRUDE -> true;
-            case REFINED -> heater instanceof MercurialHeaterBlockEntity || hasPoweredBellows(heater);
+            case REFINED -> providesRefinedHeat(heater);
             case SUBLIMATED -> heater instanceof MercurialHeaterBlockEntity
                     && findFluxCoilWithFlux(level, towerPos, IncubationConstants.FLUX_COIL_CONSUMPTION_PER_TICK) != null;
         };
@@ -110,7 +118,7 @@ public final class MercuryTierHeating {
             return Component.translatable("theurgy.apparatus.incubation.blocked.cold");
         }
         boolean isMercurial = heater instanceof MercurialHeaterBlockEntity;
-        if (tier == MercuryTier.REFINED && !isMercurial && !hasPoweredBellows(heater)) {
+        if (tier == MercuryTier.REFINED && !providesRefinedHeat(heater)) {
             return Component.translatable("theurgy.apparatus.incubation.blocked.needs_heat_tier",
                     Component.translatable(tier.translationKey()));
         }
@@ -138,7 +146,7 @@ public final class MercuryTierHeating {
         double bellowsPower = heater.getBellowsPower();
         boolean isMercurial = heater instanceof MercurialHeaterBlockEntity;
 
-        if (tier == MercuryTier.REFINED && !isMercurial && !hasPoweredBellows(heater)) {
+        if (tier == MercuryTier.REFINED && !providesRefinedHeat(heater)) {
             setFluxCoilsActive(level, towerPos, false);
             return false;
         }

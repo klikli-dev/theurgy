@@ -62,10 +62,10 @@ public class MercuryCapacitorGameTests {
         helper.setBlock(CAPACITOR_POS, BlockRegistry.MERCURY_CAPACITOR.get());
         helper.setBlock(CATALYST_POS, BlockRegistry.MERCURY_CATALYST.get());
 
-        // Insert mercury shard into catalyst to generate flux
+        // Insert crude mercury into catalyst to generate flux
         helper.runAfterDelay(1, () -> {
             var catalystBE = helper.getBlockEntity(CATALYST_POS, MercuryCatalystBlockEntity.class);
-            catalystBE.inventory.set(0, ItemResource.of(new ItemStack(ItemRegistry.MERCURY_SHARD.get(), 1)), new ItemStack(ItemRegistry.MERCURY_SHARD.get(), 1).getCount());
+            catalystBE.inventory.set(0, ItemResource.of(new ItemStack(ItemRegistry.CRUDE_MERCURY.get(), 1)), new ItemStack(ItemRegistry.CRUDE_MERCURY.get(), 1).getCount());
         });
 
         // Wait for catalyst to generate flux and push to capacitor
@@ -104,10 +104,10 @@ public class MercuryCapacitorGameTests {
                 .defaultBlockState().setValue(BlockStateProperties.ENABLED, false));
         helper.setBlock(CATALYST_POS, BlockRegistry.MERCURY_CATALYST.get());
 
-        // Insert mercury shard into catalyst
+        // Insert crude mercury into catalyst
         helper.runAfterDelay(1, () -> {
             var catalystBE = helper.getBlockEntity(CATALYST_POS, MercuryCatalystBlockEntity.class);
-            catalystBE.inventory.set(0, ItemResource.of(new ItemStack(ItemRegistry.MERCURY_SHARD.get(), 1)), new ItemStack(ItemRegistry.MERCURY_SHARD.get(), 1).getCount());
+            catalystBE.inventory.set(0, ItemResource.of(new ItemStack(ItemRegistry.CRUDE_MERCURY.get(), 1)), new ItemStack(ItemRegistry.CRUDE_MERCURY.get(), 1).getCount());
         });
 
         // Wait for flux to be generated and check that disabled capacitor didn't receive it

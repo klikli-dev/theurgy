@@ -13,5 +13,8 @@
     "mercury": "crude",
     "salt": "metallic"
   },
+  "target": {
+    "tag": "c:ores/zinc"
+  },
   "time": 100
 }

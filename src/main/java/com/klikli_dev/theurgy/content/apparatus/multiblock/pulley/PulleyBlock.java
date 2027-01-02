@@ -4,6 +4,7 @@
 
 package com.klikli_dev.theurgy.content.apparatus.multiblock.pulley;
 
+import com.klikli_dev.theurgy.content.apparatus.multiblock.axle.AxleBlock;
 import com.klikli_dev.theurgy.content.apparatus.multiblock.motion.belt.BeltRules;
 import com.klikli_dev.theurgy.registry.BlockEntityRegistry;
 import net.minecraft.core.BlockPos;
@@ -85,7 +86,9 @@ public class PulleyBlock extends Block implements EntityBlock, PulleyHost {
         if (!level.hasChunkAt(ownHost)) {
             return true;
         }
-        return !(level.getBlockState(ownHost).getBlock() instanceof PulleyBlock);
+        Block hostBlock = level.getBlockState(ownHost).getBlock();
+        //an axle takes one pulley per end, never a stack behind it
+        return !(hostBlock instanceof PulleyBlock) && !(hostBlock instanceof AxleBlock);
     }
 
     /**

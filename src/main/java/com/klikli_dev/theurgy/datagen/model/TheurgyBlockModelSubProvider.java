@@ -21,6 +21,7 @@ import com.klikli_dev.theurgy.content.apparatus.multiblock.collector.CollectorBl
 import com.klikli_dev.theurgy.content.apparatus.multiblock.crystallizer.CrystallizerBlock;
 import com.klikli_dev.theurgy.content.apparatus.multiblock.heater.HeaterBlock;
 import com.klikli_dev.theurgy.content.apparatus.logistics.legacy.LegacyLogisticsRegistry;
+import com.klikli_dev.theurgy.content.apparatus.logisticsconnectionnode.LogisticsConnectionNodeBlock;
 import com.klikli_dev.theurgy.content.apparatus.logisticsfluidconnector.LogisticsFluidConnectorBlock;
 import com.klikli_dev.theurgy.content.apparatus.logisticsitemconnector.LogisticsItemConnectorBlock;
 import com.klikli_dev.theurgy.content.apparatus.logisticsmercuryfluxconnector.LogisticsMercuryFluxConnectorBlock;
@@ -157,6 +158,7 @@ public class TheurgyBlockModelSubProvider {
         this.registerGeoApparatus(blockModels, itemModels, BlockRegistry.HAND_CRANK.get(), woodParticle);
         this.registerGeoApparatus(blockModels, itemModels, BlockRegistry.PUMP.get(), brassParticle);
         this.registerGeoApparatus(blockModels, itemModels, BlockRegistry.PULLEY.get(), brassParticle);
+        this.registerGeoApparatus(blockModels, itemModels, BlockRegistry.AXLE.get(), woodParticle, this.axleDisplay());
         this.registerSingleStateBlock(blockModels, BlockRegistry.GEARBOX.get(), Theurgy.loc("block/gearbox"));
         this.registerParentedItemModel(itemModels, BlockRegistry.GEARBOX.get(), Theurgy.loc("block/gearbox_item"));
         this.registerGeoApparatus(blockModels, itemModels, BlockRegistry.DISTILLATION_CHAMBER.get(), slateParticle);
@@ -167,6 +169,7 @@ public class TheurgyBlockModelSubProvider {
         this.registerGeoApparatus(blockModels, itemModels, BlockRegistry.SAL_AMMONIAC_CONDENSER.get(), brassParticle);
         this.registerGeoApparatus(blockModels, itemModels, BlockRegistry.INCUBATION_PEDESTAL.get(), brassParticle, this.incubationPedestalDisplay());
         this.registerGeoApparatus(blockModels, itemModels, BlockRegistry.INCUBATION_CHAMBER.get(), brassParticle, this.incubationChamberDisplay());
+        this.registerGeoApparatus(blockModels, itemModels, BlockRegistry.DIVINATION_CRADLE.get(), brassParticle, this.heaterDisplay());
         this.registerGeoApparatus(blockModels, itemModels, BlockRegistry.DIGESTION_VESSEL.get(), brassParticle, this.northFacingGeoApparatusDisplay(0F, 0.95F, 0.72F));
         this.registerGeoApparatus(blockModels, itemModels, BlockRegistry.FERMENTER.get(), brassParticle, this.northFacingGeoApparatusDisplay(0F, 1.39F, 0.72F));
         this.registerGeoApparatus(blockModels, itemModels, BlockRegistry.ALUDEL.get(), brassParticle, this.northFacingGeoApparatusDisplay(0F, 1.56F, 0.72F));
@@ -176,6 +179,8 @@ public class TheurgyBlockModelSubProvider {
         this.registerGeoApparatus(blockModels, itemModels, BlockRegistry.MERCURY_VESSEL.get(), brassParticle, this.northFacingGeoApparatusDisplay(0F, 0.79F, 0.705F));
         this.registerGeoApparatus(blockModels, itemModels, BlockRegistry.SULFUR_VESSEL.get(), brassParticle, this.northFacingGeoApparatusDisplay(0F, 0.72F, 0.705F));
         this.registerGeoApparatus(blockModels, itemModels, BlockRegistry.SULFUR_REGULATOR.get(), brassParticle, this.sulfurRegulatorDisplay(), true);
+        this.registerGeoApparatus(blockModels, itemModels, BlockRegistry.SALT_SELECTOR.get(), brassParticle, this.selectorDisplay(), true);
+        this.registerGeoApparatus(blockModels, itemModels, BlockRegistry.MERCURY_SELECTOR.get(), brassParticle, this.selectorDisplay(), true);
         this.registerGeoApparatus(blockModels, itemModels, BlockRegistry.COAGULATION_MOLD.get(), slateParticle);
         this.registerGeoApparatus(blockModels, itemModels, BlockRegistry.FLUX_COIL.get(), brassParticle);
         this.registerGeoApparatus(blockModels, itemModels, BlockRegistry.CENTRIFUGE_MOTOR.get(), brassParticle);
@@ -575,31 +580,22 @@ public class TheurgyBlockModelSubProvider {
         this.registerLegacyLogisticsConnectorBlock(blockModels, LegacyLogisticsRegistry.LEGACY_LOGISTICS_FLUID_INSERTER.get(), fluidPutsIn);
         this.registerLegacyLogisticsConnectorBlock(blockModels, LegacyLogisticsRegistry.LEGACY_LOGISTICS_FLUID_EXTRACTOR.get(), fluidTakesOut);
 
-        Identifier fluxModel = Theurgy.loc("block/logistics_mercury_flux_connector");
-        Identifier fluxActiveModel = Theurgy.loc("block/logistics_mercury_flux_connector_active");
-        MultiPartGenerator fluxGenerator = MultiPartGenerator.multiPart(BlockRegistry.LOGISTICS_MERCURY_FLUX_CONNECTOR.get());
-        for (Direction direction : Direction.values()) {
-            Rotation rotation = this.connectorRotation(direction);
-            fluxGenerator = fluxGenerator.with(
-                    BlockModelGenerators.condition()
-                            .term(BlockStateProperties.FACING, direction)
-                            .term(LogisticsMercuryFluxConnectorBlock.ACTIVE, false),
-                    BlockModelGenerators.variant(this.variant(fluxModel, rotation.xDegrees, rotation.yDegrees, false))
-            );
-            fluxGenerator = fluxGenerator.with(
-                    BlockModelGenerators.condition()
-                            .term(BlockStateProperties.FACING, direction)
-                            .term(LogisticsMercuryFluxConnectorBlock.ACTIVE, true),
-                    BlockModelGenerators.variant(this.variant(fluxActiveModel, rotation.xDegrees, rotation.yDegrees, false))
-            );
-        }
-        blockModels.blockStateOutput.accept(fluxGenerator);
+        Identifier fluxBlock = BlockRegistry.LOGISTICS_MERCURY_FLUX_CONNECTOR.getId().withPrefix("block/");
+        Identifier logisticsParticle = Theurgy.loc("block/logistics_connector");
+        this.emitParticleModel(blockModels.modelOutput, fluxBlock, logisticsParticle);
+        this.registerSingleStateBlock(blockModels, BlockRegistry.LOGISTICS_MERCURY_FLUX_CONNECTOR.get(), fluxBlock);
 
         Identifier terminalPart = Theurgy.loc("item/logistics_connector_terminal_part");
         this.emitParentModel(itemModels.modelOutput, terminalPart, Theurgy.loc("block/logistics_connector_terminal_static_front"), Map.of(), this.logisticsConnectorDisplay());
         this.registerLogisticsCompositeItem(itemModels, BlockRegistry.LOGISTICS_ITEM_CONNECTOR.get(), "logistics_item_connector_part", itemPutsIn, terminalPart);
         this.registerLogisticsCompositeItem(itemModels, BlockRegistry.LOGISTICS_FLUID_CONNECTOR.get(), "logistics_fluid_connector_part", fluidPutsIn, terminalPart);
-        this.registerLogisticsCompositeItem(itemModels, BlockRegistry.LOGISTICS_MERCURY_FLUX_CONNECTOR.get(), "logistics_mercury_flux_connector_part", fluxModel, terminalPart);
+
+        Block fluxConnector = BlockRegistry.LOGISTICS_MERCURY_FLUX_CONNECTOR.get();
+        this.emitBuiltinEntityModel(itemModels.modelOutput, this.itemModel(fluxConnector), logisticsParticle, this.logisticsConnectorDisplay());
+        itemModels.itemModelOutput.accept(fluxConnector.asItem(), ItemModelUtils.composite(
+                ItemModelUtils.specialModel(this.itemModel(fluxConnector), new GeckolibItemSpecialRenderer.Unbaked()),
+                ItemModelUtils.plainModel(terminalPart)
+        ));
     }
 
     private void registerLogisticsConnectorBlock(BlockModelGenerators blockModels, Block block,
@@ -694,15 +690,12 @@ public class TheurgyBlockModelSubProvider {
     }
 
     private void registerLogisticsNode(BlockModelGenerators blockModels, ItemModelGenerators itemModels) {
-        Identifier model = this.blockModel(BlockRegistry.LOGISTICS_CONNECTION_NODE.get());
-        MultiPartGenerator generator = MultiPartGenerator.multiPart(BlockRegistry.LOGISTICS_CONNECTION_NODE.get());
-        for (Direction direction : Direction.values()) {
-            Rotation rotation = this.connectorRotation(direction);
-            generator = this.addFacingVariant(generator, BlockStateProperties.FACING, direction, model, rotation.xDegrees, rotation.yDegrees, false);
-        }
-        blockModels.blockStateOutput.accept(generator);
-
-        this.registerParentedItemModel(itemModels, BlockRegistry.LOGISTICS_CONNECTION_NODE.get(), model, this.logisticsConnectorDisplay(3.60f, 1.0f));
+        Block node = BlockRegistry.LOGISTICS_CONNECTION_NODE.get();
+        Identifier model = this.blockModel(node);
+        Identifier particle = Theurgy.loc("block/logistics_connector");
+        this.emitParticleModel(blockModels.modelOutput, model, particle);
+        this.registerSingleStateBlock(blockModels, node, model);
+        this.registerGeckolibItem(itemModels, node, particle, this.logisticsConnectorDisplay(3.60f, 1.0f));
     }
 
     private Rotation connectorRotation(Direction direction) {
@@ -889,6 +882,20 @@ public class TheurgyBlockModelSubProvider {
      * geo apparatus display). Their front (the hearth) faces north, so the yaw is turned by 180 degrees
      * compared to the collector, which has no front feature. The crystallizer uses it as well, to show its sign.
      */
+    /**
+     * Pulley display values, with a larger GUI scale because the axle model is slim.
+     */
+    private JsonObject axleDisplay() {
+        JsonObject display = new JsonObject();
+        display.add("gui", displayTransform(30, 45, 0, 0, 0, 0, 0.75f));
+        display.add("ground", displayTransform(0, 0, 0, 0, 3, 0, 0.25f));
+        display.add("head", displayTransform(0, 180, 0, 0, 0, 0, 1.0f));
+        display.add("fixed", displayTransform(0, 180, 0, 0, 0, 0, 0.5f));
+        display.add("thirdperson_righthand", displayTransform(75, 315, 0, 0, 2.5f, 0, 0.375f));
+        display.add("firstperson_righthand", displayTransform(0, 315, 0, 0, 0, 0, 0.4f));
+        return display;
+    }
+
     private JsonObject heaterDisplay() {
         JsonObject display = new JsonObject();
         display.add("gui", displayTransform(30, 225, 0, 0, 0, 0, 0.625f));
@@ -999,6 +1006,18 @@ public class TheurgyBlockModelSubProvider {
         display.add("fixed", displayTransform(0, 0, 0, 0, 0, 5, 1.0f));
         display.add("thirdperson_righthand", displayTransform(0, 180, 0, 0, 3, -1.75f, 0.55f));
         display.add("firstperson_righthand", displayTransform(0, 90, -25, 4.53f, 3.2f, 1.13f, 0.68f));
+        return display;
+    }
+
+    /**
+     * Selector item display: the 8 px frame is centred, so gui/fixed use a larger scale (12 of 16 px, 2 px margin).
+     * Head and hand keep the regulator display values as a starting point.
+     */
+    private JsonObject selectorDisplay() {
+        JsonObject display = this.sulfurRegulatorDisplay();
+        display.add("gui", displayTransform(0, 180, 0, 0, 0, -5.3f, 1.5f));
+        display.add("ground", displayTransform(0, 180, 0, 0, 2, -2.7f, 0.75f));
+        display.add("fixed", displayTransform(0, 0, 0, 0, 0, 5.3f, 1.5f));
         return display;
     }
 

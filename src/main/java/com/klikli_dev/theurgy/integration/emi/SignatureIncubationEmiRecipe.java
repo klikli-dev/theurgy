@@ -91,7 +91,9 @@ public class SignatureIncubationEmiRecipe implements EmiRecipe {
                 EmiStack.of(ItemRegistry.SALT_VESSEL.get()),
                 EmiStack.of(ItemRegistry.MERCURY_VESSEL.get()),
                 EmiStack.of(ItemRegistry.SULFUR_VESSEL.get()),
-                EmiStack.of(ItemRegistry.SULFUR_REGULATOR.get())
+                EmiStack.of(ItemRegistry.SULFUR_REGULATOR.get()),
+                EmiStack.of(ItemRegistry.SALT_SELECTOR.get()),
+                EmiStack.of(ItemRegistry.MERCURY_SELECTOR.get())
         );
     }
 

@@ -2,7 +2,7 @@
   "type": "minecraft:crafting_shaped",
   "category": "misc",
   "key": {
-    "M": "#theurgy:alchemical_mercuries",
+    "M": "#theurgy:principle_mercuries",
     "S": "#c:stones",
     "c": "#c:ingots/copper"
   },

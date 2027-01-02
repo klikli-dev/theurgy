@@ -22,7 +22,7 @@ public final class CatalysationConstants {
 
     /**
      * Fallback base conversion time in ticks for diagnostics and grinder timing when no recipe matches.
-     * Derived from the default shard recipe (800 flux at the legacy 20 flux/tick).
+     * Derived from the default crude mercury recipe (800 flux at the legacy 20 flux/tick).
      */
     public static final int DEFAULT_RECIPE_TICKS = 40;
 

@@ -9,16 +9,27 @@ import com.klikli_dev.theurgy.content.apparatus.multiblock.ApparatusControllerBl
 import com.klikli_dev.theurgy.content.apparatus.multiblock.ApparatusNetwork;
 import com.klikli_dev.theurgy.content.apparatus.multiblock.ApparatusRole;
 import com.klikli_dev.theurgy.content.apparatus.multiblock.bellows.BellowsBlock;
+import com.klikli_dev.theurgy.content.apparatus.multiblock.bellows.BellowsBlockEntity;
 import com.klikli_dev.theurgy.content.apparatus.multiblock.crucible.CrucibleBlockEntity;
+import com.klikli_dev.theurgy.content.apparatus.multiblock.crucible.CrucibleHeatLevel;
+import com.klikli_dev.theurgy.content.apparatus.multiblock.crucible.SmeltingAid;
 import com.klikli_dev.theurgy.content.apparatus.multiblock.grinder.GrinderBlock;
 import com.klikli_dev.theurgy.content.apparatus.multiblock.grinder.GrinderBlockEntity;
 import com.klikli_dev.theurgy.content.apparatus.multiblock.handcrank.HandCrankBlock;
 import com.klikli_dev.theurgy.content.apparatus.multiblock.handcrank.HandCrankBlockEntity;
 import com.klikli_dev.theurgy.content.apparatus.multiblock.heater.HeaterBlockEntity;
+import com.klikli_dev.theurgy.content.apparatus.multiblock.heater.MercurialHeaterBlockEntity;
+import com.klikli_dev.theurgy.content.apparatus.multiblock.hud.ApparatusHud;
 import com.klikli_dev.theurgy.content.apparatus.multiblock.hud.ApparatusHudSnapshot;
+import com.klikli_dev.theurgy.content.apparatus.multiblock.incubation.FluxCoilBlock;
+import com.klikli_dev.theurgy.content.apparatus.multiblock.incubation.FluxCoilBlockEntity;
 import com.klikli_dev.theurgy.content.apparatus.multiblock.incubation.IncubationConstants;
+import com.klikli_dev.theurgy.content.apparatus.multiblock.incubation.MercuryVesselBlockEntity;
+import com.klikli_dev.theurgy.content.apparatus.multiblock.incubation.PrincipleStorageBlockEntity;
+import com.klikli_dev.theurgy.content.apparatus.multiblock.incubation.SaltVesselBlockEntity;
 import com.klikli_dev.theurgy.content.apparatus.multiblock.motion.MotionConstants;
 import com.klikli_dev.theurgy.content.apparatus.multiblock.motion.MotionContext;
+import com.klikli_dev.theurgy.content.apparatus.multiblock.pipe.ApparatusPipe;
 import com.klikli_dev.theurgy.content.apparatus.multiblock.pulley.PulleyBlock;
 import com.klikli_dev.theurgy.content.apparatus.multiblock.pump.PumpBlock;
 import com.klikli_dev.theurgy.content.apparatus.multiblock.pump.PumpBlockEntity;
@@ -28,11 +39,15 @@ import com.klikli_dev.theurgy.content.principle.SulfurAspect;
 import com.klikli_dev.theurgy.content.recipe.CrucibleRecipe;
 import com.klikli_dev.theurgy.content.recipe.SignatureIncubationRecipe;
 import com.klikli_dev.theurgy.content.recipe.SulfurExtractionRecipe;
+import com.klikli_dev.theurgy.content.storage.MonitoredItemStackHandler;
 import com.klikli_dev.theurgy.recipe.TheurgyRecipeManager;
 import com.klikli_dev.theurgy.registry.BlockRegistry;
+import com.klikli_dev.theurgy.registry.CapabilityRegistry;
+import com.klikli_dev.theurgy.registry.DataComponentRegistry;
 import com.klikli_dev.theurgy.registry.FluidRegistry;
 import com.klikli_dev.theurgy.registry.ItemRegistry;
 import com.klikli_dev.theurgy.registry.RecipeTypeRegistry;
+import com.klikli_dev.theurgy.registry.SaltRegistry;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.registries.BuiltInRegistries;
@@ -41,28 +56,46 @@ import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.contents.TranslatableContents;
 import net.minecraft.resources.Identifier;
+import net.minecraft.server.level.ServerLevel;
 import net.minecraft.util.ProblemReporter;
+import net.minecraft.world.InteractionHand;
+import net.minecraft.world.InteractionResult;
+import net.minecraft.world.entity.item.ItemEntity;
+import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
+import net.minecraft.world.item.context.UseOnContext;
 import net.minecraft.world.item.crafting.CraftingInput;
 import net.minecraft.world.item.crafting.Ingredient;
 import net.minecraft.world.item.crafting.RecipeHolder;
 import net.minecraft.world.item.crafting.RecipeType;
 import net.minecraft.world.item.crafting.display.SlotDisplay;
+import net.minecraft.world.level.GameType;
 import net.minecraft.world.level.Level;
+import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.CampfireBlock;
 import net.minecraft.world.level.block.entity.HopperBlockEntity;
+import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.storage.TagValueInput;
+import net.minecraft.world.level.storage.TagValueOutput;
+import net.minecraft.world.level.storage.ValueOutput;
+import net.minecraft.world.phys.AABB;
+import net.minecraft.world.phys.BlockHitResult;
+import net.minecraft.world.phys.Vec3;
 import net.neoforged.neoforge.fluids.FluidStack;
 import net.neoforged.neoforge.transfer.item.ItemResource;
 import net.neoforged.neoforge.transfer.item.ItemUtil;
+import net.neoforged.neoforge.transfer.transaction.Transaction;
+
+import org.jetbrains.annotations.Nullable;
 
 import java.lang.reflect.Field;
 import java.util.Collection;
 import java.util.HashSet;
 import java.util.List;
+import java.util.Map;
 import java.util.Set;
 
 import static com.klikli_dev.theurgy.gametest.MotionTestSupport.belt;
@@ -79,13 +112,27 @@ public final class CrucibleGameTests {
     private static final BlockPos PIPE_POS = new BlockPos(2, 2, 2);
     private static final BlockPos GRINDER_POS = new BlockPos(3, 2, 2);
     private static final BlockPos CRANK_POS = new BlockPos(3, 2, 3);
+    private static final int HEATER_TEST_FUEL = 64;
 
     private CrucibleGameTests() {
     }
 
+    private static void placeHeater(GameTestHelper helper, BlockPos heaterPos, int fuelCount) {
+        helper.setBlock(heaterPos, BlockRegistry.HEATER.get());
+        HeaterBlockEntity heater = helper.getBlockEntity(heaterPos, HeaterBlockEntity.class);
+        heater.fuel.set(0, ItemResource.of(new ItemStack(Items.COAL)), fuelCount);
+    }
+
+    private static void buildHeatedCrucibleAt(GameTestHelper helper, BlockPos cruciblePos) {
+        placeHeater(helper, cruciblePos.below(), HEATER_TEST_FUEL);
+        helper.setBlock(cruciblePos, BlockRegistry.CRUCIBLE.get());
+    }
+
+    /**
+     * Plain CRUDE Heater below the Crucible: the reference 150% unground / 200% ground yields used by the older tests.
+     */
     private static void buildHeatedCrucible(GameTestHelper helper) {
-        helper.setBlock(CRUCIBLE_POS.below(), Blocks.CAMPFIRE.defaultBlockState().setValue(CampfireBlock.LIT, true));
-        helper.setBlock(CRUCIBLE_POS, BlockRegistry.CRUCIBLE.get());
+        buildHeatedCrucibleAt(helper, CRUCIBLE_POS);
     }
 
     private static void buildPipedGrinder(GameTestHelper helper, boolean withCrank) {
@@ -102,8 +149,7 @@ public final class CrucibleGameTests {
         BlockPos secondCrucible = new BlockPos(5, 2, 2);
         BlockPos secondPipe = new BlockPos(4, 2, 2);
         buildHeatedCrucible(helper);
-        helper.setBlock(secondCrucible.below(), Blocks.CAMPFIRE.defaultBlockState().setValue(CampfireBlock.LIT, true));
-        helper.setBlock(secondCrucible, BlockRegistry.CRUCIBLE.get());
+        buildHeatedCrucibleAt(helper, secondCrucible);
         helper.setBlock(GRINDER_POS, BlockRegistry.GRINDER.get().defaultBlockState()
                 .setValue(GrinderBlock.FACING, Direction.NORTH));
         helper.setBlock(CRANK_POS, BlockRegistry.HAND_CRANK.get().defaultBlockState()
@@ -115,7 +161,7 @@ public final class CrucibleGameTests {
     public static void crucibleRefinesRawOreAt150Yield(GameTestHelper helper) {
         BlockPos heatPos = new BlockPos(2, 1, 2);
         BlockPos cruciblePos = new BlockPos(2, 2, 2);
-        helper.setBlock(heatPos, Blocks.CAMPFIRE.defaultBlockState().setValue(CampfireBlock.LIT, true));
+        placeHeater(helper, heatPos, HEATER_TEST_FUEL);
         helper.setBlock(cruciblePos, BlockRegistry.CRUCIBLE.get());
 
         CrucibleBlockEntity crucible = helper.getBlockEntity(cruciblePos, CrucibleBlockEntity.class);
@@ -227,8 +273,7 @@ public final class CrucibleGameTests {
                 "Crafting table must no longer have a copper + zinc -> brass recipe");
 
         BlockPos cruciblePos = new BlockPos(2, 2, 2);
-        helper.setBlock(cruciblePos.below(), Blocks.CAMPFIRE.defaultBlockState().setValue(CampfireBlock.LIT, true));
-        helper.setBlock(cruciblePos, BlockRegistry.CRUCIBLE.get());
+        buildHeatedCrucibleAt(helper, cruciblePos);
         CrucibleBlockEntity crucible = helper.getBlockEntity(cruciblePos, CrucibleBlockEntity.class);
         crucible.input.set(0, ItemResource.of(new ItemStack(Items.COPPER_INGOT)), 1);
         crucible.input.set(1, ItemResource.of(new ItemStack(ItemRegistry.ZINC_INGOT.get())), 1);
@@ -324,8 +369,7 @@ public final class CrucibleGameTests {
         BlockPos pipePos = new BlockPos(2, 2, 6);
         BlockPos tankPos = new BlockPos(1, 2, 6);
 
-        helper.setBlock(cruciblePos.below(), Blocks.CAMPFIRE.defaultBlockState().setValue(CampfireBlock.LIT, true));
-        helper.setBlock(cruciblePos, BlockRegistry.CRUCIBLE.get());
+        buildHeatedCrucibleAt(helper, cruciblePos);
         helper.setBlock(grinderPos, BlockRegistry.GRINDER.get().defaultBlockState()
                 .setValue(GrinderBlock.FACING, Direction.NORTH));
         helper.setBlock(PIPE_POS, BlockRegistry.BRASS_PIPE.get());
@@ -436,8 +480,7 @@ public final class CrucibleGameTests {
 
     public static void crucibleWorksStandaloneWithoutPipe(GameTestHelper helper) {
         BlockPos cruciblePos = new BlockPos(2, 2, 2);
-        helper.setBlock(cruciblePos.below(), Blocks.CAMPFIRE.defaultBlockState().setValue(CampfireBlock.LIT, true));
-        helper.setBlock(cruciblePos, BlockRegistry.CRUCIBLE.get());
+        buildHeatedCrucibleAt(helper, cruciblePos);
         CrucibleBlockEntity crucible = helper.getBlockEntity(cruciblePos, CrucibleBlockEntity.class);
         crucible.tickServer();
 
@@ -469,8 +512,7 @@ public final class CrucibleGameTests {
         BlockPos grinderPos = cruciblePos.above();
         BlockPos crankPos = grinderPos.south();
 
-        helper.setBlock(cruciblePos.below(), Blocks.CAMPFIRE.defaultBlockState().setValue(CampfireBlock.LIT, true));
-        helper.setBlock(cruciblePos, BlockRegistry.CRUCIBLE.get());
+        buildHeatedCrucibleAt(helper, cruciblePos);
         helper.setBlock(grinderPos, BlockRegistry.GRINDER.get().defaultBlockState()
                 .setValue(GrinderBlock.FACING, Direction.NORTH));
         helper.setBlock(crankPos, BlockRegistry.HAND_CRANK.get().defaultBlockState()
@@ -906,8 +948,7 @@ public final class CrucibleGameTests {
     }
 
     private static void buildHeatedPipedGrinder(GameTestHelper helper, BlockPos cruciblePos, BlockPos pipePos, BlockPos grinderPos) {
-        helper.setBlock(cruciblePos.below(), Blocks.CAMPFIRE.defaultBlockState().setValue(CampfireBlock.LIT, true));
-        helper.setBlock(cruciblePos, BlockRegistry.CRUCIBLE.get());
+        buildHeatedCrucibleAt(helper, cruciblePos);
         helper.setBlock(grinderPos, BlockRegistry.GRINDER.get().defaultBlockState()
                 .setValue(GrinderBlock.FACING, Direction.NORTH));
         helper.setBlock(pipePos, BlockRegistry.BRASS_PIPE.get());
@@ -1119,10 +1160,13 @@ public final class CrucibleGameTests {
         assertRawYieldFourTimes(helper, sulfurRecipes, sigRecipes, Items.RAW_GOLD, Items.GOLD_INGOT);
         assertRawYieldFourTimes(helper, sulfurRecipes, sigRecipes, ItemRegistry.RAW_ZINC.get(), ItemRegistry.ZINC_INGOT.get());
 
-        // Verify incubation yield tiers: 50% (2 ingots), 75% (3 ingots), 100% (4 ingots).
-        helper.assertTrue(IncubationConstants.computeYieldPercent(false, false) == 50, "Basic incubation must be 50%");
-        helper.assertTrue(IncubationConstants.computeYieldPercent(true, false) == 75, "+Pelican incubation must be 75%");
-        helper.assertTrue(IncubationConstants.computeYieldPercent(true, true) == 100, "+Pelican+Mold incubation must be 100%");
+        // Verify incubation yield tiers: 50% (2 ingots), 75% (3 ingots), 100% (4 ingots), and 87.5 % with a crude mold.
+        helper.assertTrue(IncubationConstants.computeYieldUnits(false, false, false) == 400, "Basic incubation must be 50%");
+        helper.assertTrue(IncubationConstants.computeYieldUnits(true, false, false) == 600, "+Pelican incubation must be 75%");
+        helper.assertTrue(IncubationConstants.computeYieldUnits(true, true, true) == 800, "+Pelican+Mold on REFINED heat must be 100%");
+        helper.assertTrue(IncubationConstants.computeYieldUnits(true, true, false) == 700, "+Pelican+Mold on CRUDE heat must be 87.5%");
+        helper.assertTrue(IncubationConstants.computeYieldUnits(false, true, true) == 600, "Mold alone on REFINED heat must be 75%");
+        helper.assertTrue(IncubationConstants.computeYieldUnits(false, true, false) == 500, "Mold alone on CRUDE heat must be 62.5%");
 
         // Verify cheap sulfur sources are quartered.
         assertCheapSulfur(helper, sulfurRecipes, new ItemStack(Items.STONE), 4, ItemRegistry.FIXATIVE_SULFUR.get(), 1);
@@ -1243,5 +1287,936 @@ public final class CrucibleGameTests {
         List<ItemStack> outs = ext.getResultItems(access);
         helper.assertTrue(outs.size() == 1 && outs.getFirst().is(expectedOut) && outs.getFirst().getCount() == expectedOutCount,
                 "Expected " + expectedOutCount + "x " + expectedOut + " for " + input + ", got " + outs);
+    }
+
+    // --- Crucible smelting aids, heat levels and leftover survival ---
+
+    private static BlockPos saltVesselPos(BlockPos cruciblePos, boolean vesselsOnEast) {
+        BlockPos branchNorth = cruciblePos.east().north();
+        return vesselsOnEast ? branchNorth.east() : branchNorth.west();
+    }
+
+    private static BlockPos mercuryVesselPos(BlockPos cruciblePos, boolean vesselsOnEast) {
+        BlockPos branchSouth = cruciblePos.east().south();
+        return vesselsOnEast ? branchSouth.east() : branchSouth.west();
+    }
+
+    private static void placeVesselSetup(GameTestHelper helper, BlockPos cruciblePos, boolean vesselsOnEast,
+                                         @Nullable Item saltItem, int saltCount, @Nullable Item mercuryItem, int mercuryCount) {
+        BlockPos trunk = cruciblePos.east();
+        if (!(helper.getBlockState(trunk).getBlock() instanceof ApparatusPipe)) {
+            helper.setBlock(trunk, BlockRegistry.BRASS_PIPE.get());
+        }
+        BlockPos branchNorth = trunk.north();
+        BlockPos branchSouth = trunk.south();
+        if (!(helper.getBlockState(branchNorth).getBlock() instanceof ApparatusPipe)) {
+            helper.setBlock(branchNorth, BlockRegistry.BRASS_PIPE.get());
+        }
+        if (!(helper.getBlockState(branchSouth).getBlock() instanceof ApparatusPipe)) {
+            helper.setBlock(branchSouth, BlockRegistry.BRASS_PIPE.get());
+        }
+        if (saltCount > 0 && saltItem != null) {
+            BlockPos saltPos = saltVesselPos(cruciblePos, vesselsOnEast);
+            helper.setBlock(saltPos, BlockRegistry.SALT_VESSEL.get());
+            SaltVesselBlockEntity salt = helper.getBlockEntity(saltPos, SaltVesselBlockEntity.class);
+            salt.insertFromPlayer(new ItemStack(saltItem, saltCount));
+        }
+        if (mercuryCount > 0 && mercuryItem != null) {
+            BlockPos mercuryPos = mercuryVesselPos(cruciblePos, vesselsOnEast);
+            helper.setBlock(mercuryPos, BlockRegistry.MERCURY_VESSEL.get());
+            MercuryVesselBlockEntity mercury = helper.getBlockEntity(mercuryPos, MercuryVesselBlockEntity.class);
+            mercury.insertFromPlayer(new ItemStack(mercuryItem, mercuryCount));
+        }
+    }
+
+    private static void placeAidVessels(GameTestHelper helper, BlockPos cruciblePos, boolean vesselsOnEast,
+                                        int saltCount, int mercuryCount) {
+        placeVesselSetup(helper, cruciblePos, vesselsOnEast, ItemRegistry.METALLIC_SALT.get(), saltCount,
+                ItemRegistry.CRUDE_MERCURY.get(), mercuryCount);
+    }
+
+    private static int storedCount(GameTestHelper helper, BlockPos relativePos) {
+        if (helper.getLevel().getBlockEntity(helper.absolutePos(relativePos)) instanceof PrincipleStorageBlockEntity<?> storage) {
+            return storage.getStoredCount();
+        }
+        return 0;
+    }
+
+    private static void clearSetup(GameTestHelper helper, BlockPos pos) {
+        for (BlockPos p : List.of(pos, pos.below(), pos.below(2), pos.north(), pos.south(),
+                pos.east(), pos.east().north(), pos.east().south(),
+                pos.east().north().east(), pos.east().north().west(),
+                pos.east().south().east(), pos.east().south().west(),
+                pos.below().east())) {
+            helper.setBlock(p, Blocks.AIR);
+        }
+    }
+
+    private static void setFireHeat(GameTestHelper helper, BlockPos cruciblePos, boolean soul) {
+        helper.setBlock(cruciblePos.below(2), soul ? Blocks.SOUL_SOIL : Blocks.NETHERRACK);
+        helper.setBlock(cruciblePos.below(), soul ? Blocks.SOUL_FIRE : Blocks.FIRE);
+    }
+
+    private static void setCampfireHeat(GameTestHelper helper, BlockPos cruciblePos, boolean soul) {
+        Block campfire = soul ? Blocks.SOUL_CAMPFIRE : Blocks.CAMPFIRE;
+        helper.setBlock(cruciblePos.below(), campfire.defaultBlockState().setValue(CampfireBlock.LIT, true));
+    }
+
+    private static void setLavaHeat(GameTestHelper helper, BlockPos cruciblePos, boolean cauldron) {
+        helper.setBlock(cruciblePos.below(), cauldron ? Blocks.LAVA_CAULDRON.defaultBlockState() : Blocks.LAVA.defaultBlockState());
+    }
+
+    private static void setCrudeHeaterHeat(GameTestHelper helper, BlockPos cruciblePos) {
+        placeHeater(helper, cruciblePos.below(), HEATER_TEST_FUEL);
+    }
+
+    private static void setRefinedHeaterHeat(GameTestHelper helper, BlockPos cruciblePos) {
+        placeHeater(helper, cruciblePos.below(), HEATER_TEST_FUEL);
+        BlockPos bellowsPos = cruciblePos.below().east();
+        helper.setBlock(bellowsPos, BlockRegistry.BELLOWS.get().defaultBlockState().setValue(BellowsBlock.FACING, Direction.WEST));
+        helper.getBlockEntity(bellowsPos, BellowsBlockEntity.class).setMotionRatio(1.0);
+    }
+
+    private static void setMercurialRefinedHeat(GameTestHelper helper, BlockPos cruciblePos) {
+        helper.setBlock(cruciblePos.below(), BlockRegistry.MERCURIAL_HEATER.get());
+        helper.getBlockEntity(cruciblePos.below(), MercurialHeaterBlockEntity.class).mercuryFlux.set(1000);
+    }
+
+    private static void setSublimatedHeat(GameTestHelper helper, BlockPos cruciblePos) {
+        setMercurialRefinedHeat(helper, cruciblePos);
+        BlockPos coilPos = cruciblePos.north();
+        helper.setBlock(coilPos, BlockRegistry.FLUX_COIL.get().defaultBlockState().setValue(FluxCoilBlock.FACING, Direction.SOUTH));
+        helper.getBlockEntity(coilPos, FluxCoilBlockEntity.class).mercuryFlux.set(1000);
+    }
+
+    private static void setHeatByIndex(GameTestHelper helper, BlockPos pos, int heatIndex) {
+        switch (heatIndex) {
+            case 0 -> setCampfireHeat(helper, pos, false);
+            case 1 -> setLavaHeat(helper, pos, false);
+            case 2 -> setCrudeHeaterHeat(helper, pos);
+            case 3 -> setRefinedHeaterHeat(helper, pos);
+            case 4 -> setSublimatedHeat(helper, pos);
+            default -> throw new IllegalArgumentException("Unknown heat index " + heatIndex);
+        }
+    }
+
+    private static void assertOreResult(GameTestHelper helper, CrucibleBlockEntity crucible, int expectedYield,
+                                        String label) {
+        ItemStack out = ItemUtil.getStack(crucible.output, 0);
+        int expectedCount = expectedYield / 100;
+        int expectedRem = expectedYield % 100;
+        Identifier ironId = BuiltInRegistries.ITEM.getKey(Items.IRON_INGOT);
+        helper.assertTrue(out.is(Items.IRON_INGOT) && out.getCount() == expectedCount,
+                label + ": expected " + expectedCount + " iron ingot(s) at " + expectedYield + "%, got " + out);
+        helper.assertTrue(crucible.getYieldRemainder(ironId) == expectedRem,
+                label + ": expected " + expectedRem + "% remainder at " + expectedYield + "%, got "
+                        + crucible.getYieldRemainder(ironId));
+    }
+
+    private static void runSingleOre(GameTestHelper helper, BlockPos pos, int expectedYield, boolean ground,
+                                     String label) {
+        helper.setBlock(pos, BlockRegistry.CRUCIBLE.get());
+        CrucibleBlockEntity crucible = helper.getBlockEntity(pos, CrucibleBlockEntity.class);
+        if (ground) {
+            crucible.groundInput.set(0, ItemResource.of(new ItemStack(Items.RAW_IRON)), 1);
+        } else {
+            crucible.input.set(0, ItemResource.of(new ItemStack(Items.RAW_IRON)), 1);
+        }
+        tickCrucible(crucible, CrucibleRecipe.DEFAULT_TIME);
+        assertOreResult(helper, crucible, expectedYield, label);
+    }
+
+    private static void assertExactSeries(GameTestHelper helper, BlockPos pos, int heatIndex, int yieldPercent,
+                                          int[] expectedTotals) {
+        setHeatByIndex(helper, pos, heatIndex);
+        helper.setBlock(pos, BlockRegistry.CRUCIBLE.get());
+        CrucibleBlockEntity crucible = helper.getBlockEntity(pos, CrucibleBlockEntity.class);
+        int ores = expectedTotals.length;
+        crucible.input.set(0, ItemResource.of(new ItemStack(Items.RAW_IRON)), ores);
+        Identifier ironId = BuiltInRegistries.ITEM.getKey(Items.IRON_INGOT);
+        for (int ore = 0; ore < ores; ore++) {
+            tickCrucible(crucible, CrucibleRecipe.DEFAULT_TIME);
+            ItemStack out = ItemUtil.getStack(crucible.output, 0);
+            int expectedRemainder = (yieldPercent * (ore + 1)) % 100;
+            helper.assertTrue(out.is(Items.IRON_INGOT) && out.getCount() == expectedTotals[ore],
+                    yieldPercent + "% after " + (ore + 1) + " ore(s) expected " + expectedTotals[ore]
+                            + " ingots, got " + out);
+            helper.assertTrue(crucible.getYieldRemainder(ironId) == expectedRemainder,
+                    yieldPercent + "% after " + (ore + 1) + " ore(s) expected remainder " + expectedRemainder
+                            + ", got " + crucible.getYieldRemainder(ironId));
+        }
+    }
+
+    private static void tickCrucible(CrucibleBlockEntity crucible, int ticks) {
+        for (int i = 0; i < ticks; i++) {
+            crucible.tickServer();
+        }
+    }
+
+    private static void assertGroundYield(GameTestHelper helper, BlockPos pos, int saltCount, int mercuryCount, int ores,
+                                          int expectedRemainder, int[] expectedTotals, String label) {
+        buildHeatedCrucibleAt(helper, pos);
+        placeAidVessels(helper, pos, false, saltCount, mercuryCount);
+        CrucibleBlockEntity crucible = helper.getBlockEntity(pos, CrucibleBlockEntity.class);
+        crucible.groundInput.set(0, ItemResource.of(new ItemStack(Items.RAW_IRON)), ores);
+        Identifier ironId = BuiltInRegistries.ITEM.getKey(Items.IRON_INGOT);
+        for (int ore = 0; ore < ores; ore++) {
+            tickCrucible(crucible, CrucibleRecipe.DEFAULT_TIME);
+            ItemStack out = ItemUtil.getStack(crucible.output, 0);
+            helper.assertTrue(out.is(Items.IRON_INGOT) && out.getCount() == expectedTotals[ore],
+                    label + " after " + (ore + 1) + " ore(s) expected " + expectedTotals[ore]
+                            + " ingots, got " + out + " remainder=" + crucible.getYieldRemainder(ironId));
+        }
+        helper.assertTrue(crucible.getYieldRemainder(ironId) == expectedRemainder,
+                label + " expected remainder " + expectedRemainder + ", got " + crucible.getYieldRemainder(ironId));
+        if (saltCount > 0) {
+            helper.assertTrue(storedCount(helper, saltVesselPos(pos, false)) == Math.max(0, saltCount - ores),
+                    label + " salt consumption mismatch, left " + storedCount(helper, saltVesselPos(pos, false)));
+        }
+        if (mercuryCount > 0) {
+            helper.assertTrue(storedCount(helper, mercuryVesselPos(pos, false)) == Math.max(0, mercuryCount - ores),
+                    label + " mercury consumption mismatch, left " + storedCount(helper, mercuryVesselPos(pos, false)));
+        }
+    }
+
+    public static void crucibleAidYieldsStackOnGroundOre(GameTestHelper helper) {
+        assertGroundYield(helper, new BlockPos(1, 2, 2), 0, 0, 4, 0, new int[]{2, 4, 6, 8}, "No aids");
+        assertGroundYield(helper, new BlockPos(5, 2, 2), 4, 0, 4, 0, new int[]{2, 4, 6, 9}, "Salt only");
+        assertGroundYield(helper, new BlockPos(1, 2, 6), 0, 4, 4, 0, new int[]{2, 4, 6, 9}, "Mercury only");
+        assertGroundYield(helper, new BlockPos(5, 2, 6), 4, 4, 4, 0, new int[]{2, 5, 7, 10}, "Both aids");
+        helper.succeed();
+    }
+
+    public static void crucibleAidsDoNotAffectUngroundOreOrBrass(GameTestHelper helper) {
+        buildHeatedCrucible(helper);
+        placeAidVessels(helper, CRUCIBLE_POS, false, 2, 2);
+        CrucibleBlockEntity crucible = helper.getBlockEntity(CRUCIBLE_POS, CrucibleBlockEntity.class);
+        BlockPos saltPos = saltVesselPos(CRUCIBLE_POS, false);
+        BlockPos mercuryPos = mercuryVesselPos(CRUCIBLE_POS, false);
+
+        crucible.input.set(0, ItemResource.of(new ItemStack(Items.RAW_IRON)), 2);
+        tickCrucible(crucible, 800);
+        ItemStack ungroundOut = ItemUtil.getStack(crucible.output, 0);
+        Identifier ironId = BuiltInRegistries.ITEM.getKey(Items.IRON_INGOT);
+        helper.assertTrue(ungroundOut.is(Items.IRON_INGOT) && ungroundOut.getCount() == 3,
+                "Unground ore on a CRUDE Heater must still yield 3 ingots from 2 raw iron, got " + ungroundOut);
+        helper.assertTrue(crucible.getYieldRemainder(ironId) == 0,
+                "Unground 150% yield must leave no remainder after 2 ore, got " + crucible.getYieldRemainder(ironId));
+        helper.assertTrue(storedCount(helper, saltPos) == 2 && storedCount(helper, mercuryPos) == 2,
+                "Unground refining must not consume smelting aids");
+
+        crucible.output.set(0, ItemResource.EMPTY, 0);
+        crucible.input.set(0, ItemResource.of(new ItemStack(Items.COPPER_INGOT)), 1);
+        crucible.input.set(1, ItemResource.of(new ItemStack(ItemRegistry.ZINC_INGOT.get())), 1);
+        tickCrucible(crucible, 200);
+        ItemStack brassOut = ItemUtil.getStack(crucible.output, 0);
+        helper.assertTrue(brassOut.is(ItemRegistry.BRASS_INGOT.get()) && brassOut.getCount() == 2,
+                "Brass alloying must still yield 2 brass ingots, got " + brassOut);
+        helper.assertTrue(storedCount(helper, saltPos) == 2 && storedCount(helper, mercuryPos) == 2,
+                "Brass alloying must not consume smelting aids");
+        helper.succeed();
+    }
+
+    public static void crucibleAidRunsOutMidSeries(GameTestHelper helper) {
+        buildHeatedCrucible(helper);
+        placeAidVessels(helper, CRUCIBLE_POS, false, 1, 3);
+        CrucibleBlockEntity crucible = helper.getBlockEntity(CRUCIBLE_POS, CrucibleBlockEntity.class);
+        BlockPos saltPos = saltVesselPos(CRUCIBLE_POS, false);
+        BlockPos mercuryPos = mercuryVesselPos(CRUCIBLE_POS, false);
+        crucible.groundInput.set(0, ItemResource.of(new ItemStack(Items.RAW_IRON)), 3);
+        Identifier ironId = BuiltInRegistries.ITEM.getKey(Items.IRON_INGOT);
+
+        tickCrucible(crucible, CrucibleRecipe.DEFAULT_TIME);
+        helper.assertTrue(ItemUtil.getStack(crucible.output, 0).getCount() == 2
+                        && crucible.getYieldRemainder(ironId) == 50,
+                "First ore with both aids must give 2 ingots and 50% remainder, got "
+                        + ItemUtil.getStack(crucible.output, 0) + " rem=" + crucible.getYieldRemainder(ironId));
+        helper.assertTrue(storedCount(helper, saltPos) == 0 && storedCount(helper, mercuryPos) == 2,
+                "First job must consume one salt and one mercury");
+
+        tickCrucible(crucible, CrucibleRecipe.DEFAULT_TIME);
+        helper.assertTrue(ItemUtil.getStack(crucible.output, 0).getCount() == 4
+                        && crucible.getYieldRemainder(ironId) == 75,
+                "Second ore with only mercury must give 2 more ingots (4 total) and 75% remainder, got "
+                        + ItemUtil.getStack(crucible.output, 0) + " rem=" + crucible.getYieldRemainder(ironId));
+        helper.assertTrue(storedCount(helper, saltPos) == 0 && storedCount(helper, mercuryPos) == 1,
+                "Second job must proceed without salt and consume only mercury");
+
+        tickCrucible(crucible, CrucibleRecipe.DEFAULT_TIME);
+        helper.assertTrue(ItemUtil.getStack(crucible.output, 0).getCount() == 7
+                        && crucible.getYieldRemainder(ironId) == 0,
+                "Third ore with only mercury must give 3 more ingots (7 total) and no remainder, got "
+                        + ItemUtil.getStack(crucible.output, 0) + " rem=" + crucible.getYieldRemainder(ironId));
+        helper.assertTrue(storedCount(helper, saltPos) == 0 && storedCount(helper, mercuryPos) == 0,
+                "All stored aids must be consumed after three ores");
+        helper.succeed();
+    }
+
+    public static void crucibleAidStorageHandAndAutomation(GameTestHelper helper) {
+        buildHeatedCrucible(helper);
+        CrucibleBlockEntity crucible = helper.getBlockEntity(CRUCIBLE_POS, CrucibleBlockEntity.class);
+        Level level = helper.getLevel();
+        BlockPos abs = helper.absolutePos(CRUCIBLE_POS);
+        BlockState state = level.getBlockState(abs);
+        BlockHitResult hit = new BlockHitResult(Vec3.atCenterOf(abs), Direction.NORTH, abs, false);
+        Player player = helper.makeMockPlayer(GameType.SURVIVAL);
+
+        helper.assertTrue(SmeltingAid.SALT.matches(new ItemStack(ItemRegistry.METALLIC_SALT.get())),
+                "Metallic salt must be a valid salt aid");
+        helper.assertTrue(SmeltingAid.SALT.matches(new ItemStack(ItemRegistry.VEGETAL_SALT.get())),
+                "Any principle salt domain must be a valid salt aid");
+        helper.assertTrue(SmeltingAid.SALT.matches(new ItemStack(ItemRegistry.AETHERIC_SALT.get())),
+                "All principle salt domains must be valid salt aids");
+        helper.assertTrue(!SmeltingAid.SALT.matches(new ItemStack(SaltRegistry.STRATA.get())),
+                "Legacy alchemical salt must not be a salt aid");
+        helper.assertTrue(SmeltingAid.MERCURY.matches(new ItemStack(ItemRegistry.CRUDE_MERCURY.get())),
+                "Crude Mercury must be a valid mercury aid");
+        helper.assertTrue(!SmeltingAid.MERCURY.matches(new ItemStack(ItemRegistry.REFINED_MERCURY.get())),
+                "Refined Mercury must not be a mercury aid");
+        helper.assertTrue(!crucible.input.isValid(0, ItemResource.of(new ItemStack(ItemRegistry.METALLIC_SALT.get()))),
+                "Aid items must never enter the ore input slot");
+
+        ItemStack saltStack = new ItemStack(ItemRegistry.METALLIC_SALT.get(), 3);
+        player.setItemInHand(InteractionHand.MAIN_HAND, saltStack);
+        state.useItemOn(saltStack, level, player, InteractionHand.MAIN_HAND, hit);
+        helper.assertTrue(player.getMainHandItem().getCount() == 3 && ItemUtil.getStack(crucible.input, 0).isEmpty(),
+                "Right-click with salt must not store it in the Crucible");
+
+        ItemStack mercuryStack = new ItemStack(ItemRegistry.CRUDE_MERCURY.get(), 2);
+        player.setItemInHand(InteractionHand.MAIN_HAND, mercuryStack);
+        state.useItemOn(mercuryStack, level, player, InteractionHand.MAIN_HAND, hit);
+        helper.assertTrue(player.getMainHandItem().getCount() == 2 && ItemUtil.getStack(crucible.input, 0).isEmpty(),
+                "Right-click with Crude Mercury must not store it in the Crucible");
+
+        var topCap = level.getCapability(CapabilityRegistry.ITEM_HANDLER, abs, state, crucible, Direction.UP);
+        var sideCap = level.getCapability(CapabilityRegistry.ITEM_HANDLER, abs, state, crucible, Direction.NORTH);
+        var downCap = level.getCapability(CapabilityRegistry.ITEM_HANDLER, abs, state, crucible, Direction.DOWN);
+        helper.assertTrue(topCap != null && sideCap != null && downCap != null,
+                "Crucible must expose item capabilities on top, side and bottom");
+
+        try (var tx = Transaction.openRoot()) {
+            ItemStack remainder = ItemUtil.insertItemReturnRemaining(topCap,
+                    new ItemStack(ItemRegistry.METALLIC_SALT.get(), 4), false, tx);
+            helper.assertTrue(remainder.getCount() == 4, "Top automation must not insert salt into the Crucible");
+            tx.commit();
+        }
+        try (var tx = Transaction.openRoot()) {
+            ItemStack remainder = ItemUtil.insertItemReturnRemaining(sideCap,
+                    new ItemStack(ItemRegistry.CRUDE_MERCURY.get(), 2), false, tx);
+            helper.assertTrue(remainder.getCount() == 2, "Side automation must not insert Crude Mercury");
+            tx.commit();
+        }
+        try (var tx = Transaction.openRoot()) {
+            int inserted = downCap.insert(ItemResource.of(new ItemStack(ItemRegistry.METALLIC_SALT.get())), 1, tx);
+            helper.assertTrue(inserted == 0, "Bottom output side must not accept smelting aids");
+        }
+        try (var tx = Transaction.openRoot()) {
+            ItemStack remainder = ItemUtil.insertItemReturnRemaining(sideCap,
+                    new ItemStack(Items.RAW_GOLD, 1), false, tx);
+            helper.assertTrue(remainder.isEmpty(), "Side automation must still insert ore");
+            tx.commit();
+        }
+        helper.assertTrue(ItemUtil.getStack(crucible.input, 0).is(Items.RAW_GOLD), "Ore insertion must still work");
+        crucible.output.set(0, ItemResource.of(new ItemStack(Items.COPPER_INGOT)), 2);
+        try (var tx = Transaction.openRoot()) {
+            int extracted = sideCap.extract(ItemResource.of(new ItemStack(Items.COPPER_INGOT)), 2, tx);
+            helper.assertTrue(extracted == 2, "Side automation must still extract finished ingots");
+            tx.commit();
+        }
+
+        BlockPos hopperPos = CRUCIBLE_POS.above();
+        helper.setBlock(hopperPos, Blocks.HOPPER.defaultBlockState());
+        HopperBlockEntity hopper = helper.getBlockEntity(hopperPos, HopperBlockEntity.class);
+        hopper.setItem(0, new ItemStack(ItemRegistry.METALLIC_SALT.get(), 2));
+        // Put a non-recipe item in the input so the Crucible stays idle while the hopper works.
+        crucible.input.set(0, ItemResource.of(new ItemStack(Items.STONE)), 1);
+        helper.runAfterDelay(20, () -> {
+            helper.assertTrue(hopper.getItem(0).getCount() == 2,
+                    "A hopper above the Crucible must not insert salt, got " + hopper.getItem(0));
+            helper.assertTrue(ItemUtil.getStack(crucible.input, 0).is(Items.STONE),
+                    "Hopper must not disturb the input or add aid slots");
+            helper.succeed();
+        });
+    }
+
+    public static void crucibleAidsSharedGrinderTwoCrucibles(GameTestHelper helper) {
+        buildSharedGrinderSetup(helper);
+        placeAidVessels(helper, CRUCIBLE_POS, false, 2, 2);
+        BlockPos secondCruciblePos = new BlockPos(5, 2, 2);
+        CrucibleBlockEntity first = helper.getBlockEntity(CRUCIBLE_POS, CrucibleBlockEntity.class);
+        CrucibleBlockEntity second = helper.getBlockEntity(secondCruciblePos, CrucibleBlockEntity.class);
+        BlockPos saltPos = saltVesselPos(CRUCIBLE_POS, false);
+        BlockPos mercuryPos = mercuryVesselPos(CRUCIBLE_POS, false);
+        first.groundInput.set(0, ItemResource.of(new ItemStack(Items.RAW_IRON)), 2);
+        second.groundInput.set(0, ItemResource.of(new ItemStack(Items.RAW_IRON)), 2);
+
+        for (int i = 0; i < 810; i++) {
+            first.tickServer();
+            second.tickServer();
+        }
+        Identifier ironId = BuiltInRegistries.ITEM.getKey(Items.IRON_INGOT);
+        ItemStack firstOut = ItemUtil.getStack(first.output, 0);
+        ItemStack secondOut = ItemUtil.getStack(second.output, 0);
+        // Each Crucible first smelts one ore with both shared aids (250%), then one without (200%):
+        // 250 + 200 = 450% = 4 ingots and 50% remainder each.
+        helper.assertTrue(firstOut.is(Items.IRON_INGOT) && firstOut.getCount() == 4
+                        && first.getYieldRemainder(ironId) == 50,
+                "First Crucible sharing the vessels must give 4 ingots and 50% remainder, got "
+                        + firstOut + " rem=" + first.getYieldRemainder(ironId));
+        helper.assertTrue(secondOut.is(Items.IRON_INGOT) && secondOut.getCount() == 4
+                        && second.getYieldRemainder(ironId) == 50,
+                "Second Crucible sharing the vessels must give 4 ingots and 50% remainder, got "
+                        + secondOut + " rem=" + second.getYieldRemainder(ironId));
+        helper.assertTrue(storedCount(helper, saltPos) == 0 && storedCount(helper, mercuryPos) == 0,
+                "The two shared vessels must be drained exactly once, left salt=" + storedCount(helper, saltPos)
+                        + " mercury=" + storedCount(helper, mercuryPos));
+        helper.succeed();
+    }
+
+    private static ItemStack findDroppedItem(GameTestHelper helper, BlockPos around, Item item) {
+        for (ItemEntity entity : helper.getLevel().getEntitiesOfClass(ItemEntity.class,
+                new AABB(helper.absolutePos(around)).inflate(2.0))) {
+            if (entity.getItem().is(item)) {
+                return entity.getItem();
+            }
+        }
+        return ItemStack.EMPTY;
+    }
+
+    public static void crucibleLeftoversSurviveBreakAndPlace(GameTestHelper helper) {
+        buildHeatedCrucible(helper);
+        CrucibleBlockEntity crucible = helper.getBlockEntity(CRUCIBLE_POS, CrucibleBlockEntity.class);
+        crucible.input.set(0, ItemResource.of(new ItemStack(Items.RAW_IRON)), 1);
+        tickCrucible(crucible, 400);
+        Identifier ironId = BuiltInRegistries.ITEM.getKey(Items.IRON_INGOT);
+        helper.assertTrue(crucible.getYieldRemainder(ironId) == 50,
+                "Setup must leave a 50% iron remainder, got " + crucible.getYieldRemainder(ironId));
+
+        crucible.output.set(0, ItemResource.EMPTY, 0);
+        BlockPos abs = helper.absolutePos(CRUCIBLE_POS);
+        Level level = helper.getLevel();
+        BlockState state = level.getBlockState(abs);
+
+        List<ItemStack> drops = Block.getDrops(state, (ServerLevel) level, abs, level.getBlockEntity(abs));
+        helper.assertTrue(drops.size() == 1 && drops.getFirst().is(ItemRegistry.CRUCIBLE.get()),
+                "Loot table (also used by explosions) must drop one Crucible, got " + drops);
+        Map<Identifier, Integer> lootRemainders = drops.getFirst().get(DataComponentRegistry.CRUCIBLE_YIELD_REMAINDERS.get());
+        helper.assertTrue(lootRemainders != null && lootRemainders.getOrDefault(ironId, -1) == 50,
+                "Loot Crucible must carry the yield remainder component, got " + lootRemainders);
+
+        ItemStack picked = new ItemStack(ItemRegistry.CRUCIBLE.get());
+        picked.applyComponents(level.getBlockEntity(abs).collectComponents());
+        Map<Identifier, Integer> pickedRemainders = picked.get(DataComponentRegistry.CRUCIBLE_YIELD_REMAINDERS.get());
+        helper.assertTrue(pickedRemainders != null && pickedRemainders.getOrDefault(ironId, -1) == 50,
+                "Creative pick with data must carry the yield remainder component, got " + pickedRemainders);
+
+        level.destroyBlock(abs, true, null);
+        ItemStack droppedCrucible = findDroppedItem(helper, CRUCIBLE_POS, ItemRegistry.CRUCIBLE.get());
+        helper.assertTrue(!droppedCrucible.isEmpty(), "Breaking the Crucible must drop the Crucible item");
+        Map<Identifier, Integer> brokenRemainders = droppedCrucible.get(DataComponentRegistry.CRUCIBLE_YIELD_REMAINDERS.get());
+        helper.assertTrue(brokenRemainders != null && brokenRemainders.getOrDefault(ironId, -1) == 50,
+                "Dropped Crucible item must keep the yield remainder component, got " + brokenRemainders);
+
+        BlockPos placePos = new BlockPos(5, 2, 6);
+        helper.setBlock(placePos.below(), Blocks.STONE);
+        BlockPos floorAbs = helper.absolutePos(placePos.below());
+        BlockHitResult hit = new BlockHitResult(Vec3.atCenterOf(floorAbs), Direction.UP, floorAbs, false);
+        Player player = helper.makeMockPlayer(GameType.SURVIVAL);
+        ItemStack toPlace = droppedCrucible.copyWithCount(1);
+        player.setItemInHand(InteractionHand.MAIN_HAND, toPlace);
+        InteractionResult placeResult = toPlace.useOn(new UseOnContext(level, player, InteractionHand.MAIN_HAND, toPlace, hit));
+        helper.assertTrue(placeResult.consumesAction(), "Crucible item must place in the world");
+        helper.assertBlockPresent(BlockRegistry.CRUCIBLE.get(), placePos);
+        CrucibleBlockEntity placed = helper.getBlockEntity(placePos, CrucibleBlockEntity.class);
+        helper.assertTrue(placed.getYieldRemainder(ironId) == 50,
+                "Placing the dropped Crucible must restore its yield remainder, got " + placed.getYieldRemainder(ironId));
+
+        BlockPos plainPos = new BlockPos(9, 2, 6);
+        helper.setBlock(plainPos.below(), Blocks.STONE);
+        helper.setBlock(plainPos, BlockRegistry.CRUCIBLE.get());
+        BlockPos plainAbs = helper.absolutePos(plainPos);
+        List<ItemStack> plainDrops = Block.getDrops(level.getBlockState(plainAbs), (ServerLevel) level, plainAbs, level.getBlockEntity(plainAbs));
+        helper.assertTrue(plainDrops.size() == 1
+                        && !plainDrops.getFirst().has(DataComponentRegistry.CRUCIBLE_YIELD_REMAINDERS.get())
+                        && ItemStack.isSameItemSameComponents(plainDrops.getFirst(), new ItemStack(ItemRegistry.CRUCIBLE.get())),
+                "A Crucible without leftovers must drop as a plain stackable item, got " + plainDrops);
+        helper.succeed();
+    }
+
+    public static void crucibleAidsDropOnBreak(GameTestHelper helper) {
+        buildHeatedCrucible(helper);
+        placeAidVessels(helper, CRUCIBLE_POS, false, 1, 1);
+        CrucibleBlockEntity crucible = helper.getBlockEntity(CRUCIBLE_POS, CrucibleBlockEntity.class);
+        crucible.groundInput.set(0, ItemResource.of(new ItemStack(Items.RAW_IRON)), 1);
+        tickCrucible(crucible, 1);
+        helper.assertTrue(crucible.hasActiveJob() && crucible.getActiveYieldPercent() == 250,
+                "Ground job must start at 250% with both aids, got active=" + crucible.hasActiveJob()
+                        + " yield=" + crucible.getActiveYieldPercent());
+        helper.assertTrue(storedCount(helper, saltVesselPos(CRUCIBLE_POS, false)) == 0
+                        && storedCount(helper, mercuryVesselPos(CRUCIBLE_POS, false)) == 0,
+                "Starting the job must take one of each aid from the vessels");
+
+        BlockPos abs = helper.absolutePos(CRUCIBLE_POS);
+        helper.getLevel().destroyBlock(abs, true, null);
+        int salt = 0;
+        int mercury = 0;
+        int rawIron = 0;
+        boolean crucibleDropped = false;
+        for (ItemEntity entity : helper.getLevel().getEntitiesOfClass(ItemEntity.class, new AABB(abs).inflate(2.0))) {
+            ItemStack stack = entity.getItem();
+            if (stack.is(ItemRegistry.METALLIC_SALT.get())) {
+                salt += stack.getCount();
+            } else if (stack.is(ItemRegistry.CRUDE_MERCURY.get())) {
+                mercury += stack.getCount();
+            } else if (stack.is(Items.RAW_IRON)) {
+                rawIron += stack.getCount();
+            } else if (stack.is(ItemRegistry.CRUCIBLE.get())) {
+                crucibleDropped = true;
+            }
+        }
+        helper.assertTrue(salt == 1 && mercury == 1,
+                "Breaking mid-job must return the aids consumed for the running job (1 salt, 1 mercury), got salt="
+                        + salt + " mercury=" + mercury);
+        helper.assertTrue(rawIron == 1, "Breaking mid-job must return the consumed raw ore, got " + rawIron);
+        helper.assertTrue(crucibleDropped, "Breaking must still drop the Crucible item");
+        helper.succeed();
+    }
+
+    public static void crucibleAidsSaveLoad(GameTestHelper helper) {
+        buildHeatedCrucible(helper);
+        placeAidVessels(helper, CRUCIBLE_POS, false, 2, 2);
+        CrucibleBlockEntity crucible = helper.getBlockEntity(CRUCIBLE_POS, CrucibleBlockEntity.class);
+        crucible.groundInput.set(0, ItemResource.of(new ItemStack(Items.RAW_IRON)), 1);
+        tickCrucible(crucible, 1);
+        helper.assertTrue(crucible.hasActiveJob() && crucible.getActiveYieldPercent() == 250,
+                "Setup job must run at 250%");
+
+        CompoundTag tag = crucible.saveWithoutMetadata(helper.getLevel().registryAccess());
+        CrucibleBlockEntity reloaded = new CrucibleBlockEntity(helper.absolutePos(CRUCIBLE_POS),
+                BlockRegistry.CRUCIBLE.get().defaultBlockState());
+        reloaded.loadWithComponents(TagValueInput.create(ProblemReporter.DISCARDING,
+                helper.getLevel().registryAccess(), tag));
+        helper.assertTrue(reloaded.hasActiveJob() && reloaded.isActiveFromGround()
+                        && reloaded.getActiveYieldPercent() == 250 && reloaded.getProgress() == 1.0,
+                "Active ground job must keep its heat level, aids and 250% yield through save/load, got yield="
+                        + reloaded.getActiveYieldPercent() + " progress=" + reloaded.getProgress());
+        helper.succeed();
+    }
+
+    public static void crucibleAidHudShowsStoredAidsAndYield(GameTestHelper helper) {
+        buildHeatedCrucible(helper);
+        placeAidVessels(helper, CRUCIBLE_POS, false, 2, 2);
+        CrucibleBlockEntity crucible = helper.getBlockEntity(CRUCIBLE_POS, CrucibleBlockEntity.class);
+        crucible.groundInput.set(0, ItemResource.of(new ItemStack(Items.RAW_IRON)), 2);
+
+        ApparatusHudSnapshot hud = ApparatusHudSnapshot.gather(helper.getLevel(), helper.absolutePos(CRUCIBLE_POS));
+        helper.assertTrue(hud.valid(), "Heated Crucible HUD must be valid");
+        List<String> rows = hud.part().rows().stream().map(row -> row.text().getString()).toList();
+        helper.assertTrue(rows.stream().anyMatch(text -> text.contains("Heater (Crude)")),
+                "HUD must show the current heat level, got " + rows);
+        helper.assertTrue(rows.stream().anyMatch(text -> text.contains("250%")),
+                "HUD must show the expected ground yield with both aids, got " + rows);
+        helper.assertTrue(rows.stream().anyMatch(text -> text.contains("Salt ready (+25%)")),
+                "HUD must show salt ready and helpful, got " + rows);
+        helper.assertTrue(rows.stream().anyMatch(text -> text.contains("Crude Mercury ready (+25%)")),
+                "HUD must show Crude Mercury ready and helpful, got " + rows);
+
+        tickCrucible(crucible, 1);
+        Component status = crucible.hudStatus().orElseThrow();
+        helper.assertTrue(componentKey(status).equals("theurgy.apparatus.hud.crucible.working_ground"),
+                "Running ground job HUD status must use working_ground, got " + status.getString());
+        helper.assertTrue(crucible.getActiveYieldPercent() == 250,
+                "Running ground job HUD yield must be 250%, got " + crucible.getActiveYieldPercent());
+        ApparatusHudSnapshot runningHud = ApparatusHudSnapshot.gather(helper.getLevel(), helper.absolutePos(CRUCIBLE_POS));
+        List<String> runningRows = ApparatusHud.buildRows(runningHud, helper.getLevel(), helper.absolutePos(CRUCIBLE_POS), true)
+                .stream().map(row -> row.text().getString()).toList();
+        helper.assertTrue(runningRows.stream().anyMatch(text -> text.contains("250%")),
+                "Built HUD rows must include the running yield, got " + runningRows);
+        helper.succeed();
+    }
+
+    public static void crucibleHeatLevelsAlone(GameTestHelper helper) {
+        BlockPos pos = new BlockPos(2, 2, 2);
+        clearSetup(helper, pos);
+        setFireHeat(helper, pos, false);
+        runSingleOre(helper, pos, 125, false, "Fire");
+        clearSetup(helper, pos);
+        setFireHeat(helper, pos, true);
+        runSingleOre(helper, pos, 125, false, "Soul fire");
+        clearSetup(helper, pos);
+        setCampfireHeat(helper, pos, false);
+        runSingleOre(helper, pos, 125, false, "Campfire");
+        clearSetup(helper, pos);
+        setCampfireHeat(helper, pos, true);
+        runSingleOre(helper, pos, 125, false, "Soul campfire");
+        clearSetup(helper, pos);
+        setLavaHeat(helper, pos, false);
+        runSingleOre(helper, pos, 140, false, "Lava");
+        clearSetup(helper, pos);
+        setLavaHeat(helper, pos, true);
+        runSingleOre(helper, pos, 140, false, "Lava cauldron");
+        clearSetup(helper, pos);
+        setCrudeHeaterHeat(helper, pos);
+        runSingleOre(helper, pos, 150, false, "CRUDE Heater");
+        clearSetup(helper, pos);
+        setRefinedHeaterHeat(helper, pos);
+        runSingleOre(helper, pos, 175, false, "REFINED Heater with bellows");
+        clearSetup(helper, pos);
+        setSublimatedHeat(helper, pos);
+        runSingleOre(helper, pos, 200, false, "SUBLIMATED Mercurial Heater + Flux Coil");
+        clearSetup(helper, pos);
+        helper.succeed();
+    }
+
+    public static void crucibleGrinderBonusEveryHeatLevel(GameTestHelper helper) {
+        BlockPos pos = new BlockPos(2, 2, 2);
+        clearSetup(helper, pos);
+        int[] groundYields = {175, 190, 200, 225, 250};
+        String[] labels = {"Fire ground", "Lava ground", "CRUDE ground", "REFINED ground", "SUBLIMATED ground"};
+        for (int heat = 0; heat < groundYields.length; heat++) {
+            clearSetup(helper, pos);
+            setHeatByIndex(helper, pos, heat);
+            runSingleOre(helper, pos, groundYields[heat], true, labels[heat]);
+        }
+        clearSetup(helper, pos);
+        helper.succeed();
+    }
+
+    public static void crucibleAidYieldsByHeatLevel(GameTestHelper helper) {
+        BlockPos pos = new BlockPos(2, 2, 2);
+        int[] groundYields = {175, 190, 200, 225, 250};
+        String[] heatNames = {"FIRE", "LAVA", "CRUDE", "REFINED", "SUBLIMATED"};
+        for (int heat = 0; heat < groundYields.length; heat++) {
+            for (int config = 0; config < 4; config++) {
+                clearSetup(helper, pos);
+                setHeatByIndex(helper, pos, heat);
+                helper.setBlock(pos, BlockRegistry.CRUCIBLE.get());
+                CrucibleBlockEntity crucible = helper.getBlockEntity(pos, CrucibleBlockEntity.class);
+                boolean wantSalt = config == 1 || config == 3;
+                boolean wantMercury = config == 2 || config == 3;
+                int saltPlaced = wantSalt ? 2 : 0;
+                int mercuryPlaced = wantMercury ? 2 : 0;
+                placeAidVessels(helper, pos, true, saltPlaced, mercuryPlaced);
+                crucible.groundInput.set(0, ItemResource.of(new ItemStack(Items.RAW_IRON)), 1);
+                tickCrucible(crucible, CrucibleRecipe.DEFAULT_TIME);
+
+                int currentYield = groundYields[heat];
+                int saltTaken = 0;
+                int mercuryTaken = 0;
+                if (saltPlaced > 0 && Math.min(250, currentYield + 25) > currentYield) {
+                    currentYield = Math.min(250, currentYield + 25);
+                    saltTaken = 1;
+                }
+                if (mercuryPlaced > 0 && Math.min(250, currentYield + 25) > currentYield) {
+                    currentYield = Math.min(250, currentYield + 25);
+                    mercuryTaken = 1;
+                }
+                String label = heatNames[heat] + " aids config " + config;
+                assertOreResult(helper, crucible, currentYield, label);
+                if (saltPlaced > 0) {
+                    helper.assertTrue(storedCount(helper, saltVesselPos(pos, true)) == saltPlaced - saltTaken,
+                            label + ": expected " + (saltPlaced - saltTaken) + " salt left, got "
+                                    + storedCount(helper, saltVesselPos(pos, true)));
+                }
+                if (mercuryPlaced > 0) {
+                    helper.assertTrue(storedCount(helper, mercuryVesselPos(pos, true)) == mercuryPlaced - mercuryTaken,
+                            label + ": expected " + (mercuryPlaced - mercuryTaken) + " mercury left, got "
+                                    + storedCount(helper, mercuryVesselPos(pos, true)));
+                }
+                if (heat == 3 && config == 3) {
+                    helper.assertTrue(saltTaken == 1 && mercuryTaken == 0,
+                            "REFINED with both aids available must prefer salt and take only one aid");
+                }
+                if (heat == 4 && config == 3) {
+                    helper.assertTrue(saltTaken == 0 && mercuryTaken == 0,
+                            "SUBLIMATED at the 250% cap must not take any aid");
+                }
+            }
+        }
+        clearSetup(helper, pos);
+        helper.succeed();
+    }
+
+    public static void crucibleAidsNotUsedWhenUseless(GameTestHelper helper) {
+        BlockPos pos = new BlockPos(2, 2, 2);
+
+        clearSetup(helper, pos);
+        setRefinedHeaterHeat(helper, pos);
+        helper.setBlock(pos, BlockRegistry.CRUCIBLE.get());
+        CrucibleBlockEntity refined = helper.getBlockEntity(pos, CrucibleBlockEntity.class);
+        placeAidVessels(helper, pos, true, 1, 1);
+        refined.groundInput.set(0, ItemResource.of(new ItemStack(Items.RAW_IRON)), 1);
+        tickCrucible(refined, CrucibleRecipe.DEFAULT_TIME);
+        assertOreResult(helper, refined, 250, "REFINED with both aids");
+        helper.assertTrue(storedCount(helper, saltVesselPos(pos, true)) == 0
+                        && storedCount(helper, mercuryVesselPos(pos, true)) == 1,
+                "REFINED must take salt and leave the crude mercury, salt="
+                        + storedCount(helper, saltVesselPos(pos, true)) + " mercury="
+                        + storedCount(helper, mercuryVesselPos(pos, true)));
+
+        clearSetup(helper, pos);
+        setSublimatedHeat(helper, pos);
+        helper.setBlock(pos, BlockRegistry.CRUCIBLE.get());
+        CrucibleBlockEntity sublimated = helper.getBlockEntity(pos, CrucibleBlockEntity.class);
+        placeAidVessels(helper, pos, true, 1, 1);
+        sublimated.groundInput.set(0, ItemResource.of(new ItemStack(Items.RAW_IRON)), 1);
+        tickCrucible(sublimated, CrucibleRecipe.DEFAULT_TIME);
+        assertOreResult(helper, sublimated, 250, "SUBLIMATED with both aids");
+        helper.assertTrue(storedCount(helper, saltVesselPos(pos, true)) == 1
+                        && storedCount(helper, mercuryVesselPos(pos, true)) == 1,
+                "SUBLIMATED at the cap must not consume either aid");
+
+        clearSetup(helper, pos);
+        setCampfireHeat(helper, pos, false);
+        helper.setBlock(pos, BlockRegistry.CRUCIBLE.get());
+        CrucibleBlockEntity unground = helper.getBlockEntity(pos, CrucibleBlockEntity.class);
+        placeAidVessels(helper, pos, true, 1, 1);
+        unground.input.set(0, ItemResource.of(new ItemStack(Items.RAW_IRON)), 1);
+        tickCrucible(unground, CrucibleRecipe.DEFAULT_TIME);
+        assertOreResult(helper, unground, 125, "Campfire unground with both aids");
+        helper.assertTrue(storedCount(helper, saltVesselPos(pos, true)) == 1
+                        && storedCount(helper, mercuryVesselPos(pos, true)) == 1,
+                "Unground ore must not consume aids");
+        clearSetup(helper, pos);
+        helper.succeed();
+    }
+
+    public static void crucibleExactTotalsForHeat125_140_175(GameTestHelper helper) {
+        BlockPos firePos = new BlockPos(2, 2, 2);
+        clearSetup(helper, firePos);
+        setCampfireHeat(helper, firePos, false);
+        assertExactSeries(helper, firePos, 0, 125, new int[]{1, 2, 3, 5, 6, 7, 8, 10});
+
+        BlockPos lavaPos = new BlockPos(2, 2, 6);
+        clearSetup(helper, lavaPos);
+        setLavaHeat(helper, lavaPos, false);
+        assertExactSeries(helper, lavaPos, 1, 140, new int[]{1, 2, 4, 5, 7, 8, 9, 11});
+
+        BlockPos refinedPos = new BlockPos(2, 2, 10);
+        clearSetup(helper, refinedPos);
+        setRefinedHeaterHeat(helper, refinedPos);
+        assertExactSeries(helper, refinedPos, 3, 175, new int[]{1, 3, 5, 7, 8, 10, 12, 14});
+        helper.succeed();
+    }
+
+    public static void crucibleHeatDropAndGainMidSmelt(GameTestHelper helper) {
+        BlockPos dropPos = new BlockPos(2, 2, 2);
+        clearSetup(helper, dropPos);
+        setRefinedHeaterHeat(helper, dropPos);
+        helper.setBlock(dropPos, BlockRegistry.CRUCIBLE.get());
+        CrucibleBlockEntity dropping = helper.getBlockEntity(dropPos, CrucibleBlockEntity.class);
+        placeAidVessels(helper, dropPos, true, 2, 2);
+        dropping.groundInput.set(0, ItemResource.of(new ItemStack(Items.RAW_IRON)), 1);
+        tickCrucible(dropping, 50);
+        helper.assertTrue(dropping.getActiveYieldPercent() == 250,
+                "REFINED start with both aids must promise 250%, got " + dropping.getActiveYieldPercent());
+        helper.assertTrue(storedCount(helper, saltVesselPos(dropPos, true)) == 1
+                        && storedCount(helper, mercuryVesselPos(dropPos, true)) == 2,
+                "REFINED start must take salt only");
+        helper.getBlockEntity(dropPos.below().east(), BellowsBlockEntity.class).setMotionRatio(0.0);
+        tickCrucible(dropping, 1);
+        helper.assertTrue(dropping.getActiveYieldPercent() == 225,
+                "Heat drop from REFINED to CRUDE must lower the running job to 225% (ground 200 + salt 25), got "
+                        + dropping.getActiveYieldPercent());
+        tickCrucible(dropping, 349);
+        assertOreResult(helper, dropping, 225, "REFINED -> CRUDE heat drop");
+
+        BlockPos gainPos = new BlockPos(2, 2, 8);
+        clearSetup(helper, gainPos);
+        setCrudeHeaterHeat(helper, gainPos);
+        helper.setBlock(gainPos, BlockRegistry.CRUCIBLE.get());
+        CrucibleBlockEntity gaining = helper.getBlockEntity(gainPos, CrucibleBlockEntity.class);
+        gaining.groundInput.set(0, ItemResource.of(new ItemStack(Items.RAW_IRON)), 1);
+        tickCrucible(gaining, 50);
+        helper.assertTrue(gaining.getActiveYieldPercent() == 200,
+                "CRUDE start without aids must promise 200%, got " + gaining.getActiveYieldPercent());
+        helper.setBlock(gainPos.below().east(), BlockRegistry.BELLOWS.get().defaultBlockState().setValue(BellowsBlock.FACING, Direction.WEST));
+        helper.getBlockEntity(gainPos.below().east(), BellowsBlockEntity.class).setMotionRatio(1.0);
+        tickCrucible(gaining, 1);
+        helper.assertTrue(gaining.getActiveYieldPercent() == 200,
+                "Heat gain mid-smelt must not raise the yield above the lowest heat seen (CRUDE 200%), got "
+                        + gaining.getActiveYieldPercent());
+        tickCrucible(gaining, 349);
+        assertOreResult(helper, gaining, 200, "CRUDE -> REFINED heat gain");
+        helper.succeed();
+    }
+
+    public static void crucibleFluxRunsOutAndStopsSpending(GameTestHelper helper) {
+        BlockPos pos = new BlockPos(2, 2, 2);
+        clearSetup(helper, pos);
+        setMercurialRefinedHeat(helper, pos);
+        BlockPos coilPos = pos.north();
+        helper.setBlock(coilPos, BlockRegistry.FLUX_COIL.get().defaultBlockState().setValue(FluxCoilBlock.FACING, Direction.SOUTH));
+        FluxCoilBlockEntity coil = helper.getBlockEntity(coilPos, FluxCoilBlockEntity.class);
+        coil.mercuryFlux.set(20);
+        helper.setBlock(pos, BlockRegistry.CRUCIBLE.get());
+        CrucibleBlockEntity crucible = helper.getBlockEntity(pos, CrucibleBlockEntity.class);
+        crucible.groundInput.set(0, ItemResource.of(new ItemStack(Items.RAW_IRON)), 1);
+
+        tickCrucible(crucible, 10);
+        helper.assertTrue(crucible.getActiveYieldPercent() == 250,
+                "SUBLIMATED ground ore job must start at 250%, got " + crucible.getActiveYieldPercent());
+        helper.assertTrue(coil.mercuryFlux.getAmountAsInt() == 0,
+                "Flux coil must be drained after 10 working ticks, left " + coil.mercuryFlux.getAmountAsInt());
+        tickCrucible(crucible, 1);
+        helper.assertTrue(crucible.getActiveYieldPercent() == 225,
+                "Missing flux must drop the running job to REFINED 225%, got " + crucible.getActiveYieldPercent());
+        coil.mercuryFlux.set(1000);
+        tickCrucible(crucible, 10);
+        helper.assertTrue(crucible.getActiveYieldPercent() == 225,
+                "Refilled flux must not raise a job already limited to REFINED, got " + crucible.getActiveYieldPercent());
+        helper.assertTrue(coil.mercuryFlux.getAmountAsInt() == 1000,
+                "Flux must not be spent when it cannot raise the running job's yield, left " + coil.mercuryFlux.getAmountAsInt());
+        tickCrucible(crucible, 400 - 21);
+        assertOreResult(helper, crucible, 225, "SUBLIMATED -> REFINED flux running out");
+        helper.succeed();
+    }
+
+    public static void crucibleAlloyUnaffectedByHeatAndFlux(GameTestHelper helper) {
+        BlockPos pos = new BlockPos(2, 2, 2);
+        clearSetup(helper, pos);
+        setSublimatedHeat(helper, pos);
+        helper.setBlock(pos, BlockRegistry.CRUCIBLE.get());
+        CrucibleBlockEntity crucible = helper.getBlockEntity(pos, CrucibleBlockEntity.class);
+        placeAidVessels(helper, pos, true, 2, 2);
+        FluxCoilBlockEntity coil = helper.getBlockEntity(pos.north(), FluxCoilBlockEntity.class);
+        MercurialHeaterBlockEntity heater = helper.getBlockEntity(pos.below(), MercurialHeaterBlockEntity.class);
+        crucible.input.set(0, ItemResource.of(new ItemStack(Items.COPPER_INGOT)), 1);
+        crucible.input.set(1, ItemResource.of(new ItemStack(ItemRegistry.ZINC_INGOT.get())), 1);
+
+        tickCrucible(crucible, 1);
+        helper.assertTrue(crucible.getActiveYieldPercent() == 100,
+                "Brass alloying must use its fixed 100% yield whatever the heat, got " + crucible.getActiveYieldPercent());
+        tickCrucible(crucible, 199);
+        ItemStack out = ItemUtil.getStack(crucible.output, 0);
+        helper.assertTrue(out.is(ItemRegistry.BRASS_INGOT.get()) && out.getCount() == 2,
+                "Mercurial Heater + Flux Coil must still alloy 2 brass ingots, got " + out);
+        helper.assertTrue(coil.mercuryFlux.getAmountAsInt() == 1000,
+                "Alloying must not spend flux coil flux, left " + coil.mercuryFlux.getAmountAsInt());
+        helper.assertTrue(heater.mercuryFlux.getAmountAsInt() < 1000,
+                "Alloying still uses the Mercurial Heater's own heat");
+        helper.assertTrue(storedCount(helper, saltVesselPos(pos, true)) == 2
+                        && storedCount(helper, mercuryVesselPos(pos, true)) == 2,
+                "Alloying must not consume smelting aids");
+        helper.succeed();
+    }
+
+    public static void crucibleRefinedMercuryVesselIgnored(GameTestHelper helper) {
+        BlockPos pos = new BlockPos(2, 2, 2);
+        clearSetup(helper, pos);
+        setCrudeHeaterHeat(helper, pos);
+        helper.setBlock(pos, BlockRegistry.CRUCIBLE.get());
+        CrucibleBlockEntity crucible = helper.getBlockEntity(pos, CrucibleBlockEntity.class);
+        placeVesselSetup(helper, pos, true, null, 0, ItemRegistry.REFINED_MERCURY.get(), 2);
+        crucible.groundInput.set(0, ItemResource.of(new ItemStack(Items.RAW_IRON)), 1);
+        tickCrucible(crucible, CrucibleRecipe.DEFAULT_TIME);
+        assertOreResult(helper, crucible, 200, "Refined mercury in a mercury vessel");
+        helper.assertTrue(storedCount(helper, mercuryVesselPos(pos, true)) == 2,
+                "Refined Mercury in a vessel must be ignored and remain untouched");
+        helper.succeed();
+    }
+
+    public static void crucibleOldSaveStoredAidsAndRunningJob(GameTestHelper helper) {
+        BlockPos pos = new BlockPos(2, 2, 2);
+        clearSetup(helper, pos);
+        setCampfireHeat(helper, pos, false);
+        helper.setBlock(pos, BlockRegistry.CRUCIBLE.get());
+        CrucibleBlockEntity crucible = helper.getBlockEntity(pos, CrucibleBlockEntity.class);
+
+        var access = helper.getLevel().registryAccess();
+        TagValueOutput out = TagValueOutput.createWithContext(ProblemReporter.DISCARDING, access);
+        ValueOutput aidsOut = out.child("aids");
+        MonitoredItemStackHandler oldAids = new MonitoredItemStackHandler(SmeltingAid.values().length) {
+        };
+        oldAids.set(0, ItemResource.of(new ItemStack(ItemRegistry.METALLIC_SALT.get())), 2);
+        oldAids.set(1, ItemResource.of(new ItemStack(ItemRegistry.CRUDE_MERCURY.get())), 1);
+        oldAids.serialize(aidsOut);
+        out.store("activeResult", ItemStack.CODEC, new ItemStack(Items.IRON_INGOT, 1));
+        out.store("activeConsumed", ItemStack.CODEC.listOf(), List.of(
+                new ItemStack(Items.RAW_IRON, 1),
+                new ItemStack(ItemRegistry.METALLIC_SALT.get(), 1)));
+        out.putInt("activeYieldPercent", 250);
+        out.putInt("activeTotalTime", 400);
+        out.putBoolean("activeFromGround", true);
+        out.putDouble("progress", 200.0);
+        CompoundTag legacyTag = out.buildResult();
+
+        crucible.loadAdditional(TagValueInput.create(ProblemReporter.DISCARDING, access, legacyTag));
+        crucible.onLoad();
+        helper.assertTrue(crucible.hasActiveJob(), "Old save running job must load");
+        helper.assertTrue(crucible.getActiveYieldPercent() == 250,
+                "Old save running job must keep its promised 250% yield, got " + crucible.getActiveYieldPercent());
+
+        int salt = 0;
+        int mercury = 0;
+        for (ItemEntity entity : helper.getLevel().getEntitiesOfClass(ItemEntity.class,
+                new AABB(helper.absolutePos(pos)).inflate(2.0))) {
+            if (entity.getItem().is(ItemRegistry.METALLIC_SALT.get())) {
+                salt += entity.getItem().getCount();
+            } else if (entity.getItem().is(ItemRegistry.CRUDE_MERCURY.get())) {
+                mercury += entity.getItem().getCount();
+            }
+        }
+        helper.assertTrue(salt == 2 && mercury == 1,
+                "Aids stored in the removed Crucible aid slots of an old save must drop once on load, got salt="
+                        + salt + " mercury=" + mercury);
+
+        tickCrucible(crucible, 200);
+        assertOreResult(helper, crucible, 250, "Old save promised yield under a campfire");
+        helper.succeed();
+    }
+
+    public static void crucibleHeaterJoinsMultiblock(GameTestHelper helper) {
+        BlockPos pos = new BlockPos(2, 2, 2);
+        clearSetup(helper, pos);
+        placeHeater(helper, pos.below(), HEATER_TEST_FUEL);
+        helper.setBlock(pos.below().east(), BlockRegistry.BELLOWS.get().defaultBlockState().setValue(BellowsBlock.FACING, Direction.WEST));
+        helper.setBlock(pos, BlockRegistry.CRUCIBLE.get());
+        CrucibleBlockEntity crucible = helper.getBlockEntity(pos, CrucibleBlockEntity.class);
+        crucible.rescan();
+        ApparatusNetwork scan = ApparatusNetwork.scan(helper.getLevel(), helper.absolutePos(pos));
+        helper.assertTrue(scan.isComplete() && !scan.hasMixedMachines(), "Heater below must join a complete Crucible network");
+        helper.assertTrue(scan.getPartsWithRole(ApparatusRole.HEATER).contains(helper.absolutePos(pos.below())),
+                "Heater directly below must be an optional part of the Crucible multiblock");
+        helper.assertTrue(scan.getPartsWithRole(ApparatusRole.BELLOWS).contains(helper.absolutePos(pos.below().east())),
+                "Bellows blowing into the Heater must join the Crucible multiblock");
+        helper.assertTrue(crucible.evaluate(scan).valid(),
+                "Crucible with optional Heater and bellows must stay valid, problems=" + crucible.evaluate(scan).problems());
+        helper.assertTrue(crucible.getAvailableHeatLevel() == CrucibleHeatLevel.CRUDE,
+                "Plain heater below must provide CRUDE heat, got " + crucible.getAvailableHeatLevel());
+
+        helper.setBlock(pos.below(), BlockRegistry.MERCURIAL_HEATER.get());
+        helper.getBlockEntity(pos.below(), MercurialHeaterBlockEntity.class).mercuryFlux.set(1000);
+        BlockPos coilPos = pos.north();
+        helper.setBlock(coilPos, BlockRegistry.FLUX_COIL.get().defaultBlockState().setValue(FluxCoilBlock.FACING, Direction.SOUTH));
+        helper.getBlockEntity(coilPos, FluxCoilBlockEntity.class).mercuryFlux.set(1000);
+        crucible.rescan();
+        scan = ApparatusNetwork.scan(helper.getLevel(), helper.absolutePos(pos));
+        helper.assertTrue(scan.getPartsWithRole(ApparatusRole.HEATER).contains(helper.absolutePos(pos.below())),
+                "Mercurial Heater directly below must be an optional part of the Crucible multiblock");
+        helper.assertTrue(scan.getPartsWithRole(ApparatusRole.FLUX_COIL).contains(helper.absolutePos(coilPos)),
+                "Flux Coil facing the Crucible must join the Crucible multiblock");
+        helper.assertTrue(crucible.evaluate(scan).valid(),
+                "Crucible with optional Mercurial Heater and Flux Coil must stay valid, problems=" + crucible.evaluate(scan).problems());
+        helper.assertTrue(crucible.getAvailableHeatLevel() == CrucibleHeatLevel.SUBLIMATED,
+                "Mercurial Heater with charged Flux Coil must provide SUBLIMATED heat, got " + crucible.getAvailableHeatLevel());
+
+        BlockPos passivePos = new BlockPos(2, 2, 8);
+        clearSetup(helper, passivePos);
+        setCampfireHeat(helper, passivePos, false);
+        helper.setBlock(passivePos, BlockRegistry.CRUCIBLE.get());
+        CrucibleBlockEntity passive = helper.getBlockEntity(passivePos, CrucibleBlockEntity.class);
+        passive.rescan();
+        ApparatusNetwork passiveScan = ApparatusNetwork.scan(helper.getLevel(), helper.absolutePos(passivePos));
+        helper.assertTrue(passiveScan.getPartsWithRole(ApparatusRole.HEATER).isEmpty()
+                        && passiveScan.getPartsWithRole(ApparatusRole.FLUX_COIL).isEmpty()
+                        && passiveScan.getPartsWithRole(ApparatusRole.SALT_VESSEL).isEmpty()
+                        && passiveScan.getPartsWithRole(ApparatusRole.MERCURY_VESSEL).isEmpty(),
+                "Passive fire/campfire Crucible must work without any multiblock part");
+        helper.assertTrue(passive.evaluate(passiveScan).valid(),
+                "Passive Crucible must be valid without optional parts, problems=" + passive.evaluate(passiveScan).problems());
+        helper.assertTrue(passive.getAvailableHeatLevel() == CrucibleHeatLevel.FIRE,
+                "Campfire below must provide passive FIRE heat");
+        helper.succeed();
     }
 }

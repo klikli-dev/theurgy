@@ -28,7 +28,6 @@ import java.util.Map;
 public class PolyMeshGameTests {
 
     private static final String GECKOLIB_DIR = "/assets/theurgy/geckolib/models/block/";
-    private static final String MODEL_DIR = "/assets/theurgy/models/block/";
 
     private record ExpectedMesh(String model, String bone, int faces, boolean convex, int keptCubes) {
     }
@@ -50,7 +49,9 @@ public class PolyMeshGameTests {
                 new ExpectedMesh("mercury_flux_receiver", "head", 144, false, 0),
                 new ExpectedMesh("mercury_flux_receiver", "lens", 56, true, 0),
                 new ExpectedMesh("flux_coil", "windings", 128, false, 0),
-                new ExpectedMesh("flux_coil", "core_glow", 24, true, 0)
+                new ExpectedMesh("flux_coil", "core_glow", 24, true, 0),
+                new ExpectedMesh("logistics_connector_node", "orb", 26, true, 0),
+                new ExpectedMesh("logistics_mercury_flux_connector", "crystal", 22, true, 0)
         );
         for (ExpectedMesh entry : expected) {
             try {
@@ -98,55 +99,11 @@ public class PolyMeshGameTests {
             }
         }
 
-        validateConnector(failures);
-
         if (!failures.isEmpty()) {
             helper.fail("Mesh geometry validation failed:\n" + String.join("\n", failures));
             return;
         }
         helper.succeed();
-    }
-
-    private static void validateConnector(List<String> failures) {
-        try {
-            JsonObject composite = readJson(MODEL_DIR + "logistics_mercury_flux_connector.json");
-            JsonObject activeComposite = readJson(MODEL_DIR + "logistics_mercury_flux_connector_active.json");
-            JsonObject body = readJson(MODEL_DIR + "logistics_mercury_flux_connector_body.json");
-            JsonObject crystalModel = readJson(MODEL_DIR + "logistics_mercury_flux_connector_crystal.json");
-            JsonObject activeCrystalModel = readJson(MODEL_DIR + "logistics_mercury_flux_connector_crystal_active.json");
-            for (var entry : Map.of("inactive", composite, "active", activeComposite).entrySet()) {
-                if (!"neoforge:composite".equals(entry.getValue().get("loader").getAsString())) {
-                    failures.add("connector " + entry.getKey() + ": not a composite model");
-                }
-                JsonObject children = entry.getValue().getAsJsonObject("children");
-                if (!children.has("body") || !children.has("crystal")) {
-                    failures.add("connector " + entry.getKey() + ": composite children incomplete");
-                }
-            }
-            if (!"neoforge:obj".equals(crystalModel.get("loader").getAsString())
-                    || !"neoforge:obj".equals(activeCrystalModel.get("loader").getAsString())) {
-                failures.add("connector crystal: not an OBJ child model");
-            }
-            if (!activeCrystalModel.getAsJsonObject("textures").get("crystal").getAsString().endsWith("_active")) {
-                failures.add("connector active crystal: wrong texture");
-            }
-            if (body.has("elements")) {
-                for (var element : body.getAsJsonArray("elements")) {
-                    if (element.getAsJsonObject().has("name")
-                            && "crystal".equals(element.getAsJsonObject().get("name").getAsString())) {
-                        failures.add("connector body: old crystal cube elements remain");
-                        break;
-                    }
-                }
-            }
-            List<ObjFace> faces = readObj(MODEL_DIR + "logistics_mercury_flux_connector_crystal.obj");
-            if (faces.size() != 22) {
-                failures.add("connector OBJ: expected 22 faces, found " + faces.size());
-            }
-            validateObjTopology(faces, failures);
-        } catch (Exception ex) {
-            failures.add("connector: " + ex);
-        }
     }
 
     private static void validateTopology(String name, List<PolyMeshData.Face> faces, boolean convex,
@@ -243,85 +200,6 @@ public class PolyMeshGameTests {
             JsonObject object = JsonParser.parseReader(new InputStreamReader(stream, StandardCharsets.UTF_8))
                     .getAsJsonObject();
             return object;
-        }
-    }
-
-    private record ObjFace(Vec3[] positions, Vec3 normal, int count) {
-    }
-
-    private static List<ObjFace> readObj(String resource) throws IOException {
-        List<Vec3> positions = new ArrayList<>();
-        List<Vec3> normals = new ArrayList<>();
-        List<ObjFace> faces = new ArrayList<>();
-        try (InputStream stream = PolyMeshGameTests.class.getResourceAsStream(resource)) {
-            if (stream == null) {
-                throw new IOException("missing resource " + resource);
-            }
-            String text = new String(stream.readAllBytes(), StandardCharsets.UTF_8);
-            for (String rawLine : text.split("\\R")) {
-                String line = rawLine.trim();
-                if (line.startsWith("v ")) {
-                    String[] parts = line.split("\\s+");
-                    positions.add(new Vec3(Double.parseDouble(parts[1]), Double.parseDouble(parts[2]),
-                            Double.parseDouble(parts[3])));
-                } else if (line.startsWith("vn ")) {
-                    String[] parts = line.split("\\s+");
-                    normals.add(new Vec3(Double.parseDouble(parts[1]), Double.parseDouble(parts[2]),
-                            Double.parseDouble(parts[3])).normalize());
-                } else if (line.startsWith("f ")) {
-                    String[] parts = line.split("\\s+");
-                    int count = parts.length - 1;
-                    Vec3[] facePositions = new Vec3[count];
-                    Vec3 normal = null;
-                    for (int i = 0; i < count; i++) {
-                        String[] corner = parts[i + 1].split("/");
-                        facePositions[i] = positions.get(Integer.parseInt(corner[0]) - 1);
-                        if (corner.length > 2 && !corner[2].isEmpty()) {
-                            normal = normals.get(Integer.parseInt(corner[2]) - 1);
-                        }
-                    }
-                    faces.add(new ObjFace(facePositions, normal, count));
-                }
-            }
-        }
-        return faces;
-    }
-
-    private static void validateObjTopology(List<ObjFace> faces, List<String> failures) {
-        Map<String, Integer> edges = new HashMap<>();
-        double volume = 0;
-        for (ObjFace face : faces) {
-            for (int i = 0; i < face.count(); i++) {
-                edges.merge(edgeKey(face.positions()[i], face.positions()[(i + 1) % face.count()]), 1, Integer::sum);
-            }
-            Vec3 cross = face.positions()[1].subtract(face.positions()[0])
-                    .cross(face.positions()[2].subtract(face.positions()[0]));
-            if (cross.lengthSqr() < 1.0e-12) {
-                failures.add("connector OBJ: degenerate face");
-                continue;
-            }
-            if (face.normal() == null || cross.normalize().dot(face.normal()) < 0.99) {
-                failures.add("connector OBJ: winding does not match outward normal");
-            }
-            if (face.count() != 3 && face.count() != 4) {
-                failures.add("connector OBJ: face with " + face.count() + " vertices");
-                continue;
-            }
-            if (face.count() == 3) {
-                volume += signedVolume(face.positions()[0], face.positions()[1], face.positions()[2]);
-            } else {
-                volume += signedVolume(face.positions()[0], face.positions()[1], face.positions()[2]);
-                volume += signedVolume(face.positions()[0], face.positions()[2], face.positions()[3]);
-            }
-        }
-        for (var edge : edges.entrySet()) {
-            if (edge.getValue() != 2) {
-                failures.add("connector OBJ: edge shared by " + edge.getValue() + " faces");
-                break;
-            }
-        }
-        if (volume <= 0) {
-            failures.add("connector OBJ: mesh is wound inward");
         }
     }
 }

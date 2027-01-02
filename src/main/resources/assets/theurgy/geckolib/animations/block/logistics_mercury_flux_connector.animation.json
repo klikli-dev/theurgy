@@ -1,0 +1,93 @@
+{
+  "format_version": "1.8.0",
+  "animations": {
+    "animation.logistics_mercury_flux_connector.off": {
+      "loop": true,
+      "animation_length": 1,
+      "bones": {
+        "crystal": {
+          "rotation": {
+            "0.0": [
+              0,
+              0,
+              0
+            ]
+          },
+          "position": {
+            "0.0": [
+              0,
+              0,
+              0
+            ]
+          }
+        }
+      }
+    },
+    "animation.logistics_mercury_flux_connector.start": {
+      "loop": "hold_on_last_frame",
+      "animation_length": 1,
+      "bones": {
+        "crystal": {
+          "rotation": {
+            "0.0": [
+              0,
+              0,
+              0
+            ]
+          },
+          "position": {
+            "0.0": [
+              0,
+              0,
+              0
+            ]
+          }
+        }
+      }
+    },
+    "animation.logistics_mercury_flux_connector.on": {
+      "loop": true,
+      "animation_length": 1,
+      "bones": {
+        "crystal": {
+          "rotation": {
+            "0.0": [
+              0,
+              0,
+              0
+            ]
+          },
+          "position": {
+            "0.0": [
+              0,
+              0,
+              0
+            ]
+          }
+        }
+      }
+    },
+    "animation.logistics_mercury_flux_connector.stop": {
+      "loop": "hold_on_last_frame",
+      "animation_length": 1,
+      "bones": {
+        "crystal": {
+          "rotation": {
+            "0.0": [
+              0,
+              0,
+              0
+            ]
+          },
+          "position": {
+            "0.0": [
+              0,
+              0,
+              0
+            ]
+          }
+        }
+      }
+    }
+  }
+}

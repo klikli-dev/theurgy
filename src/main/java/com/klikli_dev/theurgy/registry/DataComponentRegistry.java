@@ -20,6 +20,7 @@ import net.minecraft.core.component.DataComponentType;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.network.codec.ByteBufCodecs;
+import net.minecraft.resources.Identifier;
 import net.minecraft.tags.TagKey;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ToolMaterial;
@@ -29,6 +30,7 @@ import net.minecraft.world.level.block.Block;
 import net.neoforged.neoforge.registries.DeferredHolder;
 import net.neoforged.neoforge.registries.DeferredRegister;
 
+import java.util.Map;
 import java.util.UUID;
 
 public class DataComponentRegistry {
@@ -155,6 +157,12 @@ public class DataComponentRegistry {
     public static final DeferredHolder<DataComponentType<?>, DataComponentType<ItemContainerContents>> MERCURY_CATALYST_INVENTORY = DATA_COMPONENTS.registerComponentType("mercury_catalyst_inventory", builder -> builder
             .persistent(ItemContainerContents.CODEC)
             .networkSynchronized(ItemContainerContents.STREAM_CODEC)
+            .cacheEncoding()
+    );
+
+    public static final DeferredHolder<DataComponentType<?>, DataComponentType<Map<Identifier, Integer>>> CRUCIBLE_YIELD_REMAINDERS = DATA_COMPONENTS.registerComponentType("crucible_yield_remainders", builder -> builder
+            .persistent(Codec.unboundedMap(Identifier.CODEC, Codec.INT))
+            .networkSynchronized(ByteBufCodecs.fromCodec(Codec.unboundedMap(Identifier.CODEC, Codec.INT)))
             .cacheEncoding()
     );
 

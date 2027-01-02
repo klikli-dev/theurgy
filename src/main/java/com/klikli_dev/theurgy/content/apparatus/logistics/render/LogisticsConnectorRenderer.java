@@ -67,7 +67,7 @@ public class LogisticsConnectorRenderer<T extends BlockEntity & LogisticsConnect
     // carries its falloff in RGB and is premultiplied by the vertex alpha in putEffectVertices.
     private static final RenderType GLOW_EFFECT = additiveGlowEffect(GLOW_TEXTURE);
 
-    private static final int VIEW_DISTANCE = 48;
+    public static final int VIEW_DISTANCE = 48;
     private static final double EFFECT_DISTANCE_SQR = 32.0 * 32.0;
     private static final float TWO_PI = (float) (Math.PI * 2.0);
 
@@ -112,25 +112,38 @@ public class LogisticsConnectorRenderer<T extends BlockEntity & LogisticsConnect
     public void extractRenderState(T blockEntity, RenderState state, float partialTick, Vec3 cameraPosition,
                                    ModelFeatureRenderer.@Nullable CrumblingOverlay breakProgress) {
         BlockEntityRenderState.extractBase(blockEntity, state, breakProgress);
+        extractVisualState(blockEntity, this.kind, state, partialTick, cameraPosition);
+    }
+
+    /**
+     * Extracts terminal rotation and beam-effect state for any logistics connector block entity so GeckoLib-backed
+     * connector renderers can share the exact same animation, effect culling, and state cache.
+     */
+    public static <T extends BlockEntity & LogisticsConnectorVisual> void extractVisualState(
+            T blockEntity, LogisticsConnectorKind kind, RenderState state, float partialTick, Vec3 cameraPosition) {
         Level level = blockEntity.getLevel();
         if (level == null) {
+            state.renderEffect = false;
+            state.effectMesh = null;
             return;
         }
         BlockState blockState = blockEntity.getBlockState();
         if (!(blockState.getBlock() instanceof DirectionalBlock)) {
+            state.renderEffect = false;
+            state.effectMesh = null;
             return;
         }
         Direction facing = blockState.getValue(DirectionalBlock.FACING);
-        LogisticsConnectorDirection direction = this.kind == LogisticsConnectorKind.FLUX
+        LogisticsConnectorDirection direction = kind == LogisticsConnectorKind.FLUX
                 ? LogisticsConnectorDirection.PUTS_IN
                 : blockState.getValue(LogisticsConnectorDirection.PROPERTY);
-        var effectKind = LogisticsConnectorEffectGeometry.effectKind(this.kind, direction);
+        var effectKind = LogisticsConnectorEffectGeometry.effectKind(kind, direction);
 
         boolean enabled = blockEntity.isEnabled() && !blockEntity.isRedstonePowered();
         boolean hasWire = WireRenderer.get().hasWireAt(blockEntity.getBlockPos());
         boolean connected = enabled && hasWire;
         boolean transferring;
-        if (this.kind == LogisticsConnectorKind.FLUX) {
+        if (kind == LogisticsConnectorKind.FLUX) {
             transferring = blockState.hasProperty(LogisticsMercuryFluxConnectorBlock.ACTIVE)
                     && blockState.getValue(LogisticsMercuryFluxConnectorBlock.ACTIVE);
         } else {
@@ -145,6 +158,7 @@ public class LogisticsConnectorRenderer<T extends BlockEntity & LogisticsConnect
         visual.lastTime = now;
         visual.advance(effectKind, connected, transferring, delta);
 
+        state.lightCoords = blockEntity.getLevel() != null ? state.lightCoords : LightCoordsUtil.FULL_BRIGHT;
         state.facing = facing;
         state.direction = direction;
         state.effectKind = effectKind;
@@ -175,17 +189,25 @@ public class LogisticsConnectorRenderer<T extends BlockEntity & LogisticsConnect
 
     @Override
     public void submit(RenderState state, PoseStack poseStack, SubmitNodeCollector submitNodeCollector, CameraRenderState camera) {
-        if (state.renderEffect && state.effectMesh != null) {
-            this.submitEffectLayer(state, poseStack, submitNodeCollector, LogisticsConnectorEffectGeometry.LAYER_STREAK, STREAK_EFFECT, false);
-            this.submitEffectLayer(state, poseStack, submitNodeCollector, LogisticsConnectorEffectGeometry.LAYER_STRAND, STRAND_EFFECT, false);
-            this.submitEffectLayer(state, poseStack, submitNodeCollector, LogisticsConnectorEffectGeometry.LAYER_DROPLET, DROPLET_EFFECT, false);
-            this.submitEffectLayer(state, poseStack, submitNodeCollector, LogisticsConnectorEffectGeometry.LAYER_GLOW, GLOW_EFFECT, true);
-        }
-        this.submitTerminal(state, poseStack, submitNodeCollector);
+        submitVisuals(this.kind, state, poseStack, submitNodeCollector);
     }
 
-    private void submitEffectLayer(RenderState state, PoseStack poseStack, SubmitNodeCollector submitNodeCollector,
-                                   int layer, RenderType renderType, boolean additive) {
+    /**
+     * Submits the floating terminal and beam effect geometry previously extracted into {@code state}.
+     */
+    public static void submitVisuals(LogisticsConnectorKind kind, RenderState state, PoseStack poseStack,
+                                     SubmitNodeCollector submitNodeCollector) {
+        if (state.renderEffect && state.effectMesh != null) {
+            submitEffectLayer(state, poseStack, submitNodeCollector, LogisticsConnectorEffectGeometry.LAYER_STREAK, STREAK_EFFECT, false);
+            submitEffectLayer(state, poseStack, submitNodeCollector, LogisticsConnectorEffectGeometry.LAYER_STRAND, STRAND_EFFECT, false);
+            submitEffectLayer(state, poseStack, submitNodeCollector, LogisticsConnectorEffectGeometry.LAYER_DROPLET, DROPLET_EFFECT, false);
+            submitEffectLayer(state, poseStack, submitNodeCollector, LogisticsConnectorEffectGeometry.LAYER_GLOW, GLOW_EFFECT, true);
+        }
+        submitTerminal(kind, state, poseStack, submitNodeCollector);
+    }
+
+    private static void submitEffectLayer(RenderState state, PoseStack poseStack, SubmitNodeCollector submitNodeCollector,
+                                          int layer, RenderType renderType, boolean additive) {
         var mesh = state.effectMesh;
         if (mesh == null) {
             return;
@@ -226,12 +248,13 @@ public class LogisticsConnectorRenderer<T extends BlockEntity & LogisticsConnect
         }
     }
 
-    private void submitTerminal(RenderState state, PoseStack poseStack, SubmitNodeCollector submitNodeCollector) {
+    private static void submitTerminal(LogisticsConnectorKind kind, RenderState state, PoseStack poseStack,
+                                       SubmitNodeCollector submitNodeCollector) {
         var terminal = LogisticsConnectorTerminalMesh.get();
         if (terminal.parts().isEmpty()) {
             return;
         }
-        Vec3 center = LogisticsConnectorGeometry.terminalCenterLocal(state.facing, this.kind, state.direction);
+        Vec3 center = LogisticsConnectorGeometry.terminalCenterLocal(state.facing, kind, state.direction);
         Quaternionf rotation = new Quaternionf().rotationAxis(
                 (float) Math.toRadians(state.rotationDegrees),
                 state.facing.getStepX(), state.facing.getStepY(), state.facing.getStepZ());

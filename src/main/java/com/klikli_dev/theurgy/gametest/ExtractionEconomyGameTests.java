@@ -4,17 +4,21 @@
 
 package com.klikli_dev.theurgy.gametest;
 
+import com.klikli_dev.theurgy.Theurgy;
 import com.klikli_dev.theurgy.content.apparatus.multiblock.collector.CollectorBlockEntity;
-import com.klikli_dev.theurgy.content.apparatus.multiblock.heater.HeaterBlockEntity;
+import com.klikli_dev.theurgy.content.apparatus.multiblock.heater.MercurialHeaterBlockEntity;
 import com.klikli_dev.theurgy.content.apparatus.multiblock.incubation.CoagulationMoldBlock;
 import com.klikli_dev.theurgy.content.apparatus.multiblock.incubation.IncubationChamberBlock;
 import com.klikli_dev.theurgy.content.apparatus.multiblock.incubation.IncubationPedestalBlock;
 import com.klikli_dev.theurgy.content.apparatus.multiblock.incubation.IncubationPedestalBlockEntity;
+import com.klikli_dev.theurgy.content.apparatus.multiblock.incubation.MercurySelectorBlockEntity;
 import com.klikli_dev.theurgy.content.apparatus.multiblock.incubation.MercuryVesselBlockEntity;
+import com.klikli_dev.theurgy.content.apparatus.multiblock.incubation.SaltSelectorBlockEntity;
 import com.klikli_dev.theurgy.content.apparatus.multiblock.incubation.SaltVesselBlockEntity;
 import com.klikli_dev.theurgy.content.apparatus.multiblock.incubation.SulfurRegulatorBlock;
 import com.klikli_dev.theurgy.content.apparatus.multiblock.incubation.SulfurRegulatorBlockEntity;
 import com.klikli_dev.theurgy.content.apparatus.multiblock.incubation.SulfurVesselBlockEntity;
+import com.klikli_dev.theurgy.content.legacy.LegacyContent;
 import com.klikli_dev.theurgy.content.principle.SulfurAspect;
 import com.klikli_dev.theurgy.content.apparatus.multiblock.pelican.PelicanSiphonBlock;
 import com.klikli_dev.theurgy.content.apparatus.multiblock.pelican.PelicanVesselBlock;
@@ -30,18 +34,29 @@ import com.klikli_dev.theurgy.content.recipe.SulfurExtractionRecipe;
 import com.klikli_dev.theurgy.recipe.TheurgyRecipeManager;
 import com.klikli_dev.theurgy.registry.BlockRegistry;
 import com.klikli_dev.theurgy.registry.ItemRegistry;
+import com.klikli_dev.theurgy.registry.ItemTagRegistry;
 import com.klikli_dev.theurgy.registry.RecipeTypeRegistry;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
+import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.gametest.framework.GameTestHelper;
+import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
+import net.minecraft.world.item.crafting.CraftingInput;
+import net.minecraft.world.item.crafting.CraftingRecipe;
+import net.minecraft.world.item.crafting.Ingredient;
+import net.minecraft.world.item.crafting.Recipe;
 import net.minecraft.world.item.crafting.RecipeHolder;
+import net.minecraft.world.item.crafting.RecipeInput;
+import net.minecraft.world.item.crafting.RecipeType;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.state.properties.DoubleBlockHalf;
 import net.neoforged.neoforge.transfer.item.ItemUtil;
 import net.neoforged.neoforge.transfer.transaction.Transaction;
 
+import java.lang.reflect.Method;
+import java.util.ArrayList;
 import java.util.List;
 
 /**
@@ -167,6 +182,99 @@ public final class ExtractionEconomyGameTests {
     }
 
     /**
+     * The kiln's salt extraction recipe for Crystallized Water must not return more principle salt than crafting
+     * Crystallized Water consumes.
+     */
+    public static void crystallizedWaterKilnSaltNotAboveCrafting(GameTestHelper helper) {
+        Level level = helper.getLevel();
+        var access = level.registryAccess();
+        ItemStack crystallizedWater = new ItemStack(ItemRegistry.CRYSTALLIZED_WATER.get());
+
+        double craftingSaltPerCrystal = -1.0;
+        var recipeManager = level.getServer().getRecipeManager();
+        for (RecipeHolder<CraftingRecipe> holder : recipeManager.recipeMap().byType(RecipeType.CRAFTING)) {
+            if (!holder.id().identifier().getNamespace().equals(Theurgy.MODID)) {
+                continue;
+            }
+            CraftingRecipe crafting = holder.value();
+            ItemStack result;
+            try {
+                result = crafting.assemble(CraftingInput.EMPTY);
+            } catch (RuntimeException e) {
+                continue;
+            }
+            if (!result.is(ItemRegistry.CRYSTALLIZED_WATER.get()) || result.getCount() <= 0) {
+                continue;
+            }
+            int saltInputs = 0;
+            for (Ingredient ingredient : crafting.placementInfo().ingredients()) {
+                for (var salt : BuiltInRegistries.ITEM.getTagOrEmpty(ItemTagRegistry.PRINCIPLE_SALTS)) {
+                    if (ingredient.test(new ItemStack(salt.value()))) {
+                        saltInputs++;
+                        break;
+                    }
+                }
+            }
+            helper.assertTrue(saltInputs > 0,
+                    "Crafting recipe " + holder.id().identifier() + " for crystallized water should use principle salt");
+            craftingSaltPerCrystal = saltInputs / (double) result.getCount();
+        }
+        helper.assertTrue(craftingSaltPerCrystal > 0.0,
+                "Expected a crafting recipe for crystallized water using principle salt");
+
+        var saltRecipes = TheurgyRecipeManager.get().getRecipesByType(RecipeTypeRegistry.SALT_EXTRACTION.get(), level).stream()
+                .filter(h -> h.value().sizedIngredient().ingredient().test(crystallizedWater))
+                .toList();
+        helper.assertTrue(saltRecipes.size() == 1,
+                "Expected exactly one salt_extraction recipe for crystallized water, got " + saltRecipes.size());
+        SaltExtractionRecipe recipe = saltRecipes.getFirst().value();
+        ItemStack output = recipe.getResultItem(access);
+        helper.assertTrue(PrincipleLookup.saltOf(output).isPresent(),
+                "Salt extraction recipe for crystallized water must output a principle salt, got " + output);
+        double kilnSaltPerCrystal = output.getCount() / (double) recipe.getIngredientCount();
+        helper.assertTrue(kilnSaltPerCrystal <= craftingSaltPerCrystal + 1e-9,
+                "Calcination kiln returns " + kilnSaltPerCrystal + " salt per crystallized water, crafting uses "
+                        + craftingSaltPerCrystal);
+        helper.succeed();
+    }
+
+    /**
+     * The kiln's salt extraction recipe for Crystallized Lava must not return more principle salt than crafting
+     * Crystallized Lava through its signature incubation recipe consumes.
+     */
+    public static void crystallizedLavaKilnSaltNotAboveSignature(GameTestHelper helper) {
+        Level level = helper.getLevel();
+        var access = level.registryAccess();
+        ItemStack crystallizedLava = new ItemStack(ItemRegistry.CRYSTALLIZED_LAVA.get());
+
+        var sigRecipes = TheurgyRecipeManager.get().getRecipesByType(RecipeTypeRegistry.SIGNATURE_INCUBATION.get(), level).stream()
+                .filter(h -> h.value().getResultItem(access).is(ItemRegistry.CRYSTALLIZED_LAVA.get()))
+                .toList();
+        helper.assertTrue(sigRecipes.size() == 1,
+                "Expected exactly one signature_incubation recipe for crystallized lava, got " + sigRecipes.size());
+        SignatureIncubationRecipe sigRecipe = sigRecipes.getFirst().value();
+        int productCount = Math.max(1, sigRecipe.getResultItem(access).getCount());
+        // One batch consumes one salt of the signature domain and yields at most productCount items (100 % yield).
+        double signatureSaltPerCrystal = 1.0 / productCount;
+
+        var saltRecipes = TheurgyRecipeManager.get().getRecipesByType(RecipeTypeRegistry.SALT_EXTRACTION.get(), level).stream()
+                .filter(h -> h.value().sizedIngredient().ingredient().test(crystallizedLava))
+                .toList();
+        helper.assertTrue(saltRecipes.size() == 1,
+                "Expected exactly one salt_extraction recipe for crystallized lava, got " + saltRecipes.size());
+        SaltExtractionRecipe recipe = saltRecipes.getFirst().value();
+        ItemStack output = recipe.getResultItem(access);
+        helper.assertTrue(PrincipleLookup.saltOf(output).filter(domain -> domain == sigRecipe.signature().salt()).isPresent(),
+                "Salt extraction recipe for crystallized lava must output " + sigRecipe.signature().salt()
+                        + " salt, got " + output);
+        double kilnSaltPerCrystal = output.getCount() / (double) recipe.getIngredientCount();
+        helper.assertTrue(kilnSaltPerCrystal <= signatureSaltPerCrystal + 1e-9,
+                "Calcination kiln returns " + kilnSaltPerCrystal + " salt per crystallized lava, signature incubation uses "
+                        + signatureSaltPerCrystal);
+        helper.succeed();
+    }
+
+    /**
      * End-to-end check: raw iron resolves through salt_extraction (kiln), sulfur_extraction (maceration),
      * and mercury_extraction (distillation) to the exact principle items that feed the incubation apparatus
      * to produce an iron ingot.
@@ -210,8 +318,10 @@ public final class ExtractionEconomyGameTests {
         BlockPos pelicanVessel = new BlockPos(4, 2, 5);
         BlockPos pelicanSiphon = new BlockPos(3, 2, 5);
         BlockPos moldPos = new BlockPos(6, 2, 3);
+        BlockPos saltRegPos = pipePos.west().west();
+        BlockPos mercuryRegPos = pipePos.east().east().north();
 
-        helper.setBlock(heaterPos, BlockRegistry.HEATER.get());
+        helper.setBlock(heaterPos, BlockRegistry.MERCURIAL_HEATER.get());
         helper.setBlock(chamberPos, BlockRegistry.INCUBATION_PEDESTAL.get().defaultBlockState()
                 .setValue(IncubationPedestalBlock.FACING, Direction.NORTH));
         helper.setBlock(chamberPos.above(), BlockRegistry.INCUBATION_CHAMBER.get().defaultBlockState()
@@ -228,6 +338,10 @@ public final class ExtractionEconomyGameTests {
                 .setValue(SulfurRegulatorBlock.FACING, Direction.SOUTH));
         helper.setBlock(regPos, BlockRegistry.SULFUR_REGULATOR.get().defaultBlockState()
                 .setValue(SulfurRegulatorBlock.FACING, Direction.SOUTH));
+        helper.setBlock(saltRegPos, BlockRegistry.SALT_SELECTOR.get().defaultBlockState()
+                .setValue(SulfurRegulatorBlock.FACING, Direction.NORTH));
+        helper.setBlock(mercuryRegPos, BlockRegistry.MERCURY_SELECTOR.get().defaultBlockState()
+                .setValue(SulfurRegulatorBlock.FACING, Direction.NORTH));
         helper.setBlock(collectorPos, BlockRegistry.COLLECTOR.get().defaultBlockState()
                 .setValue(SulfurRegulatorBlock.FACING, Direction.EAST));
         helper.setBlock(pelicanVessel, BlockRegistry.PELICAN_VESSEL.get().defaultBlockState()
@@ -238,17 +352,16 @@ public final class ExtractionEconomyGameTests {
         helper.setBlock(moldPos, BlockRegistry.COAGULATION_MOLD.get().defaultBlockState()
                 .setValue(CoagulationMoldBlock.FACING, Direction.NORTH));
 
-        HeaterBlockEntity heater = helper.getBlockEntity(heaterPos, HeaterBlockEntity.class);
-        try (var tx = Transaction.openRoot()) {
-            ItemUtil.insertItemReturnRemaining(heater.fuel, 0, new ItemStack(Items.COAL, 16), false, tx);
-            tx.commit();
-        }
+        MercurialHeaterBlockEntity heater = helper.getBlockEntity(heaterPos, MercurialHeaterBlockEntity.class);
+        heater.mercuryFlux.set(5000);
         helper.getBlockEntity(saltPos, SaltVesselBlockEntity.class).insertFromPlayer(saltOut.copy());
         helper.getBlockEntity(mercuryPos, MercuryVesselBlockEntity.class).insertFromPlayer(mercuryOut.copy());
         helper.getBlockEntity(sulfurPos, SulfurVesselBlockEntity.class).insertFromPlayer(sulfurOuts.getFirst().copy());
         SulfurRegulatorBlockEntity reg = helper.getBlockEntity(regPos, SulfurRegulatorBlockEntity.class);
         reg.setAspect(SulfurAspect.FIXATIVE);
         reg.setDial(3);
+        helper.getBlockEntity(saltRegPos, SaltSelectorBlockEntity.class).setType(SaltDomain.METALLIC);
+        helper.getBlockEntity(mercuryRegPos, MercurySelectorBlockEntity.class).setType(MercuryTier.CRUDE);
 
         IncubationPedestalBlockEntity controller = helper.getBlockEntity(chamberPos, IncubationPedestalBlockEntity.class);
         controller.rescan();
@@ -269,5 +382,118 @@ public final class ExtractionEconomyGameTests {
         helper.assertTrue(iron == 2,
                 "Expected 2 iron ingots from raw_iron extracted principles (3 salt, 2 mercury, 12 sulfur), got " + iron);
         helper.succeed();
+    }
+
+    // Every crafting recipe for a non-legacy item and every new machine recipe must be satisfiable with non-legacy items.
+    public static void noRecipeRequiresOnlyLegacyContent(GameTestHelper helper) {
+        Level level = helper.getLevel();
+        List<ItemStack> nonLegacyStacks = new ArrayList<>();
+        List<ItemStack> legacyStacks = new ArrayList<>();
+        for (Item item : BuiltInRegistries.ITEM) {
+            ItemStack stack = new ItemStack(item);
+            if (LegacyContent.isLegacyItem(item)) {
+                legacyStacks.add(stack);
+            } else {
+                nonLegacyStacks.add(stack);
+            }
+        }
+        helper.assertTrue(nonLegacyStacks.size() > 100 && !legacyStacks.isEmpty(),
+                "Expected both non-legacy and legacy items in the registry");
+
+        List<String> violations = new ArrayList<>();
+        var recipeManager = level.getServer().getRecipeManager();
+
+        for (RecipeHolder<CraftingRecipe> holder : recipeManager.recipeMap().byType(RecipeType.CRAFTING)) {
+            if (!holder.id().identifier().getNamespace().equals(Theurgy.MODID)) {
+                continue;
+            }
+            CraftingRecipe recipe = holder.value();
+            ItemStack result;
+            try {
+                result = recipe.assemble(CraftingInput.EMPTY);
+            } catch (RuntimeException e) {
+                violations.add(holder.id().identifier() + ": could not evaluate crafting result: " + e);
+                continue;
+            }
+            if (result.isEmpty() || LegacyContent.isLegacyItem(result)) {
+                continue;
+            }
+            checkIngredientsForLegacyOnly(holder.id().identifier().toString(),
+                    recipe.placementInfo().ingredients(), nonLegacyStacks, legacyStacks, violations);
+        }
+
+        collectNewMachineViolations(level, RecipeTypeRegistry.SALT_EXTRACTION.get(), nonLegacyStacks, legacyStacks, violations);
+        collectNewMachineViolations(level, RecipeTypeRegistry.SULFUR_EXTRACTION.get(), nonLegacyStacks, legacyStacks, violations);
+        collectNewMachineViolations(level, RecipeTypeRegistry.MERCURY_EXTRACTION.get(), nonLegacyStacks, legacyStacks, violations);
+        collectNewMachineViolations(level, RecipeTypeRegistry.SIGNATURE_INCUBATION.get(), nonLegacyStacks, legacyStacks, violations);
+        collectNewMachineViolations(level, RecipeTypeRegistry.ACCUMULATION.get(), nonLegacyStacks, legacyStacks, violations);
+        collectNewMachineViolations(level, RecipeTypeRegistry.MATTER_FERMENTATION.get(), nonLegacyStacks, legacyStacks, violations);
+        collectNewMachineViolations(level, RecipeTypeRegistry.SALT_DIGESTION.get(), nonLegacyStacks, legacyStacks, violations);
+        collectNewMachineViolations(level, RecipeTypeRegistry.MERCURY_EXALTATION.get(), nonLegacyStacks, legacyStacks, violations);
+        collectNewMachineViolations(level, RecipeTypeRegistry.SULFUR_REFORMATION.get(), nonLegacyStacks, legacyStacks, violations);
+        collectNewMachineViolations(level, RecipeTypeRegistry.CATALYSATION.get(), nonLegacyStacks, legacyStacks, violations);
+        collectNewMachineViolations(level, RecipeTypeRegistry.CRUCIBLE.get(), nonLegacyStacks, legacyStacks, violations);
+
+        helper.assertTrue(violations.isEmpty(),
+                "Recipes that can only be satisfied with LegacyContent:\n" + String.join("\n", violations));
+        helper.succeed();
+    }
+
+    private static <I extends RecipeInput, T extends Recipe<I>> void collectNewMachineViolations(
+            Level level, RecipeType<T> type,
+            List<ItemStack> nonLegacyStacks, List<ItemStack> legacyStacks, List<String> violations) {
+        for (RecipeHolder<T> holder : level.getServer().getRecipeManager().recipeMap().byType(type)) {
+            checkIngredientsForLegacyOnly(holder.id().identifier().toString(),
+                    recipeIngredients(holder.value()), nonLegacyStacks, legacyStacks, violations);
+        }
+    }
+
+    private static List<Ingredient> recipeIngredients(Recipe<?> recipe) {
+        if (recipe instanceof CraftingRecipe crafting) {
+            return crafting.placementInfo().ingredients();
+        }
+        try {
+            Method getIngredients = recipe.getClass().getMethod("getIngredients");
+            Object value = getIngredients.invoke(recipe);
+            if (value instanceof List<?> list) {
+                List<Ingredient> ingredients = new ArrayList<>();
+                for (Object entry : list) {
+                    if (entry instanceof Ingredient ingredient) {
+                        ingredients.add(ingredient);
+                    }
+                }
+                return ingredients;
+            }
+        } catch (ReflectiveOperationException ignored) {
+            // Recipes without item ingredients (for example signature incubation) have nothing to check.
+        }
+        return List.of();
+    }
+
+    private static void checkIngredientsForLegacyOnly(
+            String recipeId, List<Ingredient> ingredients,
+            List<ItemStack> nonLegacyStacks, List<ItemStack> legacyStacks, List<String> violations) {
+        for (int index = 0; index < ingredients.size(); index++) {
+            Ingredient ingredient = ingredients.get(index);
+            if (ingredient.isEmpty()) {
+                continue;
+            }
+            boolean hasNonLegacy = false;
+            for (ItemStack stack : nonLegacyStacks) {
+                if (ingredient.test(stack)) {
+                    hasNonLegacy = true;
+                    break;
+                }
+            }
+            if (hasNonLegacy) {
+                continue;
+            }
+            for (ItemStack stack : legacyStacks) {
+                if (ingredient.test(stack)) {
+                    violations.add(recipeId + " ingredient #" + index + " can only be satisfied by legacy content");
+                    break;
+                }
+            }
+        }
     }
 }

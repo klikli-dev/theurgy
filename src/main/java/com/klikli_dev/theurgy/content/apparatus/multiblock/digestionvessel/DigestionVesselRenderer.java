@@ -38,10 +38,10 @@ public class DigestionVesselRenderer extends ApparatusGeoBlockRenderer<Digestion
     private static final Identifier GLASS_TEXTURE = Theurgy.loc("textures/block/digestion_vessel_glass.png");
 
     /**
-     * Placement for the 5x5 px front icon plate (x 5.5..10.5, y 3..8, surface z 0.8) in digestion_vessel.geo.json.
+     * Placement for the front icon panel (x 5..11, y 1..7, surface z 0.9), the same as the salt and mercury vessels.
      */
     private static final PrincipleIconRenderer.Placement ICON_PLACEMENT =
-            new PrincipleIconRenderer.Placement(0.5F, 5.5F / 16.0F, 0.7F / 16.0F, 4.5F / 16.0F);
+            new PrincipleIconRenderer.Placement(0.5F, 4.0F / 16.0F, 0.8F / 16.0F, 5.5F / 16.0F);
 
     private final ItemModelResolver itemModelResolver;
 

@@ -53,6 +53,18 @@ public abstract class ApparatusPartBlockEntity extends BlockEntity implements Ap
         return this.level.getBlockEntity(this.controllerPos) instanceof ApparatusControllerBlockEntity controller ? controller : null;
     }
 
+    /**
+     * Notifies the linked controller (through its general hook) that this part's configuration or contents changed.
+     * Controllers may ignore or forward this to their master.
+     */
+    protected void notifyControllerPartChanged() {
+        BlockPos controllerPos = this.getControllerPos();
+        if (this.level != null && !this.level.isClientSide() && controllerPos != null && this.level.hasChunkAt(controllerPos)
+                && this.level.getBlockEntity(controllerPos) instanceof ApparatusControllerBlockEntity controller) {
+            controller.onApparatusPartChanged();
+        }
+    }
+
     @Override
     public boolean isApparatusActive() {
         return this.active;

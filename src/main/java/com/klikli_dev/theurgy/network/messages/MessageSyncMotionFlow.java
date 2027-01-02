@@ -5,7 +5,7 @@
 package com.klikli_dev.theurgy.network.messages;
 
 import com.klikli_dev.theurgy.Theurgy;
-import com.klikli_dev.theurgy.content.apparatus.multiblock.gearbox.GearboxBlockEntity;
+import com.klikli_dev.theurgy.content.apparatus.multiblock.motion.relay.MotionRelayBlockEntity;
 import com.klikli_dev.theurgy.content.apparatus.multiblock.motion.belt.Belt;
 import com.klikli_dev.theurgy.content.apparatus.multiblock.motion.belt.BeltClientCache;
 import com.klikli_dev.theurgy.content.apparatus.multiblock.pulley.AbstractBeltEndpointBlockEntity;
@@ -23,10 +23,10 @@ import org.jetbrains.annotations.NotNull;
 import java.util.List;
 
 /**
- * Batched transient flow update for drive belts and gearboxes. Sent only when a belt or gearbox's quantized load
- * changes, or when a player begins watching a chunk containing active belts or gearboxes.
+ * Batched transient flow update for drive belts and relay blocks (gearboxes, axles). Sent only when a belt or relay's
+ * quantized load changes, or when a player begins watching a chunk containing active belts or relays.
  */
-public record MessageSyncMotionFlow(List<BeltFlow> belts, List<GearboxFlow> gearboxes) implements Message {
+public record MessageSyncMotionFlow(List<BeltFlow> belts, List<RelayFlow> relays) implements Message {
 
     public record BeltFlow(Belt belt, byte load) {
         public static final StreamCodec<RegistryFriendlyByteBuf, BeltFlow> STREAM_CODEC = StreamCodec.composite(
@@ -38,13 +38,13 @@ public record MessageSyncMotionFlow(List<BeltFlow> belts, List<GearboxFlow> gear
         );
     }
 
-    public record GearboxFlow(BlockPos pos, byte load) {
-        public static final StreamCodec<RegistryFriendlyByteBuf, GearboxFlow> STREAM_CODEC = StreamCodec.composite(
+    public record RelayFlow(BlockPos pos, byte load) {
+        public static final StreamCodec<RegistryFriendlyByteBuf, RelayFlow> STREAM_CODEC = StreamCodec.composite(
                 BlockPos.STREAM_CODEC,
-                GearboxFlow::pos,
+                RelayFlow::pos,
                 ByteBufCodecs.BYTE,
-                GearboxFlow::load,
-                GearboxFlow::new
+                RelayFlow::load,
+                RelayFlow::new
         );
     }
 
@@ -52,14 +52,14 @@ public record MessageSyncMotionFlow(List<BeltFlow> belts, List<GearboxFlow> gear
     public static final StreamCodec<RegistryFriendlyByteBuf, MessageSyncMotionFlow> STREAM_CODEC = StreamCodec.composite(
             BeltFlow.STREAM_CODEC.apply(ByteBufCodecs.list()),
             MessageSyncMotionFlow::belts,
-            GearboxFlow.STREAM_CODEC.apply(ByteBufCodecs.list()),
-            MessageSyncMotionFlow::gearboxes,
+            RelayFlow.STREAM_CODEC.apply(ByteBufCodecs.list()),
+            MessageSyncMotionFlow::relays,
             MessageSyncMotionFlow::new
     );
 
     public MessageSyncMotionFlow {
         belts = List.copyOf(belts);
-        gearboxes = List.copyOf(gearboxes);
+        relays = List.copyOf(relays);
     }
 
     @Override
@@ -79,9 +79,9 @@ public record MessageSyncMotionFlow(List<BeltFlow> belts, List<GearboxFlow> gear
             }
         }
         if (level != null) {
-            for (GearboxFlow entry : this.gearboxes) {
-                if (level.hasChunkAt(entry.pos()) && level.getBlockEntity(entry.pos()) instanceof GearboxBlockEntity gearbox) {
-                    gearbox.setClientLoad(Byte.toUnsignedInt(entry.load()));
+            for (RelayFlow entry : this.relays) {
+                if (level.hasChunkAt(entry.pos()) && level.getBlockEntity(entry.pos()) instanceof MotionRelayBlockEntity relay) {
+                    relay.setClientLoad(Byte.toUnsignedInt(entry.load()));
                 }
             }
         }

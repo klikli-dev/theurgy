@@ -4,7 +4,7 @@
   "key": {
     "b": "#c:bricks/normal",
     "i": "#c:ingots/iron",
-    "m": "theurgy:mercury_shard"
+    "m": "theurgy:crude_mercury"
   },
   "pattern": [
     " m ",

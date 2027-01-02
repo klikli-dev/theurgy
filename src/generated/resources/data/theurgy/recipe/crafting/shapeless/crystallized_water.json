@@ -2,7 +2,7 @@
   "type": "minecraft:crafting_shapeless",
   "category": "misc",
   "ingredients": [
-    "#theurgy:alchemical_salts",
+    "#theurgy:principle_salts",
     "minecraft:water_bucket"
   ],
   "result": {

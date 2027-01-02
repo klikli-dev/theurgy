@@ -31,7 +31,8 @@ import java.util.function.BiConsumer;
 /**
  * Generates {@code crucible} recipes for the early-tier Crucible:
  * <ul>
- *     <li>Raw ore refining: 150% unground, 200% ground via a Grinder placed on top.</li>
+ *     <li>Raw ore refining: 150% unground, 200% ground via a Grinder connected through brass pipes; smelting aids
+ *     add another 25 percentage points each on ground ore, up to 250%.</li>
  *     <li>Brass alloying: copper ingot + zinc ingot -> 2 brass ingots.</li>
  * </ul>
  */

@@ -45,6 +45,7 @@ import com.klikli_dev.theurgy.content.apparatus.multiblock.pulley.PulleyHost;
 import com.klikli_dev.theurgy.content.apparatus.multiblock.pulley.PulleyDiagnostics;
 import com.klikli_dev.theurgy.content.apparatus.multiblock.pulley.PulleyPose;
 import com.klikli_dev.theurgy.content.apparatus.multiblock.pump.PumpBlock;
+import com.klikli_dev.theurgy.content.apparatus.multiblock.pump.PumpBlockEntity;
 import com.klikli_dev.theurgy.content.apparatus.multiblock.tank.TankBlockEntity;
 import com.klikli_dev.theurgy.content.item.belt.DriveBeltItem;
 import com.klikli_dev.theurgy.logistics.Wire;
@@ -3601,6 +3602,97 @@ public class MotionBeltGameTests {
                     "A consumer with one belt on a stacked pulley must refuse a second belt on the other stacked pulley, got "
                             + reject(helper, front, targetPulley));
             helper.succeed();
+        });
+    }
+
+    /**
+     * A Hand Crank driving a belt network turns its pulleys only while a consumer demands motion. Without a consumer
+     * the crank keeps its stored work and every pulley, belt and gearbox stays at flow zero; after adding a demanding
+     * pump the whole branch turns; removing the pump while running stops it again.
+     */
+    public static void handCrankPulleyStaysStillWithoutConsumer(GameTestHelper helper) {
+        BlockPos pumpPos = new BlockPos(2, 2, 6);
+        BlockPos pumpPulleyPos = new BlockPos(3, 2, 6);
+        BlockPos hubGearboxPos = new BlockPos(7, 2, 6);
+        BlockPos hubToPumpPos = new BlockPos(6, 2, 6);
+        BlockPos hubFromCrankPos = new BlockPos(8, 2, 6);
+        BlockPos crankPulleyPos = new BlockPos(11, 2, 6);
+        BlockPos crankPos = new BlockPos(12, 2, 6);
+        BlockPos crankGearboxPos = new BlockPos(13, 2, 6);
+
+        helper.setBlock(crankGearboxPos, BlockRegistry.GEARBOX.get());
+        helper.setBlock(crankPos, BlockRegistry.HAND_CRANK.get().defaultBlockState().setValue(HandCrankBlock.FACING, Direction.EAST));
+        helper.setBlock(crankPulleyPos, BlockRegistry.PULLEY.get().defaultBlockState().setValue(PulleyBlock.FACING, Direction.EAST));
+        helper.setBlock(hubGearboxPos, BlockRegistry.GEARBOX.get());
+        helper.setBlock(hubFromCrankPos, BlockRegistry.PULLEY.get().defaultBlockState().setValue(PulleyBlock.FACING, Direction.WEST));
+        helper.setBlock(hubToPumpPos, BlockRegistry.PULLEY.get().defaultBlockState().setValue(PulleyBlock.FACING, Direction.EAST));
+
+        HandCrankBlockEntity crank = helper.getBlockEntity(crankPos, HandCrankBlockEntity.class);
+
+        helper.runAfterDelay(1, () -> {
+            clearBelts(helper);
+            belt(helper, crankPulleyPos, hubFromCrankPos);
+            crank.setStoredWork(MotionConstants.HAND_CRANK_MAX_WORK);
+        });
+        helper.runAfterDelay(SETTLE_TICKS + 3, () -> {
+            Belt crankBelt = new Belt(helper.absolutePos(crankPulleyPos), helper.absolutePos(hubFromCrankPos));
+            helper.assertTrue(helper.getBlockEntity(crankPulleyPos, PulleyBlockEntity.class).getLoad() == 0,
+                    "Crank pulley without a consumer must stay still, got load "
+                            + helper.getBlockEntity(crankPulleyPos, PulleyBlockEntity.class).getLoad());
+            helper.assertTrue(helper.getBlockEntity(hubFromCrankPos, PulleyBlockEntity.class).getLoad() == 0,
+                    "Hub pulley on the crank belt must stay still without a consumer, got load "
+                            + helper.getBlockEntity(hubFromCrankPos, PulleyBlockEntity.class).getLoad());
+            helper.assertTrue(helper.getBlockEntity(hubGearboxPos, GearboxBlockEntity.class).getLoad() == 0,
+                    "Gearbox relay must stay still without a consumer");
+            helper.assertTrue(MotionGroups.beltFlow(helper.getLevel(), crankBelt) == 0,
+                    "Belt from the crank must not scroll without a consumer, got flow "
+                            + MotionGroups.beltFlow(helper.getLevel(), crankBelt));
+            helper.assertTrue(crank.getStoredWork() == MotionConstants.HAND_CRANK_MAX_WORK,
+                    "Hand Crank without a consumer must not spend stored work, left " + crank.getStoredWork());
+
+            // Add a pump consumer on the same gearbox relay, with water below so it demands motion.
+            helper.setBlock(pumpPos.below(), Blocks.WATER.defaultBlockState());
+            helper.setBlock(pumpPos, BlockRegistry.PUMP.get().defaultBlockState().setValue(PumpBlock.FACING, Direction.NORTH));
+            helper.setBlock(pumpPulleyPos, BlockRegistry.PULLEY.get().defaultBlockState().setValue(PulleyBlock.FACING, Direction.WEST));
+            belt(helper, hubToPumpPos, pumpPulleyPos);
+            helper.runAfterDelay(SETTLE_TICKS, () -> {
+                Belt pumpBelt = new Belt(helper.absolutePos(hubToPumpPos), helper.absolutePos(pumpPulleyPos));
+                PumpBlockEntity pump = helper.getBlockEntity(pumpPos, PumpBlockEntity.class);
+                helper.assertTrue(pump.getMotionRatio() == 1,
+                        "A crank-driven pump must run at full ratio, got " + pump.getMotionRatio());
+                helper.assertTrue(helper.getBlockEntity(crankPulleyPos, PulleyBlockEntity.class).getLoad() == 100,
+                        "Crank pulley must turn at full flow with a demanding consumer, got "
+                                + helper.getBlockEntity(crankPulleyPos, PulleyBlockEntity.class).getLoad());
+                helper.assertTrue(helper.getBlockEntity(hubFromCrankPos, PulleyBlockEntity.class).getLoad() == 100
+                                && helper.getBlockEntity(hubToPumpPos, PulleyBlockEntity.class).getLoad() == 100
+                                && helper.getBlockEntity(pumpPulleyPos, PulleyBlockEntity.class).getLoad() == 100,
+                        "All pulleys on the driven branch must turn at full flow");
+                helper.assertTrue(helper.getBlockEntity(hubGearboxPos, GearboxBlockEntity.class).getLoad() == 100,
+                        "Gearbox relay on the driven branch must turn at full flow, got "
+                                + helper.getBlockEntity(hubGearboxPos, GearboxBlockEntity.class).getLoad());
+                helper.assertTrue(MotionGroups.beltFlow(helper.getLevel(), crankBelt) == 100
+                                && MotionGroups.beltFlow(helper.getLevel(), pumpBelt) == 100,
+                        "Both belts on the driven branch must scroll at full flow");
+                helper.assertTrue(crank.getStoredWork() < MotionConstants.HAND_CRANK_MAX_WORK,
+                        "Hand Crank must spend stored work while driving a demanding consumer, left " + crank.getStoredWork());
+
+                // Remove the consumer while running: the branch must stop, the crank keeps its remaining work.
+                helper.setBlock(pumpPos, Blocks.AIR);
+                helper.runAfterDelay(SETTLE_TICKS, () -> {
+                    helper.assertTrue(helper.getBlockEntity(crankPulleyPos, PulleyBlockEntity.class).getLoad() == 0,
+                            "Crank pulley must stop after the consumer is removed, got "
+                                    + helper.getBlockEntity(crankPulleyPos, PulleyBlockEntity.class).getLoad());
+                    helper.assertTrue(helper.getBlockEntity(hubFromCrankPos, PulleyBlockEntity.class).getLoad() == 0
+                                    && helper.getBlockEntity(hubToPumpPos, PulleyBlockEntity.class).getLoad() == 0,
+                            "Hub pulleys must stop after the consumer is removed");
+                    helper.assertTrue(helper.getBlockEntity(hubGearboxPos, GearboxBlockEntity.class).getLoad() == 0,
+                            "Gearbox relay must stop after the consumer is removed");
+                    helper.assertTrue(MotionGroups.beltFlow(helper.getLevel(), crankBelt) == 0
+                                    && MotionGroups.beltFlow(helper.getLevel(), pumpBelt) == 0,
+                            "Belts must stop after the consumer is removed");
+                    helper.succeed();
+                });
+            });
         });
     }
 

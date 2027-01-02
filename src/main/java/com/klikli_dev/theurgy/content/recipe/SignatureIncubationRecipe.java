@@ -31,6 +31,7 @@ import net.minecraft.world.level.Level;
 import org.jetbrains.annotations.NotNull;
 
 import java.util.List;
+import java.util.Optional;
 
 /**
  * Recipe for the multiblock incubation apparatus: maps an exact {@link IncubationSignature}
@@ -39,15 +40,21 @@ import java.util.List;
 public record SignatureIncubationRecipe(
         IncubationSignature signature,
         RecipeResult result,
-        int time
+        int time,
+        Optional<FindTarget> findTarget
 ) implements Recipe<SignatureIncubationRecipeInput> {
 
     public static final int DEFAULT_TIME = 100;
 
+    public SignatureIncubationRecipe(IncubationSignature signature, RecipeResult result, int time) {
+        this(signature, result, time, Optional.empty());
+    }
+
     public static final MapCodec<SignatureIncubationRecipe> CODEC = RecordCodecBuilder.mapCodec(instance -> instance.group(
             IncubationSignature.CODEC.fieldOf("signature").forGetter(SignatureIncubationRecipe::signature),
             RecipeResult.CODEC.fieldOf("result").forGetter(SignatureIncubationRecipe::result),
-            Codec.INT.optionalFieldOf("time", DEFAULT_TIME).forGetter(SignatureIncubationRecipe::time)
+            Codec.INT.optionalFieldOf("time", DEFAULT_TIME).forGetter(SignatureIncubationRecipe::time),
+            FindTarget.CODEC.optionalFieldOf("target").forGetter(SignatureIncubationRecipe::findTarget)
     ).apply(instance, SignatureIncubationRecipe::new));
 
     public static final StreamCodec<RegistryFriendlyByteBuf, SignatureIncubationRecipe> STREAM_CODEC = StreamCodec.composite(
@@ -57,6 +64,8 @@ public record SignatureIncubationRecipe(
             SignatureIncubationRecipe::result,
             ByteBufCodecs.INT,
             SignatureIncubationRecipe::time,
+            ByteBufCodecs.optional(FindTarget.STREAM_CODEC),
+            SignatureIncubationRecipe::findTarget,
             SignatureIncubationRecipe::new
     );
 
@@ -107,7 +116,7 @@ public record SignatureIncubationRecipe(
     }
 
     public @NotNull ItemStack getToastSymbol() {
-        return new ItemStack(BlockRegistry.INCUBATOR.get());
+        return new ItemStack(BlockRegistry.INCUBATION_PEDESTAL.get());
     }
 
     @Override
@@ -121,7 +130,7 @@ public record SignatureIncubationRecipe(
                 this.signature,
                 this.result,
                 this.time,
-                new SlotDisplay.ItemSlotDisplay(BlockRegistry.INCUBATOR.get().asItem())
+                new SlotDisplay.ItemSlotDisplay(BlockRegistry.INCUBATION_PEDESTAL.get().asItem())
         ));
     }
 }

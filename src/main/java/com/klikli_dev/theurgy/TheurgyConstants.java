@@ -139,6 +139,15 @@ public class TheurgyConstants {
             public static final String CATALYSATION_TOTAL = PREFIX + "catalysation.total";
             public static final String CATALYSATION_RATE = PREFIX + "catalysation.rate";
             public static final String CATALYSATION_GROUND = PREFIX + "catalysation.ground";
+            public static final String CRUCIBLE_CATEGORY = PREFIX + "category.crucible";
+            public static final String CRUCIBLE_HEAT_HEADER = PREFIX + "crucible.heat_header";
+            public static final String CRUCIBLE_HEAT_FIRE_LAVA = PREFIX + "crucible.heat_fire_lava";
+            public static final String CRUCIBLE_HEAT_HEATER_REFINED = PREFIX + "crucible.heat_heater_refined";
+            public static final String CRUCIBLE_HEAT_SUBLIMATED = PREFIX + "crucible.heat_sublimated";
+            public static final String CRUCIBLE_GRINDER_BONUS = PREFIX + "crucible.grinder_bonus";
+            public static final String CRUCIBLE_AIDS = PREFIX + "crucible.aids";
+            public static final String CRUCIBLE_CAP = PREFIX + "crucible.cap";
+            public static final String CRUCIBLE_FIXED_YIELD = PREFIX + "crucible.fixed_yield";
         }
 
         public static class EMI {

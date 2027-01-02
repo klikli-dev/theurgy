@@ -8,6 +8,8 @@ import com.klikli_dev.theurgy.Theurgy;
 import com.klikli_dev.theurgy.content.apparatus.logistics.legacy.LegacyLogisticsConnectorBlock;
 import com.klikli_dev.theurgy.content.apparatus.logistics.legacy.LegacyLogisticsConnectorBlockEntity;
 import com.klikli_dev.theurgy.content.apparatus.logistics.legacy.LegacyLogisticsRegistry;
+import com.klikli_dev.theurgy.content.apparatus.logisticsconnectionnode.LogisticsConnectionNodeBlock;
+import com.klikli_dev.theurgy.content.apparatus.logisticsconnectionnode.LogisticsConnectionNodeBlockEntity;
 import com.klikli_dev.theurgy.content.apparatus.logisticsfluidconnector.LogisticsFluidConnectorBlock;
 import com.klikli_dev.theurgy.content.apparatus.logisticsfluidconnector.LogisticsFluidConnectorBlockEntity;
 import com.klikli_dev.theurgy.content.apparatus.logisticsfluidconnector.extractor.LogisticsFluidExtractorBehaviour;
@@ -51,9 +53,11 @@ import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.item.component.ItemContainerContents;
 import net.minecraft.world.level.GameType;
+import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.entity.ChestBlockEntity;
 import net.minecraft.world.level.block.state.properties.BlockStateProperties;
+import net.minecraft.world.level.chunk.LevelChunk;
 import net.minecraft.world.level.material.Fluids;
 import net.minecraft.world.level.storage.TagValueInput;
 import net.minecraft.world.level.storage.TagValueOutput;
@@ -91,6 +95,229 @@ public class LogisticsGameTests {
 
         helper.assertBlockPresent(BlockRegistry.LOGISTICS_CONNECTION_NODE.get(), NODE_POS);
         helper.assertBlockProperty(NODE_POS, BlockStateProperties.FACING, Direction.NORTH);
+        helper.succeed();
+    }
+
+    public static void connectionNodeLightLevelAndOrbCenter(GameTestHelper helper) {
+        BlockPos absolutePos = helper.absolutePos(NODE_POS);
+        Vec3 expectedCenter = new Vec3(0.5, 0.5, 0.5);
+        for (Direction facing : Direction.values()) {
+            var inactiveState = BlockRegistry.LOGISTICS_CONNECTION_NODE.get()
+                    .defaultBlockState()
+                    .setValue(BlockStateProperties.FACING, facing);
+            helper.assertTrue(!inactiveState.getValue(LogisticsConnectionNodeBlock.ACTIVE),
+                    "Connection node should default to ACTIVE=false for facing " + facing);
+            helper.setBlock(NODE_POS, inactiveState);
+
+            int inactiveLight = inactiveState.getLightEmission(helper.getLevel(), absolutePos);
+            if (inactiveLight != 0) {
+                helper.fail("Expected unconnected connection node light emission 0 for facing " + facing + ", got " + inactiveLight);
+            }
+
+            var activeState = inactiveState.setValue(LogisticsConnectionNodeBlock.ACTIVE, true);
+            helper.setBlock(NODE_POS, activeState);
+
+            int activeLight = activeState.getLightEmission(helper.getLevel(), absolutePos);
+            if (activeLight != 3) {
+                helper.fail("Expected connected connection node light emission 3 for facing " + facing + ", got " + activeLight);
+            }
+
+            Vec3 orbCenter = LogisticsConnectionNodeBlock.orbCenterLocal(facing);
+            if (orbCenter.distanceTo(expectedCenter) > 1.0e-6) {
+                helper.fail("Expected orb center " + expectedCenter + " for facing " + facing + ", got " + orbCenter);
+            }
+        }
+        helper.succeed();
+    }
+
+    public static void connectionNodeWireConnectAndDisconnect(GameTestHelper helper) {
+        BlockPos nodeA = new BlockPos(2, 2, 2);
+        BlockPos nodeB = new BlockPos(4, 2, 2);
+        helper.setBlock(nodeA, BlockRegistry.LOGISTICS_CONNECTION_NODE.get().defaultBlockState());
+        helper.setBlock(nodeB, BlockRegistry.LOGISTICS_CONNECTION_NODE.get().defaultBlockState());
+
+        helper.assertBlockProperty(nodeA, LogisticsConnectionNodeBlock.ACTIVE, false);
+        helper.assertBlockProperty(nodeB, LogisticsConnectionNodeBlock.ACTIVE, false);
+
+        connectWithWire(helper, nodeA, nodeB);
+        helper.assertBlockProperty(nodeA, LogisticsConnectionNodeBlock.ACTIVE, true);
+        helper.assertBlockProperty(nodeB, LogisticsConnectionNodeBlock.ACTIVE, true);
+
+        var level = helper.getLevel();
+        var wire = Wires.get(level).getWire(helper.absolutePos(nodeA), helper.absolutePos(nodeB));
+        helper.assertTrue(wire != null, "Expected wire between nodeA and nodeB");
+
+        Wires.get(level).removeWire(wire);
+        helper.assertBlockProperty(nodeA, LogisticsConnectionNodeBlock.ACTIVE, false);
+        helper.assertBlockProperty(nodeB, LogisticsConnectionNodeBlock.ACTIVE, false);
+        helper.succeed();
+    }
+
+    public static void connectionNodeBreakOneEndDarkensOther(GameTestHelper helper) {
+        BlockPos nodeA = new BlockPos(2, 2, 2);
+        BlockPos nodeB = new BlockPos(4, 2, 2);
+        helper.setBlock(nodeA, BlockRegistry.LOGISTICS_CONNECTION_NODE.get().defaultBlockState());
+        helper.setBlock(nodeB, BlockRegistry.LOGISTICS_CONNECTION_NODE.get().defaultBlockState());
+
+        connectWithWire(helper, nodeA, nodeB);
+        helper.assertBlockProperty(nodeA, LogisticsConnectionNodeBlock.ACTIVE, true);
+        helper.assertBlockProperty(nodeB, LogisticsConnectionNodeBlock.ACTIVE, true);
+
+        helper.setBlock(nodeA, Blocks.AIR);
+        helper.assertBlockProperty(nodeB, LogisticsConnectionNodeBlock.ACTIVE, false);
+        helper.succeed();
+    }
+
+    public static void connectionNodeTwoWiresStaysLitWhenOneRemoved(GameTestHelper helper) {
+        BlockPos nodeA = new BlockPos(2, 2, 2);
+        BlockPos nodeB = new BlockPos(4, 2, 2);
+        BlockPos nodeC = new BlockPos(6, 2, 2);
+        helper.setBlock(nodeA, BlockRegistry.LOGISTICS_CONNECTION_NODE.get().defaultBlockState());
+        helper.setBlock(nodeB, BlockRegistry.LOGISTICS_CONNECTION_NODE.get().defaultBlockState());
+        helper.setBlock(nodeC, BlockRegistry.LOGISTICS_CONNECTION_NODE.get().defaultBlockState());
+
+        connectWithWire(helper, nodeA, nodeB);
+        connectWithWire(helper, nodeB, nodeC);
+        helper.assertBlockProperty(nodeA, LogisticsConnectionNodeBlock.ACTIVE, true);
+        helper.assertBlockProperty(nodeB, LogisticsConnectionNodeBlock.ACTIVE, true);
+        helper.assertBlockProperty(nodeC, LogisticsConnectionNodeBlock.ACTIVE, true);
+
+        var level = helper.getLevel();
+        var wireAB = Wires.get(level).getWire(helper.absolutePos(nodeA), helper.absolutePos(nodeB));
+        helper.assertTrue(wireAB != null, "Expected wire between nodeA and nodeB");
+        Wires.get(level).removeWire(wireAB);
+
+        helper.assertBlockProperty(nodeA, LogisticsConnectionNodeBlock.ACTIVE, false);
+        helper.assertBlockProperty(nodeB, LogisticsConnectionNodeBlock.ACTIVE, true);
+        helper.assertBlockProperty(nodeC, LogisticsConnectionNodeBlock.ACTIVE, true);
+        helper.succeed();
+    }
+
+    public static void connectionNodeNexusAttachAndRemove(GameTestHelper helper) {
+        BlockPos nexusPos = new BlockPos(3, 2, 3);
+        BlockPos attachedBefore = new BlockPos(3, 2, 2);
+        BlockPos attachedAfter = new BlockPos(4, 2, 3);
+
+        // Node placed before nexus -> nexus refreshNetworkState connects and lights it.
+        helper.setBlock(attachedBefore, BlockRegistry.LOGISTICS_CONNECTION_NODE.get()
+                .defaultBlockState().setValue(BlockStateProperties.FACING, Direction.NORTH));
+        helper.assertBlockProperty(attachedBefore, LogisticsConnectionNodeBlock.ACTIVE, false);
+
+        helper.setBlock(nexusPos, BlockRegistry.LOGISTICS_NEXUS.get());
+        helper.assertBlockProperty(attachedBefore, LogisticsConnectionNodeBlock.ACTIVE, true);
+
+        // Node placed after nexus -> node onPlace connects and lights it.
+        helper.setBlock(attachedAfter, BlockRegistry.LOGISTICS_CONNECTION_NODE.get()
+                .defaultBlockState().setValue(BlockStateProperties.FACING, Direction.EAST));
+        helper.assertBlockProperty(attachedAfter, LogisticsConnectionNodeBlock.ACTIVE, true);
+
+        // Replacing nexus with stone (non-air so nodes survive canSurvive) removes the nexus edge and darkens both nodes.
+        helper.setBlock(nexusPos, Blocks.STONE);
+        helper.assertBlockProperty(attachedBefore, LogisticsConnectionNodeBlock.ACTIVE, false);
+        helper.assertBlockProperty(attachedAfter, LogisticsConnectionNodeBlock.ACTIVE, false);
+        helper.succeed();
+    }
+
+    public static void connectionNodeReconcileUpdatesStaleStates(GameTestHelper helper) {
+        BlockPos nexusPos = new BlockPos(3, 2, 3);
+        BlockPos nexusNode = new BlockPos(3, 2, 2);
+        BlockPos wireA = new BlockPos(1, 2, 2);
+        BlockPos wireB = new BlockPos(1, 2, 4);
+        BlockPos loneNode = new BlockPos(5, 2, 2);
+
+        helper.setBlock(nexusPos, BlockRegistry.LOGISTICS_NEXUS.get());
+        helper.setBlock(nexusNode, BlockRegistry.LOGISTICS_CONNECTION_NODE.get()
+                .defaultBlockState().setValue(BlockStateProperties.FACING, Direction.NORTH));
+        helper.setBlock(wireA, BlockRegistry.LOGISTICS_CONNECTION_NODE.get().defaultBlockState());
+        helper.setBlock(wireB, BlockRegistry.LOGISTICS_CONNECTION_NODE.get().defaultBlockState());
+        connectWithWire(helper, wireA, wireB);
+        helper.setBlock(loneNode, BlockRegistry.LOGISTICS_CONNECTION_NODE.get().defaultBlockState());
+
+        // Force stale states directly (simulating pre-property or out-of-sync saved chunks).
+        var level = helper.getLevel();
+        level.setBlock(helper.absolutePos(nexusNode), helper.getBlockState(nexusNode).setValue(LogisticsConnectionNodeBlock.ACTIVE, false), Block.UPDATE_CLIENTS | Block.UPDATE_KNOWN_SHAPE);
+        level.setBlock(helper.absolutePos(wireA), helper.getBlockState(wireA).setValue(LogisticsConnectionNodeBlock.ACTIVE, false), Block.UPDATE_CLIENTS | Block.UPDATE_KNOWN_SHAPE);
+        level.setBlock(helper.absolutePos(loneNode), helper.getBlockState(loneNode).setValue(LogisticsConnectionNodeBlock.ACTIVE, true), Block.UPDATE_CLIENTS | Block.UPDATE_KNOWN_SHAPE);
+
+        LevelChunk chunk = level.getChunkAt(helper.absolutePos(nexusNode));
+        LogisticsConnectionNodeBlock.reconcileNodesInChunk(level, chunk);
+
+        helper.assertBlockProperty(nexusNode, LogisticsConnectionNodeBlock.ACTIVE, true);
+        helper.assertBlockProperty(wireA, LogisticsConnectionNodeBlock.ACTIVE, true);
+        helper.assertBlockProperty(wireB, LogisticsConnectionNodeBlock.ACTIVE, true);
+        helper.assertBlockProperty(loneNode, LogisticsConnectionNodeBlock.ACTIVE, false);
+        helper.succeed();
+    }
+
+    public static void connectionNodeStateChangePreservesWiresAndNetwork(GameTestHelper helper) {
+        BlockPos nodeA = new BlockPos(2, 2, 2);
+        BlockPos nodeB = new BlockPos(4, 2, 2);
+        helper.setBlock(nodeA, BlockRegistry.LOGISTICS_CONNECTION_NODE.get().defaultBlockState());
+        helper.setBlock(nodeB, BlockRegistry.LOGISTICS_CONNECTION_NODE.get().defaultBlockState());
+
+        connectWithWire(helper, nodeA, nodeB);
+        var level = helper.getLevel();
+        var absA = helper.absolutePos(nodeA);
+        var absB = helper.absolutePos(nodeB);
+        var globalA = GlobalPos.of(level.dimension(), absA);
+        var globalB = GlobalPos.of(level.dimension(), absB);
+
+        helper.assertTrue(Wires.get(level).getWire(absA, absB) != null, "Wire should exist after connect");
+        var netBefore = Logistics.get().getNetwork(globalA);
+        helper.assertTrue(netBefore != null && netBefore.nodes().contains(globalB), "Network should link both nodes");
+
+        // Flip ACTIVE false -> true via updateActiveState and verify wires and network remain intact.
+        level.setBlock(absA, helper.getBlockState(nodeA).setValue(LogisticsConnectionNodeBlock.ACTIVE, false), Block.UPDATE_CLIENTS | Block.UPDATE_KNOWN_SHAPE);
+        LogisticsConnectionNodeBlock.updateActiveState(level, absA);
+
+        helper.assertBlockProperty(nodeA, LogisticsConnectionNodeBlock.ACTIVE, true);
+        helper.assertTrue(Wires.get(level).getWire(absA, absB) != null, "Wire should remain after ACTIVE state change");
+        var netAfter = Logistics.get().getNetwork(globalA);
+        helper.assertTrue(netAfter != null && netAfter.nodes().contains(globalB), "Network registration should remain intact after ACTIVE state change");
+        helper.assertTrue(Logistics.get().hasConnection(globalA, globalB), "Graph edge should remain intact after ACTIVE state change");
+        helper.succeed();
+    }
+
+    public static void connectionNodeHasBlockEntityAfterPlacement(GameTestHelper helper) {
+        BlockPos nodePos = new BlockPos(2, 2, 2);
+        helper.setBlock(nodePos, BlockRegistry.LOGISTICS_CONNECTION_NODE.get().defaultBlockState());
+
+        var blockEntity = helper.getLevel().getBlockEntity(helper.absolutePos(nodePos));
+        helper.assertTrue(blockEntity instanceof LogisticsConnectionNodeBlockEntity,
+                "Expected LogisticsConnectionNodeBlockEntity after placement, got " + blockEntity);
+        helper.succeed();
+    }
+
+    public static void connectionNodeReconcileCreatesMissingBlockEntity(GameTestHelper helper) {
+        BlockPos nodeA = new BlockPos(2, 2, 2);
+        BlockPos nodeB = new BlockPos(4, 2, 2);
+        helper.setBlock(nodeA, BlockRegistry.LOGISTICS_CONNECTION_NODE.get().defaultBlockState());
+        helper.setBlock(nodeB, BlockRegistry.LOGISTICS_CONNECTION_NODE.get().defaultBlockState());
+        connectWithWire(helper, nodeA, nodeB);
+
+        var level = helper.getLevel();
+        var absA = helper.absolutePos(nodeA);
+        var absB = helper.absolutePos(nodeB);
+        var globalA = GlobalPos.of(level.dimension(), absA);
+        var globalB = GlobalPos.of(level.dimension(), absB);
+
+        // Simulate a chunk saved before nodes had a block entity by removing the block entity directly.
+        LevelChunk chunk = level.getChunkAt(absA);
+        chunk.removeBlockEntity(absA);
+        helper.assertTrue(chunk.getBlockEntity(absA) == null, "Expected block entity to be missing before reconcile");
+
+        LogisticsConnectionNodeBlock.reconcileNodesInChunk(level, chunk);
+
+        var restored = chunk.getBlockEntity(absA);
+        helper.assertTrue(restored instanceof LogisticsConnectionNodeBlockEntity,
+                "Reconcile should create a missing LogisticsConnectionNodeBlockEntity, got " + restored);
+        helper.assertBlockProperty(nodeA, LogisticsConnectionNodeBlock.ACTIVE, true);
+        helper.assertTrue(Wires.get(level).getWire(absA, absB) != null, "Wire should remain intact after reconcile");
+        var netAfter = Logistics.get().getNetwork(globalA);
+        helper.assertTrue(netAfter != null && netAfter.nodes().contains(globalB),
+                "Network should remain intact after reconcile");
+        helper.assertTrue(Logistics.get().hasConnection(globalA, globalB),
+                "Graph edge should remain intact after reconcile");
         helper.succeed();
     }
 

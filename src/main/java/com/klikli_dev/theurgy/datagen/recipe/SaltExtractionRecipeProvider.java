@@ -92,8 +92,8 @@ public class SaltExtractionRecipeProvider extends JsonRecipeProvider {
         this.saltTag("ores_redstone", Tags.Items.ORES_REDSTONE, 1, SaltDomain.STRATA, 3);
         this.saltItem(Items.GLOWSTONE_DUST, 1, SaltDomain.STRATA, 1);
         this.saltItem(Items.GLOWSTONE, 1, SaltDomain.STRATA, 4);
-        this.saltItem(ItemRegistry.CRYSTALLIZED_WATER.get(), 1, SaltDomain.STRATA, 2);
-        this.saltItem(ItemRegistry.CRYSTALLIZED_LAVA.get(), 1, SaltDomain.STRATA, 4);
+        this.saltItem(ItemRegistry.CRYSTALLIZED_WATER.get(), 1, SaltDomain.STRATA, 1);
+        this.saltItem(ItemRegistry.CRYSTALLIZED_LAVA.get(), 1, SaltDomain.STRATA, 1);
 
         // --- Vegetal (tier 1): wood, crops, food ---
         this.saltTag("logs", ItemTags.LOGS, 1, SaltDomain.VEGETAL, 1);

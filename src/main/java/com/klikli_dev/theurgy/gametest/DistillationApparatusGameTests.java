@@ -8,9 +8,12 @@ import com.klikli_dev.theurgy.content.apparatus.multiblock.ApparatusDiagnostics;
 import com.klikli_dev.theurgy.content.apparatus.multiblock.ApparatusNetwork;
 import com.klikli_dev.theurgy.content.apparatus.multiblock.ApparatusRole;
 import com.klikli_dev.theurgy.content.apparatus.multiblock.bellows.BellowsBlock;
+import com.klikli_dev.theurgy.content.apparatus.multiblock.catalysation.ExcitationCoilBlock;
+import com.klikli_dev.theurgy.content.apparatus.multiblock.catalysation.ExcitationCoilBlockEntity;
 import com.klikli_dev.theurgy.content.apparatus.multiblock.centrifuge.CentrifugeMotorBlock;
 import com.klikli_dev.theurgy.content.apparatus.multiblock.centrifuge.CentrifugeMotorBlockEntity;
 import com.klikli_dev.theurgy.content.apparatus.multiblock.collector.CollectorBlockEntity;
+import com.klikli_dev.theurgy.content.apparatus.mercuryfluxbattery.MercuryFluxBatteryBank;
 import com.klikli_dev.theurgy.content.apparatus.multiblock.distillationchamber.DistillationChamberBlock;
 import com.klikli_dev.theurgy.content.apparatus.multiblock.distillationchamber.DistillationChamberBlockEntity;
 import com.klikli_dev.theurgy.content.apparatus.multiblock.grinder.GrinderBlockEntity;
@@ -32,8 +35,10 @@ import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.level.GameType;
 import net.minecraft.world.level.block.Blocks;
+import net.minecraft.world.level.block.DirectionalBlock;
 import net.neoforged.neoforge.transfer.item.ItemResource;
 import net.neoforged.neoforge.transfer.item.ItemUtil;
+import net.neoforged.neoforge.transfer.transaction.Transaction;
 
 import java.util.List;
 
@@ -238,7 +243,7 @@ public class DistillationApparatusGameTests {
         });
     }
 
-    public static void distillationProducesMercuryShardInCollector(GameTestHelper helper) {
+    public static void distillationProducesCrudeMercuryInCollector(GameTestHelper helper) {
         buildFullMachine(helper, true);
         helper.runAfterDelay(1, () -> {
             fuelHeater(helper, HEATER_POS, 4);
@@ -250,6 +255,56 @@ public class DistillationApparatusGameTests {
             CollectorBlockEntity collector = helper.getBlockEntity(COLLECTOR_POS, CollectorBlockEntity.class);
             helper.assertTrue(ItemUtil.getStack(collector.output, 0).is(ItemRegistry.CRUDE_MERCURY.get()),
                     "Output item should be principle crude mercury");
+        });
+    }
+
+    /**
+     * End-to-end: Distillation Chamber output (Crude Mercury) feeds an Excitation Coil and becomes flux,
+     * without any legacy machine or legacy mercury item.
+     */
+    public static void distillationOutputProducesFluxWithoutLegacyMercury(GameTestHelper helper) {
+        buildFullMachine(helper, true);
+        BlockPos coilPos = new BlockPos(14, 1, 14);
+        BlockPos receiverPos = new BlockPos(16, 1, 14);
+        BlockPos batteryPos = new BlockPos(17, 1, 14);
+        helper.setBlock(coilPos, BlockRegistry.EXCITATION_COIL.get().defaultBlockState()
+                .setValue(ExcitationCoilBlock.FACING, Direction.NORTH));
+        helper.setBlock(batteryPos, BlockRegistry.MERCURY_FLUX_BATTERY.get());
+        helper.setBlock(receiverPos, BlockRegistry.MERCURY_FLUX_RECEIVER.get().defaultBlockState()
+                .setValue(DirectionalBlock.FACING, Direction.WEST));
+        ExcitationCoilBlockEntity coil = helper.getBlockEntity(coilPos, ExcitationCoilBlockEntity.class);
+        coil.rescan();
+        coil.setBeamTarget(helper.absolutePos(receiverPos));
+        helper.assertTrue(coil.evaluate(coil.getLastScan()).valid(),
+                "Excitation coil for the end-to-end test must be valid: " + coil.evaluate(coil.getLastScan()).problems());
+
+        helper.runAfterDelay(1, () -> {
+            fuelHeater(helper, HEATER_POS, 4);
+            fillEngineFlux(helper, 20000);
+            insertIntoGrinder(helper, new ItemStack(Items.OAK_LOG, 2));
+        });
+
+        helper.succeedWhen(() -> {
+            if (collectedCount(helper) > 0) {
+                CollectorBlockEntity collector = helper.getBlockEntity(COLLECTOR_POS, CollectorBlockEntity.class);
+                ItemStack produced = ItemUtil.getStack(collector.output, 0);
+                helper.assertTrue(produced.is(ItemRegistry.CRUDE_MERCURY.get()),
+                        "Distillation Chamber must produce Crude Mercury, got " + produced);
+                ExcitationCoilBlockEntity master = coil.getMasterCoil() != null ? coil.getMasterCoil() : coil;
+                if (ItemUtil.getStack(master.input, 0).isEmpty()) {
+                    try (var tx = Transaction.openRoot()) {
+                        int extracted = collector.output.extract(0, ItemResource.of(produced), 1, tx);
+                        if (extracted > 0) {
+                            tx.commit();
+                            master.input.set(0, ItemResource.of(produced.copyWithCount(1)), 1);
+                        }
+                    }
+                }
+            }
+            MercuryFluxBatteryBank bank = MercuryFluxBatteryBank.find(helper.getLevel(), helper.absolutePos(batteryPos));
+            helper.assertTrue(bank != null && bank.getAmountAsLong() == 800,
+                    "Crude Mercury from the Distillation Chamber must yield 800 flux in the Excitation Coil, got "
+                            + (bank == null ? -1 : bank.getAmountAsLong()));
         });
     }
 
@@ -285,7 +340,7 @@ public class DistillationApparatusGameTests {
         });
         helper.succeedWhen(() -> {
             helper.assertTrue(collectedCount(helper) >= 1,
-                    "Distillation-only ingredient (cooked beef) should produce mercury shard");
+                    "Distillation-only ingredient (cooked beef) should produce crude mercury");
         });
     }
 

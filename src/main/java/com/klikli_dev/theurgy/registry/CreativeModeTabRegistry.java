@@ -30,10 +30,6 @@ public class CreativeModeTabRegistry {
                         ItemRegistry.DIVINATION_ROD_T2.get(),
                         ItemRegistry.DIVINATION_ROD_T3.get(),
                         ItemRegistry.DIVINATION_ROD_T4.get(),
-                        ItemRegistry.SULFUR_ATTUNED_DIVINATION_ROD_ABUNDANT.get(),
-                        ItemRegistry.SULFUR_ATTUNED_DIVINATION_ROD_COMMON.get(),
-                        ItemRegistry.SULFUR_ATTUNED_DIVINATION_ROD_RARE.get(),
-                        ItemRegistry.SULFUR_ATTUNED_DIVINATION_ROD_PRECIOUS.get(),
                         ItemRegistry.AMETHYST_DIVINATION_ROD.get()
                 ), output);
 
@@ -42,9 +38,6 @@ public class CreativeModeTabRegistry {
                 output.accept(ItemRegistry.MERCURIAL_WAND.get());
                 output.accept(ItemRegistry.LIST_FILTER.get());
                 output.accept(ItemRegistry.ATTRIBUTE_FILTER.get());
-
-                output.accept(ItemRegistry.MERCURY_SHARD.get());
-                output.accept(ItemRegistry.MERCURY_CRYSTAL.get());
 
                 output.accept(ItemRegistry.VEGETAL_SALT.get());
                 output.accept(ItemRegistry.ANIMUS_SALT.get());
@@ -98,6 +91,7 @@ public class CreativeModeTabRegistry {
                 output.accept(ItemRegistry.SAL_AMMONIAC_CONDENSER.get());
                 output.accept(ItemRegistry.INCUBATION_PEDESTAL.get());
                 output.accept(ItemRegistry.INCUBATION_CHAMBER.get());
+                output.accept(ItemRegistry.DIVINATION_CRADLE.get());
                 output.accept(ItemRegistry.DIGESTION_VESSEL.get());
                 output.accept(ItemRegistry.FERMENTER.get());
                 output.accept(ItemRegistry.ALUDEL.get());
@@ -107,6 +101,8 @@ public class CreativeModeTabRegistry {
                 output.accept(ItemRegistry.MERCURY_VESSEL.get());
                 output.accept(ItemRegistry.SULFUR_VESSEL.get());
                 output.accept(ItemRegistry.SULFUR_REGULATOR.get());
+                output.accept(ItemRegistry.SALT_SELECTOR.get());
+                output.accept(ItemRegistry.MERCURY_SELECTOR.get());
                 output.accept(ItemRegistry.COAGULATION_MOLD.get());
                 output.accept(ItemRegistry.FLUX_COIL.get());
                 output.accept(ItemRegistry.CENTRIFUGE_MOTOR.get());
@@ -122,6 +118,7 @@ public class CreativeModeTabRegistry {
                 output.accept(ItemRegistry.HAND_CRANK.get());
                 output.accept(ItemRegistry.PUMP.get());
                 output.accept(ItemRegistry.PULLEY.get());
+                output.accept(ItemRegistry.AXLE.get());
                 output.accept(ItemRegistry.GEARBOX.get());
                 output.accept(ItemRegistry.DRIVE_BELT.get());
                 output.accept(ItemRegistry.COLLECTOR.get());

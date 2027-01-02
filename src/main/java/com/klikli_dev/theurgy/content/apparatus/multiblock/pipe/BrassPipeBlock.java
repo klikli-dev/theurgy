@@ -97,6 +97,19 @@ public class BrassPipeBlock extends Block implements EntityBlock, ApparatusPipe 
         return updated;
     }
 
+    /**
+     * Recomputes stale connection bits once, e.g. loaded pipes that still point at a Heater whose pipe ports were
+     * removed. Called by {@link BrassPipeBlockEntity#onLoad()} through a scheduled tick.
+     */
+    @Override
+    protected void tick(BlockState state, ServerLevel level, BlockPos pos, RandomSource random) {
+        BlockState connected = this.buildState(level, pos);
+        if (!connected.equals(state)) {
+            level.setBlock(pos, connected, Block.UPDATE_CLIENTS);
+            ApparatusNetwork.onChanged(level, pos);
+        }
+    }
+
     @Override
     protected VoxelShape getShape(BlockState state, BlockGetter level, BlockPos pos, CollisionContext context) {
         return BrassPipeGeometry.shape(level, pos, state);
